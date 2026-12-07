@@ -56,6 +56,13 @@ import type {
 } from "./types";
 import { audio } from "./audio";
 import { icon, type IconName } from "./icons";
+import { onOverlayCloseRequest } from "@/ui/bridge";
+import {
+  publishUi,
+  type EquipSlot,
+  type MenuTab,
+  type OverlayView,
+} from "@/ui/store";
 
 type Screen = "title" | "explore" | "battle" | "ending";
 type OverlayKind =
@@ -71,8 +78,6 @@ type OverlayKind =
   | "loot"
   | "reward"
   | "defeat";
-type MenuTab = "party" | "items" | "quests" | "system";
-type EquipSlot = "weapon" | "armor" | "relic";
 
 interface MoveOptions {
   resume?: boolean;
@@ -128,9 +133,6 @@ function romanChapter(chapter: number): string {
 }
 
 export class GameApp {
-  private readonly root = document.querySelector<HTMLDivElement>("#app")!;
-  private readonly overlayRoot =
-    document.querySelector<HTMLDivElement>("#overlay-root")!;
   private readonly toastRoot =
     document.querySelector<HTMLDivElement>("#toast-root")!;
 
@@ -145,6 +147,7 @@ export class GameApp {
     autoBattle: false,
   };
   private overlayKind: OverlayKind = "none";
+  private overlayView: OverlayView = { kind: "none" };
   private storyNext?: () => void;
   private storySkip?: () => void;
   private introNext?: () => void;
@@ -157,14 +160,23 @@ export class GameApp {
   private playTimer?: number;
   private audioInitialized = false;
   private lastTick = Date.now();
+  private victoryResolver?: () => void;
+  private defeatResolver?: (choice: "retry" | "retreat") => void;
 
   init(): void {
     this.saveAvailable = hasSaveGame();
     this.render();
-    this.root.addEventListener("click", (event) => this.handleClick(event));
-    this.overlayRoot.addEventListener("click", (event) =>
-      this.handleOverlayClick(event)
-    );
+    document.addEventListener("click", (event) => {
+      const overlayTarget = (event.target as Element).closest(
+        "[data-overlay-action]"
+      );
+      if (overlayTarget) {
+        this.handleOverlayClick(event);
+        return;
+      }
+      this.handleClick(event);
+    });
+    onOverlayCloseRequest(() => this.closeOverlay());
     document.addEventListener("keydown", (event) => this.handleKeyDown(event));
     document.addEventListener(
       "pointerdown",
@@ -204,17 +216,34 @@ export class GameApp {
 
   private render(): void {
     document.body.dataset.screen = this.screen;
-    if (this.screen === "title" || !this.state) {
-      this.root.innerHTML = this.renderTitle();
-    } else if (this.screen === "explore") {
-      this.root.innerHTML = this.renderExplore();
-    } else if (this.screen === "battle") {
-      this.root.innerHTML = this.renderBattle();
-    } else if (this.screen === "ending") {
-      this.root.innerHTML = this.renderEnding();
-    }
-    this.root.className = `game-root screen-${this.screen}`;
+    publishUi({
+      screen: this.screen,
+      state: this.state,
+      battle: this.battle ?? null,
+      overlay: this.overlayView,
+      saveAvailable: this.saveAvailable,
+      busy: this.busy,
+      titleSettings: { ...this.titleSettings },
+      menuTab: this.menuTab,
+      menuHero: this.menuHero,
+      menuEquipSlot: this.menuEquipSlot,
+      menuItemTarget: this.menuItemTarget,
+      shopTab: this.shopTab,
+    });
     this.syncAudioTheme();
+  }
+
+  private setOverlay(view: OverlayView): void {
+    this.overlayView = view;
+    this.overlayKind =
+      view.kind === "none" ? "none" : (view.kind as OverlayKind);
+    this.render();
+  }
+
+  private clearOverlayView(): void {
+    this.overlayView = { kind: "none" };
+    this.overlayKind = "none";
+    this.render();
   }
 
   private syncAudioTheme(): void {
@@ -382,31 +411,16 @@ export class GameApp {
   }
 
   private openNewGameConfirm(): void {
-    this.overlayKind = "confirm";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim">
-        <section class="modal-card compact-modal">
-          <div class="modal-kicker">OVERWRITE MEMORY</div>
-          <h2>抹去旧的血之记忆？</h2>
-          <p>新的血契会覆盖当前存档。已获得的角色、装备与旅途记录都将消失。</p>
-          <div class="modal-actions">
-            <button class="button ghost" data-overlay-action="close">返回</button>
-            <button class="button danger" data-overlay-action="confirm-new">开始新的血契</button>
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "confirm", purpose: "overwrite" });
   }
 
   private async playIntroSlides(): Promise<void> {
     await new Promise<void>((resolve) => {
       let index = 0;
-      this.overlayKind = "intro";
       const finish = () => {
         this.introNext = undefined;
         this.introSkip = undefined;
-        this.overlayKind = "none";
-        this.overlayRoot.innerHTML = "";
+        this.clearOverlayView();
         resolve();
       };
       const show = () => {
@@ -415,39 +429,7 @@ export class GameApp {
           finish();
           return;
         }
-        this.overlayRoot.innerHTML = `
-          <div class="intro-screen">
-            <div class="intro-bg" style="background-image:url('${slide.background}')"></div>
-            <div class="intro-wash"></div>
-            <div class="grain-layer"></div>
-            <header class="intro-header">
-              <span>DEMON CASTLE · PROLOGUE</span>
-              <button class="text-button" data-overlay-action="intro-skip">跳过序章 ${icon("arrow", 16)}</button>
-            </header>
-            <div class="intro-rule top"></div>
-            <main class="intro-copy">
-              <div class="intro-kicker">${escapeHtml(slide.kicker)}</div>
-              <h2>${escapeHtml(slide.title)}</h2>
-              <p>${escapeHtml(slide.text)}</p>
-            </main>
-            <div class="intro-rule bottom"></div>
-            <footer class="intro-footer">
-              <div class="intro-progress">
-                ${INTRO_SLIDES.map(
-                  (_, slideIndex) =>
-                    `<span class="${slideIndex === index ? "active" : ""}"></span>`
-                ).join("")}
-              </div>
-              <div class="intro-counter">${String(index + 1).padStart(2, "0")} / ${String(
-                INTRO_SLIDES.length
-              ).padStart(2, "0")}</div>
-              <button class="button primary intro-next-button" data-overlay-action="intro-next">
-                ${index === INTRO_SLIDES.length - 1 ? "踏入恶魔城" : "继续"}
-                ${icon("arrow")}
-              </button>
-            </footer>
-          </div>
-        `;
+        this.setOverlay({ kind: "intro", slideIndex: index });
       };
       this.introNext = () => {
         index += 1;
@@ -469,12 +451,10 @@ export class GameApp {
     saveGame(this.state);
     await new Promise<void>((resolve) => {
       let index = 0;
-      this.overlayKind = "dialogue";
       const finish = () => {
         this.storyNext = undefined;
         this.storySkip = undefined;
-        this.overlayRoot.innerHTML = "";
-        this.overlayKind = "none";
+        this.clearOverlayView();
         resolve();
       };
       const show = () => {
@@ -483,50 +463,7 @@ export class GameApp {
           finish();
           return;
         }
-        const portrait = this.portraitPath(line.portrait);
-        const isNarration = line.narration || !line.speaker;
-        this.overlayRoot.innerHTML = `
-          <div class="story-screen tone-${line.tone ?? "normal"}">
-            <div class="story-bg" style="background-image:url('${scene.background ?? "/assets/backdrops/key-art.webp"}')"></div>
-            <div class="story-wash"></div>
-            <div class="grain-layer"></div>
-            <header class="story-header">
-              <div>
-                <span>${escapeHtml(scene.title)}</span>
-                ${scene.subtitle ? `<small>${escapeHtml(scene.subtitle)}</small>` : ""}
-              </div>
-              <button class="text-button" data-overlay-action="story-skip">跳过 ${icon("arrow", 16)}</button>
-            </header>
-            <div class="story-vignette"></div>
-            <main class="story-stage ${isNarration ? "narration" : "has-portrait"}">
-              ${
-                !isNarration && portrait
-                  ? `<div class="story-portrait" style="--portrait:url('${portrait}')">
-                       <div class="portrait-glow"></div>
-                       <div class="portrait-frame"></div>
-                     </div>`
-                  : ""
-              }
-              <div class="story-dialogue ${isNarration ? "narration" : ""}">
-                <div class="dialogue-ornament">${icon("sparkle", 16)}</div>
-                ${
-                  !isNarration
-                    ? `<div class="speaker-name">${escapeHtml(line.speaker ?? "")}</div>`
-                    : `<div class="speaker-name narrator">旁 白</div>`
-                }
-                <p>${escapeHtml(line.text)}</p>
-                <div class="dialogue-footer">
-                  <span class="dialogue-count">${index + 1} / ${scene.lines.length}</span>
-                  <button class="story-next" data-overlay-action="story-next">
-                    ${index === scene.lines.length - 1 ? "合上这一页" : "继续"}
-                    ${icon("arrow")}
-                  </button>
-                </div>
-              </div>
-            </main>
-            <div class="story-bottom-rule"></div>
-          </div>
-        `;
+        this.setOverlay({ kind: "dialogue", sceneId: id, lineIndex: index });
       };
       this.storyNext = () => {
         index += 1;
@@ -955,24 +892,7 @@ export class GameApp {
   }
 
   private async showLootModal(title: string, messages: string[]): Promise<void> {
-    this.overlayKind = "loot";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim">
-        <section class="modal-card loot-modal">
-          <div class="loot-emblem">${icon("chest", 34)}</div>
-          <div class="modal-kicker">FOUND SOMETHING</div>
-          <h2>${escapeHtml(title)}</h2>
-          <div class="loot-list">
-            ${
-              messages.length
-                ? messages.map((message) => `<div>${icon("sparkle", 15)}<span>${escapeHtml(message)}</span></div>`).join("")
-                : `<p>只有一层薄薄的灰尘。</p>`
-            }
-          </div>
-          <button class="button primary" data-overlay-action="close">收入行囊</button>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "loot", title, messages: [...messages] });
     audio.sfx("confirm");
   }
 
@@ -1391,101 +1311,26 @@ export class GameApp {
   }
 
   private async showVictoryModal(reward?: BattleReward): Promise<void> {
-    this.overlayKind = "reward";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim result-scrim">
-        <section class="modal-card battle-result-card victory-card">
-          <div class="result-halo">${this.crossSigilSvg()}</div>
-          <div class="modal-kicker">VICTORY · BLOOD MOON RECEDES</div>
-          <h2>战斗胜利</h2>
-          ${
-            reward
-              ? `<div class="reward-summary">
-                   <div class="reward-stat"><span>经验</span><strong>${reward.xp}</strong><small>XP</small></div>
-                   <div class="reward-stat"><span>金币</span><strong>${reward.gold}</strong><small>G</small></div>
-                 </div>
-                 ${
-                   reward.levels.length
-                     ? `<div class="level-up-list">${reward.levels
-                         .map(
-                           (entry) =>
-                             `<span>${icon("sparkle", 15)} ${escapeHtml(
-                               CHARACTERS[entry.hero].name
-                             )} 达到 Lv.${entry.level}</span>`
-                         )
-                         .join("")}</div>`
-                     : ""
-                 }
-                 <div class="reward-drops">
-                   ${
-                     Object.entries(reward.items).length
-                       ? Object.entries(reward.items)
-                           .map(
-                             ([id, count]) =>
-                               `<span>${icon("bag", 14)}${escapeHtml(
-                                 ITEMS[id]?.name ?? id
-                               )} ×${count}</span>`
-                           )
-                           .join("")
-                       : `<span class="muted">敌人没有留下可用的战利品。</span>`
-                   }
-                 </div>`
-              : `<p class="muted">浓雾散去，前路重新显现。</p>`
-          }
-          <button class="button primary wide-result-button" id="victory-continue">
-            继续深入 ${icon("arrow")}
-          </button>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "reward", reward });
     audio.sfx("victory");
     await new Promise<void>((resolve) => {
-      const button = document.getElementById("victory-continue");
-      button?.addEventListener("click", () => {
-        this.overlayRoot.innerHTML = "";
-        this.overlayKind = "none";
-        resolve();
-      });
+      this.victoryResolver = resolve;
     });
     audio.sfx("confirm");
   }
 
   private async showDefeatModal(): Promise<"retry" | "retreat"> {
-    this.overlayKind = "defeat";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim result-scrim defeat-scrim">
-        <section class="modal-card battle-result-card defeat-card">
-          <div class="result-halo moon">${this.crossSigilSvg()}</div>
-          <div class="modal-kicker">THE BLOOD OATH REMAINS</div>
-          <h2>血之誓约未断</h2>
-          <p>圣血源会在黎明前重新燃起。这里没有付费复活，也不会失去金币与进度。</p>
-          <div class="defeat-choices">
-            <button class="button primary" id="defeat-retry">再战一次 ${icon("sword")}</button>
-            <button class="button ghost" id="defeat-retreat">返回祈祷之地 ${icon("pray")}</button>
-          </div>
-          <small class="defeat-note">再次挑战时，队伍将以完整状态开始。</small>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "defeat" });
     audio.sfx("defeat");
     return await new Promise<"retry" | "retreat">((resolve) => {
-      document.getElementById("defeat-retry")?.addEventListener("click", () => {
-        this.overlayRoot.innerHTML = "";
-        this.overlayKind = "none";
-        resolve("retry");
-      });
-      document.getElementById("defeat-retreat")?.addEventListener("click", () => {
-        this.overlayRoot.innerHTML = "";
-        this.overlayKind = "none";
-        resolve("retreat");
-      });
+      this.defeatResolver = resolve;
     });
   }
 
   private showEnding(): void {
     if (!this.state) return;
     this.battle = undefined;
-    this.overlayRoot.innerHTML = "";
+    this.overlayView = { kind: "none" };
     this.overlayKind = "none";
     this.state.flags.endingSeen = true;
     saveGame(this.state);
@@ -1576,33 +1421,7 @@ export class GameApp {
 
   private renderMenu(): void {
     if (!this.state) return;
-    this.overlayKind = "menu";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim menu-scrim">
-        <section class="menu-modal">
-          <header class="menu-header">
-            <div>
-              <span class="modal-kicker">THE BLOOD ARCHIVE</span>
-              <h2>旅途整备</h2>
-            </div>
-            <div class="menu-meta">
-              <span>${icon("star", 14)} ${this.state.gold} G</span>
-              <span>${icon("moon", 14)} ${formatPlayTime(this.state.playSeconds)}</span>
-              <button class="icon-button square" data-overlay-action="close" aria-label="关闭">${icon("close")}</button>
-            </div>
-          </header>
-          <nav class="menu-tabs">
-            <button class="${this.menuTab === "party" ? "active" : ""}" data-overlay-action="menu-tab" data-tab="party">${icon("team", 17)} 队伍</button>
-            <button class="${this.menuTab === "items" ? "active" : ""}" data-overlay-action="menu-tab" data-tab="items">${icon("bag", 17)} 行囊</button>
-            <button class="${this.menuTab === "quests" ? "active" : ""}" data-overlay-action="menu-tab" data-tab="quests">${icon("scroll", 17)} 旅途</button>
-            <button class="${this.menuTab === "system" ? "active" : ""}" data-overlay-action="menu-tab" data-tab="system">${icon("gear", 17)} 系统</button>
-          </nav>
-          <div class="menu-body">
-            ${this.renderMenuContent()}
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "menu" });
   }
 
   private renderMenuContent(): string {
@@ -2133,41 +1952,7 @@ export class GameApp {
 
   private renderPrayer(): void {
     if (!this.state) return;
-    const current = ROOMS[this.state.currentRoom];
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim">
-        <section class="modal-card prayer-modal">
-          <div class="prayer-emblem">${this.crossSigilSvg()}</div>
-          <div class="modal-kicker">SANCTUARY · SAFE PASSAGE</div>
-          <h2>${escapeHtml(current.name)}的烛火</h2>
-          <p class="prayer-flavor">烛火不会替你抹去伤痛，但它会为下一次启程留一盏灯。</p>
-          <div class="prayer-actions">
-            <button class="button primary" data-overlay-action="prayer-rest">
-              ${icon("pray")} 休息、恢复并保存
-            </button>
-            <button class="button ghost" data-overlay-action="close">继续赶路</button>
-          </div>
-          <div class="travel-heading">
-            <span>已点燃的祈祷之地</span>
-            <small>免费传送 · 不触发随机遭遇</small>
-          </div>
-          <div class="travel-grid">
-            ${PRAYER_ROOMS.map((roomId) => {
-              const room = ROOMS[roomId];
-              const visited = Boolean(this.state!.visited[roomId]);
-              const here = roomId === current.id;
-              return `
-                <button class="travel-point ${visited ? "" : "locked"} ${here ? "current" : ""}" data-overlay-action="prayer-travel" data-id="${roomId}" ${visited && !here ? "" : "disabled"}>
-                  <span>${icon(here ? "pray" : visited ? "flame" : "lock", 18)}</span>
-                  <span><strong>${escapeHtml(room.name)}</strong><small>${here ? "当前所在" : visited ? escapeHtml(AREAS[room.area].name) : "尚未抵达"}</small></span>
-                  ${visited && !here ? icon("arrow", 15) : ""}
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "prayer" });
   }
 
   private fastTravel(roomId: string): void {
@@ -2191,81 +1976,7 @@ export class GameApp {
 
   private renderShop(): void {
     if (!this.state) return;
-    this.overlayKind = "shop";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim menu-scrim">
-        <section class="menu-modal shop-modal">
-          <header class="menu-header">
-            <div>
-              <span class="modal-kicker">THE RAVEN MERCHANT</span>
-              <h2>渡鸦商人的临时摊位</h2>
-            </div>
-            <div class="menu-meta">
-              <span>${icon("star", 14)} ${this.state.gold} G</span>
-              <button class="icon-button square" data-overlay-action="close">${icon("close")}</button>
-            </div>
-          </header>
-          <div class="shop-intro">
-            <p>“我卖药品、旧圣物，也收购没人敢讲的故事。价格公道——至少对还活着的人来说。”</p>
-            <span>${icon("eye", 15)} 全部交易使用游戏内金币</span>
-          </div>
-          <nav class="menu-tabs shop-tabs">
-            <button class="${this.shopTab === "items" ? "active" : ""}" data-overlay-action="shop-tab" data-tab="items">${icon("flask", 17)} 消耗品</button>
-            <button class="${this.shopTab === "equipment" ? "active" : ""}" data-overlay-action="shop-tab" data-tab="equipment">${icon("shield", 17)} 圣遗物</button>
-          </nav>
-          <div class="shop-list">
-            ${
-              this.shopTab === "items"
-                ? SHOP_STOCK.items
-                    .map((id) => {
-                      const item = ITEMS[id];
-                      if (!item) return "";
-                      const affordable = this.state!.gold >= item.price;
-                      return `
-                        <div class="shop-entry">
-                          <span class="shop-icon">${icon(item.use?.kind === "mana" ? "moon" : item.use?.kind === "revive" ? "flame" : "flask", 21)}</span>
-                          <span class="shop-copy">
-                            <strong>${escapeHtml(item.name)}</strong>
-                            <small>${escapeHtml(item.description)}</small>
-                            <em>持有 ${itemCount(this.state!, id)}</em>
-                          </span>
-                          <button class="buy-button ${affordable ? "" : "disabled"}" data-overlay-action="shop-buy-item" data-id="${id}" ${affordable ? "" : "disabled"}>
-                            <strong>${item.price}</strong><small>G</small>
-                          </button>
-                        </div>
-                      `;
-                    })
-                    .join("")
-                : SHOP_STOCK.equipment
-                    .map((id) => {
-                      const piece = EQUIPMENT[id];
-                      if (!piece) return "";
-                      const sold = this.state!.flags[`shop-sold-${id}`];
-                      const affordable = this.state!.gold >= piece.price;
-                      return `
-                        <div class="shop-entry ${sold ? "sold" : ""}">
-                          <span class="shop-icon">${icon(piece.slot === "weapon" ? "sword" : piece.slot === "armor" ? "shield" : "sparkle", 21)}</span>
-                          <span class="shop-copy">
-                            <strong>${escapeHtml(piece.name)}</strong>
-                            <small>${escapeHtml(piece.description)}</small>
-                            <em>${this.bonusSummary(piece.bonus)}</em>
-                          </span>
-                          <button class="buy-button ${sold || !affordable ? "disabled" : ""}" data-overlay-action="shop-buy-equipment" data-id="${id}" ${sold || !affordable ? "disabled" : ""}>
-                            <strong>${sold ? "售罄" : piece.price}</strong>${sold ? "" : "<small>G</small>"}
-                          </button>
-                        </div>
-                      `;
-                    })
-                    .join("")
-            }
-          </div>
-          <div class="shop-footer">
-            <span>${icon("sparkle", 14)} 购买后会自动放入行囊。</span>
-            <button class="text-button" data-overlay-action="close">离开摊位 ${icon("arrow", 14)}</button>
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "shop" });
   }
 
   private buyShopItem(id: string): void {
@@ -2296,118 +2007,28 @@ export class GameApp {
 
   private openObjective(): void {
     if (!this.state) return;
-    this.overlayKind = "objective";
-    const progress = [
-      ["boneSentinelDefeated", "门庭"],
-      ["sigilIce", "霜印"],
-      ["sigilFire", "炎印"],
-      ["sigilDawn", "晨星"],
-      ["asuraJoined", "无明"],
-      ["draculaDefeated", "永夜"],
-    ] as const;
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim">
-        <section class="modal-card objective-modal">
-          <div class="modal-kicker">CURRENT OATH</div>
-          <h2>此刻的旅途</h2>
-          <p class="objective-main">${escapeHtml(currentObjective(this.state))}</p>
-          <div class="objective-progress">
-            ${progress
-              .map(
-                ([flag, label], index) => `
-                  <span class="${this.state!.flags[flag] ? "done" : ""}">
-                    <i>${this.state!.flags[flag] ? icon("check", 11) : index + 1}</i>${label}
-                  </span>
-                `
-              )
-              .join("")}
-          </div>
-          <div class="objective-hint">
-            ${icon("compass", 18)}
-            <p>祈祷室可免费恢复队伍并传送到已探索的安全区域。战斗失败不会损失进度与金币。</p>
-          </div>
-          <div class="modal-actions">
-            <button class="button ghost" data-overlay-action="close">继续深入</button>
-            <button class="button primary" data-overlay-action="menu-quests">打开旅途记录</button>
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "objective" });
   }
 
   private openHelp(): void {
-    this.overlayKind = "help";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim menu-scrim">
-        <section class="menu-modal help-modal">
-          <header class="menu-header">
-            <div>
-              <span class="modal-kicker">TRAVELER'S SCROLL</span>
-              <h2>旅途卷轴</h2>
-            </div>
-            <div class="menu-meta">
-              <button class="icon-button square" data-overlay-action="close">${icon("close")}</button>
-            </div>
-          </header>
-          <div class="help-grid">
-            <section>
-              <div class="menu-section-title"><span>探索</span><small>EXPLORATION</small></div>
-              <p>以房间为单位探索恶魔城。每次进入危险房间都会提高暗潮值，暗潮值越高，随机遭遇越容易出现。</p>
-              <ul>
-                <li><kbd>WASD</kbd> / 方向键：由底部出口按钮移动；数字键 <kbd>1</kbd>–<kbd>4</kbd> 可直达对应出口。</li>
-                <li><kbd>E</kbd> 搜寻房间；<kbd>P</kbd> 在祈祷室休息与传送；<kbd>M</kbd> 打开队伍菜单。</li>
-                <li>祈祷室会恢复所有生命与魔力、自动保存，并解除随机遭遇。</li>
-              </ul>
-            </section>
-            <section>
-              <div class="menu-section-title"><span>战斗</span><small>COMBAT</small></div>
-              <p>上阵队伍最多 3 人，按速度轮流行动。攻击、术式、道具与防御各有不同用途。</p>
-              <ul>
-                <li>点击敌人卡牌或底部目标列表选择目标。</li>
-                <li>战斗中可用数字键 <kbd>1</kbd> 攻击、<kbd>2</kbd> 术式、<kbd>3</kbd> 道具、<kbd>4</kbd> 防御。</li>
-                <li>自动战斗可随时开关；它会在队伍需要治疗时优先使用回复术式。</li>
-                <li>首领战无法撤离。普通战可用道具「退魔烟」确保脱离。</li>
-              </ul>
-            </section>
-            <section>
-              <div class="menu-section-title"><span>成长</span><small>PROGRESSION</small></div>
-              <p>击败敌人获得经验与金币。所有已加入同伴都会获得经验，后备成员不会掉队。</p>
-              <ul>
-                <li>角色升级会自动解锁新的血源术式。</li>
-                <li>在「队伍」中切换上阵成员，并为每个角色更换武器、护甲与圣遗物。</li>
-                <li>消耗品与装备可以在渡鸦商人处购买；探索宝箱也能找到独特装备。</li>
-              </ul>
-            </section>
-            <section class="help-remake-note">
-              <div class="menu-section-title"><span>现代重制说明</span><small>REMAKE</small></div>
-              <p>本作保留原版探索、队伍战斗、圣血源与剧情主干，同时重制为横屏响应式浏览器游戏。</p>
-              <ul>
-                <li>彻底移除短信付费、付费开门、付费复活与金币购买限制。</li>
-                <li>战败后可免费再战，或回到最近的祈祷室。</li>
-                <li>所有正式画面均使用重新生成的高清美术；原版素材仅用于机制对照，不会出现在游戏画面中。</li>
-                <li>非商业同人致敬作品，原作及相关权利归原权利人所有。</li>
-              </ul>
-            </section>
-          </div>
-          <div class="help-footer">
-            <span>自动存档 · 桌面 / 平板 / 手机 · 无需联网账号</span>
-            <button class="button primary" data-overlay-action="close">合上卷轴</button>
-          </div>
-        </section>
-      </div>
-    `;
+    const returnTo = this.overlayKind === "menu" ? "menu" : "none";
+    this.setOverlay({ kind: "help", returnTo });
   }
 
   private closeOverlay(): void {
     if (this.overlayKind === "reward" || this.overlayKind === "defeat") return;
-    this.overlayRoot.innerHTML = "";
-    this.overlayKind = "none";
     this.storyNext = undefined;
     this.storySkip = undefined;
     this.introNext = undefined;
     this.introSkip = undefined;
     audio.sfx("back");
-    if (this.state && this.screen !== "battle") this.render();
+    if (this.overlayView.kind === "help" && this.overlayView.returnTo === "menu") {
+      this.overlayView = { kind: "menu" };
+      this.overlayKind = "menu";
+      this.render();
+      return;
+    }
+    this.clearOverlayView();
   }
 
   private toast(
@@ -2583,10 +2204,30 @@ export class GameApp {
         this.closeOverlay();
         break;
       case "confirm-new":
-        this.overlayRoot.innerHTML = "";
-        this.overlayKind = "none";
+        this.clearOverlayView();
         void this.beginNewGame(true);
         break;
+      case "victory-continue": {
+        const resolve = this.victoryResolver;
+        this.victoryResolver = undefined;
+        this.clearOverlayView();
+        resolve?.();
+        break;
+      }
+      case "defeat-retry": {
+        const resolve = this.defeatResolver;
+        this.defeatResolver = undefined;
+        this.clearOverlayView();
+        resolve?.("retry");
+        break;
+      }
+      case "defeat-retreat": {
+        const resolve = this.defeatResolver;
+        this.defeatResolver = undefined;
+        this.clearOverlayView();
+        resolve?.("retreat");
+        break;
+      }
       case "intro-next":
         this.introNext?.();
         break;
@@ -2762,20 +2403,7 @@ export class GameApp {
   }
 
   private openReturnTitleConfirm(): void {
-    this.overlayKind = "confirm";
-    this.overlayRoot.innerHTML = `
-      <div class="modal-scrim">
-        <section class="modal-card compact-modal">
-          <div class="modal-kicker">LEAVE THE CASTLE</div>
-          <h2>返回标题画面？</h2>
-          <p>当前进度会先写入血之记忆。之后可以从标题界面继续。</p>
-          <div class="modal-actions">
-            <button class="button ghost" data-overlay-action="return-title-no">留在恶魔城</button>
-            <button class="button danger" data-overlay-action="return-title-yes">保存并返回</button>
-          </div>
-        </section>
-      </div>
-    `;
+    this.setOverlay({ kind: "confirm", purpose: "return-title" });
   }
 
   private returnToTitle(): void {
@@ -2786,7 +2414,7 @@ export class GameApp {
     this.busy = false;
     this.screen = "title";
     this.overlayKind = "none";
-    this.overlayRoot.innerHTML = "";
+    this.overlayView = { kind: "none" };
     this.render();
     audio.sfx("back");
   }

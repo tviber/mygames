@@ -49,7 +49,17 @@ Godot Android 导出预设已经写好，但本机仍缺 Godot Android export te
 JDK 17 与 Android SDK/build-tools，当前**尚未成功产出 APK**。
 安装完整工具链后的导出步骤见 `godot/docs/ANDROID.md`。
 
-## 旧版本
+## 浏览器版（Vue 3）
 
-根目录的 TypeScript/Vite `src/` 与 `public/` 仅作为早期 Web 参考实现保留，
-不再是发行目标，也不应继续承接新功能。
+浏览器版使用 **Vue 3 + Vite + Tailwind CSS 4 + Reka UI** 构建现代化界面：
+
+- `src/game/` 保留状态机、战斗引擎、房间与剧情数据；
+- `src/ui/` 负责页面与 Overlay，`store.ts` 通过不可变快照向 Vue 发布状态；
+- `src/styles/` 与 `src/ui/components/ui/` 提供统一的玻璃拟态样式，以及可复用的 Dialog、Button、ScrollArea 等基础组件。
+
+```powershell
+cd games/demon-castle
+npm install
+npm run dev
+npm run build
+```

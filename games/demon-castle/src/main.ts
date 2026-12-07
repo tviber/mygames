@@ -1,5 +1,9 @@
+import { createApp } from "vue";
 import "./style.css";
+import App from "./ui/App.vue";
 import { GameApp } from "./game/app";
+
+createApp(App).mount("#app");
 
 const app = new GameApp();
 app.init();
