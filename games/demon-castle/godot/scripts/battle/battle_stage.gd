@@ -1,12 +1,12 @@
 extends Control
 
-const SKY_TOP := Color("#83cdec")
-const SKY_MID := Color("#bfe8ef")
-const HORIZON := Color("#fff0c9")
-const MEADOW := Color("#8fc97d")
-const MEADOW_DARK := Color("#62a85f")
-const HONEY := Color("#dca33a")
-const IVORY := Color("#fff9e9")
+const SKY_TOP := Color("#17131f")
+const SKY_MID := Color("#2a1e2b")
+const HORIZON := Color("#4b2d32")
+const MEADOW := Color("#202722")
+const MEADOW_DARK := Color("#131916")
+const HONEY := Color("#8c6b45")
+const IVORY := Color("#f1e7d5")
 
 var area_id := "gate"
 var stage_texture: Texture2D = null
@@ -70,7 +70,7 @@ func _draw() -> void:
 		Vector2(view_size.x, view_size.y),
 		Vector2(0.0, view_size.y),
 	])
-	draw_colored_polygon(back_hill, Color("#b7da91"))
+	draw_colored_polygon(back_hill, Color("#2d352c"))
 
 	var front_hill := PackedVector2Array([
 		Vector2(0.0, hill_y + view_size.y * 0.08),
@@ -90,7 +90,7 @@ func _draw() -> void:
 	var arena_center := Vector2(view_size.x * 0.55, view_size.y * 0.77)
 	var arena_radius := Vector2(view_size.x * 0.35, view_size.y * 0.15)
 	draw_colored_polygon(_ellipse_points(arena_center, arena_radius.x * 1.1, arena_radius.y * 1.15), Color(1.0, 0.97, 0.82, 0.34))
-	draw_colored_polygon(_ellipse_points(arena_center, arena_radius.x, arena_radius.y), Color("#d8eaa8"))
+	draw_colored_polygon(_ellipse_points(arena_center, arena_radius.x, arena_radius.y), Color("#2a332b"))
 	draw_polyline(_closed(_ellipse_points(arena_center, arena_radius.x, arena_radius.y)), Color(1.0, 0.92, 0.66, 0.95), maxf(2.0, view_size.y * 0.005), true)
 	draw_polyline(_closed(_ellipse_points(arena_center, arena_radius.x * 0.88, arena_radius.y * 0.82)), Color(accent, 0.38), maxf(1.0, view_size.y * 0.003), true)
 

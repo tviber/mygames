@@ -1,8 +1,13 @@
-[gd_resource type="Theme" load_steps=2 format=3]
+[gd_resource type="Theme" load_steps=3 format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/NotoSansSC.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/NotoSansSC-Regular.otf" id="1_body"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/NotoSansSC-Bold.otf" id="2_bold"]
 
 [resource]
-default_font = ExtResource("1_font")
-default_font_size = 22
-Button/font_sizes/font_size = 22
+default_font = ExtResource("1_body")
+default_font_size = 21
+Button/fonts/font = ExtResource("2_bold")
+Button/font_sizes/font_size = 21
+Label/fonts/font = ExtResource("1_body")
+RichTextLabel/fonts/normal_font = ExtResource("1_body")
+RichTextLabel/fonts/bold_font = ExtResource("2_bold")

@@ -17,3 +17,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local game builds and release artifacts
+**/local/
+**/*.apk
+**/*.aab
+**/*.pck
+**/*.dmg

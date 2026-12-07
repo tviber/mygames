@@ -1,7 +1,7 @@
 # 恶魔城·血之召唤 HD（Godot 重制）
 
 基于 2006 年 Java ME 手机游戏《恶魔城RPG·血之召唤加强版》的非商业同人重制。
-当前主实现使用 **Godot 4.7.2**，目标平台为桌面与未来 Android APK。
+当前主实现使用 **Godot 4.7.2**，目标平台为 Windows、macOS 与 Android。
 
 本项目与原始权利人无关。原作设定、音乐、地图与角色版权归原权利人所有；
 重制代码、排版与新版美术仅用于学习与个人游玩。
@@ -43,11 +43,17 @@ godot --headless --path godot res://tests/integration_smoke.tscn
 godot --headless --path godot res://scenes/exploration/smoke_test.tscn
 ```
 
-## Android
+## 桌面与 Android 构建
 
-Godot Android 导出预设已经写好，但本机仍缺 Godot Android export templates、
-JDK 17 与 Android SDK/build-tools，当前**尚未成功产出 APK**。
-安装完整工具链后的导出步骤见 `godot/docs/ANDROID.md`。
+GitHub Actions（`.github/workflows/demon-castle.yml`）会构建并上传：
+
+- `demon-castle-android-debug`：arm64 debug APK
+- `demon-castle-windows-x86_64`：Windows x86_64 可执行目录
+- `demon-castle-macos-universal`：macOS universal `.zip`
+- `demon-castle-web`：Vite 静态站点
+
+本机导出需要 Godot 4.7.2 export templates、JDK 17 与 Android
+SDK/build-tools；Android 工具链与签名步骤见 `godot/docs/ANDROID.md`。
 
 ## 浏览器版（Vue 3）
 

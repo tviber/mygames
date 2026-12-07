@@ -7,6 +7,7 @@ import {
   Settings2,
   Timer,
   UsersRound,
+  X,
 } from "@lucide/vue";
 import { formatPlayTime } from "@/game/state";
 import type { UiSnapshot } from "@/ui/store";
@@ -20,24 +21,23 @@ const props = defineProps<{ snapshot: UiSnapshot }>();
 const state = computed(() => props.snapshot.state!);
 
 const tabs = [
-  { id: "party", label: "队伍", english: "PARTY", icon: UsersRound },
-  { id: "items", label: "行囊", english: "ITEMS", icon: FolderArchive },
-  { id: "quests", label: "旅途", english: "JOURNEY", icon: ScrollText },
-  { id: "system", label: "系统", english: "SYSTEM", icon: Settings2 },
+  { id: "party", label: "队伍", icon: UsersRound },
+  { id: "items", label: "行囊", icon: FolderArchive },
+  { id: "quests", label: "旅途", icon: ScrollText },
+  { id: "system", label: "系统", icon: Settings2 },
 ] as const;
 </script>
 
 <template>
   <Dialog
-    title="旅途整备"
+    title="队伍菜单"
     description="队伍、行囊与旅途记录"
     size="xl"
-    class="h-[min(88dvh,54rem)]"
+    class="menu-dialog"
   >
     <header class="menu-header">
-      <div class="min-w-0">
-        <p class="modal-eyebrow">THE BLOOD ARCHIVE</p>
-        <h2>旅途整备</h2>
+      <div class="min-w-0 flex-1">
+        <h2>队伍菜单</h2>
       </div>
       <div class="menu-meta">
         <Badge tone="gold"><Coins class="size-3" /> {{ state.gold }} G</Badge>
@@ -49,7 +49,7 @@ const tabs = [
           data-overlay-action="close"
           aria-label="关闭菜单"
         >
-          ×
+          <X class="size-4" />
         </button>
       </div>
     </header>
@@ -67,7 +67,6 @@ const tabs = [
       >
         <component :is="tab.icon" class="size-4" />
         <span>{{ tab.label }}</span>
-        <small>{{ tab.english }}</small>
       </button>
     </nav>
 
@@ -89,11 +88,5 @@ const tabs = [
       </div>
     </ScrollArea>
 
-    <footer class="menu-footer">
-      <span>进入房间、完成剧情、休息与战斗后自动保存</span>
-      <span class="hidden items-center gap-1.5 sm:flex">
-        <span class="status-dot" /> 血之记忆同步中
-      </span>
-    </footer>
   </Dialog>
 </template>

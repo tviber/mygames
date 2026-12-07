@@ -138,6 +138,27 @@ node scripts\art-godot\generate-enemy-animations.mjs --only=boss-william --force
 python scripts\art-godot\process-enemy-animations.py
 ```
 
+## 字体与战斗背景资产
+
+区域战斗背景由 `scripts/art-godot/process-area-backgrounds.py` 生成，输出为
+`assets/backgrounds/<area>.webp`（1920×1080 RGB，WebP quality 90）。脚本会清理同名旧
+`.png` 与 `.png.import`；运行时仍支持 `.png` fallback。重跑后若新增了区域，记得在
+Godot 中导入一次再导出。
+
+中文字体使用 `assets/ui/fonts/NotoSansSC-Regular.otf`（正文）、
+`NotoSansSC-Medium.otf`（中强调）与 `NotoSansSC-Bold.otf`（标题/按钮）。当前字体已按
+项目文本子集化；新增中文对白、房间描述、UI 文案或 `.tscn` 文本后必须重新子集化，
+否则新字符可能显示为方框：
+
+```powershell
+pip install fonttools
+python scripts\subset_font.py --dry-run
+python scripts\subset_font.py --apply
+```
+
+脚本会扫描 `data/`、`scripts/`、`scenes/`、`themes/` 与 `project.godot`；
+`--apply` 默认会写字体备份，备份文件已被 `godot/.gitignore` 忽略。
+
 ## Android
 
 导出预设：
@@ -147,8 +168,9 @@ res://export_presets.cfg
 ```
 
 包名为 `com.demoncastle.bloodsummon`，默认 arm64 APK，使用 GL Compatibility，
-固定横屏（`display/window/handheld/orientation=0`）。当前机器缺少 Godot 4.7.2
-Android 导出模板、JDK 17 和 Android SDK，因此**尚未成功产出 APK**。
+固定横屏（`display/window/handheld/orientation=0`）。仓库 CI 在安装
+Godot 4.7.2 导出模板、JDK 17 和 Android SDK 后构建 debug APK；本机导出同样
+需要这套工具链。
 
 工具链安装、签名、导出命令和设备检查见 `docs/ANDROID.md`。
 

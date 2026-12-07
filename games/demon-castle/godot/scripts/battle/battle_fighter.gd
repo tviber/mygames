@@ -2,22 +2,18 @@ extends Control
 
 signal clicked(uid: String)
 
-const IVORY := Color("#fff9e9")
-const HONEY := Color("#dca33a")
-const SKY := Color("#68b7df")
-const LEAF := Color("#72b66b")
-const ROSE := Color("#d96a7b")
-const INK := Color("#4a3529")
-const SKIN := Color("#f4d8b9")
+const BattleRules := preload("res://scripts/battle/battle_rules.gd")
+const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 
-const STATUS_NAMES := {
-	"burn": "灼烧",
-	"weaken": "虚弱",
-	"might": "战意",
-	"shield": "护盾",
-	"haste": "加速",
-	"chill": "霜缓",
-}
+const IVORY := UIStyle.TEXT
+const HONEY := UIStyle.GOLD
+const SKY := UIStyle.STEEL
+const LEAF := UIStyle.SAGE
+const ROSE := UIStyle.BLOOD
+const INK := UIStyle.TEXT
+const SKIN := Color("#d8b89b")
+
+const STATUS_NAMES := BattleRules.STATUS_NAMES
 
 var uid := ""
 var kind := "ally"
@@ -26,7 +22,7 @@ var level := 1
 var character_id := ""
 var enemy_id := ""
 var is_boss := false
-var accent := Color("#d99a35")
+var accent := UIStyle.GOLD
 
 var body_offset: Vector2 = Vector2.ZERO:
 	set(value):
@@ -52,6 +48,8 @@ var _plate: PanelContainer = null
 var _plate_name: Label = null
 var _plate_hp: ProgressBar = null
 var _plate_status: Label = null
+var _hit_material: ShaderMaterial = null
+var _hit_flash_tween: Tween = null
 var _show_plate := false
 var _compact := false
 var _active := false
@@ -59,6 +57,8 @@ var _targetable := false
 var _targeted := false
 var _defeated := false
 var _idle_tween: Tween = null
+var _hitstop_generation := 0
+var _hitstop_deadline_msec := 0
 var _frame_width := 512
 var _frame_height := 512
 var _ui_scale := 1.0
@@ -86,7 +86,7 @@ func setup(data: Dictionary) -> void:
 	character_id = str(data.get("character_id", ""))
 	enemy_id = str(data.get("enemy_id", ""))
 	is_boss = bool(data.get("boss", false))
-	accent = Color.from_string(str(data.get("color", "#d99a35")), Color("#d99a35"))
+	accent = Color.from_string(str(data.get("color", "#dfbd82")), UIStyle.GOLD)
 	_show_plate = bool(data.get("show_plate", kind == "enemy"))
 	var visual_data := data.duplicate()
 	var supplied_manifest: Dictionary = data.get("manifest", {})
@@ -151,17 +151,18 @@ func update_status(hp: int, max_hp: int, mp: int = 0, max_mp: int = 0, statuses:
 		_plate_hp.modulate = Color.WHITE
 
 
-func play_attack() -> void:
+func play_attack(pacing: float = 1.0) -> void:
 	if _defeated:
 		return
 	if _has_frames and _sprite != null and _sprite.sprite_frames.has_animation("attack"):
-		_sprite.play("attack")
+		_sprite.play("attack", clampf(1.55 / maxf(0.05, pacing), 0.75, 4.0))
 
 
 func play_idle() -> void:
 	if _defeated:
 		return
 	if _has_frames and _sprite != null and _sprite.sprite_frames.has_animation("idle"):
+		_sprite.speed_scale = 1.0
 		_sprite.play("idle")
 
 
@@ -181,11 +182,13 @@ func play_hurt(critical: bool = false) -> void:
 	if _defeated:
 		return
 	if _has_frames and _sprite != null and _sprite.sprite_frames.has_animation("hurt"):
-		_sprite.play("hurt")
-	var flash: Tween = create_tween()
-	var flash_color := Color(1.9, 1.45, 1.25, 1.0) if critical else Color(1.65, 1.55, 1.55, 1.0)
-	flash.tween_property(self, "self_modulate", flash_color, 0.045)
-	flash.tween_property(self, "self_modulate", Color.WHITE, 0.15)
+		_sprite.play("hurt", 1.0, true)
+	if _hit_flash_tween != null and _hit_flash_tween.is_valid():
+		_hit_flash_tween.kill()
+	var flash_strength := 0.96 if critical else 0.82
+	_set_hit_flash(flash_strength)
+	_hit_flash_tween = create_tween()
+	_hit_flash_tween.tween_method(_set_hit_flash, flash_strength, 0.0, 0.16)
 	var shake: Tween = create_tween()
 	for index in range(4):
 		var direction := -1.0 if index % 2 == 0 else 1.0
@@ -193,10 +196,64 @@ func play_hurt(critical: bool = false) -> void:
 	shake.tween_property(self, "shake_offset", Vector2.ZERO, 0.055)
 
 
+func apply_hitstop(duration: float) -> void:
+	if _defeated or duration <= 0.0:
+		return
+	var now := Time.get_ticks_msec()
+	_hitstop_deadline_msec = maxi(_hitstop_deadline_msec, now + roundi(duration * 1000.0))
+	_hitstop_generation += 1
+	var generation := _hitstop_generation
+	if _sprite != null:
+		_sprite.pause()
+	if _idle_tween != null and _idle_tween.is_valid():
+		_idle_tween.pause()
+	var timer := get_tree().create_timer(duration)
+	timer.timeout.connect(_finish_hitstop.bind(generation))
+
+
+func get_impact_position() -> Vector2:
+	if _sprite != null:
+		return _sprite.global_position
+	if _art_rect != null:
+		return _art_rect.get_global_rect().get_center()
+	var body_height := maxf(1.0, size.y - _plate_height())
+	return global_position + Vector2(size.x * 0.5, body_height * 0.5)
+
+
+func get_effect_scale() -> float:
+	if _sprite != null:
+		var displayed_width := float(_frame_width) * absf(_sprite.scale.x)
+		return clampf(displayed_width / 220.0, 0.65, 1.25)
+	if _art_rect != null:
+		return clampf(minf(_art_rect.size.x, _art_rect.size.y) / 220.0, 0.65, 1.25)
+	return 1.0
+
+
+func _finish_hitstop(generation: int) -> void:
+	if generation != _hitstop_generation or _defeated:
+		return
+	var remaining := float(_hitstop_deadline_msec - Time.get_ticks_msec()) / 1000.0
+	if remaining > 0.0:
+		var timer := get_tree().create_timer(remaining)
+		timer.timeout.connect(_finish_hitstop.bind(generation))
+		return
+	_hitstop_deadline_msec = 0
+	if _sprite != null:
+		_sprite.play()
+	if _idle_tween != null and _idle_tween.is_valid():
+		_idle_tween.play()
+
+
+func _set_hit_flash(amount: float) -> void:
+	if _hit_material != null:
+		_hit_material.set_shader_parameter("hit_flash", clampf(amount, 0.0, 1.0))
+
+
 func play_enemy_defeat() -> void:
 	if _defeated:
 		return
 	_defeated = true
+	_hitstop_generation += 1
 	_stop_idle_loop()
 	pivot_offset = size * 0.5
 	var tween: Tween = create_tween()
@@ -211,6 +268,7 @@ func play_hero_defeat() -> void:
 	if _defeated:
 		return
 	_defeated = true
+	_hitstop_generation += 1
 	_stop_idle_loop()
 	pivot_offset = size * 0.5
 	var tween: Tween = create_tween()
@@ -226,6 +284,9 @@ func restore_from_defeat() -> void:
 	modulate = Color.WHITE
 	self_modulate = Color.WHITE
 	visible = true
+	_hitstop_generation += 1
+	_hitstop_deadline_msec = 0
+	_set_hit_flash(0.0)
 	_start_idle_loop()
 	play_idle()
 
@@ -248,7 +309,9 @@ func _build_visual(data: Dictionary) -> void:
 				_art_rect.texture = portrait_resource as Texture2D
 				_art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				_art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				_art_rect.flip_h = kind == "ally"
 				_art_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_art_rect.material = _create_hit_material()
 				add_child(_art_rect)
 				_has_art = true
 	if _has_frames:
@@ -281,6 +344,8 @@ func _build_sprite_frames(manifest: Dictionary, sheet: Texture2D) -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = frames
 	_sprite.centered = true
+	_sprite.flip_h = kind == "ally"
+	_sprite.material = _create_hit_material()
 	if frames.has_animation("idle"):
 		_sprite.animation = "idle"
 	_sprite.play()
@@ -294,21 +359,32 @@ func _on_sprite_animation_finished() -> void:
 		play_idle()
 
 
+func _create_hit_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	vec4 texel = texture(TEXTURE, UV) * COLOR;
+	texel.rgb = mix(texel.rgb, vec3(1.0), hit_flash);
+	COLOR = texel;
+}
+"""
+	_hit_material = ShaderMaterial.new()
+	_hit_material.shader = shader
+	_hit_material.set_shader_parameter("hit_flash", 0.0)
+	return _hit_material
+
+
 func _build_plate() -> void:
 	_plate = PanelContainer.new()
 	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(1.0, 0.98, 0.91, 0.94) if not is_boss else Color(1.0, 0.91, 0.88, 0.96)
-	style.border_color = ROSE if is_boss else HONEY
-	style.set_border_width_all(2 if is_boss else 1)
-	style.set_corner_radius_all(9)
+	var style := StyleBoxEmpty.new()
 	style.content_margin_left = 6.0
 	style.content_margin_right = 6.0
-	style.content_margin_top = 3.0
-	style.content_margin_bottom = 3.0
-	style.shadow_color = Color(0.29, 0.2, 0.14, 0.15)
-	style.shadow_size = 3
-	style.shadow_offset = Vector2(0.0, 2.0)
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
 	_plate.add_theme_stylebox_override("panel", style)
 
 	var body := VBoxContainer.new()
@@ -323,6 +399,10 @@ func _build_plate() -> void:
 	_plate_name.max_lines_visible = 2
 	_plate_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_plate_name.add_theme_color_override("font_color", INK)
+	_plate_name.add_theme_font_override("font", UIStyle.get_heading_font())
+	_plate_name.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	_plate_name.add_theme_constant_override("shadow_offset_x", 0)
+	_plate_name.add_theme_constant_override("shadow_offset_y", 2)
 	_plate_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_plate_name)
 
@@ -332,7 +412,7 @@ func _build_plate() -> void:
 	_plate_hp.value = 1.0
 	_plate_hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var hp_bg := StyleBoxFlat.new()
-	hp_bg.bg_color = Color("#eadfc7")
+	hp_bg.bg_color = Color(1, 1, 1, 0.10)
 	hp_bg.set_corner_radius_all(4)
 	var hp_fill := StyleBoxFlat.new()
 	hp_fill.bg_color = ROSE if is_boss else LEAF
@@ -343,7 +423,9 @@ func _build_plate() -> void:
 
 	_plate_status = Label.new()
 	_plate_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_plate_status.add_theme_color_override("font_color", Color("#a04e59"))
+	_plate_status.add_theme_color_override("font_color", UIStyle.BLOOD_SOFT)
+	_plate_status.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	_plate_status.add_theme_constant_override("shadow_offset_y", 1)
 	_plate_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_plate_status.visible = false
 	body.add_child(_plate_status)
@@ -355,13 +437,13 @@ func _build_plate() -> void:
 func _apply_plate_fonts() -> void:
 	if _plate_name == null:
 		return
-	var name_size := roundi(20.0 * _ui_scale) if _compact else 20
+	var name_size := roundi(17.0 * _ui_scale) if _compact else 18
 	if is_boss:
 		name_size += 2
 	_plate_name.add_theme_font_size_override("font_size", name_size)
-	_plate_hp.custom_minimum_size = Vector2(0.0, 10.0 * _ui_scale if _compact else 10.0)
-	var status_size := roundi(20.0 * _ui_scale) if _compact else 18
-	_plate_status.add_theme_font_size_override("font_size", maxi(20, status_size))
+	_plate_hp.custom_minimum_size = Vector2(0.0, 5.0 * _ui_scale if _compact else 5.0)
+	var status_size := roundi(15.0 * _ui_scale) if _compact else 14
+	_plate_status.add_theme_font_size_override("font_size", maxi(14, status_size))
 
 
 func _update_content_positions() -> void:
@@ -386,11 +468,11 @@ func _update_content_positions() -> void:
 func _plate_height() -> float:
 	if not _show_plate:
 		return 0.0
-	var base_height := 68.0 if is_boss else 62.0
+	var base_height := 52.0 if is_boss else 47.0
 	if display_name.length() >= 6:
-		base_height = 94.0 if is_boss else 88.0
+		base_height = 62.0 if is_boss else 56.0
 	elif display_name.length() >= 4:
-		base_height = 84.0 if is_boss else 78.0
+		base_height = 58.0 if is_boss else 52.0
 	if _compact:
 		return base_height * _ui_scale
 	return base_height
@@ -435,8 +517,8 @@ func _draw() -> void:
 			arrow_center + Vector2(11.0, -14.0),
 			arrow_center + Vector2(0.0, 2.0),
 		])
-		draw_colored_polygon(arrow, Color("#f4c453"))
-		draw_polyline(_closed(arrow), Color("#a96b1e"), 2.0, true)
+		draw_colored_polygon(arrow, UIStyle.GOLD_BRIGHT)
+		draw_polyline(_closed(arrow), UIStyle.GOLD_DIM, 2.0, true)
 
 
 func _draw_hero_silhouette(base: Vector2, scale_factor: float) -> void:
@@ -483,7 +565,7 @@ func _draw_hero_silhouette(base: Vector2, scale_factor: float) -> void:
 	]), dark)
 	draw_circle(head_center + Vector2(-5.0, 1.0), 1.5 * scale_factor, INK)
 	draw_circle(head_center + Vector2(5.0, 1.0), 1.5 * scale_factor, INK)
-	draw_line(head_center + Vector2(-4.0, 8.0) * scale_factor, head_center + Vector2(4.0, 8.0) * scale_factor, Color("#a86559"), 1.2 * scale_factor, true)
+	draw_line(head_center + Vector2(-4.0, 8.0) * scale_factor, head_center + Vector2(4.0, 8.0) * scale_factor, Color(0.62, 0.42, 0.40, 1.0), 1.2 * scale_factor, true)
 
 	var weapon_angle := 0.32 + lean
 	var hand := head_center + Vector2(27.0, 44.0) * scale_factor

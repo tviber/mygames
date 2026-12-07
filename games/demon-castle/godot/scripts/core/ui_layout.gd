@@ -3,8 +3,8 @@ extends RefCounted
 const COMPACT_MAX_HEIGHT := 640.0
 const COMPACT_MAX_WIDTH := 1000.0
 const MIN_TOUCH_SIZE := 44.0
-const MIN_BODY_FONT := 20
-const MIN_TITLE_FONT := 22
+const MIN_BODY_FONT := 17
+const MIN_TITLE_FONT := 18
 const MIN_UI_SCALE := 1.0
 const MAX_UI_SCALE := 2.4
 

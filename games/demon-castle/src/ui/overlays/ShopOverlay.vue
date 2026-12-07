@@ -3,18 +3,14 @@ import { computed } from "vue";
 import {
   Coins,
   Eye,
-  Flame,
   FlaskConical,
-  Gem,
-  MoonStar,
   Shield,
   ShoppingBag,
-  Sparkles,
-  Swords,
 } from "@lucide/vue";
 import { EQUIPMENT, ITEMS, SHOP_STOCK } from "@/game/data";
 import { itemCount } from "@/game/state";
 import type { UiSnapshot } from "@/ui/store";
+import ItemIcon, { type ItemIconKind } from "@/ui/components/ItemIcon.vue";
 import {
   Badge,
   Button,
@@ -28,35 +24,52 @@ const state = computed(() => props.snapshot.state!);
 
 const statNames: Record<string, string> = {
   hp: "生命",
+  hp_pct: "生命值上限",
   mp: "魔力",
+  mp_pct: "魔法值上限",
   atk: "攻击",
+  atk_pct: "物攻",
   def: "防御",
+  def_pct: "物防",
   mag: "魔力强度",
+  mag_pct: "魔攻",
   spd: "速度",
+  spd_pct: "速度",
   luck: "幸运",
+  crit: "重击",
+  dodge: "闪避",
+  flee: "逃跑",
 };
 
 function bonusSummary(bonus: Record<string, number | undefined>) {
   return Object.entries(bonus)
     .filter(([, value]) => typeof value === "number")
-    .map(([key, value]) => `${statNames[key] ?? key} +${value}`)
+    .map(([key, value]) => {
+      const percent = key.endsWith("_pct") || ["crit", "dodge", "flee"].includes(key);
+      return `${statNames[key] ?? key} +${value}${percent ? "%" : ""}`;
+    })
     .join(" · ");
 }
 
-function itemIcon(id: string) {
+function itemKind(id: string): ItemIconKind {
   const item = ITEMS[id];
-  if (item?.use?.kind === "mana") return MoonStar;
-  if (item?.use?.kind === "revive") return Flame;
-  return FlaskConical;
+  if (item?.use?.kind === "mana") return "mana";
+  if (item?.use?.kind === "revive") return "revive";
+  return "item";
+}
+
+function equipmentKind(slot: string): ItemIconKind {
+  if (slot === "weapon") return "weapon";
+  if (slot === "armor") return "armor";
+  return "relic";
 }
 </script>
 
 <template>
-  <Dialog title="渡鸦商人的临时摊位" description="购买物品与装备" size="lg">
+  <Dialog title="商店" description="购买物品与装备" size="lg">
     <DialogShell
-      kicker="THE RAVEN MERCHANT"
-      title="渡鸦商人的临时摊位"
-      description="“我卖药品、旧圣物，也收购没人敢讲的故事。价格公道——至少对还活着的人来说。”"
+      title="商店"
+      description="购买药品、装备与饰品。交易使用游戏内金币。"
     >
       <template #actions>
         <Badge tone="gold"><Coins class="size-3" /> {{ state.gold }} G</Badge>
@@ -78,7 +91,7 @@ function itemIcon(id: string) {
         data-overlay-action="shop-tab"
         data-tab="equipment"
       >
-        <Shield class="size-4" /> 圣遗物
+        <Shield class="size-4" /> 饰品
       </button>
     </nav>
 
@@ -91,7 +104,7 @@ function itemIcon(id: string) {
             class="shop-row"
           >
             <span class="shop-icon">
-              <component :is="itemIcon(id)" class="size-5" />
+              <ItemIcon :id="id" :kind="itemKind(id)" :size="22" />
             </span>
             <span class="min-w-0 flex-1">
               <strong>{{ ITEMS[id].name }}</strong>
@@ -118,12 +131,11 @@ function itemIcon(id: string) {
             :class="{ sold: state.flags[`shop-sold-${id}`] }"
           >
             <span class="shop-icon">
-              <Swords v-if="EQUIPMENT[id].slot === 'weapon'" class="size-5" />
-              <Shield
-                v-else-if="EQUIPMENT[id].slot === 'armor'"
-                class="size-5"
+              <ItemIcon
+                :id="id"
+                :kind="equipmentKind(EQUIPMENT[id].slot)"
+                :size="22"
               />
-              <Gem v-else class="size-5" />
             </span>
             <span class="min-w-0 flex-1">
               <strong>{{ EQUIPMENT[id].name }}</strong>
@@ -152,10 +164,10 @@ function itemIcon(id: string) {
 
     <footer class="dialog-footer">
       <span class="footer-note">
-        <Eye class="size-3.5" /> 全部交易使用游戏内金币，购买后自动放入行囊。
+        <Eye class="size-3.5" /> 购买后自动放入行囊。
       </span>
       <Button variant="ghost" data-overlay-action="close">
-        离开摊位 <ShoppingBag class="size-4" />
+        <ShoppingBag class="size-4" /> 离开商店
       </Button>
     </footer>
   </Dialog>

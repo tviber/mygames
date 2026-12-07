@@ -11,3 +11,11 @@ __pycache__/
 *.log
 Thumbs.db
 .DS_Store
+
+# Local builds and signing output
+local/
+*.apk
+*.aab
+*.exe
+*.dmg
+*.pck

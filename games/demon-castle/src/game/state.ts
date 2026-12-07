@@ -20,7 +20,7 @@ export const SAVE_KEY = ["demon", "castle", "blood", "summon", "save", "v1"].joi
   "."
 );
 export const SAVE_VERSION = 1;
-export const MAX_LEVEL = 20;
+export const MAX_LEVEL = 99;
 
 export function newHeroState(id: CharacterId, level?: number): HeroState {
   const def = CHARACTERS[id];
@@ -54,7 +54,6 @@ export function createNewGame(): GameState {
       potion: 3,
       ether: 2,
       "holy-water": 1,
-      "smoke-bomb": 1,
     },
     equipmentBag: {},
     flags: {},

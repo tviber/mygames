@@ -74,7 +74,7 @@ const boss = computed(() => props.unit.kind === "enemy" && props.unit.boss);
       :data-action="targetable ? 'battle-target' : undefined"
       :data-uid="targetable ? unit.uid : undefined"
       :tabindex="targetable ? 0 : -1"
-      :aria-label="unit.name"
+      :aria-label="targetable ? `选择目标：${unit.name}` : unit.name"
     >
       <span class="unit-orbit" />
       <img
@@ -97,7 +97,7 @@ const boss = computed(() => props.unit.kind === "enemy" && props.unit.boss);
       <div class="unit-name-row">
         <strong>{{ unit.name }}</strong>
         <small v-if="unit.kind === 'ally'">Lv.{{ unit.level }}</small>
-        <small v-else-if="unit.boss" class="boss-label">BOSS</small>
+        <small v-else-if="unit.boss" class="boss-label">首领</small>
         <small v-else>Lv.? </small>
       </div>
       <div class="unit-vitals">
@@ -110,8 +110,8 @@ const boss = computed(() => props.unit.kind === "enemy" && props.unit.boss);
         />
       </div>
       <div class="unit-values">
-        <span>{{ unit.hp }} / {{ unit.maxHp }}</span>
-        <span v-if="unit.kind === 'ally'">{{ unit.mp }} / {{ unit.maxMp }}</span>
+        <span>HP {{ unit.hp }} / {{ unit.maxHp }}</span>
+        <span v-if="unit.kind === 'ally'">MP {{ unit.mp }} / {{ unit.maxMp }}</span>
       </div>
     </div>
   </article>

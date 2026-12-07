@@ -12,8 +12,8 @@ defineProps<{ class?: string }>();
 </script>
 
 <template>
-  <ScrollAreaRoot :class="cn('scroll-area relative min-h-0 overflow-hidden', $props.class)">
-    <ScrollAreaViewport class="size-full rounded-[inherit] focus-visible:outline-none">
+  <ScrollAreaRoot :class="cn('scroll-area relative flex min-h-0 min-w-0 flex-col overflow-hidden', $props.class)">
+    <ScrollAreaViewport class="min-h-0 w-full flex-1 rounded-[inherit] focus-visible:outline-none">
       <slot />
     </ScrollAreaViewport>
     <ScrollAreaScrollbar

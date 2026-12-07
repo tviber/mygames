@@ -21,9 +21,11 @@ ENEMY_SOURCES = {
         "source": 13,
         "frame": 1,
         "design": (
-            "the original game's narrow skeletal soldier: conical blue helmet with a pale "
-            "bone face, exposed ribcage and thin bone limbs, steel-blue sash and ragged "
-            "skirt, holding a long spear diagonally; keep the exact lanky skeleton anatomy"
+            "the original game's extremely emaciated skeletal soldier: small bare skull "
+            "under a narrow conical blue helmet, exposed ribcage and spine, stick-thin bone "
+            "limbs, blue segmented shoulder and hip armor, ragged blue sash, wielding a long "
+            "dark polearm with a pale curved blade and a pale cyan slash arc; keep the lanky "
+            "skeleton silhouette and do not bulk it into a plated knight"
         ),
     },
     "gargoyle": {
@@ -31,10 +33,11 @@ ENEMY_SOURCES = {
         "frame": 1,
         "box": [48, 0, 94, 56],
         "design": (
-            "the original game's squat moss-green armored sentinel: enormous hooked mask "
-            "or beaked head with a crimson maw, massive layered shoulder plates, oversized "
-            "clawed forearms, stumpy feet and wing-like back plates; preserve its broad, "
-            "hunched monster silhouette and do not turn it into a human knight"
+            "the original game's broad green armored beast-sentinel: squat reptilian stance, "
+            "two large crimson horns sweeping back from the head and shoulders, pale green "
+            "luminous chest core, layered moss-green armor plates, oversized clawed forearms, "
+            "heavy feet, jagged back plates and crackling cyan lightning; no bat wings, no "
+            "beak and no human knight anatomy"
         ),
     },
     "wraith": {
@@ -42,8 +45,9 @@ ENEMY_SOURCES = {
         "frame": 1,
         "design": (
             "the original game's headless crimson mourner: a tall blood-red hood and mantle "
-            "arching over a pale blue headless torso, exposed ribs and neck stump, long dark "
-            "ragged burial robe and floating torn hem; keep the body clearly headless"
+            "over a pale blue skeletal torso with exposed ribs and a neck stump, long dark "
+            "ragged burial robe and floating torn hem, one outstretched spectral arm holding "
+            "its own small pale-blue severed head; keep the main body clearly headless"
         ),
     },
     "mirror-knight": {
@@ -51,10 +55,10 @@ ENEMY_SOURCES = {
         "frame": 1,
         "box": [42, 0, 84, 35],
         "design": (
-            "the original game's crouched masked rogue: narrow horned hood, magenta face "
-            "wrap, dark green-black bodysuit, segmented violet armor, paired curved blades "
-            "and a low theatrical cross-step; add mirror-silver accents without changing "
-            "the original silhouette, stance or twin blades"
+            "the original game's crouched masked flame assassin: narrow black horned mask "
+            "with red eye slits, magenta face and chest, dark purple-green segmented "
+            "bodysuit, oversized clawed gauntlets, and exactly one long straight sword "
+            "wreathed in orange-red fire; no paired blades, no cape and no mirror armor"
         ),
     },
     "ember-gargoyle": {
@@ -70,9 +74,10 @@ ENEMY_SOURCES = {
         "source": 55,
         "frame": 1,
         "design": (
-            "the original game's hooded abyss sorcerer: a tall floating figure in a violet, "
-            "black and lavender layered robe, deep hood with two tiny red eyes, skeletal "
-            "hands, tattered hem and a crooked dark staff with a small ember glow"
+            "the original game's hooded abyss sorcerer: a tall floating figure in a black "
+            "and violet layered robe with lavender trim, deep hood with two tiny glowing red "
+            "eyes, skeletal hands, tattered hem and a crooked dark staff topped with a "
+            "star-shaped blue crystal; no wings and no icy body"
         ),
     },
     "boss-bone-sentinel": {
@@ -88,9 +93,10 @@ ENEMY_SOURCES = {
         "source": 25,
         "frame": 1,
         "design": (
-            "the original game's slender ice spirit: masked feminine face, tall crystalline "
-            "wing or hair petals, luminous cyan core, layered icy body, ribbon-like dangling "
-            "legs and a small floating snowflake rune; preserve the exact spirit anatomy"
+            "the original game's slender crystalline ice spirit: masked feminine face, six "
+            "tall translucent blue crystal wing-petals, luminous cyan core, segmented icy "
+            "body, ribbon-like dangling legs in a ring and a small floating snowflake rune; "
+            "no robe, no scepter and no human priestess anatomy"
         ),
     },
     "boss-fire-apostle": {
@@ -106,9 +112,10 @@ ENEMY_SOURCES = {
         "source": 57,
         "frame": 1,
         "design": (
-            "the original game's blue-haired fallen knight: long pale-blue hair, bare head, "
-            "dark blue-violet cape, segmented silver-violet plate armor, long legs and a "
-            "glowing pale-blue sword; no helmet, no shield, no orb and no mask"
+            "the original game's pale-blue-haired fallen knight: long silver-blue hair "
+            "falling around a pale face, dark blue-violet layered plate armor, long tattered "
+            "royal-blue cape, and a single glowing pale-blue sword; no helmet, no shield and "
+            "no mask"
         ),
     },
     "boss-dracula": {

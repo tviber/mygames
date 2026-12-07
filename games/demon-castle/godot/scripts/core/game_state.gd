@@ -4,7 +4,7 @@ signal state_changed
 
 const SAVE_PATH := "user://blood_summon_save.json"
 const SAVE_VERSION := 2
-const MAX_LEVEL := 20
+const MAX_LEVEL := 99
 const STAT_KEYS := ["hp", "mp", "atk", "def", "mag", "spd", "luck"]
 
 var current_room := "gate-approach"
@@ -54,7 +54,7 @@ func new_game() -> void:
 		"helen": new_hero_state("helen")
 	}
 	active_party = ["kong", "helen"]
-	inventory = {"potion": 3, "ether": 2, "holy-water": 1, "smoke-bomb": 1}
+	inventory = {"potion": 3, "ether": 2, "holy-water": 1}
 	equipment_bag = {}
 	flags = {}
 	visited = {current_room: true}
@@ -104,7 +104,22 @@ func effective_hero_stats_for(character_id: String, hero: Dictionary) -> Diction
 		var piece: Dictionary = DataDB.equipment.get(equipment_id, {})
 		var bonus: Dictionary = piece.get("bonus", {})
 		for stat in bonus.keys():
+			if str(stat).ends_with("_pct") or str(stat) in ["crit", "dodge", "flee"]:
+				continue
 			stats[stat] = int(stats.get(stat, 0)) + int(bonus[stat])
+	for stat in STAT_KEYS:
+		var pct_key := "%s_pct" % stat
+		for slot in ["weapon", "armor", "relic"]:
+			var piece: Dictionary = DataDB.equipment.get(str(equipped.get(slot, "")), {})
+			var bonus: Dictionary = piece.get("bonus", {})
+			if bonus.has(pct_key):
+				stats[stat] = roundi(float(stats.get(stat, 0)) * (1.0 + float(bonus[pct_key]) / 100.0))
+	for stat in ["crit", "dodge", "flee"]:
+		stats["%s_bonus" % stat] = 0
+		for slot in ["weapon", "armor", "relic"]:
+			var piece: Dictionary = DataDB.equipment.get(str(equipped.get(slot, "")), {})
+			var bonus: Dictionary = piece.get("bonus", {})
+			stats["%s_bonus" % stat] = int(stats["%s_bonus" % stat]) + int(bonus.get(stat, 0))
 	return stats
 
 

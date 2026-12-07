@@ -242,7 +242,7 @@ func _check_original_services() -> void:
 	gold_before = GameState.gold
 	shop.call("_buy_item", "potion")
 	_check(
-		GameState.gold == gold_before - 30,
+		GameState.gold == gold_before - 40,
 		"global shop fallback did not use the current potion price"
 	)
 	shop.queue_free()

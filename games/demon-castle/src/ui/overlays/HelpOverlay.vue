@@ -1,83 +1,57 @@
 <script setup lang="ts">
 import {
-  BookOpenText,
   Compass,
-  Footprints,
   ScrollText,
-  ShieldCheck,
   Swords,
   TrendingUp,
 } from "@lucide/vue";
-import { Badge, Button, Dialog, DialogShell, ScrollArea } from "@/ui/components/ui";
+import { Button, Dialog, DialogShell, ScrollArea } from "@/ui/components/ui";
 </script>
 
 <template>
-  <Dialog title="旅途卷轴" description="操作指南与重制说明" size="xl">
+  <Dialog title="操作说明" description="操作、战斗与成长规则" size="xl">
     <DialogShell
-      kicker="TRAVELER'S SCROLL"
-      title="旅途卷轴"
-      description="探索、战斗与成长的全部关键规则。"
-    >
-      <template #actions>
-        <Badge tone="gold"><BookOpenText class="size-3" /> GUIDE</Badge>
-      </template>
-    </DialogShell>
+      title="操作说明"
+      description="探索、战斗与成长的基本规则。"
+    />
 
     <ScrollArea class="min-h-0 flex-1">
       <div class="help-layout">
         <section class="help-section">
           <header>
             <span class="help-icon"><Compass /></span>
-            <div><strong>探索</strong><small>EXPLORATION</small></div>
+            <div><strong>操作</strong></div>
           </header>
-          <p>
-            以房间为单位探索恶魔城。每次进入危险房间都会提高暗潮值，暗潮值越高，随机遭遇越容易出现。
-          </p>
           <ul>
-            <li><kbd>WASD</kbd> / 方向键：由底部出口按钮移动；数字键 <kbd>1</kbd>–<kbd>4</kbd> 可直达对应出口。</li>
-            <li><kbd>E</kbd> 搜寻房间；<kbd>P</kbd> 在祈祷室休息与传送；<kbd>M</kbd> 打开队伍菜单。</li>
-            <li>祈祷室会恢复所有生命与魔力、自动保存，并解除随机遭遇。</li>
+            <li>点击底部出口或地图上的相邻房间移动。</li>
+            <li>键盘可用 <kbd>WASD</kbd> / 方向键移动，数字键选择出口。</li>
+            <li><kbd>E</kbd> 搜寻，<kbd>P</kbd> 打开祈祷室，<kbd>M</kbd> 打开队伍菜单。</li>
+            <li>触屏可在房间画面上向出口方向滑动。</li>
           </ul>
         </section>
 
         <section class="help-section">
           <header>
             <span class="help-icon blood"><Swords /></span>
-            <div><strong>战斗</strong><small>COMBAT</small></div>
+            <div><strong>战斗</strong></div>
           </header>
-          <p>上阵队伍最多 3 人，按速度轮流行动。攻击、术式、道具与防御各有不同用途。</p>
           <ul>
-            <li>点击敌人卡牌或底部目标列表选择目标。</li>
-            <li>战斗中可用数字键 <kbd>1</kbd> 攻击、<kbd>2</kbd> 术式、<kbd>3</kbd> 道具、<kbd>4</kbd> 防御。</li>
-            <li>自动战斗可随时开关；它会在队伍需要治疗时优先使用回复术式。</li>
-            <li>首领战无法撤离。普通战可用道具「退魔烟」确保脱离。</li>
+            <li>上阵队伍最多 3 人，按速度轮流行动。</li>
+            <li>点击敌人或目标列表选择目标，再选择攻击、术式、道具或防御。</li>
+            <li>数字键 <kbd>1</kbd>–<kbd>4</kbd> 可快速选择指令，<kbd>A</kbd> 开关自动战斗。</li>
+            <li>首领战不能撤退。普通战可选择撤退。</li>
           </ul>
         </section>
 
         <section class="help-section">
           <header>
             <span class="help-icon good"><TrendingUp /></span>
-            <div><strong>成长</strong><small>PROGRESSION</small></div>
+            <div><strong>成长</strong></div>
           </header>
-          <p>击败敌人获得经验与金币。所有已加入同伴都会获得经验，后备成员不会掉队。</p>
           <ul>
-            <li>角色升级会自动解锁新的血源术式。</li>
-            <li>在「队伍」中切换上阵成员，并为每个角色更换武器、护甲与圣遗物。</li>
-            <li>消耗品与装备可以在渡鸦商人处购买；探索宝箱也能找到独特装备。</li>
-          </ul>
-        </section>
-
-        <section class="help-section remake-note">
-          <header>
-            <span class="help-icon"><ShieldCheck /></span>
-            <div><strong>现代重制说明</strong><small>REMAKE</small></div>
-          </header>
-          <p>本作保留原版探索、队伍战斗、圣血源与剧情主干，同时重制为横屏响应式浏览器游戏。</p>
-          <ul>
-            <li>彻底移除短信付费、付费开门、付费复活与金币购买限制。</li>
-            <li>战败后可免费再战，或回到最近的祈祷室。</li>
-            <li>正式画面均使用重新生成的高清美术；原版素材仅用于机制对照。</li>
-            <li>非商业同人致敬作品，原作及相关权利归原权利人所有。</li>
+            <li>战斗获得经验与金币，所有已加入的同伴都会获得经验。</li>
+            <li>升级会解锁术式。在队伍菜单中更换武器、防具与饰品。</li>
+            <li>祈祷室恢复全队并自动保存。商店和宝箱可获得消耗品与装备。</li>
           </ul>
         </section>
       </div>
@@ -85,10 +59,10 @@ import { Badge, Button, Dialog, DialogShell, ScrollArea } from "@/ui/components/
 
     <footer class="dialog-footer">
       <span class="footer-note">
-        <Footprints class="size-3.5" /> 自动存档 · 桌面 / 平板 / 手机 · 无需联网账号
+        © 2026 非商业同人作品。原作及相关权利归原权利人所有。
       </span>
       <Button variant="primary" data-overlay-action="close">
-        <ScrollText class="size-4" /> 合上卷轴
+        <ScrollText class="size-4" /> 关闭
       </Button>
     </footer>
   </Dialog>

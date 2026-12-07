@@ -8,7 +8,6 @@ defineProps<{ title: string; messages: string[] }>();
 <template>
   <Dialog :title="title" description="房间搜寻结果" size="sm">
     <DialogShell
-      kicker="FOUND SOMETHING"
       :title="title"
       description="这些物品已经收入你的行囊。"
     >
@@ -30,7 +29,9 @@ defineProps<{ title: string; messages: string[] }>();
       </div>
     </ScrollArea>
     <footer class="dialog-footer">
-      <Button variant="primary" data-overlay-action="close">收入行囊</Button>
+      <Button variant="primary" data-overlay-action="close">
+        <PackageOpen class="size-4" /> 收入行囊
+      </Button>
     </footer>
   </Dialog>
 </template>

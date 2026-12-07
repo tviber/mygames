@@ -27,10 +27,10 @@ const props = withDefaults(
 );
 
 const sizeClass: Record<DialogSize, string> = {
-  sm: "w-[min(29rem,calc(100vw-1.25rem))]",
-  md: "w-[min(44rem,calc(100vw-1.25rem))]",
-  lg: "w-[min(68rem,calc(100vw-1.5rem))]",
-  xl: "w-[min(76rem,calc(100vw-1.75rem))]",
+  sm: "w-[min(30rem,calc(100vw-1.5rem))]",
+  md: "w-[min(46rem,calc(100vw-1.5rem))]",
+  lg: "w-[min(68rem,calc(100vw-2rem))]",
+  xl: "w-[min(72rem,calc(100vw-2rem))]",
 };
 
 function handleOpenChange(open: boolean) {
@@ -47,7 +47,7 @@ function handleOpenChange(open: boolean) {
       <DialogContent
         :class="
           cn(
-            'dialog-content fixed left-1/2 top-1/2 z-[101] flex max-h-[min(89dvh,56rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-[#d8b879]/18 bg-[#0c0a10]/82 text-[#f1e7d5] shadow-[0_40px_120px_-28px_rgba(0,0,0,.95),inset_0_1px_rgba(255,255,255,.05)] outline-none backdrop-blur-2xl max-sm:bottom-0 max-sm:top-auto max-sm:max-h-[93dvh] max-sm:w-[calc(100vw-.75rem)] max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-2xl',
+            'dialog-content fixed left-1/2 top-1/2 z-[101] flex max-h-[min(88dvh,54rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl text-[#f1e7d5] outline-none backdrop-blur-2xl max-sm:bottom-0 max-sm:top-auto max-sm:max-h-[92dvh] max-sm:w-[calc(100vw-.75rem)] max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-[20px]',
             sizeClass[props.size],
             props.class
           )

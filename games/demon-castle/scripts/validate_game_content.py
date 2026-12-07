@@ -243,6 +243,8 @@ def validate_references(
     equipment = data.get("equipment", {})
     story = data.get("story", {})
     cutscenes = story.get("cutscenes", {})
+    audio_manifest = load_json(AUDIO_MANIFEST_PATH) if AUDIO_MANIFEST_PATH.exists() else {}
+    known_audio_ids = audio_ids(audio_manifest)
 
     for room_id, room in rooms.items():
         if room_id not in walk_rooms:
@@ -276,8 +278,7 @@ def validate_references(
             report.error(f"{room_id}: onEnter cutscene {on_enter!r} is undefined")
         music = str(room.get("music", ""))
         if music:
-            manifest = load_json(AUDIO_MANIFEST_PATH)
-            if music not in audio_ids(manifest) and music not in SEMANTIC_TRACK_IDS:
+            if music not in known_audio_ids and music not in SEMANTIC_TRACK_IDS:
                 report.error(f"{room_id}: music id {music!r} is not in the audio manifest")
 
     for room_id, expected_event_id in EXPECTED_BOSS_EVENTS.items():

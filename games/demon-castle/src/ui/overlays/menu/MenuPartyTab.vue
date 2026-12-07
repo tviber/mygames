@@ -9,6 +9,7 @@ import {
   Shield,
   Sparkles,
   Swords,
+  UsersRound,
 } from "@lucide/vue";
 import {
   CHARACTERS,
@@ -24,6 +25,7 @@ import {
 import type { CharacterId } from "@/game/types";
 import type { UiSnapshot } from "@/ui/store";
 import { Badge, Button, Progress } from "@/ui/components/ui";
+import ItemIcon from "@/ui/components/ItemIcon.vue";
 
 const props = defineProps<{ snapshot: UiSnapshot }>();
 const state = computed(() => props.snapshot.state!);
@@ -60,25 +62,37 @@ const currentEquipment = computed(() => {
   return id ? EQUIPMENT[id] : undefined;
 });
 const slots = [
-  { id: "weapon", label: "武器", icon: Swords },
-  { id: "armor", label: "护甲", icon: Shield },
-  { id: "relic", label: "圣遗物", icon: Sparkles },
+  { id: "weapon", label: "武器" },
+  { id: "armor", label: "防具" },
+  { id: "relic", label: "饰品" },
 ] as const;
 
 const statNames: Record<string, string> = {
   hp: "生命",
+  hp_pct: "生命值上限",
   mp: "魔力",
+  mp_pct: "魔法值上限",
   atk: "攻击",
+  atk_pct: "物攻",
   def: "防御",
+  def_pct: "物防",
   mag: "魔力强度",
+  mag_pct: "魔攻",
   spd: "速度",
+  spd_pct: "速度",
   luck: "幸运",
+  crit: "重击",
+  dodge: "闪避",
+  flee: "逃跑",
 };
 
 function bonusSummary(bonus: Record<string, number | undefined>) {
   return Object.entries(bonus)
     .filter(([, value]) => typeof value === "number")
-    .map(([key, value]) => `${statNames[key] ?? key} +${value}`)
+    .map(([key, value]) => {
+      const percent = key.endsWith("_pct") || ["crit", "dodge", "flee"].includes(key);
+      return `${statNames[key] ?? key} +${value}${percent ? "%" : ""}`;
+    })
     .join(" · ");
 }
 
@@ -94,8 +108,8 @@ function skillIcon(element: string) {
   <div class="party-layout">
     <aside class="roster-column">
       <div class="section-heading">
-        <div><span>圣血源名录</span><small>MEMBERS {{ party.length }}/6</small></div>
-        <span class="hidden text-[10px] text-white/30 sm:inline">最多 3 人上阵</span>
+        <div><span>圣血源名录</span><small>{{ party.length }} / 6 名</small></div>
+        <span class="hidden text-[13px] text-white/45 sm:inline">最多 3 人上阵</span>
       </div>
       <div class="roster-list">
         <button
@@ -148,7 +162,6 @@ function skillIcon(element: string) {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p class="modal-eyebrow">{{ def.english }}</p>
                 <h3>{{ def.name }}</h3>
                 <p class="hero-subtitle">{{ def.title }} · {{ def.role }}</p>
               </div>
@@ -168,6 +181,7 @@ function skillIcon(element: string) {
                 :data-id="def.id"
                 :disabled="!active && state.activeParty.length >= 3"
               >
+                <UsersRound class="size-3.5" />
                 {{ active ? "移出上阵队伍" : "加入上阵队伍" }}
               </Button>
             </div>
@@ -177,7 +191,7 @@ function skillIcon(element: string) {
         <div class="level-strip">
           <div class="flex items-baseline justify-between gap-3">
             <strong>Lv.{{ hero.level }}</strong>
-            <span>{{ hero.xp }} / {{ hero.level >= 20 ? "MAX" : nextXp }} XP</span>
+            <span>{{ hero.xp }} / {{ hero.level >= 20 ? "满级" : nextXp }} XP</span>
           </div>
           <Progress :value="xpPct" tone="xp" />
         </div>
@@ -211,7 +225,7 @@ function skillIcon(element: string) {
         <div class="detail-columns">
           <section>
             <div class="section-heading">
-              <div><span>装备</span><small>EQUIPMENT</small></div>
+              <div><span>装备</span></div>
             </div>
             <div class="equipment-list">
               <button
@@ -222,7 +236,11 @@ function skillIcon(element: string) {
                 :data-slot="slot.id"
               >
                 <span class="equipment-icon">
-                  <component :is="slot.icon" class="size-4" />
+                  <ItemIcon
+                    :id="hero.equipment[slot.id] ?? undefined"
+                    :kind="slot.id"
+                    :size="18"
+                  />
                 </span>
                 <span class="min-w-0 flex-1 text-left">
                   <small>{{ slot.label }}</small>
@@ -249,7 +267,7 @@ function skillIcon(element: string) {
           </section>
           <section>
             <div class="section-heading">
-              <div><span>血源术式</span><small>ARCANA</small></div>
+              <div><span>血源术式</span></div>
             </div>
             <div class="skill-list">
               <div
@@ -293,12 +311,18 @@ function skillIcon(element: string) {
         </button>
         <div class="section-heading">
           <div>
-            <span>选择{{ equipSlot === "weapon" ? "武器" : equipSlot === "armor" ? "护甲" : "圣遗物" }}</span>
-            <small>{{ def.name }} · EQUIPMENT</small>
+            <span>选择{{ equipSlot === "weapon" ? "武器" : equipSlot === "armor" ? "防具" : "饰品" }}</span>
+            <small>{{ def.name }}</small>
           </div>
         </div>
         <div class="current-equipment">
-          <span class="equipment-icon"><Swords class="size-4" /></span>
+          <span class="equipment-icon">
+            <ItemIcon
+              :id="currentEquipment?.id"
+              :kind="equipSlot"
+              :size="18"
+            />
+          </span>
           <div class="min-w-0 flex-1">
             <small>当前装备</small>
             <strong>{{ currentEquipment?.name ?? "未装备" }}</strong>
@@ -318,7 +342,7 @@ function skillIcon(element: string) {
             :data-id="def.id"
             :data-slot="equipSlot"
           >
-            卸下
+            <ArrowLeft class="size-3.5" /> 卸下
           </Button>
         </div>
         <div class="equipment-options">
@@ -330,7 +354,9 @@ function skillIcon(element: string) {
             :data-id="def.id"
             :data-equipment="option.equipment.id"
           >
-            <span class="equipment-icon"><Gem class="size-4" /></span>
+            <span class="equipment-icon">
+              <ItemIcon :id="option.equipment.id" :kind="equipSlot" :size="18" />
+            </span>
             <span class="min-w-0 flex-1 text-left">
               <strong>
                 {{ option.equipment.name }}

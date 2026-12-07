@@ -10,11 +10,11 @@ withDefaults(
 );
 
 const tones = {
-  neutral: "border-white/8 bg-white/[.035] text-[#a99b88]",
-  gold: "border-[#d8b879]/22 bg-[#d8b879]/8 text-[#e3ca95]",
-  blood: "border-[#b4475a]/28 bg-[#b4475a]/10 text-[#e996a2]",
-  good: "border-[#91b986]/25 bg-[#91b986]/8 text-[#b9d7b2]",
-  ice: "border-[#83c7e0]/22 bg-[#83c7e0]/8 text-[#b7deea]",
+  neutral: "bg-white/[.055] text-[#b5a792]",
+  gold: "bg-[#d8b879]/12 text-[#e8d1a2]",
+  blood: "bg-[#b4475a]/14 text-[#eda0ab]",
+  good: "bg-[#91b986]/12 text-[#c2ddba]",
+  ice: "bg-[#83c7e0]/12 text-[#c0e3ee]",
 };
 </script>
 
@@ -22,7 +22,7 @@ const tones = {
   <span
     :class="
       cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-[.08em]',
+        'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold leading-tight tracking-[.03em]',
         tones[tone],
         $props.class
       )

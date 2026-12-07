@@ -421,7 +421,7 @@
         "sprite:2:45"
       ],
       "label": "神石祈祷",
-      "description": "原版需要消耗道具 18「神石」，再随机获得一组装备。",
+      "description": "献上神石，随机获得一组装备。",
       "kind": "consumable_gate",
       "enabled": false,
       "unavailable_reason": "原始道具 18「神石」没有当前物品映射；为避免伪造消耗品或误扣资源，此服务保留为不可用。",
@@ -504,7 +504,7 @@
       "source_scene": 51,
       "source_ref": "sprite:6:10",
       "label": "第一次祝福",
-      "description": "支付 100 G，获得 200 G。原版一次性祝福。",
+      "description": "支付 100 G，获得 200 G 的祝福。",
       "kind": "one_shot",
       "enabled": true,
       "cost": 100,
@@ -520,7 +520,7 @@
       "source_scene": 51,
       "source_ref": "sprite:6:29",
       "label": "第二次祝福",
-      "description": "支付 100 G，返还 100 G。原版一次性祝福。",
+      "description": "支付 100 G，返还 100 G。",
       "kind": "one_shot",
       "enabled": true,
       "cost": 100,
@@ -539,10 +539,10 @@
       "source_scene": 51,
       "source_ref": "sprite:6:48",
       "label": "第三次祝福",
-      "description": "支付 100 G，获得 1500 G 与两件原版收藏品。",
+      "description": "支付 100 G，获得 1500 G 与两件珍藏。",
       "kind": "one_shot",
       "enabled": false,
-      "unavailable_reason": "原版道具 35 与 14 尚无当前物品映射，不能安全发放完整奖励。",
+      "unavailable_reason": "这份祝福暂时无法领取。",
       "cost": 100,
       "once_flag": "original-prayer-51-blessing-104",
       "prerequisite_flags": [
@@ -567,7 +567,7 @@
       "source_scene": 51,
       "source_ref": "sprite:6:77",
       "label": "占卜 · 100 G",
-      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "description": "投入金币，随机抽取金币或装备。",
       "kind": "lottery",
       "enabled": true,
       "cost": 100,
@@ -732,7 +732,7 @@
       "source_scene": 51,
       "source_ref": "sprite:11:9",
       "label": "占卜 · 1000 G",
-      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "description": "投入金币，随机抽取金币或装备。",
       "kind": "lottery",
       "enabled": true,
       "cost": 1000,
@@ -957,7 +957,7 @@
       "source_scene": 51,
       "source_ref": "sprite:14:9",
       "label": "占卜 · 10000 G",
-      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "description": "投入金币，随机抽取金币或装备。",
       "kind": "lottery",
       "enabled": true,
       "cost": 10000,
@@ -1129,7 +1129,7 @@
             4,
             7
           ],
-          "label": "原版商店"
+          "label": "旅行商店"
         }
       ],
       "prayer_refs": []

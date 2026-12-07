@@ -118,6 +118,16 @@ func _capture_ui_extras() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_audit_fonts("05-guide")
 	await _capture("05-guide")
+	var guide_scroll: ScrollContainer = _main.find_child(
+		"GuideScroll",
+		true,
+		false
+	) as ScrollContainer
+	if guide_scroll != null:
+		guide_scroll.scroll_vertical = int(guide_scroll.get_v_scroll_bar().max_value)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await _capture("05-guide-bottom")
 	_main._close_overlay()
 	await get_tree().create_timer(0.15).timeout
 	var world: Node = _main.world
@@ -127,12 +137,25 @@ func _capture_ui_extras() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_audit_fonts("06-party")
 	await _capture("06-party")
+	var party_scroll := _find_last_scroll(world._active_overlay)
+	if party_scroll != null:
+		party_scroll.scroll_vertical = int(party_scroll.get_v_scroll_bar().max_value)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await _capture("06-party-bottom")
 	world._close_overlay()
 	await get_tree().create_timer(0.15).timeout
 	world._open_shop()
 	await get_tree().create_timer(0.25).timeout
 	_audit_fonts("07-shop")
 	await _capture("07-shop")
+	var shop_scroll := _find_first_scroll(world._active_overlay)
+	if shop_scroll != null:
+		shop_scroll.scroll_vertical = int(shop_scroll.get_v_scroll_bar().max_value)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await _capture("07-shop-bottom")
+		shop_scroll.scroll_vertical = 0
 	world._close_overlay()
 	await get_tree().create_timer(0.15).timeout
 	world._open_prayer()
@@ -246,3 +269,28 @@ func _capture(label: String) -> void:
 	var path := ProjectSettings.globalize_path(_capture_dir.path_join(label + ".png"))
 	var error := image.save_png(path)
 	print("CAPTURE %s size=%s error=%d" % [path, str(image.get_size()), error])
+
+
+func _find_first_scroll(node: Node) -> ScrollContainer:
+	if node == null:
+		return null
+	for child in node.get_children():
+		if child is ScrollContainer:
+			return child as ScrollContainer
+		var nested := _find_first_scroll(child)
+		if nested != null:
+			return nested
+	return null
+
+
+func _find_last_scroll(node: Node) -> ScrollContainer:
+	if node == null:
+		return null
+	var found: ScrollContainer = null
+	for child in node.get_children():
+		if child is ScrollContainer:
+			found = child as ScrollContainer
+		var nested := _find_last_scroll(child)
+		if nested != null:
+			found = nested
+	return found

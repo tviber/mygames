@@ -1,14 +1,13 @@
 extends Node
 
 const UILayout = preload("res://scripts/core/ui_layout.gd")
+const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 
-const CREAM := Color("fff8e8")
-const PARCHMENT := Color("f7ecd4")
-const INK := Color("3a271d")
-const WINE := Color("9f3048")
-const GOLD := Color("c9953d")
-const SKY := Color("4f8fb8")
-const LEAF := Color("5d9568")
+const INK := UIStyle.TEXT
+const WINE := UIStyle.BLOOD_SOFT
+const GOLD := UIStyle.GOLD
+const SKY := UIStyle.STEEL
+const LEAF := UIStyle.SAGE
 
 var ui_layer: CanvasLayer
 var battle_layer: CanvasLayer
@@ -52,110 +51,104 @@ func _show_title() -> void:
 	if ResourceLoader.exists("res://assets/ui/key-art.png"):
 		background.texture = load("res://assets/ui/key-art.png")
 	else:
-		background.modulate = Color("f7e4c4")
+		background.modulate = Color(0.18, 0.14, 0.22, 1.0)
 	base.add_child(background)
 	var wash := ColorRect.new()
-	wash.color = Color(1.0, 0.97, 0.89, 0.3)
+	wash.color = Color(0.025, 0.018, 0.04, 0.46)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	base.add_child(wash)
+	var vignette := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([
+		Color(0.03, 0.02, 0.05, 0.72),
+		Color(0.03, 0.02, 0.05, 0.0),
+	])
+	gradient.offsets = PackedFloat32Array([0.0, 0.72])
+	var gradient_texture := GradientTexture2D.new()
+	gradient_texture.gradient = gradient
+	gradient_texture.width = 512
+	gradient_texture.height = 512
+	gradient_texture.fill = GradientTexture2D.FILL_LINEAR
+	gradient_texture.fill_from = Vector2(0.0, 0.5)
+	gradient_texture.fill_to = Vector2(1.0, 0.5)
+	vignette.texture = gradient_texture
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	base.add_child(vignette)
 
 	var panel := PanelContainer.new()
 	panel.name = "TitleCard"
 	if compact:
-		panel.position = Vector2(14.0, 6.0)
-		panel.size = Vector2(minf(620.0, design.x - 28.0), design.y - 12.0)
+		panel.position = Vector2(10.0, 8.0)
+		panel.size = Vector2(minf(422.0, design.x - 20.0), design.y - 16.0)
 	else:
-		panel.position = Vector2(64.0, 92.0)
-		panel.size = Vector2(560.0, 536.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.985, 0.94, 0.94), GOLD, 22))
+		panel.position = Vector2(64.0, 44.0)
+		panel.size = Vector2(560.0, 610.0)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		Color(UIStyle.GLASS_ELEVATED, 0.84),
+		true
+	))
 	base.add_child(panel)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 22 if compact else 34)
-	margin.add_theme_constant_override("margin_right", 22 if compact else 34)
-	margin.add_theme_constant_override("margin_top", 10 if compact else 28)
-	margin.add_theme_constant_override("margin_bottom", 8 if compact else 28)
+	margin.add_theme_constant_override("margin_left", 22 if compact else 36)
+	margin.add_theme_constant_override("margin_right", 22 if compact else 36)
+	margin.add_theme_constant_override("margin_top", 14 if compact else 44)
+	margin.add_theme_constant_override("margin_bottom", 10 if compact else 28)
 	panel.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4 if compact else 8)
+	column.add_theme_constant_override("separation", 4 if compact else 10)
 	margin.add_child(column)
 
-	column.add_child(_label("A BRIGHT JRPG TRIBUTE · 2026", 13 if compact else 15, GOLD))
-	var title := _label("恶 魔 城", 38 if compact else 68, WINE)
-	title.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.45))
-	title.add_theme_constant_override("shadow_offset_x", 2)
-	title.add_theme_constant_override("shadow_offset_y", 3)
+	var title := UIStyle.make_heading("恶魔城", 38 if compact else 72, UIStyle.TEXT)
+	title.add_theme_constant_override("outline_size", 0)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 4)
 	column.add_child(title)
-	column.add_child(_label("血 之 召 唤", 24 if compact else 40, INK))
-	column.add_child(_label("BLOOD SUMMON · 高清日式 RPG 重制", 15 if compact else 18, Color("765744")))
-	var divider := HSeparator.new()
-	divider.custom_minimum_size = Vector2(0, 8 if compact else 12)
-	column.add_child(divider)
-	var blurb := _label(
-		"从原始地图与角色出发，恢复明亮的日式奇幻氛围。\n"
-		+ "在恶魔城中自由行走，听脚步声引出暗雷遭遇，\n"
-		+ "让六名伙伴在会呼吸的回合战斗中并肩作战。",
-		16 if compact else 18,
-		Color("5b473b")
-	)
-	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(blurb)
+	column.add_child(UIStyle.make_heading("血之召唤", 22 if compact else 38, UIStyle.BLOOD_SOFT))
+	column.add_child(UIStyle.make_body_label(
+		"公元1779年，恶魔城复活。",
+		17 if compact else 20,
+		UIStyle.TEXT_MUTED
+	))
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 4 if compact else 10)
+	spacer.custom_minimum_size = Vector2(0, 4 if compact else 26)
 	column.add_child(spacer)
 
 	var has_save := GameState.has_save()
-	var continue_button := _make_button("继续旅途", Callable(self, "_continue_game"), 22)
+	var continue_button := _make_button("继续游戏", Callable(self, "_continue_game"), 20)
 	continue_button.custom_minimum_size = Vector2(0, 44 if compact else 52)
 	continue_button.disabled = not has_save
+	UIStyle.apply_button_icon(continue_button, "rotate-ccw", 20)
+	continue_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if not has_save:
-		continue_button.text = "继续旅途  ·  暂无记录"
-	var new_button := _make_button("开始新的血契", Callable(self, "_request_new_game"), 22)
+		continue_button.text = "继续游戏"
+	var new_button := _make_button("开始游戏", Callable(self, "_request_new_game"), 20)
 	new_button.custom_minimum_size = Vector2(0, 44 if compact else 52)
-	var guide_button := _make_button("操作与旅途指南", Callable(self, "_show_guide"), 18)
+	UIStyle.apply_button_icon(new_button, "play", 20)
+	new_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var guide_button := _make_button("操作说明", Callable(self, "_show_guide"), 18)
 	guide_button.custom_minimum_size = Vector2(0, 44)
-	if compact:
-		continue_button.add_theme_font_size_override("font_size", 22)
-		new_button.add_theme_font_size_override("font_size", 22)
-	if compact:
-		var button_row := HBoxContainer.new()
-		button_row.add_theme_constant_override("separation", 6)
-		for button in [continue_button, new_button, guide_button]:
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button_row.add_child(button)
-		column.add_child(button_row)
-	else:
-		column.add_child(continue_button)
-		column.add_child(new_button)
-		column.add_child(guide_button)
-	if not compact:
-		column.add_child(_label("暗雷探索 · 动画战斗 · 自动攻击 · 六名伙伴", 18, Color("8d735f")))
+	UIStyle.apply_button_icon(guide_button, "book-open", 20)
+	guide_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	column.add_child(new_button)
+	column.add_child(continue_button)
+	column.add_child(guide_button)
 
-	var badge := PanelContainer.new()
-	badge.position = Vector2(704.0, 94.0) if not compact else Vector2(panel.position.x + panel.size.x + 12.0, 14.0)
-	badge.size = Vector2(426.0, 76.0) if not compact else Vector2(maxf(0.0, design.x - badge.position.x - 14.0), 54.0)
-	badge.add_theme_stylebox_override("panel", _panel_style(Color(0.98, 0.94, 0.82, 0.94), WINE, 18))
-	if not compact and badge.size.x >= 150.0:
-		base.add_child(badge)
-		var badge_label := _label("NEW  ·  行走暗雷  /  动画战斗", 20, WINE)
-		badge_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.add_child(badge_label)
+	var note_spacer := Control.new()
+	note_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(note_spacer)
 	var note := _label(
-		"原作：恶魔城RPG · 血之召唤加强版\n"
-		+ "本作为非商业同人重制，原作版权归原权利人所有。",
-		12 if compact else 14,
-		Color(1, 1, 1, 0.9)
+		"原作版权归原权利人所有 · 非商业同人作品",
+		10 if compact else 12,
+		Color(UIStyle.TEXT_DIM, 0.86)
 	)
-	note.position = Vector2(716.0, 626.0) if not compact else Vector2(panel.position.x + panel.size.x + 12.0, design.y - 48.0)
-	note.size = Vector2(450.0, 54.0) if not compact else Vector2(maxf(120.0, design.x - note.position.x - 12.0), 40.0)
+	note.add_theme_font_size_override("font_size", 15)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	note.add_theme_color_override("font_shadow_color", Color(0.18, 0.1, 0.08, 0.85))
-	note.add_theme_constant_override("shadow_offset_x", 1)
-	note.add_theme_constant_override("shadow_offset_y", 2)
-	if not compact:
-		base.add_child(note)
+	column.add_child(note)
 	_fade_in(base)
 
 
@@ -201,14 +194,14 @@ func _show_intro_slide() -> void:
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var art_path := "res://assets/ui/key-art.png"
 	if intro_index == 2:
-		art_path = "res://assets/backgrounds/gate.png"
+		art_path = DataDB.battle_background("gate")
 	if ResourceLoader.exists(art_path):
 		background.texture = load(art_path)
 	else:
-		background.modulate = Color("f3dfbe")
+		background.modulate = Color(0.12, 0.09, 0.14, 1.0)
 	screen.add_child(background)
 	var wash := ColorRect.new()
-	wash.color = Color(0.12, 0.09, 0.1, 0.3)
+	wash.color = Color(0.03, 0.02, 0.05, 0.52)
 	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(wash)
 	var panel := PanelContainer.new()
@@ -220,7 +213,11 @@ func _show_intro_slide() -> void:
 	else:
 		panel.position = Vector2(82.0, 386.0)
 		panel.size = Vector2(780.0, 256.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.985, 0.94, 0.96), GOLD, 24))
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	screen.add_child(panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 20 if compact else 34)
@@ -244,26 +241,25 @@ func _show_intro_slide() -> void:
 	var next_button := _make_button(next_text, Callable(self, "_next_intro_slide"), 18)
 	next_button.custom_minimum_size = Vector2(150, 44)
 	footer.add_child(next_button)
-	var counter := _label("%d / %d" % [intro_index + 1, slides.size()], 14 if compact else 15, Color("8a6c56"))
+	var counter := _label("%d / %d" % [intro_index + 1, slides.size()], 16 if compact else 17, UIStyle.TEXT_MUTED)
 	if compact:
 		var counter_panel := PanelContainer.new()
 		counter_panel.position = Vector2(design.x - 106.0, 16.0)
 		counter_panel.size = Vector2(92.0, 36.0)
 		var counter_style := StyleBoxFlat.new()
-		counter_style.bg_color = Color(0.22, 0.11, 0.09, 0.58)
-		counter_style.border_color = Color(1.0, 0.9, 0.68, 0.5)
-		counter_style.set_border_width_all(1)
+		counter_style.bg_color = UIStyle.BG
+		counter_style.set_border_width_all(0)
 		counter_style.set_corner_radius_all(14)
 		counter_panel.add_theme_stylebox_override("panel", counter_style)
 		counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		counter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		counter.add_theme_color_override("font_color", Color("fff4d8"))
+		counter.add_theme_color_override("font_color", UIStyle.TEXT)
 		counter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		counter_panel.add_child(counter)
 		screen.add_child(counter_panel)
 	else:
 		counter.position = Vector2(886.0, 620.0)
-		counter.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.7))
+		counter.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 		screen.add_child(counter)
 	_fade_in(screen)
 
@@ -287,8 +283,13 @@ func _instantiate_world() -> void:
 	if not ResourceLoader.exists("res://scenes/exploration.tscn"):
 		_show_missing_scene("探索场景尚未就绪")
 		return
+	for node in get_tree().get_nodes_in_group("exploration_world"):
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+		node.queue_free()
 	var packed: PackedScene = load("res://scenes/exploration.tscn")
 	world = packed.instantiate()
+	world.add_to_group("exploration_world")
 	add_child(world)
 	if world.has_signal("encounter_requested"):
 		world.connect("encounter_requested", Callable(self, "_on_encounter_requested"))
@@ -300,10 +301,16 @@ func _instantiate_world() -> void:
 		world.connect("cutscene_requested", Callable(self, "_on_cutscene_requested"))
 	if world.has_method("setup"):
 		world.setup(GameState.current_room, GameState.player_tile, GameState.player_direction)
-	_show_toast("欢迎回到恶魔城。WASD / 方向键行走，E 互动。", 3.0)
 
 
 func _reload_world() -> void:
+	if world != null and is_instance_valid(world) and world.has_method("refresh_room"):
+		world.refresh_room()
+		if world.has_method("set_world_paused"):
+			world.set_world_paused(false)
+		var room: Dictionary = DataDB.rooms.get(GameState.current_room, {})
+		AudioManager.play_room(room)
+		return
 	if world != null:
 		world.queue_free()
 		world = null
@@ -312,9 +319,14 @@ func _reload_world() -> void:
 
 
 func _clear_world() -> void:
-	if world != null:
+	if world != null and is_instance_valid(world):
 		world.queue_free()
-		world = null
+	world = null
+	for node in get_tree().get_nodes_in_group("exploration_world"):
+		if is_instance_valid(node):
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.queue_free()
 
 
 func _on_room_entered(room_data: Dictionary) -> void:
@@ -447,18 +459,15 @@ func _show_game_over() -> void:
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
-	var bg := ColorRect.new()
-	bg.color = Color(0.97, 0.92, 0.82, 0.98)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.add_child(bg)
+	screen.add_child(UIStyle.make_scrim(0.62))
 	var panel := PanelContainer.new()
 	if compact:
-		panel.position = Vector2(20.0, 18.0)
-		panel.size = Vector2(design.x - 40.0, design.y - 36.0)
+		panel.position = Vector2(16.0, 14.0)
+		panel.size = Vector2(design.x - 32.0, design.y - 28.0)
 	else:
-		panel.position = Vector2(308.0, 176.0)
-		panel.size = Vector2(664.0, 368.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(CREAM, WINE, 28))
+		panel.position = Vector2((design.x - 640.0) * 0.5, (design.y - 350.0) * 0.5)
+		panel.size = Vector2(640.0, 350.0)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(26))
 	screen.add_child(panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 24 if compact else 40)
@@ -485,9 +494,11 @@ func _show_game_over() -> void:
 	column.add_child(buttons)
 	var retry := _make_button("回到祈祷点", Callable(self, "_retry_from_sanctuary"), 20)
 	retry.custom_minimum_size = Vector2(210, 44 if compact else 52)
+	UIStyle.apply_button_icon(retry, "rotate-ccw", 18)
 	buttons.add_child(retry)
 	var title_button := _make_button("回到标题", Callable(self, "_return_to_title"), 18)
 	title_button.custom_minimum_size = Vector2(160, 44 if compact else 52)
+	UIStyle.apply_button_icon(title_button, "back", 18)
 	buttons.add_child(title_button)
 	_fade_in(screen)
 
@@ -539,42 +550,52 @@ func _build_cutscene_overlay(scene: Dictionary) -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var art := "res://assets/ui/key-art.png"
 	if not ResourceLoader.exists(art):
-		art = "res://assets/backgrounds/gate.png"
+		art = DataDB.battle_background("gate")
 	if ResourceLoader.exists(art):
 		bg.texture = load(art)
 	else:
-		bg.modulate = Color("f6e4c5")
+		bg.modulate = Color(0.12, 0.09, 0.14, 1.0)
 	screen.add_child(bg)
 	var dim := ColorRect.new()
-	dim.color = Color(0.12, 0.08, 0.08, 0.22)
+	dim.color = Color(0.02, 0.012, 0.03, 0.58)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(dim)
 	var box := PanelContainer.new()
+	box.name = "StoryCard"
 	if compact:
-		var box_height := minf(190.0, design.y * 0.49)
+		var box_height := minf(196.0, design.y - 24.0)
 		box.position = Vector2(12.0, design.y - box_height - 12.0)
 		box.size = Vector2(design.x - 24.0, box_height)
 	else:
-		box.position = Vector2(66.0, 472.0)
-		box.size = Vector2(1148.0, 198.0)
-	box.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.985, 0.95, 0.97), GOLD, 24))
+		box.position = Vector2((design.x - 1120.0) * 0.5, design.y - 218.0)
+		box.size = Vector2(1120.0, 202.0)
+	box.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	screen.add_child(box)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 16 if compact else 30)
-	margin.add_theme_constant_override("margin_right", 16 if compact else 30)
-	margin.add_theme_constant_override("margin_top", 10 if compact else 18)
-	margin.add_theme_constant_override("margin_bottom", 10 if compact else 18)
+	margin.add_theme_constant_override("margin_left", 16 if compact else 28)
+	margin.add_theme_constant_override("margin_right", 16 if compact else 28)
+	margin.add_theme_constant_override("margin_top", 12 if compact else 18)
+	margin.add_theme_constant_override("margin_bottom", 12 if compact else 18)
 	box.add_child(margin)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14 if compact else 24)
 	margin.add_child(row)
 	var portrait_frame := PanelContainer.new()
-	portrait_frame.custom_minimum_size = Vector2(96 if compact else 128, 96 if compact else 128)
-	portrait_frame.add_theme_stylebox_override("panel", _panel_style(Color("f2dfbd"), GOLD, 16))
+	portrait_frame.name = "PortraitFrame"
+	portrait_frame.custom_minimum_size = Vector2(92 if compact else 116, 92 if compact else 116)
+	portrait_frame.add_theme_stylebox_override("panel", UIStyle.row_style(
+		false,
+		UIStyle.ROW_PRIMARY,
+		18
+	))
 	row.add_child(portrait_frame)
 	var portrait := TextureRect.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(96 if compact else 128, 96 if compact else 128)
+	portrait.custom_minimum_size = Vector2(92 if compact else 116, 92 if compact else 116)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_frame.add_child(portrait)
@@ -584,15 +605,26 @@ func _build_cutscene_overlay(scene: Dictionary) -> void:
 	var speaker := _label("", 22, WINE)
 	speaker.name = "Speaker"
 	text_column.add_child(speaker)
-	var body := _label("", 21, INK)
+	var body := RichTextLabel.new()
 	body.name = "Body"
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.bbcode_enabled = true
+	body.fit_content = false
+	body.scroll_active = true
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.custom_minimum_size = Vector2(0.0, 44.0)
+	body.add_theme_font_size_override("normal_font_size", 21)
+	body.add_theme_font_size_override("bold_font_size", 21)
+	body.add_theme_color_override("default_color", INK)
 	text_column.add_child(body)
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_END
 	text_column.add_child(footer)
-	var hint := _label("点击 / Space 继续", 14, Color("8c715c"))
+	var hint := _label(
+		"点按继续" if compact else "点击 / Space 继续",
+		18,
+		UIStyle.TEXT_MUTED
+	)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(hint)
 	var next := _make_button("继续", Callable(self, "_advance_cutscene"), 18)
@@ -610,8 +642,9 @@ func _render_cutscene_line() -> void:
 		return
 	var line: Dictionary = cutscene_lines[int(cutscene_index)]
 	var speaker_label := active_overlay.find_child("Speaker", true, false) as Label
-	var body := active_overlay.find_child("Body", true, false) as Label
+	var body := active_overlay.find_child("Body", true, false) as RichTextLabel
 	var portrait := active_overlay.find_child("Portrait", true, false) as TextureRect
+	var portrait_frame := active_overlay.find_child("PortraitFrame", true, false) as PanelContainer
 	if speaker_label != null:
 		speaker_label.text = str(line.get("speaker", ""))
 	if body != null:
@@ -619,6 +652,8 @@ func _render_cutscene_line() -> void:
 	if portrait != null:
 		portrait.texture = _portrait_for(line)
 		portrait.modulate = Color(1, 1, 1, 0.95)
+	if portrait_frame != null:
+		portrait_frame.visible = portrait != null and portrait.texture != null
 
 
 func _portrait_for(line: Dictionary) -> Texture2D:
@@ -678,7 +713,7 @@ func _build_ending_screen() -> void:
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
 	var bg := ColorRect.new()
-	bg.color = Color("f8eed9")
+	bg.color = Color(0.035, 0.024, 0.05, 0.86)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(bg)
 	var art := TextureRect.new()
@@ -691,30 +726,35 @@ func _build_ending_screen() -> void:
 	screen.add_child(art)
 	var panel := PanelContainer.new()
 	if compact:
-		panel.position = Vector2(14.0, 12.0)
-		panel.size = Vector2(design.x - 28.0, design.y - 24.0)
+		panel.position = Vector2(12.0, 8.0)
+		panel.size = Vector2(design.x - 24.0, design.y - 16.0)
 	else:
-		panel.position = Vector2(252.0, 112.0)
-		panel.size = Vector2(776.0, 500.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.985, 0.94, 0.97), GOLD, 30))
+		panel.position = Vector2((design.x - 760.0) * 0.5, (design.y - 520.0) * 0.5)
+		panel.size = Vector2(760.0, 520.0)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	screen.add_child(panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 20 if compact else 46)
 	margin.add_theme_constant_override("margin_right", 20 if compact else 46)
-	margin.add_theme_constant_override("margin_top", 14 if compact else 36)
-	margin.add_theme_constant_override("margin_bottom", 14 if compact else 34)
+	margin.add_theme_constant_override("margin_top", 12 if compact else 36)
+	margin.add_theme_constant_override("margin_bottom", 12 if compact else 34)
 	panel.add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8 if compact else 14)
 	margin.add_child(column)
 	column.add_child(_label("终 章", 16, GOLD))
-	column.add_child(_label("血月落尽", 52, WINE))
+	column.add_child(_label("血月落尽", 46 if compact else 52, WINE))
 	var lines: Array = DataDB.story.get("endingLines", [])
 	var body := RichTextLabel.new()
 	body.bbcode_enabled = true
-	body.custom_minimum_size = Vector2(design.x - 68.0, 0.0) if compact else Vector2(680.0, 250.0)
+	body.custom_minimum_size = Vector2(0.0, 0.0)
 	body.fit_content = false
 	body.scroll_active = true
+	body.add_theme_constant_override("line_separation", 4 if compact else 6)
 	body.add_theme_font_size_override("normal_font_size", 21)
 	body.add_theme_color_override("default_color", INK)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -735,12 +775,13 @@ func _build_ending_screen() -> void:
 		DataDB.rooms.size(),
 		GameState.gold
 	]
-	column.add_child(_label(stats_text, 18, Color("6a5140")))
+	column.add_child(_label(stats_text, 18, UIStyle.TEXT_MUTED))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
 	var title_button := _make_button("回到标题", Callable(self, "_return_to_title"), 20)
 	title_button.custom_minimum_size = Vector2(170, 44 if compact else 48)
+	UIStyle.apply_button_icon(title_button, "back", 18)
 	buttons.add_child(title_button)
 	_fade_in(screen)
 
@@ -757,65 +798,77 @@ func _show_guide() -> void:
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
-	var bg := ColorRect.new()
-	bg.color = Color("f8efdc")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.add_child(bg)
+	screen.add_child(UIStyle.make_scrim(0.62))
+	var panel_width := minf(design.x - 24.0, 820.0) if compact else minf(940.0, design.x - 64.0)
+	var panel_height := minf(design.y - 24.0, 366.0) if compact else minf(620.0, design.y - 56.0)
 	var panel := PanelContainer.new()
-	if compact:
-		panel.position = Vector2(12.0, 12.0)
-		panel.size = Vector2(design.x - 24.0, design.y - 24.0)
-	else:
-		panel.position = Vector2(160.0, 74.0)
-		panel.size = Vector2(960.0, 576.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(CREAM, GOLD, 26))
+	panel.position = Vector2((design.x - panel_width) * 0.5, (design.y - panel_height) * 0.5)
+	panel.size = Vector2(panel_width, panel_height)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	screen.add_child(panel)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 18 if compact else 38)
-	margin.add_theme_constant_override("margin_right", 18 if compact else 38)
-	margin.add_theme_constant_override("margin_top", 12 if compact else 28)
-	margin.add_theme_constant_override("margin_bottom", 12 if compact else 24)
+	margin.add_theme_constant_override("margin_left", 20 if compact else 36)
+	margin.add_theme_constant_override("margin_right", 20 if compact else 36)
+	margin.add_theme_constant_override("margin_top", 16 if compact else 28)
+	margin.add_theme_constant_override("margin_bottom", 16 if compact else 24)
 	panel.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7 if compact else 10)
+	column.add_theme_constant_override("separation", 8 if compact else 12)
 	margin.add_child(column)
-	column.add_child(_label("旅途指南", 38, WINE))
+	column.add_child(UIStyle.make_heading("操作说明", 30 if compact else 36, UIStyle.TEXT))
+	var scroll_wrap := Control.new()
+	scroll_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll_wrap)
+	var scroll := ScrollContainer.new()
+	scroll.name = "GuideScroll"
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = true
+	UIStyle.apply_scroll_theme(scroll)
+	scroll_wrap.add_child(scroll)
+	scroll_wrap.add_child(UIStyle.make_scroll_fade())
+	var scroll_content := VBoxContainer.new()
+	scroll_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(scroll_content)
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
-	text.custom_minimum_size = Vector2(design.x - 60.0, 0.0) if compact else Vector2(880.0, 420.0)
-	text.fit_content = false
-	text.scroll_active = true
-	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("normal_font_size", 20)
+	text.fit_content = true
+	text.scroll_active = false
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_font_size_override("normal_font_size", 18 if compact else 20)
+	text.add_theme_font_size_override("bold_font_size", 18 if compact else 20)
 	text.add_theme_color_override("default_color", INK)
-	var room_total := DataDB.rooms.size()
-	var hero_total := DataDB.character_order.size()
+	text.add_theme_constant_override("line_separation", 5 if compact else 7)
 	text.text = (
-		"[b][color=#9f3048]探索[/color][/b]\n"
-		+ "WASD / 方向键：在房间内逐格行走；踩进发光门阶即可切换房间。\n"
-		+ "E / Space：调查宝箱、商店、祈祷点与 Boss；M：队伍与行囊。\n"
-		+ "触屏：左下方向键行走，右下互动按钮，右上菜单。\n"
-		+ "房间内每一步都会累积暗雷危险度，安全屋与祈祷点不会触发随机战。\n\n"
-		+ "[b][color=#9f3048]战斗[/color][/b]\n"
-		+ "回合制，最多 3 名出战成员。1 攻击，2 技能，3 道具，4 防御，5 逃跑。\n"
-		+ "A：自动攻击开关。自动模式只会普通攻击，不会消耗技能或道具。\n"
-		+ "鼠标和触屏可直接点击指令与目标。\n\n"
-		+ "[b][color=#9f3048]成长[/color][/b]\n"
-		+ "%d 名圣血源伙伴、%d 个房间、5 位区域首领与德古拉终战。\n" % [
-			hero_total,
-			room_total
-		]
-		+ "自动存档保存在 Godot 的 user:// 目录；祈祷点可以休息、保存与传送。\n\n"
-		+ "[b][color=#9f3048]制作说明[/color][/b]\n"
-		+ "本作为非商业同人重制。原作《恶魔城RPG · 血之召唤加强版》版权归原权利人所有。\n"
-		+ "地图来自原作地图数据重制，角色以原创高清日式 RPG 画风重新绘制。"
+		"[b][color=#dfbd82]探索[/color][/b]\n"
+		+ (
+			"触屏：方向键移动，互动键调查，菜单键打开队伍。\n\n"
+			if compact
+			else "WASD / 方向键移动。E / Space 调查或互动。M 打开队伍。\n\n"
+		)
+		+ "[b][color=#dfbd82]战斗[/color][/b]\n"
+		+ "回合制，最多 3 名出战成员。选择攻击、技能、道具、防御或撤退。\n"
+		+ "AUTO 只执行普通攻击。鼠标和触屏可直接选择指令与目标。\n\n"
+		+ "[b][color=#dfbd82]成长[/color][/b]\n"
+		+ "战斗获得经验并升级；在队伍菜单更换武器、防具与饰品。\n"
+		+ "祈祷点可休息、保存与传送。"
 	)
-	column.add_child(text)
+	scroll_content.add_child(text)
+	var scroll_safe := Control.new()
+	scroll_safe.custom_minimum_size = Vector2(0.0, 10.0)
+	scroll_content.add_child(scroll_safe)
+	var footer_rule := HSeparator.new()
+	column.add_child(footer_rule)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
 	var close := _make_button("返回", Callable(self, "_close_overlay"), 18)
 	close.custom_minimum_size = Vector2(130, 44)
+	UIStyle.apply_button_icon(close, "back", 18)
 	buttons.add_child(close)
 	_fade_in(screen)
 
@@ -825,43 +878,58 @@ func _show_confirm(title_text: String, message: String, confirm_text: String, on
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
-	var bg := ColorRect.new()
-	bg.color = Color(0.13, 0.08, 0.08, 0.45)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.add_child(bg)
+	screen.add_child(UIStyle.make_scrim(0.62))
 	var panel := PanelContainer.new()
 	if compact:
 		var panel_width := minf(700.0, design.x - 32.0)
-		var panel_height := minf(300.0, design.y - 32.0)
+		var panel_height := minf(284.0, design.y - 32.0)
 		panel.position = Vector2((design.x - panel_width) * 0.5, (design.y - panel_height) * 0.5)
 		panel.size = Vector2(panel_width, panel_height)
 	else:
-		panel.position = Vector2(322.0, 216.0)
-		panel.size = Vector2(636.0, 290.0)
-	panel.add_theme_stylebox_override("panel", _panel_style(CREAM, GOLD, 24))
+		panel.position = Vector2((design.x - 600.0) * 0.5, (design.y - 286.0) * 0.5)
+		panel.size = Vector2(600.0, 286.0)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	screen.add_child(panel)
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 22 if compact else 34)
-	margin.add_theme_constant_override("margin_right", 22 if compact else 34)
-	margin.add_theme_constant_override("margin_top", 18 if compact else 28)
-	margin.add_theme_constant_override("margin_bottom", 16 if compact else 26)
+	margin.add_theme_constant_override("margin_left", 22 if compact else 32)
+	margin.add_theme_constant_override("margin_right", 22 if compact else 32)
+	margin.add_theme_constant_override("margin_top", 18 if compact else 26)
+	margin.add_theme_constant_override("margin_bottom", 16 if compact else 24)
 	panel.add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 9 if compact else 14)
 	margin.add_child(column)
-	column.add_child(_label(title_text, 32, WINE))
-	var body := _label(message, 19, INK)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(body)
+	column.add_child(_label(title_text, 30, WINE))
+	var body_scroll := ScrollContainer.new()
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UIStyle.apply_scroll_theme(body_scroll)
+	column.add_child(body_scroll)
+	var body := RichTextLabel.new()
+	body.fit_content = true
+	body.scroll_active = false
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("normal_font_size", 20)
+	body.add_theme_color_override("default_color", INK)
+	body.text = message
+	body_scroll.add_child(body)
+	var rule := HSeparator.new()
+	column.add_child(rule)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
 	var cancel := _make_button("取消", Callable(self, "_close_overlay"), 17)
 	cancel.custom_minimum_size = Vector2(110, 44)
+	UIStyle.apply_button_icon(cancel, "close", 18)
 	buttons.add_child(cancel)
 	var confirm := _make_button(confirm_text, Callable(self, "_confirm_and_close").bind(on_confirm), 18)
 	confirm.custom_minimum_size = Vector2(180, 44)
+	UIStyle.apply_button_icon(confirm, "check", 18)
 	buttons.add_child(confirm)
 	_fade_in(screen)
 
@@ -894,6 +962,8 @@ func _close_overlay() -> void:
 
 
 func _new_screen() -> Control:
+	if world != null and world.has_method("set_world_paused"):
+		world.set_world_paused(true)
 	var screen := Control.new()
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -927,16 +997,20 @@ func _show_toast(message: String, duration: float = 2.4) -> void:
 		add_child(ui_layer)
 	var compact := UILayout.is_compact(self)
 	var design := UILayout.design_size(self)
-	var toast_width := minf(600.0 if not compact else 560.0, design.x - 24.0)
+	var toast_width := minf(600.0 if not compact else 560.0, design.x - 32.0)
 	var canvas := Control.new()
 	canvas.name = "ToastCanvas"
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UILayout.apply_design_canvas(canvas, self)
 	ui_layer.add_child(canvas)
 	var toast := PanelContainer.new()
-	toast.position = Vector2((design.x - toast_width) * 0.5, design.y - 76.0)
-	toast.size = Vector2(toast_width, 54.0)
-	toast.add_theme_stylebox_override("panel", _panel_style(Color(0.98, 0.95, 0.87, 0.96), GOLD, 18))
+	toast.position = Vector2((design.x - toast_width) * 0.5, design.y - 82.0)
+	toast.size = Vector2(toast_width, 58.0)
+	toast.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		16,
+		UIStyle.GLASS_ELEVATED,
+		true
+	))
 	var label := _label(message, 16 if compact else 17, INK)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -955,6 +1029,10 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	font_size = maxi(UILayout.MIN_BODY_FONT, font_size)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_override(
+		"font",
+		UIStyle.get_heading_font() if font_size >= 28 else UIStyle.get_body_font()
+	)
 	return label
 
 
@@ -962,14 +1040,31 @@ func _make_button(text: String, callback: Callable, font_size: int = 18) -> Butt
 	var button := Button.new()
 	button.text = text
 	button.add_theme_font_size_override("font_size", maxi(UILayout.MIN_TITLE_FONT, font_size))
-	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", WINE)
-	button.add_theme_color_override("font_pressed_color", Color("6f1d32"))
-	button.add_theme_color_override("font_disabled_color", Color("8b7864"))
-	button.add_theme_stylebox_override("normal", _button_style(CREAM, Color("e2c483")))
-	button.add_theme_stylebox_override("hover", _button_style(Color("fffdf5"), GOLD))
-	button.add_theme_stylebox_override("pressed", _button_style(Color("f4e4c0"), WINE))
-	button.add_theme_stylebox_override("disabled", _button_style(Color("ece1d1"), Color("bfae96")))
+	button.add_theme_color_override("font_color", UIStyle.TEXT)
+	button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT)
+	button.add_theme_color_override("font_pressed_color", UIStyle.GOLD)
+	button.add_theme_color_override("font_disabled_color", UIStyle.TEXT_DIM)
+	button.add_theme_stylebox_override("normal", UIStyle.button_style(
+		UIStyle.ROW_PRIMARY,
+		Color.TRANSPARENT,
+		14
+	))
+	button.add_theme_stylebox_override("hover", UIStyle.button_style(
+		Color(1, 1, 1, 0.09),
+		Color.TRANSPARENT,
+		14
+	))
+	button.add_theme_stylebox_override("pressed", UIStyle.button_style(
+		Color(0.874, 0.741, 0.510, 0.18),
+		Color.TRANSPARENT,
+		14
+	))
+	button.add_theme_stylebox_override("disabled", UIStyle.button_style(
+		Color(1, 1, 1, 0.025),
+		Color.TRANSPARENT,
+		14
+	))
+	button.add_theme_stylebox_override("focus", UIStyle.focus_style())
 	button.focus_mode = Control.FOCUS_ALL
 	button.pressed.connect(func() -> void: AudioManager.play_sfx("confirm"))
 	button.pressed.connect(callback)
@@ -977,28 +1072,11 @@ func _make_button(text: String, callback: Callable, font_size: int = 18) -> Butt
 
 
 func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(radius)
-	style.shadow_color = Color(0.18, 0.11, 0.08, 0.26)
-	style.shadow_size = 8
-	style.shadow_offset = Vector2(0, 5)
-	return style
+	return UIStyle.panel_style(fill, border, radius, true)
 
 
 func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	return style
+	return UIStyle.button_style(fill, border, 14)
 
 
 func _fade_in(control: Control) -> void:

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A modern, browser-based tribute remake of the classic Java ME gothic RPG.",
+  "description": "恶魔城 · 血之召唤 — 浏览器角色扮演游戏。",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vue-tsc --noEmit && vite build",

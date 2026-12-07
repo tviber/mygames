@@ -25,13 +25,10 @@ import type { BattleEngine } from "@/game/battle";
 import type { UiSnapshot } from "@/ui/store";
 import BattleUnitCard from "@/ui/components/BattleUnitCard.vue";
 import CrossSigil from "@/ui/components/CrossSigil.vue";
+import ItemIcon, { type ItemIconKind } from "@/ui/components/ItemIcon.vue";
 
 const props = defineProps<{ snapshot: UiSnapshot }>();
 const battle = computed(() => props.snapshot.battle as BattleEngine);
-const active = computed(() => {
-  void props.snapshot.version;
-  return battle.value.activeCombatant;
-});
 const actor = computed(() => {
   void props.snapshot.version;
   return battle.value.activeAlly;
@@ -56,11 +53,11 @@ function skillIcon(element: string) {
   return Swords;
 }
 
-function itemIcon(id: string) {
+function itemKind(id: string): ItemIconKind {
   const item = ITEMS[id];
-  if (item?.use?.kind === "mana") return MoonStar;
-  if (item?.use?.kind === "revive") return Flame;
-  return FlaskConical;
+  if (item?.use?.kind === "mana") return "mana";
+  if (item?.use?.kind === "revive") return "revive";
+  return "item";
 }
 
 const pendingLabel = computed(() => {
@@ -71,6 +68,14 @@ const pendingLabel = computed(() => {
   if (pending.type === "item") return ITEMS[pending.id]?.name ?? "道具";
   return "普通攻击";
 });
+
+function orderArt(uid: string): string | undefined {
+  const unit = battle.value.combatantByUid(uid);
+  if (!unit) return undefined;
+  return unit.kind === "ally"
+    ? CHARACTERS[unit.characterId].artwork
+    : unit.artwork;
+}
 </script>
 
 <template>
@@ -84,12 +89,8 @@ const pendingLabel = computed(() => {
     <div class="battle-vignette" />
 
     <header class="battle-topbar">
-      <div class="round-badge">
-        <span>ROUND</span>
-        <strong>{{ String(battle.round || 1).padStart(2, "0") }}</strong>
-      </div>
       <div class="battle-heading">
-        <span>{{ battle.boss ? "BOSS ENCOUNTER" : "BLOOD ENCOUNTER" }}</span>
+        <span>{{ battle.boss ? "首领战" : "遭遇战" }} · 第 {{ battle.round || 1 }} 回合</span>
         <h1>{{ battle.encounter.name }}</h1>
         <p>{{ battle.encounter.subtitle }}</p>
       </div>
@@ -98,9 +99,10 @@ const pendingLabel = computed(() => {
           class="battle-tool"
           :class="{ active: battle.auto }"
           data-action="battle-auto"
+          :aria-pressed="battle.auto"
         >
           <WandSparkles class="size-4" />
-          <span>自动 {{ battle.auto ? "ON" : "OFF" }}</span>
+          <span>AUTO {{ battle.auto ? "ON" : "OFF" }}</span>
         </button>
         <button
           class="battle-tool"
@@ -127,28 +129,33 @@ const pendingLabel = computed(() => {
           }"
           :title="battle.combatantByUid(uid)?.name"
         >
-          {{ battle.combatantByUid(uid)?.name.slice(0, 1) }}
+          <img
+            v-if="orderArt(uid)"
+            :src="orderArt(uid)"
+            alt=""
+            draggable="false"
+          />
+          <Skull v-else class="size-3" />
         </span>
       </div>
       <span class="order-phase">
-        <template v-if="battle.phase === 'choose'">YOUR TURN</template>
-        <template v-else-if="battle.phase === 'victory'">VICTORY</template>
-        <template v-else-if="battle.phase === 'defeat'">DEFEAT</template>
-        <template v-else>BATTLE FLOW</template>
+        <template v-if="battle.phase === 'choose'">轮到我方</template>
+        <template v-else-if="battle.phase === 'victory'">战斗胜利</template>
+        <template v-else-if="battle.phase === 'defeat'">全队倒下</template>
+        <template v-else>行动中</template>
       </span>
     </div>
 
     <main class="battle-field">
-      <section class="battle-side ally-side">
+      <section class="battle-side enemy-side">
         <div class="side-label">
-          <span>YOUR BLOOD</span>
-          <strong>圣血源</strong>
+          <strong>{{ battle.boss ? "强敌" : "敌人" }}</strong>
         </div>
         <div class="battle-team">
           <BattleUnitCard
-            v-for="(ally, index) in battle.allies"
-            :key="ally.uid"
-            :unit="ally"
+            v-for="(enemy, index) in battle.enemies"
+            :key="enemy.uid"
+            :unit="enemy"
             :battle="battle"
             :index="index"
             :version="snapshot.version"
@@ -162,16 +169,15 @@ const pendingLabel = computed(() => {
         <span />
       </div>
 
-      <section class="battle-side enemy-side">
+      <section class="battle-side ally-side">
         <div class="side-label">
-          <span>HOSTILE SHADOWS</span>
-          <strong>{{ battle.boss ? "强敌" : "敌人" }}</strong>
+          <strong>圣血源</strong>
         </div>
         <div class="battle-team">
           <BattleUnitCard
-            v-for="(enemy, index) in battle.enemies"
-            :key="enemy.uid"
-            :unit="enemy"
+            v-for="(ally, index) in battle.allies"
+            :key="ally.uid"
+            :unit="ally"
             :battle="battle"
             :index="index"
             :version="snapshot.version"
@@ -209,19 +215,6 @@ const pendingLabel = computed(() => {
     </main>
 
     <section class="battle-command-dock">
-      <div class="turn-banner">
-        <span>{{ battle.phase === "choose" ? "YOUR TURN" : "BATTLE FLOW" }}</span>
-        <strong v-if="active">{{ active.name }}</strong>
-        <strong v-else>血夜仍在呼吸</strong>
-        <small v-if="active">
-          {{
-            active.kind === "ally"
-              ? `Lv.${active.level}`
-              : active.title
-          }}
-        </small>
-      </div>
-
       <div class="command-panel">
         <template v-if="battle.phase === 'choose' && actor">
           <template v-if="battle.mode === 'root'">
@@ -239,19 +232,19 @@ const pendingLabel = computed(() => {
             <div class="command-grid">
               <button class="combat-command primary" data-action="battle-attack">
                 <Swords class="size-5" />
-                <span><strong>攻击</strong><small>ATTACK</small></span>
+                <span>攻击</span>
               </button>
               <button class="combat-command" data-action="battle-skills">
                 <WandSparkles class="size-5" />
-                <span><strong>术式</strong><small>ARCANA</small></span>
+                <span>术式</span>
               </button>
               <button class="combat-command" data-action="battle-items">
                 <FlaskConical class="size-5" />
-                <span><strong>道具</strong><small>ITEMS</small></span>
+                <span>道具</span>
               </button>
               <button class="combat-command" data-action="battle-defend">
                 <ShieldCheck class="size-5" />
-                <span><strong>防御</strong><small>GUARD</small></span>
+                <span>防御</span>
               </button>
               <button
                 class="combat-command subtle"
@@ -259,10 +252,7 @@ const pendingLabel = computed(() => {
                 :disabled="battle.boss"
               >
                 <Wind class="size-5" />
-                <span>
-                  <strong>撤退</strong>
-                  <small>{{ battle.boss ? "不可能" : "FLEE" }}</small>
-                </span>
+                <span>{{ battle.boss ? "不可撤退" : "撤退" }}</span>
               </button>
             </div>
           </template>
@@ -274,7 +264,7 @@ const pendingLabel = computed(() => {
               </button>
               <div>
                 <span>血源术式</span>
-                <small>{{ actor.name }} · MP {{ actor.mp }} / {{ actor.maxMp }}</small>
+                <small>{{ actor.name }} · 魔力 {{ actor.mp }} / {{ actor.maxMp }}</small>
               </div>
             </div>
             <div class="choice-grid">
@@ -291,7 +281,7 @@ const pendingLabel = computed(() => {
                   <component :is="skillIcon(skill.element)" class="size-4" />
                 </span>
                 <span class="min-w-0 flex-1">
-                  <strong>{{ skill.name }} <em>{{ skill.mp }} MP</em></strong>
+                  <strong>{{ skill.name }} <em>{{ skill.mp }} 魔力</em></strong>
                   <small>{{ skill.description }}</small>
                 </span>
                 <ArrowRight class="size-4" />
@@ -315,7 +305,7 @@ const pendingLabel = computed(() => {
                 :data-id="item.id"
               >
                 <span class="choice-icon">
-                  <component :is="itemIcon(item.id)" class="size-4" />
+                  <ItemIcon :id="item.id" :kind="itemKind(item.id)" :size="18" />
                 </span>
                 <span class="min-w-0 flex-1">
                   <strong>{{ item.name }} <em>×{{ count }}</em></strong>
@@ -364,33 +354,30 @@ const pendingLabel = computed(() => {
         <template v-else-if="battle.phase === 'victory'">
           <div class="command-waiting victory">
             <Crown class="size-5" />
-            <div><strong>战斗胜利</strong><small>THE SHADOW RECEDES</small></div>
+            <div><strong>战斗胜利</strong></div>
           </div>
         </template>
         <template v-else-if="battle.phase === 'defeat'">
           <div class="command-waiting defeat">
             <MoonStar class="size-5" />
-            <div><strong>圣血源熄灭</strong><small>THE NIGHT CLAIMS ALL</small></div>
+            <div><strong>圣血源熄灭</strong></div>
           </div>
         </template>
         <template v-else-if="battle.phase === 'fled'">
           <div class="command-waiting">
             <Wind class="size-5" />
-            <div><strong>脱离战斗</strong><small>INTO THE FOG</small></div>
+            <div><strong>脱离战斗</strong></div>
           </div>
         </template>
         <template v-else>
           <div class="command-waiting">
             <span class="pulse-dot" />
             <div>
-              <strong>
-                {{
-                  battle.activeCombatant?.kind === "enemy"
-                    ? "敌方行动"
-                    : "行动流转中"
-                }}
-              </strong>
-              <small>PLEASE WAIT</small>
+              <strong>{{
+                battle.activeCombatant?.kind === "enemy"
+                  ? "敌方行动"
+                  : "行动流转中"
+              }}</strong>
             </div>
           </div>
         </template>

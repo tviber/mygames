@@ -29,25 +29,25 @@ const commonTilePrompt =
 
 const enemyDescriptions = {
   "bone-knight":
-    "The creature is the original armored skeletal swordsman with a horned helm, exposed skull, layered plate and long blade-like arms.",
+    "The creature is the original extremely emaciated skeletal soldier: small bare skull under a narrow conical blue helmet, exposed ribcage and spine, stick-thin bone limbs, blue segmented shoulder and hip armor, ragged blue sash, and a long dark polearm with a pale curved blade. Keep the lanky skeleton silhouette; do not bulk it into a plated knight.",
   gargoyle:
-    "The creature is the original squat green winged graveyard beast. Keep its hunched body, hooked horns, claws and bat wings, and make those features read clearly as living stone.",
+    "The creature is the original broad green armored beast-sentinel: squat reptilian stance, two large crimson horns sweeping back from the head and shoulders, pale green luminous chest core, layered moss-green armor plates, oversized clawed forearms, heavy feet, jagged back plates and crackling cyan lightning. It has no bat wings, no beak and no human knight anatomy.",
   wraith:
-    "The creature is the original tall hooded grave wraith with a red mourning mantle, exposed spectral face and long dark robe fading into a tattered hem.",
+    "The creature is the original headless crimson mourner: tall blood-red hood and mantle over a pale blue skeletal torso with exposed ribs and a neck stump, long dark ragged burial robe, and one outstretched spectral arm holding its own small pale-blue severed head. The main body must stay clearly headless.",
   "mirror-knight":
-    "The creature is the original lean masked armored duelist with a narrow horned helm, violet-green segmented armor and paired curved blades in a cross-step.",
+    "The creature is the original crouched masked flame assassin: narrow black horned mask with red eye slits, magenta face and chest, dark purple-green segmented bodysuit, oversized clawed gauntlets, and exactly one long straight sword wreathed in orange-red fire. Do not give it paired blades, a cape or mirror armor.",
   "ember-gargoyle":
     "The creature is the original towering living-flame giant with a tiny head, broad burning shoulders, clawed arms and a molten lower body. Add stone-crack details lit by embers.",
   "abyss-wraith":
-    "The creature is the original slender ice-blue winged spirit with a masked feminine face, spread crystal wings, layered luminous robe and ribbon-like trailing limbs. Shift to sapphire abyss magic.",
+    "The creature is the original hooded abyss sorcerer: tall floating figure in a black and violet layered robe with lavender trim, deep hood with two tiny glowing red eyes, skeletal hands, tattered hem, and a crooked dark staff topped with a star-shaped blue crystal. It has no wings and no icy body.",
   "boss-bone-sentinel":
     "The creature is the original ancient skeletal reaper boss, hunched inside a long tattered olive grave robe and swinging an enormous curved scythe.",
   "boss-ice-apostle":
-    "The creature is the original pale-blue robed apostle with a veiled head, narrow shoulders, long luminous vestments and an open ceremonial hand. Evolve that same figure into a regal ice high priestess holding a crystal scepter.",
+    "The creature is the original slender crystalline ice spirit: masked feminine face, six tall translucent blue crystal wing-petals, luminous cyan core, segmented icy body, ribbon-like dangling legs in a ring and a small floating snowflake rune. Do not turn it into a robed priestess with a scepter.",
   "boss-fire-apostle":
     "The creature is the original horned living-flame demon with a tall scarlet core, flame-crown horns, heavy shoulders, clawed arms and a bonfire lower body. Make it a ceremonial fire apostle.",
   "boss-william":
-    "The creature is the original masked one-eyed knight with an orange horned helm, long brown mantle, red sword arm and a huge blank round shield with a pale rim. Keep the blank shield and strange silhouette.",
+    "The creature is the original pale-blue-haired fallen knight: long silver-blue hair falling around a pale face, dark blue-violet layered plate armor, long tattered royal-blue cape, and a single glowing pale-blue sword. No helmet, no shield and no mask.",
   "boss-dracula":
     "The creature is the original immense bat-winged devil king with a tall horn crown, many angular black-red wings, crimson armored torso, long clawed limbs and a sweeping cape. Preserve the towering silhouette.",
 };

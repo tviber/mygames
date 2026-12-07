@@ -2,13 +2,9 @@
 import { computed } from "vue";
 import {
   ArrowRight,
-  Flame,
   FlaskConical,
   HeartPulse,
   KeyRound,
-  MoonStar,
-  PackageOpen,
-  Sparkles,
   Sword,
 } from "@lucide/vue";
 import { CHARACTERS, ITEM_LIST } from "@/game/data";
@@ -20,6 +16,7 @@ import {
 import type { CharacterId } from "@/game/types";
 import type { UiSnapshot } from "@/ui/store";
 import { Badge, Button, Progress } from "@/ui/components/ui";
+import ItemIcon, { type ItemIconKind } from "@/ui/components/ItemIcon.vue";
 
 const props = defineProps<{ snapshot: UiSnapshot }>();
 const state = computed(() => props.snapshot.state!);
@@ -47,12 +44,12 @@ const bagEquipmentCount = computed(() =>
   Object.values(state.value.equipmentBag).reduce((sum, count) => sum + count, 0)
 );
 
-function itemIcon(item: (typeof ITEM_LIST)[number]) {
-  if (item.use?.kind === "mana") return MoonStar;
-  if (item.use?.kind === "revive") return Flame;
-  if (item.category === "key") return KeyRound;
-  if (item.category === "treasure") return Sparkles;
-  return FlaskConical;
+function itemKind(item: (typeof ITEM_LIST)[number]): ItemIconKind {
+  if (item.use?.kind === "mana") return "mana";
+  if (item.use?.kind === "revive") return "revive";
+  if (item.category === "key") return "key";
+  if (item.category === "treasure") return "treasure";
+  return "item";
 }
 </script>
 
@@ -60,8 +57,8 @@ function itemIcon(item: (typeof ITEM_LIST)[number]) {
   <div class="items-layout">
     <section class="items-main">
       <div class="section-heading">
-        <div><span>消耗品</span><small>CONSUMABLES</small></div>
-        <Badge tone="gold">{{ consumables.length }} TYPES</Badge>
+        <div><span>消耗品</span></div>
+        <Badge tone="gold">{{ consumables.length }} 种</Badge>
       </div>
 
       <div class="target-strip">
@@ -94,7 +91,7 @@ function itemIcon(item: (typeof ITEM_LIST)[number]) {
       <div class="item-list">
         <article v-for="item in consumables" :key="item.id" class="item-row">
           <span class="item-icon">
-            <component :is="itemIcon(item)" class="size-4" />
+            <ItemIcon :id="item.id" :kind="itemKind(item)" :size="20" />
           </span>
           <span class="min-w-0 flex-1">
             <span class="item-name">
@@ -109,7 +106,7 @@ function itemIcon(item: (typeof ITEM_LIST)[number]) {
             data-overlay-action="menu-use-item"
             :data-id="item.id"
           >
-            使用
+            <FlaskConical class="size-3.5" /> 使用
           </Button>
         </article>
         <div v-if="!consumables.length" class="empty-panel">
@@ -122,11 +119,11 @@ function itemIcon(item: (typeof ITEM_LIST)[number]) {
 
     <aside class="items-side">
       <div class="section-heading">
-        <div><span>钥匙与信物</span><small>KEY ITEMS</small></div>
+        <div><span>钥匙与信物</span></div>
       </div>
       <div class="key-list">
         <div v-for="item in keys" :key="item.id" class="key-row">
-          <span><component :is="itemIcon(item)" class="size-4" /></span>
+          <span><ItemIcon :id="item.id" :kind="itemKind(item)" :size="18" /></span>
           <div class="min-w-0">
             <strong>{{ item.name }}</strong>
             <small>{{ item.description }}</small>
@@ -163,7 +160,7 @@ function itemIcon(item: (typeof ITEM_LIST)[number]) {
           :max="effectiveHeroStats(state, target).mp"
           tone="mp"
         />
-        <div class="flex justify-between text-[10px] text-white/35">
+        <div class="vital-values">
           <span>
             HP {{ state.party[target]!.hp }} /
             {{ effectiveHeroStats(state, target).hp }}

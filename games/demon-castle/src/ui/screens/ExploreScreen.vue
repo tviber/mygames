@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import {
   ArrowRight,
   BookOpenText,
@@ -130,6 +130,65 @@ function mpPct(id: keyof typeof CHARACTERS) {
 function exitState(exit: (typeof room.value.exits)[number]) {
   return meetsRequirement(state.value, exit.requires);
 }
+
+const swipeStart = ref<{
+  x: number;
+  y: number;
+  pointerId: number;
+} | null>(null);
+
+function exitTo(roomId: string) {
+  return room.value.exits.find((exit) => exit.room === roomId);
+}
+
+function moveFromMap(roomId: string) {
+  const exit = exitTo(roomId);
+  if (!exit) return;
+  document
+    .querySelector<HTMLButtonElement>(
+      `[data-action="move"][data-room="${exit.room}"]`
+    )
+    ?.click();
+}
+
+function beginSwipe(event: PointerEvent) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  swipeStart.value = {
+    x: event.clientX,
+    y: event.clientY,
+    pointerId: event.pointerId,
+  };
+}
+
+function endSwipe(event: PointerEvent) {
+  const start = swipeStart.value;
+  swipeStart.value = null;
+  if (!start || start.pointerId !== event.pointerId) return;
+  const dx = event.clientX - start.x;
+  const dy = event.clientY - start.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 34) return;
+  const direction: ExitDirection =
+    Math.abs(dx) > Math.abs(dy)
+      ? dx > 0
+        ? "east"
+        : "west"
+      : dy > 0
+        ? "south"
+        : "north";
+  const exit = room.value.exits.find(
+    (candidate) =>
+      candidate.direction === direction ||
+      (direction === "north" && candidate.direction === "up") ||
+      (direction === "south" && candidate.direction === "down")
+  );
+  if (!exit) return;
+  navigator.vibrate?.(15);
+  document
+    .querySelector<HTMLButtonElement>(
+      `[data-action="move"][data-direction="${exit.direction}"]`
+    )
+    ?.click();
+}
 </script>
 
 <template>
@@ -152,7 +211,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
         <Crown class="size-5" />
       </button>
       <div class="topbar-location">
-        <span>CHAPTER {{ chapter }} · {{ area.english }}</span>
+        <span>第 {{ chapter }} 章</span>
         <strong>
           <span class="location-area">{{ area.name }}</span>
           <i />
@@ -217,13 +276,18 @@ function exitState(exit: (typeof room.value.exits)[number]) {
           </div>
         </div>
 
-        <div class="scene-visual">
+        <div
+          class="scene-visual"
+          @pointerdown="beginSwipe"
+          @pointerup="endSwipe"
+          @pointercancel="swipeStart = null"
+        >
           <div class="risk-rail">
-            <span>ENCOUNTER RISK</span>
+            <span>遭遇风险</span>
             <div class="risk-rail-track">
               <i :style="{ height: `${room.safe ? 8 : risk}%` }" />
             </div>
-            <strong>{{ room.safe ? "SAFE" : `${risk}%` }}</strong>
+            <strong>{{ room.safe ? "安全" : `${risk}%` }}</strong>
           </div>
           <div
             v-if="leader"
@@ -233,7 +297,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
             <div class="hero-aura" />
             <img :src="leader.artwork" :alt="leader.name" draggable="false" />
             <div class="hero-nameplate">
-              <span>{{ leader.english }}</span>
+              <span>队长</span>
               <strong>{{ leader.name }}</strong>
               <small>
                 Lv.{{ state.party[leader.id]?.level ?? 1 }} · {{ leader.role }}
@@ -255,11 +319,16 @@ function exitState(exit: (typeof room.value.exits)[number]) {
           <header class="rail-heading">
             <div>
               <span>区域地图</span>
-              <small>{{ area.english }}</small>
+              <small>{{ areaRooms.length }} 个房间</small>
             </div>
             <Compass class="size-4 text-[#d8b879]" />
           </header>
-          <div class="map-plot">
+          <div
+            class="map-plot"
+            @pointerdown="beginSwipe"
+            @pointerup="endSwipe"
+            @pointercancel="swipeStart = null"
+          >
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <line
                 v-for="(line, index) in mapLines"
@@ -270,9 +339,10 @@ function exitState(exit: (typeof room.value.exits)[number]) {
                 :y2="line.y2"
               />
             </svg>
-            <div
+            <button
               v-for="entry in areaRooms"
               :key="entry.id"
+              type="button"
               class="map-node"
               :class="{
                 visited: state.visited[entry.id],
@@ -280,10 +350,13 @@ function exitState(exit: (typeof room.value.exits)[number]) {
               }"
               :style="{ left: `${entry.map.x}%`, top: `${entry.map.y}%` }"
               :title="entry.name"
+              :aria-label="`前往${entry.name}`"
+              :disabled="!exitTo(entry.id)"
+              @click.stop="moveFromMap(entry.id)"
             >
               <i />
               <span v-if="entry.id === room.id">{{ entry.name }}</span>
-            </div>
+            </button>
             <div class="map-compass"><Compass class="size-6" /></div>
           </div>
           <div class="map-legend">
@@ -297,7 +370,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
           <header class="rail-heading">
             <div>
               <span>圣血源</span>
-              <small>{{ party.length }} / 6 MEMBERS</small>
+              <small>{{ party.length }} / 6 名</small>
             </div>
             <UsersRound class="size-4 text-[#d8b879]" />
           </header>
@@ -344,7 +417,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
 
     <footer class="explore-dock">
       <section class="dock-section dock-paths">
-        <div class="dock-label"><span>出口</span><small>PATHS</small></div>
+        <div class="dock-label"><span>出口</span></div>
         <div class="exit-grid">
           <button
             v-for="exit in room.exits"
@@ -353,6 +426,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
             :class="{ locked: !exitState(exit).ok }"
             data-action="move"
             :data-room="exit.room"
+            :data-direction="exit.direction"
             :data-locked="exitState(exit).ok ? 'false' : 'true'"
             :data-message="
               exitState(exit).ok ? '' : exit.lockedMessage ?? exitState(exit).message
@@ -376,7 +450,7 @@ function exitState(exit: (typeof room.value.exits)[number]) {
       </section>
 
       <section class="dock-section dock-actions">
-        <div class="dock-label"><span>行动</span><small>ACTIONS</small></div>
+        <div class="dock-label"><span>行动</span></div>
         <div class="action-grid">
           <button
             v-if="room.search"
@@ -387,16 +461,15 @@ function exitState(exit: (typeof room.value.exits)[number]) {
             <Eye class="size-4" />
             <span>
               <strong>{{ searched ? "搜寻完毕" : room.search.label }}</strong>
-              <small>{{ searched ? "NOTHING LEFT" : "SEARCH" }}</small>
             </span>
           </button>
           <button v-if="room.prayer" class="action-tile" data-action="prayer">
             <Flame class="size-4" />
-            <span><strong>祈祷与传送</strong><small>SANCTUARY</small></span>
+            <span><strong>祈祷与传送</strong></span>
           </button>
           <button v-if="room.shop" class="action-tile" data-action="shop">
             <ShoppingBag class="size-4" />
-            <span><strong>渡鸦商店</strong><small>TRADE</small></span>
+            <span><strong>渡鸦商店</strong></span>
           </button>
           <button
             v-if="eventPending"
@@ -404,15 +477,15 @@ function exitState(exit: (typeof room.value.exits)[number]) {
             data-action="trigger-event"
           >
             <Swords class="size-4" />
-            <span><strong>直面未竟之战</strong><small>ENCOUNTER</small></span>
+            <span><strong>直面未竟之战</strong></span>
           </button>
           <button class="action-tile" data-action="menu">
             <UsersRound class="size-4" />
-            <span><strong>整备队伍</strong><small>PARTY</small></span>
+            <span><strong>整备队伍</strong></span>
           </button>
           <button class="action-tile" data-action="objective">
             <Waypoints class="size-4" />
-            <span><strong>当前目标</strong><small>OBJECTIVE</small></span>
+            <span><strong>当前目标</strong></span>
           </button>
         </div>
       </section>

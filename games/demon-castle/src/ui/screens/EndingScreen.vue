@@ -20,13 +20,13 @@ const members = computed(() => partyHeroes(state.value));
     <div class="ending-moon" aria-hidden="true" />
 
     <header class="ending-header">
-      <span>DEMON CASTLE · BLOOD SUMMON</span>
-      <span>FIN · 1779</span>
+      <span>恶魔城 · 血之召唤</span>
+      <span>1779</span>
     </header>
 
     <main class="ending-main">
       <div class="ending-title-block">
-        <p>THE FIRST CHAPTER ENDS</p>
+        <p>第一部 · 终</p>
         <h1 id="ending-title">血月将息</h1>
         <div class="title-sigil">
           <span />
@@ -84,22 +84,19 @@ const members = computed(() => partyHeroes(state.value));
           <Compass class="size-4" />
           <span class="title-action-copy">
             <strong>再次踏入恶魔城</strong>
-            <small>CONTINUE EXPLORING</small>
           </span>
         </button>
         <button class="title-action" data-action="ending-title">
           <ArrowLeft class="size-4" />
           <span class="title-action-copy">
             <strong>回到标题</strong>
-            <small>RETURN TO TITLE</small>
           </span>
           <Moon class="size-4" />
         </button>
       </div>
 
       <p class="ending-credits">
-        致敬 2006 年 Java ME 手机游戏《恶魔城RPG · 血之召唤》的非商业同人重制。
-        <span>全部正式画面使用重新生成的美术素材；原作及相关权利归原权利人所有。</span>
+        © 2026 非商业同人作品。原作及相关权利归原权利人所有。
       </p>
     </main>
   </section>

@@ -104,10 +104,16 @@ def cover_crop(image: Image.Image, target_size: tuple[int, int]) -> Image.Image:
     return resized.crop((left, top, left + target_width, top + target_height))
 
 
+def remove_stale_png(output_path: Path) -> None:
+    png_path = output_path.with_suffix(".png")
+    for stale_path in (png_path, Path(f"{png_path}.import")):
+        stale_path.unlink(missing_ok=True)
+
+
 def process_one(selection: AreaSelection, force: bool) -> dict:
     raw_path = RAW_DIR / f"{selection.area_id}-v{selection.chosen_variant}.png"
     meta_path = META_DIR / f"{selection.area_id}-v{selection.chosen_variant}.json"
-    output_path = OUT_DIR / f"{selection.area_id}.png"
+    output_path = OUT_DIR / f"{selection.area_id}.webp"
     if not raw_path.exists():
         raise FileNotFoundError(raw_path)
     if not meta_path.exists():
@@ -159,6 +165,7 @@ def process_one(selection: AreaSelection, force: bool) -> dict:
             if existing.size == OUTPUT_SIZE and existing.mode == "RGB":
                 existing_mean = image_luma(existing)[0]
                 if existing_mean > MIN_MEAN_LUMA:
+                    remove_stale_png(output_path)
                     print(f"[skip] {output_path.relative_to(ROOT)}")
                     return {
                         "area": selection.area_id,
@@ -181,7 +188,7 @@ def process_one(selection: AreaSelection, force: bool) -> dict:
 
     processed = processed.convert("RGB")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    processed.save(output_path, format="PNG", optimize=True)
+    processed.save(output_path, format="WEBP", quality=90, method=6)
 
     with Image.open(output_path) as check:
         check.load()
@@ -192,6 +199,7 @@ def process_one(selection: AreaSelection, force: bool) -> dict:
         final_mean = image_luma(check)[0]
         if final_mean <= MIN_MEAN_LUMA:
             raise ValueError(f"{selection.area_id}: reopened mean luma is {final_mean}")
+    remove_stale_png(output_path)
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     result = {
@@ -278,7 +286,7 @@ def write_report(results: list[dict]) -> None:
         "",
         f"- 生成模型：`gptfree-pool/gpt-image-2.6-flare`",
         f"- 接口：`http://127.0.0.1:3425/v1/images/edits`（多参考图 `image[]`）",
-        f"- 最终输出：`godot/assets/backgrounds/<id>.png`，统一 1920×1080 RGB",
+        f"- 最终输出：`godot/assets/backgrounds/<id>.webp`，统一 1920×1080 RGB",
         f"- Contact sheet：`analysis/area-art-contact.png`",
         f"- 验证记录：`analysis/area-art-validation.json`",
         "",

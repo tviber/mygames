@@ -14,6 +14,8 @@ var encounters: Dictionary = {}
 var areas: Dictionary = {}
 var story: Dictionary = {}
 var original_services: Dictionary = {}
+var character_animations: Dictionary = {}
+var enemy_animations: Dictionary = {}
 
 
 func _ready() -> void:
@@ -31,6 +33,8 @@ func _ready() -> void:
 	areas = data.get("areas", {})
 	story = data.get("story", {})
 	original_services = _load_json("res://data/original_services.json")
+	character_animations = _load_json("res://assets/characters/animations.json")
+	enemy_animations = _load_json("res://assets/enemies/animations.json")
 	_apply_original_service_interactables()
 	_ensure_input_actions()
 
@@ -275,15 +279,19 @@ func _resolve_original_item(original_item_id: Variant) -> Dictionary:
 
 
 func battle_background(area_id: String) -> String:
-	var path := "res://assets/backgrounds/%s.png" % area_id
-	if ResourceLoader.exists(path):
-		return path
-	return "res://assets/backgrounds/gate.png"
+	for ext in ["webp", "png"]:
+		var path := "res://assets/backgrounds/%s.%s" % [area_id, ext]
+		if ResourceLoader.exists(path):
+			return path
+	for ext in ["webp", "png"]:
+		var fallback := "res://assets/backgrounds/gate.%s" % ext
+		if ResourceLoader.exists(fallback):
+			return fallback
+	return "res://assets/backgrounds/gate.webp"
 
 
 func character_battle_frames(character_id: String) -> Dictionary:
-	var manifest := _load_json("res://assets/characters/animations.json")
-	return manifest.get(character_id, {})
+	return character_animations.get(character_id, {})
 
 
 func enemy_art(enemy_id: String) -> String:
@@ -294,8 +302,7 @@ func enemy_art(enemy_id: String) -> String:
 
 
 func enemy_battle_frames(enemy_id: String) -> Dictionary:
-	var manifest := _load_json("res://assets/enemies/animations.json")
-	return manifest.get(enemy_id, {})
+	return enemy_animations.get(enemy_id, {})
 
 
 func _ensure_input_actions() -> void:

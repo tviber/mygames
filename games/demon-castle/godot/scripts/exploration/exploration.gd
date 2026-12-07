@@ -55,6 +55,9 @@ var _encounter_emitted := false
 var _step_tween: Tween
 var _walk_clock := 0.0
 var _clock := 0.0
+var _touch_start := Vector2.ZERO
+var _touch_active := false
+var _touch_swiped := false
 
 
 func _ready() -> void:
@@ -99,6 +102,7 @@ func set_world_paused(value: bool) -> void:
 		else:
 			_step_tween.resume()
 	_refresh_control_state()
+	_hud.set_world_hud_visible(not value)
 	if value:
 		_hud.set_context("")
 	else:
@@ -187,6 +191,72 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_right"):
 		_try_step("right")
 		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		var touch_event := event as InputEventScreenTouch
+		if touch_event.pressed:
+			_touch_start = touch_event.position
+			_touch_active = true
+			_touch_swiped = false
+		elif _touch_active:
+			_touch_active = false
+			var drag := touch_event.position - _touch_start
+			if drag.length() >= 34.0:
+				_touch_swiped = true
+				_try_step(_direction_from_delta(drag))
+			elif drag.length() <= 12.0:
+				_try_tap_to_move(touch_event.position)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		if _touch_active and not _touch_swiped:
+			var drag_event := event as InputEventScreenDrag
+			var drag := drag_event.position - _touch_start
+			if drag.length() >= 34.0:
+				_touch_swiped = true
+				_try_step(_direction_from_delta(drag))
+				get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			if mouse_event.pressed:
+				_touch_start = mouse_event.position
+				_touch_active = true
+				_touch_swiped = false
+			elif _touch_active:
+				_touch_active = false
+				var drag := mouse_event.position - _touch_start
+				if drag.length() >= 34.0:
+					_touch_swiped = true
+					_try_step(_direction_from_delta(drag))
+				elif drag.length() <= 8.0:
+					_try_tap_to_move(mouse_event.position)
+
+
+func _direction_from_delta(delta: Vector2) -> String:
+	if absf(delta.x) >= absf(delta.y):
+		return "right" if delta.x > 0.0 else "left"
+	return "down" if delta.y > 0.0 else "up"
+
+
+func _try_tap_to_move(screen_position: Vector2) -> void:
+	if not _can_accept_world_input():
+		return
+	var world_position: Vector2 = get_canvas_transform().affine_inverse() * screen_position
+	var target_tile := Vector2i(
+		floori(world_position.x / float(tile_size)),
+		floori(world_position.y / float(tile_size))
+	)
+	var delta := target_tile - player_tile
+	if delta == Vector2i.ZERO:
+		_try_interact()
+		return
+	if absi(delta.x) + absi(delta.y) == 1:
+		_try_step(_direction_from_delta(Vector2(delta)))
+		return
+	var direction := _direction_from_delta(Vector2(delta))
+	if _is_tile_walkable_in(room, player_tile + _direction_vector(direction)):
+		_try_step(direction)
+	elif _find_nearby_interaction().is_empty() == false:
+		_try_interact()
 
 
 func _build_world() -> void:
@@ -219,17 +289,16 @@ func _build_world() -> void:
 	_boss_marker_panel.pivot_offset = Vector2(55, 27)
 	_boss_marker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_marker_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-		Color(1.0, 0.92, 0.83, 0.98),
-		UIStyle.ROSE,
-		13,
-		true
+		Color(0.25, 0.06, 0.10, 0.88),
+		Color.TRANSPARENT,
+		16,
+		false
 	))
 	_boss_marker.add_child(_boss_marker_panel)
-	var boss_label := UIStyle.make_label("BOSS", 38, Color("8f2e39"))
-	boss_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_boss_marker_panel.add_child(boss_label)
+	var boss_icon := UIStyle.make_icon("crown", 34, UIStyle.BLOOD_SOFT)
+	boss_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	boss_icon.custom_minimum_size = Vector2(110, 54)
+	_boss_marker_panel.add_child(boss_icon)
 
 	_player = Node2D.new()
 	_player.name = "Player"
@@ -238,7 +307,7 @@ func _build_world() -> void:
 
 	var shadow := Polygon2D.new()
 	shadow.name = "PlayerShadow"
-	shadow.color = Color(0.18, 0.11, 0.06, 0.28)
+	shadow.color = Color(0, 0, 0, 0.38)
 	var shadow_points := PackedVector2Array()
 	for index in range(24):
 		var angle := TAU * float(index) / 24.0
@@ -254,7 +323,7 @@ func _build_world() -> void:
 	_player_sprite.frame = 7
 	_player.add_child(_player_sprite)
 
-	_player_fallback = UIStyle.make_label("旅人", 16, UIStyle.INK)
+	_player_fallback = UIStyle.make_label("旅人", 16, UIStyle.TEXT)
 	_player_fallback.position = Vector2(-34, -72)
 	_player_fallback.size = Vector2(68, 56)
 	_player_fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -379,7 +448,7 @@ func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String) ->
 
 	var area: Dictionary = DataDB.areas.get(str(room.get("area", "")), {})
 	var accent_value := str(area.get("accent", "#d9b36a"))
-	var accent := Color.from_string(accent_value, UIStyle.HONEY_LIGHT)
+	var accent := Color.from_string(accent_value, UIStyle.GOLD_BRIGHT)
 	_fallback_map.position = Vector2.ZERO
 	_fallback_map.size = map_size
 	_fallback_map.color = UIStyle.PARCHMENT_LIGHT.lerp(accent, 0.16)
@@ -442,42 +511,42 @@ func _rebuild_markers() -> void:
 			var marker_tile := _tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
 			if marker_tile.x < 0:
 				continue
-			var badge_text := "?"
-			var badge_color := UIStyle.HONEY
-			var badge_background := UIStyle.PARCHMENT_LIGHT
+			var badge_icon := "scroll"
+			var badge_color := UIStyle.GOLD
 			match type_value:
 				"shop":
-					badge_text = "商"
-					badge_color = UIStyle.LEAF
-					badge_background = UIStyle.LEAF_LIGHT
+					badge_icon = "store"
+					badge_color = UIStyle.SAGE_SOFT
 				"prayer":
-					badge_text = "祈"
-					badge_color = UIStyle.SKY
-					badge_background = UIStyle.SKY_LIGHT
+					badge_icon = "moon"
+					badge_color = UIStyle.STEEL_SOFT
 				_:
-					badge_text = "?"
-					badge_color = UIStyle.HONEY_DARK
-					badge_background = UIStyle.PARCHMENT_LIGHT
-			_add_world_badge(marker_tile, badge_text, badge_background, badge_color)
+					badge_icon = "scroll"
+					badge_color = UIStyle.GOLD
+			_add_world_badge(marker_tile, badge_icon, badge_color)
 	_update_boss_marker()
 
 
-func _add_world_badge(tile: Vector2i, text_value: String, background: Color, border: Color) -> void:
+func _add_world_badge(tile: Vector2i, icon_name: String, icon_color: Color) -> void:
 	var badge_node := Node2D.new()
 	badge_node.position = _tile_center(tile)
 	_marker_layer.add_child(badge_node)
 	var panel := Panel.new()
-	panel.position = Vector2(-36, -96)
-	panel.size = Vector2(72, 58)
+	panel.position = Vector2(-33, -96)
+	panel.size = Vector2(66, 58)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.theme = _hud.get_ui_theme()
-	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(background, border, 11, true))
+	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
+		Color(UIStyle.BG, 0.82),
+		Color.TRANSPARENT,
+		16,
+		false
+	))
 	badge_node.add_child(panel)
-	var label := UIStyle.make_label(text_value, 38, UIStyle.INK)
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	panel.add_child(label)
+	var icon := UIStyle.make_icon(icon_name, 30, icon_color)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.custom_minimum_size = panel.size
+	panel.add_child(icon)
 
 
 func _update_boss_marker() -> void:
@@ -870,6 +939,8 @@ func _open_overlay(overlay: Control) -> void:
 	_active_overlay = overlay
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.overlay_host.add_child(overlay)
+	_hud.hide_room_banner()
+	_hud.set_world_hud_visible(false)
 	_hud.set_controls_enabled(false)
 	_hud.set_context("")
 
@@ -881,6 +952,7 @@ func _close_overlay() -> void:
 		_active_overlay.queue_free()
 	_active_overlay = null
 	_overlay_open = false
+	_hud.set_world_hud_visible(true)
 	_refresh_control_state()
 	_update_context_prompt()
 

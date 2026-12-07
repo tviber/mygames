@@ -79,9 +79,8 @@ const firstUndone = computed(() =>
     <section class="quest-main">
       <div class="current-oath">
         <div class="min-w-0 flex-1">
-          <p class="modal-eyebrow">CURRENT OATH</p>
           <h3>{{ currentObjective(state) }}</h3>
-          <p>建议等级与装备都已在祈祷室自动记录。即使战败，也可以免费再次挑战。</p>
+          <p>战败后可以重新挑战，或从祈祷室再次出发。</p>
         </div>
         <div class="oath-compass"><Compass class="size-6" /></div>
       </div>
@@ -100,7 +99,7 @@ const firstUndone = computed(() =>
       </div>
 
       <div class="section-heading mt-7">
-        <div><span>血之章节</span><small>JOURNEY</small></div>
+        <div><span>血之章节</span></div>
       </div>
       <div class="milestone-list">
         <div
@@ -139,7 +138,7 @@ const firstUndone = computed(() =>
 
     <aside class="bestiary-panel">
       <div class="section-heading">
-        <div><span>首领记录</span><small>BOSSES</small></div>
+        <div><span>首领记录</span></div>
       </div>
       <div class="boss-list">
         <div

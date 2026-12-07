@@ -39,74 +39,66 @@ func close_prayer() -> void:
 
 func _build_interface() -> void:
 	var compact := UILayout.is_compact(self)
-	var dim := ColorRect.new()
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.30, 0.23, 0.11, 0.32)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(dim)
-
-	var outer_margin := MarginContainer.new()
-	outer_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	outer_margin.add_theme_constant_override("margin_left", 20 if compact else 72)
-	outer_margin.add_theme_constant_override("margin_top", 12 if compact else 24)
-	outer_margin.add_theme_constant_override("margin_right", 20 if compact else 72)
-	outer_margin.add_theme_constant_override("margin_bottom", 12 if compact else 24)
-	add_child(outer_margin)
+	var design := UILayout.design_size(self)
+	add_child(UIStyle.make_scrim(0.62))
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-		Color(1.0, 0.98, 0.91, 0.99),
-		UIStyle.SKY,
-		19,
+	panel.custom_minimum_size = Vector2(
+		minf(880.0, design.x - 24.0) if compact else minf(880.0, design.x - 64.0),
+		minf(620.0, design.y - 24.0) if compact else minf(520.0, design.y - 96.0)
+	)
+	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+		18,
+		UIStyle.GLASS_ELEVATED,
 		true
 	))
-	outer_margin.add_child(panel)
+	center.add_child(panel)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
 	panel.add_child(content)
 
 	var header := HBoxContainer.new()
 	content.add_child(header)
-	var title := UIStyle.make_label("祈祷与传送", 29, UIStyle.INK)
+	header.add_child(UIStyle.make_icon("moon", 24, UIStyle.GOLD))
+	var title := UIStyle.make_heading("祈祷与传送", 32, UIStyle.TEXT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	header.add_child(UIStyle.make_label("圣坛仍在回应", 15, UIStyle.SKY))
-	var close_button := Button.new()
-	close_button.text = "离开祈祷  ESC"
-	close_button.custom_minimum_size = Vector2(142, 44)
-	close_button.pressed.connect(close_prayer)
-	header.add_child(close_button)
 
 	var rule := HSeparator.new()
 	content.add_child(rule)
-	_current_room_label = UIStyle.make_label("", 18, UIStyle.HONEY_DARK)
+	_current_room_label = UIStyle.make_label("", 17, UIStyle.GOLD)
 	content.add_child(_current_room_label)
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)
 	content.add_child(actions)
 	var rest_button := Button.new()
-	rest_button.text = "休息 · 恢复全体 HP/MP"
+	rest_button.text = "休息"
 	rest_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rest_button.custom_minimum_size = Vector2(0, 44)
-	rest_button.add_theme_font_size_override("font_size", 22)
+	rest_button.add_theme_font_size_override("font_size", 20)
+	rest_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	UIStyle.apply_button_icon(rest_button, "moon", 18)
 	rest_button.pressed.connect(_rest_party)
 	actions.add_child(rest_button)
 	var save_button := Button.new()
-	save_button.text = "保存旅途"
+	save_button.text = "保存"
 	save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	save_button.custom_minimum_size = Vector2(0, 44)
-	save_button.add_theme_font_size_override("font_size", 22)
+	save_button.add_theme_font_size_override("font_size", 20)
+	save_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	UIStyle.apply_button_icon(save_button, "save", 18)
 	save_button.pressed.connect(_save_game)
 	actions.add_child(save_button)
-
-	_feedback = UIStyle.make_label("", 16, UIStyle.LEAF)
-	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(_feedback)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = true
+	UIStyle.apply_scroll_theme(scroll)
 	content.add_child(scroll)
 	var service_list := VBoxContainer.new()
 	service_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -122,11 +114,33 @@ func _build_interface() -> void:
 	_teleport_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_teleport_list.add_theme_constant_override("separation", 6)
 	service_list.add_child(_teleport_list)
+	var scroll_safe := Control.new()
+	scroll_safe.custom_minimum_size = Vector2(0.0, 8.0)
+	service_list.add_child(scroll_safe)
+
+	var footer_rule := HSeparator.new()
+	content.add_child(footer_rule)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 12)
+	content.add_child(footer)
+	_feedback = UIStyle.make_label("", 16, UIStyle.SAGE)
+	_feedback.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_feedback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_feedback.max_lines_visible = 2
+	footer.add_child(_feedback)
+	var close_button := Button.new()
+	close_button.text = "离开"
+	close_button.custom_minimum_size = Vector2(150, 44)
+	close_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	UIStyle.apply_button_icon(close_button, "back", 18)
+	close_button.pressed.connect(close_prayer)
+	footer.add_child(close_button)
 
 
 func _refresh() -> void:
 	var room: Dictionary = DataDB.room(_current_room_id)
-	_current_room_label.text = "当前圣坛：%s" % str(
+	_current_room_label.text = "当前：%s" % str(
 		room.get("name", _current_room_id)
 	)
 	UIStyle.clear_children(_prayer_list)
@@ -139,7 +153,7 @@ func _refresh_prayers() -> void:
 	var prayers := DataDB.prayers_for_room(_current_room_id)
 	if prayers.is_empty():
 		return
-	_prayer_list.add_child(UIStyle.make_label("原版祈祷服务", 18, UIStyle.LEAF))
+	_prayer_list.add_child(UIStyle.make_label("祈祷", 16, UIStyle.SAGE))
 	for raw_prayer in prayers:
 		if not (raw_prayer is Dictionary):
 			continue
@@ -149,11 +163,10 @@ func _refresh_prayers() -> void:
 			continue
 		var availability := _prayer_availability(prayer)
 		var row_panel := PanelContainer.new()
-		row_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-			Color("f2fbff"),
-			UIStyle.SKY_LIGHT,
-			12,
-			false
+		row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(
+			false,
+			UIStyle.ROW_SOFT,
+			14
 		))
 		_prayer_list.add_child(row_panel)
 		var row := HBoxContainer.new()
@@ -166,17 +179,17 @@ func _refresh_prayers() -> void:
 		text_content.add_child(UIStyle.make_label(
 			str(prayer.get("label", prayer_id)),
 			17,
-			UIStyle.INK
+			UIStyle.TEXT
 		))
 		var description := str(prayer.get("description", ""))
 		if not bool(availability.get("ok", false)):
 			description += "  " + str(availability.get("message", "不可用。"))
-		var description_label := UIStyle.make_label(description, 15, UIStyle.INK_SOFT)
+		var description_label := UIStyle.make_label(description, 15, UIStyle.TEXT_MUTED)
 		description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text_content.add_child(description_label)
 		var action_button := Button.new()
-		action_button.custom_minimum_size = Vector2(112, 42)
-		action_button.add_theme_font_size_override("font_size", 20)
+		action_button.custom_minimum_size = Vector2(112, 44)
+		action_button.add_theme_font_size_override("font_size", 19)
 		action_button.text = str(availability.get("button", "祈愿"))
 		action_button.disabled = not bool(availability.get("ok", false))
 		action_button.tooltip_text = str(availability.get("message", ""))
@@ -185,10 +198,10 @@ func _refresh_prayers() -> void:
 
 
 func _refresh_teleports() -> void:
-	_teleport_list.add_child(UIStyle.make_label("已访问的圣坛", 18, UIStyle.LEAF))
+	_teleport_list.add_child(UIStyle.make_label("传送", 16, UIStyle.SAGE))
 	var raw_rooms: Variant = DataDB.data.get("prayerRooms", [])
 	if not (raw_rooms is Array):
-		_teleport_list.add_child(UIStyle.make_label("尚无可传送记录。", 16, UIStyle.INK_SOFT))
+		_teleport_list.add_child(UIStyle.make_label("尚无可传送记录。", 16, UIStyle.TEXT_MUTED))
 		return
 	var prayer_rooms: Array = raw_rooms
 	var visited_count := 0
@@ -206,20 +219,21 @@ func _refresh_teleports() -> void:
 				str(destination.get("subtitle", "")),
 			],
 			16,
-			UIStyle.INK
+			UIStyle.TEXT
 		)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(label)
 		var button := Button.new()
 		button.text = "当前" if room_id == GameState.current_room else "传送"
 		button.disabled = room_id == GameState.current_room
 		button.custom_minimum_size = Vector2(92, 44)
-		button.add_theme_font_size_override("font_size", 22)
+		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_teleport.bind(room_id))
 		row.add_child(button)
 		visited_count += 1
 	if visited_count == 0:
-		_teleport_list.add_child(UIStyle.make_label("尚无可传送记录。", 16, UIStyle.INK_SOFT))
+		_teleport_list.add_child(UIStyle.make_label("尚无可传送记录。", 16, UIStyle.TEXT_MUTED))
 
 
 func _prayer_availability(prayer: Dictionary) -> Dictionary:
@@ -227,14 +241,14 @@ func _prayer_availability(prayer: Dictionary) -> Dictionary:
 		return {
 			"ok": false,
 			"button": "不可用",
-			"message": str(prayer.get("unavailable_reason", "此服务尚未迁移。")),
+			"message": str(prayer.get("unavailable_reason", "祭坛没有回应。")),
 		}
 	var once_flag := str(prayer.get("once_flag", ""))
 	if not once_flag.is_empty() and bool(GameState.flags.get(once_flag, false)):
 		return {
 			"ok": false,
 			"button": "已领取",
-			"message": "这份一次性祝福已经领取。",
+			"message": "这份祝福已经领取。",
 		}
 	var prerequisites_value: Variant = prayer.get("prerequisite_flags", [])
 	if prerequisites_value is Array:
@@ -245,7 +259,7 @@ func _prayer_availability(prayer: Dictionary) -> Dictionary:
 				return {
 					"ok": false,
 					"button": "未解锁",
-					"message": "需要先完成前一项原版祝福。",
+					"message": "需要先完成前一项祝福。",
 				}
 	var requirements_value: Variant = prayer.get("requires_original_items", [])
 	if requirements_value is Array:
@@ -260,7 +274,7 @@ func _prayer_availability(prayer: Dictionary) -> Dictionary:
 				return {
 					"ok": false,
 					"button": "不可用",
-					"message": "所需原版道具尚未映射到当前物品系统。",
+					"message": "缺少所需物品。",
 				}
 			var count := int(requirement.get("quantity", 1))
 			if GameState.item_count(str(target.get("target_id", ""))) < count:
@@ -278,7 +292,7 @@ func _prayer_availability(prayer: Dictionary) -> Dictionary:
 func _perform_prayer(prayer_id: String, rolls: Array = []) -> Dictionary:
 	var prayer := _find_prayer(prayer_id)
 	if prayer.is_empty():
-		return _prayer_failure("未找到对应的祈祷服务。", "unknown_prayer")
+		return _prayer_failure("祭坛没有回应。", "unknown_prayer")
 	var availability := _prayer_availability(prayer)
 	if not bool(availability.get("ok", false)):
 		return _prayer_failure(str(availability.get("message", "此祈祷不可用。")), "unavailable")
@@ -295,7 +309,7 @@ func _perform_prayer(prayer_id: String, rolls: Array = []) -> Dictionary:
 		branch = _resolve_prayer_branch(prayer.get("tree", {}), rolls, cursor, roll_path)
 	var effects_value: Variant = branch.get("effects", [])
 	if not (effects_value is Array):
-		return _prayer_failure("祈祷结果缺少奖励定义。", "invalid_effect")
+		return _prayer_failure("这份祝福暂时无法领取。", "invalid_effect")
 	var effects: Array = effects_value
 	var validation := _validate_prayer_effects(effects)
 	if not bool(validation.get("ok", false)):
@@ -375,7 +389,7 @@ func _resolve_prayer_branch(
 func _validate_prayer_effects(effects: Array) -> Dictionary:
 	for raw_effect in effects:
 		if not (raw_effect is Dictionary):
-			return {"ok": false, "message": "奖励定义无效。", "reason": "invalid_effect"}
+			return {"ok": false, "message": "这份祝福暂时无法领取。", "reason": "invalid_effect"}
 		var effect: Dictionary = raw_effect
 		var effect_type := str(effect.get("type", ""))
 		match effect_type:
@@ -385,14 +399,14 @@ func _validate_prayer_effects(effects: Array) -> Dictionary:
 				if not DataDB.items.has(str(effect.get("target_id", ""))):
 					return {
 						"ok": false,
-						"message": "本次结果包含尚未迁移的物品。",
+						"message": "这份祝福暂时无法领取。",
 						"reason": "unresolved_item",
 					}
 			"equipment":
 				if not DataDB.equipment.has(str(effect.get("target_id", ""))):
 					return {
 						"ok": false,
-						"message": "本次结果包含尚未迁移的装备。",
+						"message": "这份祝福暂时无法领取。",
 						"reason": "unresolved_equipment",
 					}
 			"original_item":
@@ -402,13 +416,13 @@ func _validate_prayer_effects(effects: Array) -> Dictionary:
 				if mapping.is_empty():
 					return {
 						"ok": false,
-						"message": "本次结果包含尚未迁移的原版奖励，未扣除金币。",
+						"message": "这份祝福暂时无法领取。",
 						"reason": "unresolved_reward",
 					}
 			_:
 				return {
 					"ok": false,
-					"message": "奖励类型无效。",
+					"message": "这份祝福暂时无法领取。",
 					"reason": "invalid_effect",
 				}
 	return {"ok": true}
@@ -464,19 +478,19 @@ func _set_feedback(message: String, success: bool) -> void:
 	_feedback.text = message
 	_feedback.add_theme_color_override(
 		"font_color",
-		UIStyle.LEAF if success else UIStyle.ROSE
+		UIStyle.SAGE if success else UIStyle.BLOOD_SOFT
 	)
 
 
 func _rest_party() -> void:
 	GameState.rest_party()
 	GameState.save_game()
-	_set_feedback("全队 HP 与 MP 已恢复，旅途已保存。", true)
+	_set_feedback("全队 HP 与 MP 已恢复，游戏已保存。", true)
 
 
 func _save_game() -> void:
 	var saved := GameState.save_game()
-	_set_feedback("旅途记录已写入圣坛。" if saved else "保存失败。", saved)
+	_set_feedback("游戏已保存。" if saved else "保存失败。", saved)
 
 
 func _teleport(room_id: String) -> void:

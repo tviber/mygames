@@ -37,13 +37,13 @@ const PYTHON = resolvePython();
 
 const ANIMATION_NOTES = {
   "bone-knight":
-    "Idle: the spear tip and ragged blue sash sway while the ribcage gently rises. Attack: a compact forward spear thrust with a short skeletal lunge and a pale crescent trail.",
+    "Idle: the long polearm tip and ragged blue sash sway while the exposed ribcage gently rises. Attack: a compact forward polearm thrust with a short skeletal lunge and a pale cyan crescent trail.",
   gargoyle:
-    "Idle: wings settle and the hunched stone shoulders breathe. Attack: rear back slightly, then pounce with both claws extended.",
+    "Idle: the crimson horns and layered green shoulder plates settle while the luminous chest core pulses and cyan lightning crackles. Attack: rear back slightly, then lunge with both oversized claws extended.",
   wraith:
-    "Idle: the hood, mantle and tattered hem drift as the ghost floats. Attack: raise one spectral hand and release a compact crescent curse.",
+    "Idle: the crimson hood, mantle and tattered hem drift as the headless ghost floats, with its severed head hanging at one side. Attack: thrust the arm holding the pale-blue severed head forward and release a compact crescent curse.",
   "mirror-knight":
-    "Idle: both curved blades stay in a poised cross-guard while the cape settles. Attack: a quick theatrical cross-slash with both blades.",
+    "Idle: the single long sword stays lowered in a crouched poised guard while its orange-red flame trail flickers. Attack: a quick rising diagonal sword slash with one clear fiery arc.",
   "ember-gargoyle":
     "Idle: the molten core pulses and flame edges flicker. Attack: draw one heavy claw back, then drive forward in a fiery punch.",
   "abyss-wraith":
@@ -55,7 +55,7 @@ const ANIMATION_NOTES = {
   "boss-fire-apostle":
     "Idle: bonfire lower body and flame crown pulse brightly. Attack: spread both clawed arms and push a compact wave of fire toward the party.",
   "boss-william":
-    "Idle: the long blue-violet cape settles while the pale sword stays lowered. Attack: a quick rising diagonal sword slash with a clear pale-blue trail.",
+    "Idle: the long tattered royal-blue cape settles while the single pale-blue sword stays lowered. Attack: a quick rising diagonal sword slash with a clear pale-blue trail; do not add a shield.",
   "boss-dracula":
     "Idle: many wings and the crimson cape slowly unfurl. Attack: sweep the wings and slash forward with one long clawed arm.",
 };

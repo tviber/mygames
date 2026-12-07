@@ -228,7 +228,7 @@ export class BattleEngine {
   }
 
   get logsToShow(): BattleLogEntry[] {
-    return this.logs.slice(this.logsExpanded ? -14 : -5);
+    return this.logs.slice(this.logsExpanded ? -14 : -3);
   }
 
   statusInfo(id: StatusId) {
@@ -365,16 +365,6 @@ export class BattleEngine {
     if (!this.isCommandable) return;
     const item = ITEMS[itemId];
     if (!item || (this.state.inventory[itemId] ?? 0) < 1) return;
-    if (itemId === "smoke-bomb") {
-      if (this.boss) {
-        this.notice = "强敌封锁了退路，退魔烟无法生效。";
-        this.mode = "root";
-        this.onUpdate();
-        return;
-      }
-      this.commitAction({ type: "item", item: itemId });
-      return;
-    }
     if (!item.use) return;
     this.pendingAction = {
       type: "item",
@@ -896,24 +886,6 @@ export class BattleEngine {
     if (!item) return;
     if ((this.state.inventory[itemId] ?? 0) < 1) {
       this.log("背包中已没有该物品。", "bad");
-      return;
-    }
-    if (itemId === "smoke-bomb") {
-      if (this.boss) return;
-      spendItem(this.state, itemId);
-      this.effect = {
-        kind: "dark",
-        sourceUid: actor.uid,
-        targetUids: this.allies.map((ally) => ally.uid),
-        label: "退魔烟",
-      };
-      this.onUpdate();
-      await sleep(360);
-      this.log("退魔烟散开，你们趁乱撤离了战斗。", "system");
-      this.phase = "fled";
-      this.result = { kind: "fled" };
-      this.onUpdate();
-      await sleep(600);
       return;
     }
     if (!item.use) return;

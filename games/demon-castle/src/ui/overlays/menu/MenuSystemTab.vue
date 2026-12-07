@@ -51,7 +51,7 @@ const settings = computed(() => [
   <div class="system-layout">
     <section class="system-progress">
       <div class="section-heading">
-        <div><span>旅程记录</span><small>PROGRESS</small></div>
+        <div><span>旅程记录</span></div>
         <Badge tone="gold">{{ roman[state.chapter] ?? "I" }}</Badge>
       </div>
       <div class="system-stats">
@@ -69,20 +69,20 @@ const settings = computed(() => [
         </div>
         <div>
           <LibraryBig class="size-4" /><span>当前章节</span>
-          <strong>CHAPTER {{ roman[state.chapter] ?? "I" }}</strong>
+          <strong>第 {{ roman[state.chapter] ?? "I" }} 章</strong>
         </div>
       </div>
       <Button variant="primary" class="w-full" data-overlay-action="menu-save">
-        <Save class="size-4" /> 保存此刻的血之记忆
+        <Save class="size-4" /> 保存进度
       </Button>
       <p class="footer-note mt-3">
-        游戏也会在进入房间、完成剧情、休息与战斗后自动存档。
+        进入房间、完成剧情、休息与战斗后会自动保存。
       </p>
     </section>
 
     <section class="settings-panel">
       <div class="section-heading">
-        <div><span>设置</span><small>OPTIONS</small></div>
+        <div><span>设置</span></div>
       </div>
       <div class="settings-list">
         <button
@@ -107,7 +107,7 @@ const settings = computed(() => [
           <span class="setting-icon"><BookOpenText class="size-4" /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>操作与系统说明</strong>
-            <small>查看完整旅途卷轴</small>
+            <small>查看操作与战斗规则</small>
           </span>
           <em>查看</em>
         </button>
@@ -116,10 +116,10 @@ const settings = computed(() => [
 
     <section class="exit-panel">
       <div class="section-heading">
-        <div><span>离开旅途</span><small>EXIT</small></div>
+        <div><span>离开旅途</span></div>
       </div>
       <p class="body-copy text-sm">
-        返回标题前会保留当前自动存档。之后可以从「继续未完之旅」恢复。
+        返回标题前会保留当前自动存档。之后可以从「继续游戏」恢复。
       </p>
       <Button variant="danger" class="w-full" data-overlay-action="menu-title">
         <ArrowLeft class="size-4" /> 返回标题画面

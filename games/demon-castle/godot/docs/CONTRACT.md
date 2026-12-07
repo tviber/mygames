@@ -127,5 +127,5 @@ func setup(encounter_id: String, options: Dictionary = {}) -> void
 ```
 
 - `assets/enemies/<id>.png`: transparent illustration.
-- `assets/backgrounds/<area_id>.png`: 1920×1080 battle stage.
+- `assets/backgrounds/<area_id>.webp`: 1920×1080 battle stage (`.png` fallback supported).
 - `assets/ui/key-art.png`: bright title illustration.

@@ -1,0 +1,146 @@
+name: Demon Castle Build
+
+on:
+  push:
+    paths:
+      - "games/demon-castle/**"
+      - ".github/workflows/demon-castle.yml"
+  pull_request:
+    paths:
+      - "games/demon-castle/**"
+      - ".github/workflows/demon-castle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_RELEASE: 4.7.2-stable
+  GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+
+jobs:
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/demon-castle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: games/demon-castle/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demon-castle-web
+          path: games/demon-castle/dist
+          if-no-files-found: error
+
+  desktop-and-android:
+    name: Desktop and Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Create Android debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+              -validity 9999 -deststoretype pkcs12
+          fi
+
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 4 -o godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/${GODOT_BIN}.zip"
+          unzip -q godot.zip
+          chmod +x "${GODOT_BIN}"
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Cache export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-templates-${{ env.GODOT_RELEASE }}
+
+      - name: Install export templates
+        run: |
+          set -euo pipefail
+          DEST="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          if [ -f "$DEST/macos.zip" ] && [ -f "$DEST/windows_release_x86_64.exe" ] && [ -f "$DEST/android_debug.apk" ]; then
+            echo "Export templates already cached."
+            exit 0
+          fi
+          curl -L --fail --retry 4 -o templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz"
+          rm -rf /tmp/godot-templates
+          mkdir -p /tmp/godot-templates "$DEST"
+          unzip -q templates.tpz -d /tmp/godot-templates
+          cp -R /tmp/godot-templates/templates/. "$DEST/"
+
+      - name: Import Godot resources
+        run: |
+          cd games/demon-castle
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot --import
+
+      - name: Export Android debug APK
+        run: |
+          cd games/demon-castle
+          mkdir -p build/android
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --export-debug "Android" "$GITHUB_WORKSPACE/games/demon-castle/build/android/BloodSummonHD-debug.apk"
+
+      - name: Export Windows x86_64
+        run: |
+          cd games/demon-castle
+          mkdir -p build/windows
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --export-release "Windows Desktop" "$GITHUB_WORKSPACE/games/demon-castle/build/windows/BloodSummonHD.exe"
+
+      - name: Export macOS universal
+        run: |
+          cd games/demon-castle
+          mkdir -p build/macos
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --export-release "macOS" "$GITHUB_WORKSPACE/games/demon-castle/build/macos/BloodSummonHD.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demon-castle-android-debug
+          path: games/demon-castle/build/android/BloodSummonHD-debug.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demon-castle-windows-x86_64
+          path: games/demon-castle/build/windows
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demon-castle-macos-universal
+          path: games/demon-castle/build/macos/BloodSummonHD.zip
+          if-no-files-found: error

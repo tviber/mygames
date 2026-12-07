@@ -26,13 +26,12 @@ const current = computed(() => ROOMS[state.value.currentRoom]);
     size="lg"
   >
     <DialogShell
-      kicker="SANCTUARY · SAFE PASSAGE"
       :title="`${current.name}的烛火`"
-      description="烛火不会替你抹去伤痛，但它会为下一次启程留一盏灯。"
+      description="休息会恢复全队并保存进度。"
       tone="sanctuary"
     >
       <template #actions>
-        <Badge tone="ice"><MoonStar class="size-3" /> SAFE</Badge>
+        <Badge tone="ice"><MoonStar class="size-3" /> 安全区域</Badge>
       </template>
     </DialogShell>
 
@@ -41,7 +40,6 @@ const current = computed(() => ROOMS[state.value.currentRoom]);
         <div class="sanctuary-card">
           <div class="sanctuary-sigil"><CrossSigil /></div>
           <div class="min-w-0 flex-1">
-            <span class="modal-eyebrow text-[#b9c7e3]">REST &amp; RESTORE</span>
             <h3>让圣血源重新燃起</h3>
             <p>恢复全队生命与魔力，解除负面状态并自动保存。</p>
           </div>
@@ -54,7 +52,6 @@ const current = computed(() => ROOMS[state.value.currentRoom]);
           <div class="section-heading">
             <div>
               <span>已点燃的祈祷之地</span>
-              <small>FREE FAST TRAVEL</small>
             </div>
             <span class="section-note">不会触发随机遭遇</span>
           </div>

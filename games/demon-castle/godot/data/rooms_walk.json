@@ -908,9 +908,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 3 · 第 1 章",
+      "subtitle": "第 1 章",
       "bg": null,
-      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。 原版区域：Entrance & Graveyard。",
+      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。",
       "danger": 0.14500000000000002,
       "encounters": [
         "graveyard-patrol",
@@ -1631,9 +1631,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 5 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -1975,9 +1975,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 6 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -7874,9 +7874,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 18 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -8452,9 +8452,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 20 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -8772,9 +8772,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 21 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -12113,7 +12113,7 @@
       ],
       "subtitle": "半魔在等一个无聊的答案",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "穹顶裂开一道通向虚无的缝隙。星图碎片缓慢旋转，一个白发半魔坐在栏杆上，双刀交叉抱在胸前。",
+      "description": "穹顶裂开一道通向虚无的缝隙。星图碎片缓慢旋转，一个蓝发红眼的半魔坐在栏杆上，单刀横在膝前。",
       "danger": 0,
       "event": {
         "id": "asuraAmbush",
@@ -13159,9 +13159,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 32 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -13834,9 +13834,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 33 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -14493,9 +14493,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 34 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -14945,9 +14945,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 35 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -15497,9 +15497,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 36 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -15844,9 +15844,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 37 · 第 3 章",
+      "subtitle": "第 3 章",
       "bg": null,
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
         "clock-ember",
@@ -16389,9 +16389,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 39 · 第 4 章",
+      "subtitle": "第 4 章",
       "bg": null,
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
       "encounters": [],
       "world_map": null,
@@ -16831,9 +16831,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 40 · 第 4 章",
+      "subtitle": "第 4 章",
       "bg": null,
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
       "search": {
         "id": "sanctuary-offering",
@@ -17205,9 +17205,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 41 · 第 4 章",
+      "subtitle": "第 4 章",
       "bg": null,
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
       "encounters": [],
       "world_map": null,
@@ -18445,9 +18445,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 42 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -18800,9 +18800,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 43 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -19247,9 +19247,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 44 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -19457,9 +19457,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 45 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -19671,9 +19671,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 46 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -19895,9 +19895,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 47 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -20109,9 +20109,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 48 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -20324,9 +20324,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 49 · 第 2 章",
+      "subtitle": "第 2 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
         "castle-watch",
@@ -20780,9 +20780,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 50 · 第 5 章",
+      "subtitle": "第 5 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.0,
       "search": {
         "id": "memory-hut-chest",
@@ -21171,9 +21171,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 51 · 第 5 章",
+      "subtitle": "第 5 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.0,
       "encounters": [],
       "world_map": null,
@@ -21508,9 +21508,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 52 · 第 6 章",
+      "subtitle": "第 6 章",
       "bg": null,
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
         "catacomb-bones",
@@ -21940,9 +21940,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 53 · 第 6 章",
+      "subtitle": "第 6 章",
       "bg": null,
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
         "catacomb-bones",
@@ -22263,9 +22263,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 54 · 第 6 章",
+      "subtitle": "第 6 章",
       "bg": null,
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
         "catacomb-bones",
@@ -25568,9 +25568,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 61 · 第 7 章",
+      "subtitle": "第 7 章",
       "bg": null,
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
         "maze-phantoms",
@@ -27054,9 +27054,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 62 · 第 7 章",
+      "subtitle": "第 7 章",
       "bg": null,
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
         "maze-phantoms",
@@ -27451,9 +27451,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 63 · 第 7 章",
+      "subtitle": "第 7 章",
       "bg": null,
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
         "maze-phantoms",
@@ -27719,9 +27719,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 64 · 第 7 章",
+      "subtitle": "第 7 章",
       "bg": null,
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
         "maze-phantoms",
@@ -28111,9 +28111,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 65 · 第 7 章",
+      "subtitle": "第 7 章",
       "bg": null,
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
         "maze-phantoms",
@@ -28863,9 +28863,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 70 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -29197,9 +29197,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 71 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -30002,9 +30002,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 72 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -30346,9 +30346,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 73 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -30732,9 +30732,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "原版地图 74 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "search": {
         "id": "final-time-chest",
@@ -30832,7 +30832,7 @@
       "atlas_id": 2,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.6682,
-      "name": "Map 101",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -30864,9 +30864,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 101 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -30911,7 +30911,7 @@
       "atlas_id": 2,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.8154,
-      "name": "Map 102",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -30943,9 +30943,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 102 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -30990,7 +30990,7 @@
       "atlas_id": 3,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.7016,
-      "name": "Map 103",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -31022,9 +31022,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 103 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -31069,7 +31069,7 @@
       "atlas_id": 3,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.8455,
-      "name": "Map 104",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -31101,9 +31101,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 104 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -31157,7 +31157,7 @@
       "atlas_id": 5,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.9121,
-      "name": "Map 105",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -31189,9 +31189,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 105 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -31245,7 +31245,7 @@
       "atlas_id": 4,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.5939,
-      "name": "Map 106",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -31277,9 +31277,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 106 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -31333,7 +31333,7 @@
       "atlas_id": 4,
       "atlas_id_source": "inferred-from-tile-distribution",
       "atlas_confidence": 0.6751,
-      "name": "Map 107",
+      "name": "试炼房间",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 8,
@@ -31365,9 +31365,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 107 · 第 8 章",
+      "subtitle": "第 8 章",
       "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.45999999999999996,
       "encounters": [
         "castle-watch",
@@ -31412,7 +31412,7 @@
       "atlas_id": 2,
       "atlas_id_source": "timegate-range-style2",
       "atlas_confidence": 1.0,
-      "name": "Map 108",
+      "name": "时空回廊",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 9,
@@ -31444,9 +31444,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 108 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -31490,7 +31490,7 @@
       "atlas_id": 2,
       "atlas_id_source": "timegate-range-style2",
       "atlas_confidence": 1.0,
-      "name": "Map 109",
+      "name": "时空回廊",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 9,
@@ -31522,9 +31522,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 109 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -31568,7 +31568,7 @@
       "atlas_id": 2,
       "atlas_id_source": "timegate-range-style2",
       "atlas_confidence": 1.0,
-      "name": "Map 110",
+      "name": "时空回廊",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 9,
@@ -31600,9 +31600,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 110 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",
@@ -31646,7 +31646,7 @@
       "atlas_id": 2,
       "atlas_id_source": "timegate-range-style2",
       "atlas_confidence": 1.0,
-      "name": "Map 111",
+      "name": "时空回廊",
       "name_source": "unreferenced",
       "original_name": null,
       "chapter": 9,
@@ -31678,9 +31678,9 @@
       "exits": [],
       "transitions": [],
       "door_groups": [],
-      "subtitle": "原版地图 111 · 第 9 章",
+      "subtitle": "第 9 章",
       "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
         "timegate-echoes",

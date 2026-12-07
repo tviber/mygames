@@ -7,57 +7,57 @@
     "gate": {
       "id": "gate",
       "name": "血月门庭",
-      "english": "THE BLOODMOON GATE",
+      "english": "THE CASTLE GATE",
       "numeral": "I",
-      "description": "风暴、黑铁与失控的守门誓言。",
+      "description": "恶魔城入口与外庭。",
       "accent": "#a73646"
     },
     "catacomb": {
       "id": "catacomb",
       "name": "沉水墓穴",
-      "english": "THE SUNKEN CATACOMBS",
+      "english": "THE CATACOMBS",
       "numeral": "II",
-      "description": "永冬封住了亡者的告解。",
+      "description": "地下水道与墓穴。",
       "accent": "#62a9bc"
     },
     "clocktower": {
       "id": "clocktower",
       "name": "灰烬钟楼",
-      "english": "THE ASHEN CLOCKTOWER",
+      "english": "THE CLOCKTOWER",
       "numeral": "III",
-      "description": "每一圈齿轮都在焚烧一个名字。",
+      "description": "灰烬钟楼。",
       "accent": "#d88443"
     },
     "gallery": {
       "id": "gallery",
       "name": "镜影画廊",
-      "english": "THE MIRROR GALLERY",
+      "english": "THE GALLERY",
       "numeral": "IV",
-      "description": "倒影比本人更早学会说谎。",
+      "description": "镜影画廊。",
       "accent": "#a98fa9"
     },
     "library": {
       "id": "library",
       "name": "忆之书库",
-      "english": "THE LIBRARY OF MEMORY",
+      "english": "THE LIBRARY",
       "numeral": "V",
-      "description": "被遗忘的句子在此等待复仇。",
+      "description": "忆之书库。",
       "accent": "#c3a66b"
     },
     "throne": {
       "id": "throne",
       "name": "永夜王座",
-      "english": "THE THRONE OF ENDLESS NIGHT",
+      "english": "DRACULA'S THRONE",
       "numeral": "VI",
-      "description": "血月之下，所有道路都通向一顶王冠。",
+      "description": "德古拉的房间。",
       "accent": "#bd3043"
     },
     "castle": {
       "id": "castle",
       "name": "血月城堡",
-      "english": "THE CRIMSON CASTLE",
+      "english": "THE CASTLE",
       "numeral": "II",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
+      "description": "恶魔城内的主要区域。",
       "accent": "#c96a4a"
     },
     "graveyard": {
@@ -65,7 +65,7 @@
       "name": "忘川墓园",
       "english": "THE GRAVEYARD",
       "numeral": "I",
-      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。",
+      "description": "城堡外的墓地。",
       "accent": "#6d8da8"
     },
     "sanctuary": {
@@ -73,23 +73,23 @@
       "name": "圣者礼拜堂",
       "english": "THE SANCTUARY",
       "numeral": "IV",
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
+      "description": "城堡内的礼拜堂。",
       "accent": "#e0b968"
     },
     "huts": {
       "id": "huts",
       "name": "记忆小屋",
-      "english": "THE HUTS OF MEMORY",
+      "english": "THE HUTS",
       "numeral": "V",
-      "description": "森林边缘的木屋与灯火，收留着不愿被血月带走的名字。",
+      "description": "城堡附近的木屋。",
       "accent": "#88a562"
     },
     "maze": {
       "id": "maze",
       "name": "无尽回廊",
-      "english": "THE ENDLESS MAZE",
+      "english": "THE MAZE",
       "numeral": "VII",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
+      "description": "恶魔城深处的迷宫。",
       "accent": "#7b6bc4"
     },
     "timegate": {
@@ -97,7 +97,7 @@
       "name": "时之回廊",
       "english": "THE TIME GATE",
       "numeral": "IX",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
+      "description": "由符文连接的时空回廊。",
       "accent": "#54b8c7"
     },
     "variants": {
@@ -105,7 +105,7 @@
       "name": "试炼之间",
       "english": "THE TRIAL CHAMBERS",
       "numeral": "VIII",
-      "description": "原版遗留的试炼地图，只有在血月落幕后才会显露。",
+      "description": "城堡内的试炼房间。",
       "accent": "#8a9bb8"
     }
   },
@@ -114,9 +114,9 @@
       "id": "gate-approach",
       "area": "gate",
       "name": "断桥门庭",
-      "subtitle": "雨幕中的第一级石阶",
+      "subtitle": "恶魔城入口",
       "bg": "/assets/backdrops/bg-gate.webp",
-      "description": "黑铁门在血月下投出巨兽般的影子。雨水沿着断桥裂缝落入深渊，风里带着海盐与铁锈的味道。",
+      "description": "恶魔城入口，门外是断桥和暴雨。",
       "danger": 0.12,
       "exits": [
         {
@@ -155,9 +155,9 @@
       "id": "gate-bailey",
       "area": "gate",
       "name": "外庭",
-      "subtitle": "被誓言困住的守门人",
+      "subtitle": "城门守卫",
       "bg": "/assets/backdrops/bg-gate.webp",
-      "description": "破碎的圣徒雕像环绕着外庭。雨水在石缝间汇聚成细流，门洞深处有什么东西正拖着铁剑靠近。",
+      "description": "幽灵使徒守着通往城内的门。",
       "danger": 0.3,
       "exits": [
         {
@@ -182,7 +182,7 @@
               "boneSentinelDefeated"
             ]
           },
-          "lockedMessage": "雨幕中的骸骨守将挡住了前厅入口。",
+          "lockedMessage": "幽灵使徒挡住了前厅入口。",
           "tile": [
             10,
             9
@@ -228,8 +228,8 @@
       "id": "orig-3",
       "area": "graveyard",
       "name": "墓地回廊",
-      "subtitle": "原版地图 3 · 第 1 章",
-      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。 原版区域：Entrance & Graveyard。",
+      "subtitle": "墓地回廊",
+      "description": "墓地中的石砌回廊。",
       "danger": 0.14500000000000002,
       "exits": [
         {
@@ -304,10 +304,10 @@
     "throne-hall": {
       "id": "throne-hall",
       "area": "throne",
-      "name": "空王座",
-      "subtitle": "血月下的回声",
+      "name": "永夜王座",
+      "subtitle": "德古拉王座",
       "bg": "/assets/backdrops/bg-throne.webp",
-      "description": "黑曜石王座依旧悬浮在破碎月窗前，但王座上已经没有人。真正的德古拉大殿在最终迷宫的尽头等待着。",
+      "description": "德古拉坐在王座上。",
       "danger": 0,
       "exits": [
         {
@@ -378,7 +378,7 @@
       "search": {
         "id": "throne-embers",
         "label": "查看王座的余烬",
-        "description": "王座扶手上落着一层温热的灰。灰烬里埋着一支尚未燃尽的往生烛，以及一小瓶凝成星形的月露。",
+        "description": "灰烬里埋着一瓶蓝色大药瓶和一支绿色药瓶。",
         "loot": {
           "items": {
             "hi-ether": 1,
@@ -391,8 +391,8 @@
       "id": "orig-5",
       "area": "castle",
       "name": "塔楼长廊",
-      "subtitle": "原版地图 5 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -468,8 +468,8 @@
       "id": "orig-6",
       "area": "castle",
       "name": "塔楼过道",
-      "subtitle": "原版地图 6 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -545,9 +545,9 @@
       "id": "gate-hall",
       "area": "gate",
       "name": "失落前厅",
-      "subtitle": "五道圣血源的交汇处",
+      "subtitle": "城内前厅",
       "bg": "/assets/backdrops/bg-gate.webp",
-      "description": "前厅穹顶刻着五道相连的血源纹章。左侧石阶沉入地下水声，右侧螺旋梯消失在焦黑的钟声里。",
+      "description": "前厅连接墓穴、钟楼和画廊。",
       "danger": 0.08,
       "safe": true,
       "prayer": true,
@@ -579,7 +579,7 @@
               "sigilIce"
             ]
           },
-          "lockedMessage": "螺旋梯被霜之圣印的共鸣封锁。先救出芭芭拉。",
+          "lockedMessage": "需要霜之圣印才能通过。",
           "tile": [
             28,
             9
@@ -599,7 +599,7 @@
               "sigilFire"
             ]
           },
-          "lockedMessage": "双生门需要霜与炎两道圣印同时共鸣。"
+          "lockedMessage": "需要霜与炎两道圣印。"
         },
         {
           "room": "orig-20",
@@ -681,7 +681,7 @@
       "search": {
         "id": "gate-statue",
         "label": "检查无首圣徒像",
-        "description": "雕像底座藏着旧时代守门人留下的应急物资。",
+        "description": "雕像下放着应急物资。",
         "loot": {
           "items": {
             "potion": 2
@@ -707,9 +707,9 @@
       "id": "clock-gears",
       "area": "clocktower",
       "name": "巨心齿轮室",
-      "subtitle": "时间在这里被碾碎",
+      "subtitle": "齿轮室",
       "bg": "/assets/backdrops/bg-clocktower.webp",
-      "description": "数十枚青铜齿轮在头顶缓慢咬合。每转动一格，墙上的影子就更苍老一些。",
+      "description": "齿轮室控制着整座钟楼。",
       "danger": 0.5,
       "exits": [
         {
@@ -757,7 +757,7 @@
       "search": {
         "id": "clock-heart",
         "label": "取下停摆的齿轮之心",
-        "description": "一枚仍在跳动的黑色齿轮。它不属于这座钟，而像属于某个已经停止的人。",
+        "description": "齿轮之心仍在转动。",
         "loot": {
           "equipment": [
             "relic-clockheart"
@@ -788,9 +788,9 @@
       "id": "clock-stairs",
       "area": "clocktower",
       "name": "螺旋灰梯",
-      "subtitle": "楼梯上方落着热灰",
+      "subtitle": "钟楼楼梯",
       "bg": "/assets/backdrops/bg-clocktower.webp",
-      "description": "螺旋楼梯围绕巨大的主发条向上延伸。热灰像雪一样落下，踩上去却没有声音。",
+      "description": "楼梯沿主发条通向钟楼上层。",
       "danger": 0.42,
       "exits": [
         {
@@ -833,9 +833,9 @@
       "id": "clock-bell",
       "area": "clocktower",
       "name": "焚钟楼",
-      "subtitle": "灰烬在天花板上燃烧",
+      "subtitle": "钟楼",
       "bg": "/assets/backdrops/bg-clocktower.webp",
-      "description": "巨钟被熔出一道贯穿裂口。钟摆每一次晃动，整层楼都像在屏住呼吸。辛普的怒吼从下方传来。",
+      "description": "钟楼里悬着一口破裂的巨钟。",
       "danger": 0.54,
       "exits": [
         {
@@ -891,7 +891,7 @@
       "search": {
         "id": "bell-ash",
         "label": "在钟摆下搜寻",
-        "description": "灰烬里埋着一只完好的银瓶，标签已经被烧掉了。",
+        "description": "灰烬里有一只药瓶。",
         "loot": {
           "items": {
             "hi-ether": 1,
@@ -920,9 +920,9 @@
       "id": "clock-bridge",
       "area": "clocktower",
       "name": "熔铁祷台",
-      "subtitle": "火焰无法触及的微小安宁",
+      "subtitle": "祈祷台",
       "bg": "/assets/backdrops/bg-clocktower.webp",
-      "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
+      "description": "熔铁桥中间有一座祈祷台。",
       "danger": 0,
       "safe": true,
       "prayer": true,
@@ -1032,10 +1032,10 @@
     "clock-sanctum": {
       "id": "clock-sanctum",
       "area": "clocktower",
-      "name": "熄灭的炉座",
-      "subtitle": "火焰离开后的空壳",
+      "name": "炎魔圣所",
+      "subtitle": "炎魔使徒的房间",
       "bg": "/assets/backdrops/bg-clocktower.webp",
-      "description": "辛普曾被锁在这里的铜炉下。如今炉火已经熄灭，只剩铁链与焦黑的脚印，证明那场战斗确实发生过。",
+      "description": "炎魔使徒守着被囚禁的辛普。",
       "danger": 0,
       "exits": [
         {
@@ -1060,7 +1060,7 @@
       "search": {
         "id": "furnace-embers",
         "label": "拾取炉灰中的余温",
-        "description": "铜炉已经冷却，炉灰深处却还埋着几瓶没有被烧裂的药剂。",
+        "description": "炉灰里埋着几瓶药剂。",
         "loot": {
           "items": {
             "ether": 2,
@@ -1073,9 +1073,9 @@
       "id": "catacomb-stairs",
       "area": "catacomb",
       "name": "沉水石阶",
-      "subtitle": "水面没过脚踝",
+      "subtitle": "地下入口",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "石阶被地下水淹去一半。墙上的烛火没有温度，蓝色的倒影在每一步之间轻轻摇晃。",
+      "description": "石阶通向被水淹没的墓穴。",
       "danger": 0.38,
       "exits": [
         {
@@ -1110,9 +1110,9 @@
       "id": "catacomb-cistern",
       "area": "catacomb",
       "name": "沉没蓄水室",
-      "subtitle": "倒影里的第二座城",
+      "subtitle": "蓄水室",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "巨大的蓄水池在这里沉没。水面像一面黑色镜子，镜子底下隐约矗立着一座倒置的恶魔城。",
+      "description": "蓄水池中积着黑水。",
       "danger": 0.44,
       "exits": [
         {
@@ -1129,7 +1129,7 @@
       "search": {
         "id": "cistern-alcove",
         "label": "打捞浸水壁龛",
-        "description": "壁龛中的木箱已经发黑，但里面的药瓶仍完好无损。",
+        "description": "木箱里有药瓶。",
         "loot": {
           "items": {
             "potion": 2,
@@ -1160,9 +1160,9 @@
       "id": "catacomb-ossuary",
       "area": "catacomb",
       "name": "万骨回廊",
-      "subtitle": "所有名字都被刻在骨上",
+      "subtitle": "骨廊",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "数不清的骸骨被排列成拱顶与花纹。每一根骨头上都刻着一个名字，最近的一根还湿着。",
+      "description": "骨廊两侧堆满骸骨。",
       "danger": 0.5,
       "exits": [
         {
@@ -1179,7 +1179,7 @@
               "bone-key"
             ]
           },
-          "lockedMessage": "骨质钥匙的齿形与门锁吻合，但你还未持有它。"
+          "lockedMessage": "需要铁门钥匙。"
         },
         {
           "room": "catacomb-chapel",
@@ -1190,7 +1190,7 @@
       "search": {
         "id": "ossuary-reliquary",
         "label": "打开碎裂的圣骨匣",
-        "description": "匣中只有一枚带刺的指环，像是为某个不愿服输的人留下的。",
+        "description": "匣中有一枚戒指。",
         "loot": {
           "equipment": [
             "relic-thorn"
@@ -1221,9 +1221,9 @@
       "id": "catacomb-vault",
       "area": "catacomb",
       "name": "私葬墓室",
-      "subtitle": "不欢迎活人的会客室",
+      "subtitle": "私人墓室",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "墓室小得只容得下一口石棺。棺盖上摆着两套叠好的衣甲，仿佛主人只是暂时离开。",
+      "description": "小墓室里放着一口石棺。",
       "danger": 0.55,
       "exits": [
         {
@@ -1235,7 +1235,7 @@
       "search": {
         "id": "private-sarcophagus",
         "label": "推开石棺",
-        "description": "石棺里没有尸体，只有一件保存完好的血月战衣和一只沉甸甸的钱袋。",
+        "description": "石棺里有一件镜之铠甲和一只钱袋。",
         "loot": {
           "equipment": [
             "armor-kong-blood"
@@ -1266,9 +1266,9 @@
       "id": "catacomb-chapel",
       "area": "catacomb",
       "name": "沉水圣堂",
-      "subtitle": "最后一盏没有熄灭的灯",
+      "subtitle": "沉水圣堂",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "圣堂的长椅漂在浅水中，祭坛上的白烛仍在燃烧。只要这盏灯还亮着，周围的亡者就无法靠近。",
+      "description": "沉水圣堂是墓穴中的安全地点。",
       "danger": 0,
       "safe": true,
       "prayer": true,
@@ -1287,7 +1287,7 @@
       "search": {
         "id": "chapel-offering",
         "label": "查看祭坛供奉",
-        "description": "不知是谁在圣坛上留下了药品，仿佛知道后来者一定会需要它。",
+        "description": "祭坛上留着药品。",
         "loot": {
           "items": {
             "hi-potion": 2,
@@ -1313,8 +1313,8 @@
       "id": "orig-18",
       "area": "castle",
       "name": "宴会厅",
-      "subtitle": "原版地图 18 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -1389,10 +1389,10 @@
     "catacomb-sanctum": {
       "id": "catacomb-sanctum",
       "area": "catacomb",
-      "name": "沉水空堂",
-      "subtitle": "冰层消融后的回响",
+      "name": "永冬内殿",
+      "subtitle": "冰魔使徒的房间",
       "bg": "/assets/backdrops/bg-catacomb.webp",
-      "description": "堂内的冰已经融化，只剩下湿漉漉的石阶与空荡的祭坛。芭芭拉已经不在这里，但冰水还留着她的祷词回声。",
+      "description": "冰魔使徒守在这里，芭芭拉被困在祭坛前。",
       "danger": 0,
       "exits": [
         {
@@ -1440,7 +1440,7 @@
       "search": {
         "id": "melted-cell",
         "label": "搜查融冰的牢房",
-        "description": "碎冰下压着一小瓶还未冻结的圣水，以及一封被水浸透的旧信。",
+        "description": "碎冰下有一瓶痊愈圣水和一封信。",
         "loot": {
           "items": {
             "holy-water": 1,
@@ -1453,8 +1453,8 @@
       "id": "orig-20",
       "area": "castle",
       "name": "偏厅过道",
-      "subtitle": "原版地图 20 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -1530,8 +1530,8 @@
       "id": "orig-21",
       "area": "castle",
       "name": "偏厅过道",
-      "subtitle": "原版地图 21 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -1607,9 +1607,9 @@
       "id": "gallery-approach",
       "area": "gallery",
       "name": "镜廊入口",
-      "subtitle": "第一面镜子没有影子",
+      "subtitle": "画廊入口",
       "bg": "/assets/backdrops/bg-gallery.webp",
-      "description": "金色门框后是一条长得不合常理的走廊。最先映入眼帘的镜子干净极了，却映不出站在它面前的人。",
+      "description": "镜廊入口的第一面镜子照不出人影。",
       "danger": 0.28,
       "exits": [
         {
@@ -1651,9 +1651,9 @@
       "id": "gallery-mirror-hall",
       "area": "gallery",
       "name": "旧影长廊",
-      "subtitle": "所有过去同时转头",
+      "subtitle": "镜廊",
       "bg": "/assets/backdrops/bg-gallery.webp",
-      "description": "每一面镜子都播放着不同的记忆。有一面里，威廉正跪在烧毁的村庄前；另一面里，他从未站起来。",
+      "description": "镜廊中的镜子显示过去的景象。",
       "danger": 0.55,
       "exits": [
         {
@@ -1677,8 +1677,8 @@
       ],
       "search": {
         "id": "mirror-rose",
-        "label": "拾起镜中掉落的蔷薇",
-        "description": "镜面像水面一样荡开，一朵染血蔷薇落到你掌中。花茎上缠着半枚镜片。",
+        "label": "查看镜中掉落的物品",
+        "description": "镜中掉出一本炼金之书。",
         "loot": {
           "items": {
             "blood-rose": 1
@@ -1709,9 +1709,9 @@
       "id": "gallery-rest",
       "area": "gallery",
       "name": "守烛室",
-      "subtitle": "镜面照不到的地方",
+      "subtitle": "守烛室",
       "bg": "/assets/backdrops/bg-gallery.webp",
-      "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
+      "description": "守烛室是画廊中的安全地点。",
       "danger": 0,
       "safe": true,
       "prayer": true,
@@ -1776,9 +1776,9 @@
       "id": "gallery-portrait-hall",
       "area": "gallery",
       "name": "画像长厅",
-      "subtitle": "最后一张肖像正在流黑血",
+      "subtitle": "画像厅",
       "bg": "/assets/backdrops/bg-gallery.webp",
-      "description": "历任圣血源守护者的肖像悬挂在高处。尽头那张画布被黑刺完全覆盖，只露出威廉的一只眼睛。",
+      "description": "画像厅里挂着圣血源守护者的肖像。",
       "danger": 0.62,
       "exits": [
         {
@@ -1810,8 +1810,8 @@
       ],
       "search": {
         "id": "fallen-shield",
-        "label": "查看烧焦的鸢盾",
-        "description": "盾牌内侧刻着威廉的名字，旁边还有一行更浅的小字：愿无人需要它。",
+        "label": "查看烧焦的蓝色披风",
+        "description": "披风内侧绣着威廉的名字。",
         "loot": {
           "items": {
             "hi-potion": 2
@@ -1840,9 +1840,9 @@
       "id": "gallery-sanctum",
       "area": "gallery",
       "name": "破碎肖像厅",
-      "subtitle": "镜子退潮之后",
+      "subtitle": "肖像厅",
       "bg": "/assets/backdrops/bg-gallery.webp",
-      "description": "镜面已经黯淡，威廉留下的黑刺碎成满地紫晶。最深处那面完好的镜子，映出的却是一口地下石棺。",
+      "description": "威廉在破碎的肖像前等候。",
       "danger": 0,
       "exits": [
         {
@@ -1867,7 +1867,7 @@
               "sigilDawn"
             ]
           },
-          "lockedMessage": "晨星之门拒绝被黑暗污染的人通过。"
+          "lockedMessage": "需要晨星圣印才能通过。"
         }
       ],
       "encounters": [],
@@ -1886,7 +1886,7 @@
       "search": {
         "id": "tomb-mirror",
         "label": "查看完好的镜子",
-        "description": "镜中没有你的倒影，只有一条通往地下墓穴的湿冷石阶。镜框下压着一小瓶尚未干涸的圣水。",
+        "description": "镜框下压着一瓶痊愈圣水。",
         "loot": {
           "items": {
             "holy-water": 1,
@@ -1899,9 +1899,9 @@
       "id": "library-atrium",
       "area": "library",
       "name": "忆之中央圆厅",
-      "subtitle": "渡鸦商人的临时据点",
+      "subtitle": "书库大厅",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
+      "description": "书库大厅设有商店和祈祷台。",
       "danger": 0.08,
       "safe": true,
       "prayer": true,
@@ -1946,7 +1946,7 @@
               "sigilDawn"
             ]
           },
-          "lockedMessage": "三道圣印尚未齐鸣。"
+          "lockedMessage": "需要集齐三道圣印。"
         }
       ],
       "encounters": [],
@@ -1967,9 +1967,9 @@
       "id": "library-stacks",
       "area": "library",
       "name": "禁书高架",
-      "subtitle": "书架高到看不见天花板",
+      "subtitle": "禁书区",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "黑橡木书架像峡谷一样向两侧延伸。某些书名会随着你的视线移动，某些书则故意背过身去。",
+      "description": "禁书区堆满了魔法书。",
       "danger": 0.48,
       "exits": [
         {
@@ -2002,7 +2002,7 @@
       "search": {
         "id": "forbidden-shelf",
         "label": "翻阅标注红蜡的书架",
-        "description": "一本没有封面的星图掉了下来。夹页里用极光般的颜料写满了月相咒文。",
+        "description": "星图夹页里写着咒文。",
         "loot": {
           "equipment": [
             "weapon-helen-aurora",
@@ -2034,9 +2034,9 @@
       "id": "library-archive",
       "area": "library",
       "name": "无名档案室",
-      "subtitle": "每一个被删去的结局",
+      "subtitle": "档案室",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "房间中央放着一本永远写不完的书。每一页都记录着某个圣血源战士可能的死法，最后一页仍是空白。",
+      "description": "档案室收藏着记录与结局。",
       "danger": 0.56,
       "exits": [
         {
@@ -2056,7 +2056,7 @@
       "search": {
         "id": "unfinished-book",
         "label": "阅读未完成的结局",
-        "description": "书页里夹着一枚古金书签和一小瓶星光。空白页上隐约浮现一行字：别让箜独自进去。",
+        "description": "书页里夹着书签和药瓶。",
         "loot": {
           "equipment": [
             "weapon-barbara-eden"
@@ -2089,9 +2089,9 @@
       "id": "library-observatory",
       "area": "library",
       "name": "破碎观星台",
-      "subtitle": "半魔在等一个无聊的答案",
+      "subtitle": "观星台",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "穹顶裂开一道通向虚无的缝隙。星图碎片缓慢旋转，一个白发半魔坐在栏杆上，双刀交叉抱在胸前。",
+      "description": "观星台上可以看见破碎的穹顶。",
       "danger": 0,
       "exits": [
         {
@@ -2130,10 +2130,10 @@
     "library-seal": {
       "id": "library-seal",
       "area": "library",
-      "name": "冰牢封印",
-      "subtitle": "霜之圣印与永夜之门",
+      "name": "三道封印",
+      "subtitle": "封印门",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "书库最深处的石级通向一座水牢。寒冰封住了囚笼，也封住了王座的心跳。三道圣印就在这里等待重鸣。",
+      "description": "三道圣印开启通往王座的门。",
       "danger": 0,
       "onEnter": "throne-seal",
       "onEnterFlag": "throneSealSeen",
@@ -2154,7 +2154,7 @@
               "sigilDawn"
             ]
           },
-          "lockedMessage": "三道圣印尚未齐鸣。"
+          "lockedMessage": "需要集齐三道圣印。"
         },
         {
           "room": "orig-50",
@@ -2212,8 +2212,8 @@
       "id": "orig-32",
       "area": "clocktower",
       "name": "塔楼底层",
-      "subtitle": "原版地图 32 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2312,8 +2312,8 @@
       "id": "orig-33",
       "area": "clocktower",
       "name": "塔楼二层",
-      "subtitle": "原版地图 33 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2412,8 +2412,8 @@
       "id": "orig-34",
       "area": "clocktower",
       "name": "塔楼三层",
-      "subtitle": "原版地图 34 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2512,8 +2512,8 @@
       "id": "orig-35",
       "area": "clocktower",
       "name": "塔楼三层",
-      "subtitle": "原版地图 35 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2589,8 +2589,8 @@
       "id": "orig-36",
       "area": "clocktower",
       "name": "塔楼四层",
-      "subtitle": "原版地图 36 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2666,8 +2666,8 @@
       "id": "orig-37",
       "area": "clocktower",
       "name": "塔楼四层",
-      "subtitle": "原版地图 37 · 第 3 章",
-      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "subtitle": "钟楼区域",
+      "description": "钟楼内部的齿轮房间。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2743,8 +2743,8 @@
       "id": "orig-38",
       "area": "clocktower",
       "name": "灰烬钟层",
-      "subtitle": "辛普被囚的焚炉",
-      "description": "塔楼五层的铜钟被烈火熔成赤红。辛普被锁在钟摆之下，衣甲焦黑，却仍朝你们咧嘴大笑。",
+      "subtitle": "辛普被囚处",
+      "description": "辛普被锁在钟楼的铜钟下。",
       "danger": 0.23500000000000001,
       "exits": [
         {
@@ -2830,8 +2830,8 @@
       "id": "orig-39",
       "area": "sanctuary",
       "name": "祈祷室",
-      "subtitle": "原版地图 39 · 第 4 章",
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "subtitle": "礼拜堂区域",
+      "description": "城堡内的礼拜堂。",
       "danger": 0.0,
       "exits": [
         {
@@ -2880,8 +2880,8 @@
       "id": "orig-40",
       "area": "sanctuary",
       "name": "教堂",
-      "subtitle": "原版地图 40 · 第 4 章",
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "subtitle": "礼拜堂区域",
+      "description": "城堡内的礼拜堂。",
       "danger": 0.0,
       "exits": [
         {
@@ -2977,7 +2977,7 @@
       "search": {
         "id": "sanctuary-offering",
         "label": "查看圣堂的供物",
-        "description": "祭坛边留着朝圣者未能带走的药品，像是专门为后来者准备的。",
+        "description": "祭坛边放着药品。",
         "loot": {
           "items": {
             "hi-potion": 2,
@@ -2994,8 +2994,8 @@
       "id": "orig-41",
       "area": "sanctuary",
       "name": "休息室",
-      "subtitle": "原版地图 41 · 第 4 章",
-      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "subtitle": "礼拜堂区域",
+      "description": "城堡内的礼拜堂。",
       "danger": 0.0,
       "exits": [
         {
@@ -3067,8 +3067,8 @@
       "id": "orig-42",
       "area": "castle",
       "name": "二层中廊",
-      "subtitle": "原版地图 42 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3311,8 +3311,8 @@
       "id": "orig-43",
       "area": "castle",
       "name": "后庭过道",
-      "subtitle": "原版地图 43 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3388,8 +3388,8 @@
       "id": "orig-44",
       "area": "castle",
       "name": "墓地回廊",
-      "subtitle": "原版地图 44 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3488,8 +3488,8 @@
       "id": "orig-45",
       "area": "castle",
       "name": "魔法室",
-      "subtitle": "原版地图 45 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3542,8 +3542,8 @@
       "id": "orig-46",
       "area": "castle",
       "name": "魔法试验室",
-      "subtitle": "原版地图 46 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3596,8 +3596,8 @@
       "id": "orig-47",
       "area": "castle",
       "name": "二层卧室",
-      "subtitle": "原版地图 47 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3650,8 +3650,8 @@
       "id": "orig-48",
       "area": "castle",
       "name": "二层卧室",
-      "subtitle": "原版地图 48 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3704,8 +3704,8 @@
       "id": "orig-49",
       "area": "castle",
       "name": "炼金材料室",
-      "subtitle": "原版地图 49 · 第 2 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "subtitle": "城堡区域",
+      "description": "恶魔城内的石廊房间。",
       "danger": 0.19,
       "exits": [
         {
@@ -3758,8 +3758,8 @@
       "id": "orig-50",
       "area": "huts",
       "name": "忆之小屋",
-      "subtitle": "原版地图 50 · 第 5 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "subtitle": "木屋区域",
+      "description": "城堡附近的木屋。",
       "danger": 0.0,
       "exits": [
         {
@@ -3802,7 +3802,7 @@
       "search": {
         "id": "memory-hut-chest",
         "label": "打开记忆屋的旧箱",
-        "description": "箱盖内侧刻着几个早已褪色的名字，里面放着干净的换洗衣物与一枚护符。",
+        "description": "箱内放着衣物和一枚护符。",
         "loot": {
           "equipment": [
             "relic-moon"
@@ -3821,8 +3821,8 @@
       "id": "orig-51",
       "area": "huts",
       "name": "神秘小屋",
-      "subtitle": "原版地图 51 · 第 5 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "subtitle": "木屋区域",
+      "description": "城堡附近的木屋。",
       "danger": 0.0,
       "exits": [
         {
@@ -3901,8 +3901,8 @@
       "id": "orig-52",
       "area": "catacomb",
       "name": "地下墓穴一层",
-      "subtitle": "原版地图 52 · 第 6 章",
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "subtitle": "墓穴区域",
+      "description": "地下水道中的墓穴房间。",
       "danger": 0.37,
       "exits": [
         {
@@ -3978,8 +3978,8 @@
       "id": "orig-53",
       "area": "catacomb",
       "name": "地下墓穴二层",
-      "subtitle": "原版地图 53 · 第 6 章",
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "subtitle": "墓穴区域",
+      "description": "地下水道中的墓穴房间。",
       "danger": 0.37,
       "exits": [
         {
@@ -4078,8 +4078,8 @@
       "id": "orig-54",
       "area": "catacomb",
       "name": "地下墓穴三层",
-      "subtitle": "原版地图 54 · 第 6 章",
-      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "subtitle": "墓穴区域",
+      "description": "地下水道中的墓穴房间。",
       "danger": 0.37,
       "exits": [
         {
@@ -4155,8 +4155,8 @@
       "id": "orig-55",
       "area": "catacomb",
       "name": "德古拉之墓",
-      "subtitle": "空棺与旧友",
-      "description": "地下墓穴最深处立着一口刻有德古拉名字的空棺。威廉站在棺前，黑刺从肩甲里生长出来，像一棵倒错的树。",
+      "subtitle": "德古拉之墓",
+      "description": "威廉在德古拉的空棺前等候。",
       "danger": 0.37,
       "exits": [
         {
@@ -4233,9 +4233,9 @@
       "id": "throne-antechamber",
       "area": "throne",
       "name": "王座前庭",
-      "subtitle": "最后的烛火",
+      "subtitle": "王座前庭",
       "bg": "/assets/backdrops/bg-throne.webp",
-      "description": "王座殿前的祈祷室异常温暖。长明烛照亮六只空烛台，仿佛早已为你们数好了人数。",
+      "description": "王座前的祈祷室。",
       "danger": 0,
       "safe": true,
       "prayer": true,
@@ -4346,7 +4346,7 @@
       "search": {
         "id": "last-offering",
         "label": "点亮第六只烛台",
-        "description": "烛台底座放着一袭从未被穿过的白色圣袍，以及一支以百合为冠的长杖。",
+        "description": "烛台下放着一件祭衣和一支法杖。",
         "loot": {
           "equipment": [
             "armor-barbara-eden"
@@ -4376,8 +4376,8 @@
       "id": "orig-61",
       "area": "maze",
       "name": "最终迷宫",
-      "subtitle": "原版地图 61 · 第 7 章",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "subtitle": "迷宫区域",
+      "description": "恶魔城深处的迷宫通道。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4453,8 +4453,8 @@
       "id": "orig-62",
       "area": "maze",
       "name": "最终迷宫",
-      "subtitle": "原版地图 62 · 第 7 章",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "subtitle": "迷宫区域",
+      "description": "恶魔城深处的迷宫通道。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4553,8 +4553,8 @@
       "id": "orig-63",
       "area": "maze",
       "name": "最终迷宫",
-      "subtitle": "原版地图 63 · 第 7 章",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "subtitle": "迷宫区域",
+      "description": "恶魔城深处的迷宫通道。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4630,8 +4630,8 @@
       "id": "orig-64",
       "area": "maze",
       "name": "最终迷宫",
-      "subtitle": "原版地图 64 · 第 7 章",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "subtitle": "迷宫区域",
+      "description": "恶魔城深处的迷宫通道。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4684,8 +4684,8 @@
       "id": "orig-65",
       "area": "maze",
       "name": "最终迷宫",
-      "subtitle": "原版地图 65 · 第 7 章",
-      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "subtitle": "迷宫区域",
+      "description": "恶魔城深处的迷宫通道。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4767,8 +4767,8 @@
       "id": "orig-66",
       "area": "maze",
       "name": "德古拉大殿",
-      "subtitle": "血月最高处",
-      "description": "巨大黑曜石王座悬浮在破碎月窗前。德古拉背对你们，正在看一场只有他能看见的日出。",
+      "subtitle": "德古拉大殿",
+      "description": "德古拉坐在王座上。",
       "danger": 0.41500000000000004,
       "exits": [
         {
@@ -4858,8 +4858,8 @@
       "id": "orig-70",
       "area": "timegate",
       "name": "时空之门入口",
-      "subtitle": "原版地图 70 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [
         {
@@ -4934,8 +4934,8 @@
       "id": "orig-71",
       "area": "timegate",
       "name": "时空之门通道内",
-      "subtitle": "原版地图 71 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [
         {
@@ -5010,8 +5010,8 @@
       "id": "orig-72",
       "area": "timegate",
       "name": "时空之门通道内",
-      "subtitle": "原版地图 72 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [
         {
@@ -5109,8 +5109,8 @@
       "id": "orig-73",
       "area": "timegate",
       "name": "时空之门通道内",
-      "subtitle": "原版地图 73 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [
         {
@@ -5185,8 +5185,8 @@
       "id": "orig-74",
       "area": "timegate",
       "name": "时空之门",
-      "subtitle": "原版地图 74 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [
         {
@@ -5232,7 +5232,7 @@
       "search": {
         "id": "final-time-chest",
         "label": "开启时之尽头的宝箱",
-        "description": "箱中同时放着数件不属于同一时代的宝物，最上方是一封没有署名的信。",
+        "description": "箱中放着几件宝物。",
         "loot": {
           "equipment": [
             "weapon-kong-moon",
@@ -5256,9 +5256,9 @@
     "orig-101": {
       "id": "orig-101",
       "area": "variants",
-      "name": "Map 101",
-      "subtitle": "原版地图 101 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5287,9 +5287,9 @@
     "orig-102": {
       "id": "orig-102",
       "area": "variants",
-      "name": "Map 102",
-      "subtitle": "原版地图 102 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5318,9 +5318,9 @@
     "orig-103": {
       "id": "orig-103",
       "area": "variants",
-      "name": "Map 103",
-      "subtitle": "原版地图 103 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5349,9 +5349,9 @@
     "orig-104": {
       "id": "orig-104",
       "area": "variants",
-      "name": "Map 104",
-      "subtitle": "原版地图 104 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5380,9 +5380,9 @@
     "orig-105": {
       "id": "orig-105",
       "area": "variants",
-      "name": "Map 105",
-      "subtitle": "原版地图 105 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5411,9 +5411,9 @@
     "orig-106": {
       "id": "orig-106",
       "area": "variants",
-      "name": "Map 106",
-      "subtitle": "原版地图 106 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5442,9 +5442,9 @@
     "orig-107": {
       "id": "orig-107",
       "area": "variants",
-      "name": "Map 107",
-      "subtitle": "原版地图 107 · 第 8 章",
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "name": "试炼房间",
+      "subtitle": "试炼房间",
+      "description": "城堡内的试炼房间。",
       "danger": 0.45999999999999996,
       "exits": [],
       "map": {
@@ -5473,9 +5473,9 @@
     "orig-108": {
       "id": "orig-108",
       "area": "timegate",
-      "name": "Map 108",
-      "subtitle": "原版地图 108 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "name": "时空回廊",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [],
       "map": {
@@ -5503,9 +5503,9 @@
     "orig-109": {
       "id": "orig-109",
       "area": "timegate",
-      "name": "Map 109",
-      "subtitle": "原版地图 109 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "name": "时空回廊",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [],
       "map": {
@@ -5533,9 +5533,9 @@
     "orig-110": {
       "id": "orig-110",
       "area": "timegate",
-      "name": "Map 110",
-      "subtitle": "原版地图 110 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "name": "时空回廊",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [],
       "map": {
@@ -5563,9 +5563,9 @@
     "orig-111": {
       "id": "orig-111",
       "area": "timegate",
-      "name": "Map 111",
-      "subtitle": "原版地图 111 · 第 9 章",
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "name": "时空回廊",
+      "subtitle": "时空回廊",
+      "description": "由符文连接的时空回廊。",
       "danger": 0.505,
       "exits": [],
       "map": {
@@ -5611,8 +5611,7 @@
       "ether",
       "hi-ether",
       "holy-water",
-      "revive-candle",
-      "smoke-bomb"
+      "revive-candle"
     ],
     "equipment": [
       "relic-moon",
@@ -5626,22 +5625,22 @@
       "id": "kong",
       "name": "箜",
       "english": "KONG",
-      "title": "苍月之刃",
+      "title": "东方守护者",
       "role": "剑士",
       "bloodSource": "苍雷",
-      "color": "#b7c8dd",
+      "color": "#8e6bc8",
       "artwork": "/assets/cutouts/char-kong.webp",
       "portraitPosition": "50% 12%",
-      "tagline": "在风暴沉默之前，剑不会归鞘。",
-      "description": "东方圣血源一族的末裔。寡言、冷静，习惯把危险挡在同伴之前。银白长发与黑红长衣是恶魔城守卫最后看见的东西。",
+      "tagline": "来自东方的圣血源战士。",
+      "description": "来自东方的圣血源守护者，使用剑作战。",
       "base": {
-        "hp": 118,
-        "mp": 34,
-        "atk": 27,
-        "def": 15,
-        "mag": 13,
-        "spd": 22,
-        "luck": 8
+        "hp": 48,
+        "mp": 24,
+        "atk": 35,
+        "def": 25,
+        "mag": 22,
+        "spd": 18,
+        "luck": 21
       },
       "growth": {
         "hp": 14,
@@ -5670,7 +5669,7 @@
           "skill": "last-oath"
         }
       ],
-      "startLevel": 4,
+      "startLevel": 1,
       "startingEquipment": {
         "weapon": "weapon-kong-silver",
         "armor": "armor-kong-coat",
@@ -5681,22 +5680,22 @@
       "id": "helen",
       "name": "海伦",
       "english": "HELEN",
-      "title": "极夜之星",
+      "title": "南极法师",
       "role": "法师",
       "bloodSource": "极光",
       "color": "#86b8e8",
       "artwork": "/assets/cutouts/char-helen.webp",
       "portraitPosition": "50% 10%",
-      "tagline": "群星从不预言末日，它们只照亮仍愿前行的人。",
-      "description": "来自南极圣殿的白金发法师。她能听见冰层下星辰的低语，也能用最冷静的声音说出最不祥的真相。",
+      "tagline": "来自南极的圣血源法师。",
+      "description": "来自南极的圣血源守护者，使用冰系魔法。",
       "base": {
-        "hp": 84,
-        "mp": 66,
-        "atk": 12,
-        "def": 11,
-        "mag": 31,
-        "spd": 18,
-        "luck": 9
+        "hp": 40,
+        "mp": 42,
+        "atk": 27,
+        "def": 32,
+        "mag": 21,
+        "spd": 20,
+        "luck": 22
       },
       "growth": {
         "hp": 8,
@@ -5725,7 +5724,7 @@
           "skill": "astral-ward"
         }
       ],
-      "startLevel": 4,
+      "startLevel": 1,
       "startingEquipment": {
         "weapon": "weapon-helen-star",
         "armor": "armor-helen-robe",
@@ -5736,22 +5735,22 @@
       "id": "barbara",
       "name": "芭芭拉",
       "english": "BARBARA",
-      "title": "白鸢尾圣女",
+      "title": "雨林祭司",
       "role": "祭司",
       "bloodSource": "晨露",
-      "color": "#e2cfa3",
+      "color": "#c956a6",
       "artwork": "/assets/cutouts/char-barbara.webp",
       "portraitPosition": "50% 11%",
-      "tagline": "伤口会记住疼痛，也会记住曾被谁温柔地缝合。",
-      "description": "南美雨林圣所最后的守灯人。她被迫为冰魔使徒延续仪式，却始终没有让祷词中断。她说，治愈也是一种反抗。",
+      "tagline": "来自南美雨林的圣血源祭司。",
+      "description": "来自南美雨林的圣血源守护者，负责治疗与回复。",
       "base": {
-        "hp": 96,
-        "mp": 60,
-        "atk": 14,
-        "def": 13,
-        "mag": 27,
-        "spd": 16,
-        "luck": 11
+        "hp": 165,
+        "mp": 180,
+        "atk": 300,
+        "def": 150,
+        "mag": 145,
+        "spd": 165,
+        "luck": 60
       },
       "growth": {
         "hp": 9.5,
@@ -5780,7 +5779,7 @@
           "skill": "sanctuary"
         }
       ],
-      "startLevel": 6,
+      "startLevel": 20,
       "startingEquipment": {
         "weapon": "weapon-barbara-lily",
         "armor": "armor-barbara-vestment",
@@ -5791,22 +5790,22 @@
       "id": "simpe",
       "name": "辛普",
       "english": "SIMPE",
-      "title": "狮心不灭",
+      "title": "赤土战士",
       "role": "守护者",
       "bloodSource": "大地",
       "color": "#d0a15b",
       "artwork": "/assets/cutouts/char-simpe.webp",
       "portraitPosition": "50% 9%",
-      "tagline": "巨斧不是为了杀戮，而是为了让身后的人不必举起武器。",
-      "description": "非洲赤土王庭的圣血源战士。曾在万军之中独自守住城门三日。被炎魔使徒囚禁后，他仍把这当作一场漫长的热身。",
+      "tagline": "来自非洲的圣血源战士。",
+      "description": "来自非洲的圣血源守护者，使用巨斧作战。",
       "base": {
-        "hp": 168,
-        "mp": 26,
-        "atk": 32,
-        "def": 25,
-        "mag": 8,
-        "spd": 10,
-        "luck": 6
+        "hp": 215,
+        "mp": 85,
+        "atk": 420,
+        "def": 150,
+        "mag": 160,
+        "spd": 155,
+        "luck": 75
       },
       "growth": {
         "hp": 19,
@@ -5835,7 +5834,7 @@
           "skill": "unbroken"
         }
       ],
-      "startLevel": 7,
+      "startLevel": 20,
       "startingEquipment": {
         "weapon": "weapon-simpe-axe",
         "armor": "armor-simpe-plate",
@@ -5846,22 +5845,22 @@
       "id": "william",
       "name": "威廉",
       "english": "WILLIAM",
-      "title": "失落晨星",
+      "title": "骑士团长",
       "role": "圣骑士",
       "bloodSource": "晨星",
-      "color": "#e9d7aa",
+      "color": "#6d6fc4",
       "artwork": "/assets/cutouts/char-william.webp",
       "portraitPosition": "50% 10%",
-      "tagline": "纵使信仰被黑暗折断，也要用断刃守住黎明。",
-      "description": "欧洲圣血源骑士团团长。在画像长廊失踪后，被德古拉以旧日罪疚侵入心智。击败他，是朋友们能给予他的最后慈悲，也是第一次救赎。",
+      "tagline": "圣血源骑士团团长。",
+      "description": "圣血源骑士团团长，使用光属性剑术。",
       "base": {
-        "hp": 142,
-        "mp": 40,
-        "atk": 25,
-        "def": 22,
-        "mag": 18,
-        "spd": 14,
-        "luck": 8
+        "hp": 188,
+        "mp": 125,
+        "atk": 345,
+        "def": 150,
+        "mag": 155,
+        "spd": 160,
+        "luck": 105
       },
       "growth": {
         "hp": 15,
@@ -5890,7 +5889,7 @@
           "skill": "iris-blessing"
         }
       ],
-      "startLevel": 9,
+      "startLevel": 20,
       "startingEquipment": {
         "weapon": "weapon-william-dawn",
         "armor": "armor-william-gold",
@@ -5901,22 +5900,22 @@
       "id": "asura",
       "name": "阿修罗",
       "english": "ASURA",
-      "title": "无明之鬼",
+      "title": "半魔武士",
       "role": "半魔武士",
       "bloodSource": "无明",
-      "color": "#d17268",
+      "color": "#4f7fd8",
       "artwork": "/assets/cutouts/char-asura.webp",
       "portraitPosition": "50% 9%",
-      "tagline": "我不信仰光明。但谁若熄灭它，我便斩谁。",
-      "description": "拥有恶魔血统却拒绝臣服德古拉的浪人。他说话轻佻，出手却毫无余地。加入队伍的理由从不明说，但双刀始终朝着王座。",
+      "tagline": "为讨伐德古拉加入队伍的半魔。",
+      "description": "拥有恶魔血统的半魔武士，为讨伐德古拉加入队伍。",
       "base": {
-        "hp": 112,
-        "mp": 38,
-        "atk": 30,
-        "def": 13,
-        "mag": 16,
-        "spd": 28,
-        "luck": 12
+        "hp": 300,
+        "mp": 230,
+        "atk": 225,
+        "def": 150,
+        "mag": 125,
+        "spd": 120,
+        "luck": 135
       },
       "growth": {
         "hp": 11.5,
@@ -5945,7 +5944,7 @@
           "skill": "asura-flash"
         }
       ],
-      "startLevel": 10,
+      "startLevel": 25,
       "startingEquipment": {
         "weapon": "weapon-asura-twin",
         "armor": "armor-asura-lacquer",
@@ -5964,533 +5963,499 @@
   "equipment": {
     "weapon-kong-silver": {
       "id": "weapon-kong-silver",
-      "name": "银狼长剑",
-      "description": "东方猎人世代相传的细长银剑。",
+      "name": "斩魔剑",
+      "description": "物攻+21，魔攻+12。",
       "slot": "weapon",
-      "price": 0,
+      "price": 650,
       "allowed": [
         "kong"
       ],
       "bonus": {
-        "atk": 5,
-        "spd": 1
+        "atk": 21,
+        "mag": 12
       }
     },
     "weapon-kong-moon": {
       "id": "weapon-kong-moon",
-      "name": "血月刃",
-      "description": "剑身映不出一轮完整的月亮，却会映出敌人的死亡。",
+      "name": "箜之星晨剑",
+      "description": "物攻+138，魔攻+80。",
       "slot": "weapon",
-      "price": 760,
+      "price": 15000,
       "allowed": [
         "kong"
       ],
       "bonus": {
-        "atk": 17,
-        "spd": 4,
-        "luck": 2
+        "atk": 138,
+        "mag": 80
       }
     },
     "weapon-helen-star": {
       "id": "weapon-helen-star",
-      "name": "拂晓星杖",
-      "description": "南极圣殿以陨星核心铸成的法杖。",
+      "name": "降魔杖",
+      "description": "物攻+18，魔攻+18。",
       "slot": "weapon",
-      "price": 0,
+      "price": 550,
       "allowed": [
         "helen"
       ],
       "bonus": {
-        "mag": 7,
-        "mp": 6
+        "atk": 18,
+        "mag": 18
       }
     },
     "weapon-helen-aurora": {
       "id": "weapon-helen-aurora",
-      "name": "极光月轮",
-      "description": "杖尖封存着一道永不消散的极光。",
+      "name": "海魂杖",
+      "description": "物攻+72，魔攻+85。",
       "slot": "weapon",
-      "price": 890,
+      "price": 8500,
       "allowed": [
         "helen"
       ],
       "bonus": {
-        "mag": 19,
-        "mp": 16,
-        "spd": 2
+        "atk": 72,
+        "mag": 85
       }
     },
     "weapon-barbara-lily": {
       "id": "weapon-barbara-lily",
-      "name": "百合圣杖",
-      "description": "铁与白百合花共同生长，象征温柔并不意味着软弱。",
+      "name": "光之杖",
+      "description": "物攻+40，魔攻+50。",
       "slot": "weapon",
-      "price": 0,
+      "price": 2800,
       "allowed": [
         "barbara"
       ],
       "bonus": {
-        "mag": 7,
-        "mp": 6
+        "atk": 40,
+        "mag": 50
       }
     },
     "weapon-barbara-eden": {
       "id": "weapon-barbara-eden",
-      "name": "伊甸白枝",
-      "description": "传说中尚未被逐出乐园的树枝，仍带着晨露。",
+      "name": "光辉之杖",
+      "description": "物攻+52，魔攻+63。",
       "slot": "weapon",
-      "price": 920,
+      "price": 4500,
       "allowed": [
         "barbara"
       ],
       "bonus": {
-        "mag": 17,
-        "mp": 20,
-        "luck": 4
+        "atk": 52,
+        "mag": 63
       }
     },
     "weapon-simpe-axe": {
       "id": "weapon-simpe-axe",
-      "name": "裂岩战斧",
-      "description": "斧刃上的缺口记录着赤土王庭的每一场守城战。",
+      "name": "炎之剑",
+      "description": "物攻+35，魔攻+25。",
       "slot": "weapon",
-      "price": 0,
+      "price": 1080,
       "allowed": [
         "simpe"
       ],
       "bonus": {
-        "atk": 9,
-        "def": 1
+        "atk": 35,
+        "mag": 25
       }
     },
     "weapon-simpe-lion": {
       "id": "weapon-simpe-lion",
-      "name": "狮王双刃",
-      "description": "在炎魔使徒的熔炉中重铸，斧面浮现金色狮纹。",
+      "name": "雷霆战刀",
+      "description": "物攻+136，魔攻+100。",
       "slot": "weapon",
-      "price": 980,
+      "price": 20000,
       "allowed": [
         "simpe"
       ],
       "bonus": {
-        "atk": 24,
-        "def": 3
+        "atk": 136,
+        "mag": 100
       }
     },
     "weapon-william-dawn": {
       "id": "weapon-william-dawn",
-      "name": "晨星长剑",
-      "description": "圣血源骑士团团长佩剑，剑格形如初升之星。",
+      "name": "光之剑",
+      "description": "物攻+55，魔攻+40。",
       "slot": "weapon",
-      "price": 0,
+      "price": 3000,
       "allowed": [
         "william"
       ],
       "bonus": {
-        "atk": 8,
-        "mag": 3,
-        "def": 2
+        "atk": 55,
+        "mag": 40
       }
     },
     "weapon-william-judgment": {
       "id": "weapon-william-judgment",
-      "name": "裁决之枪",
-      "description": "断裂的晨星在光中重铸，成为一把沉重的光之长枪。",
+      "name": "光明圣剑",
+      "description": "物攻+72，魔攻+48。",
       "slot": "weapon",
-      "price": 1020,
+      "price": 5000,
       "allowed": [
         "william"
       ],
       "bonus": {
-        "atk": 20,
-        "mag": 9,
-        "def": 3
+        "atk": 72,
+        "mag": 48
       }
     },
     "weapon-asura-twin": {
       "id": "weapon-asura-twin",
-      "name": "影哭双刃",
-      "description": "两把弯刀的刀鸣，听起来像有人在极远处哭泣。",
+      "name": "紫雷剑",
+      "description": "物攻+62，魔攻+33。",
       "slot": "weapon",
-      "price": 0,
+      "price": 3500,
       "allowed": [
         "asura"
       ],
       "bonus": {
-        "atk": 12,
-        "spd": 5
+        "atk": 62,
+        "mag": 33
       }
     },
     "weapon-asura-abyss": {
       "id": "weapon-asura-abyss",
-      "name": "无明之刃",
-      "description": "刀身吞噬光线。被斩中的人只记得一阵很轻的风。",
+      "name": "修罗战刀",
+      "description": "物攻+158，魔攻+105，阿修罗专用。",
       "slot": "weapon",
-      "price": 1080,
+      "price": 28000,
       "allowed": [
         "asura"
       ],
       "bonus": {
-        "atk": 27,
-        "spd": 9,
-        "luck": 3
+        "atk": 158,
+        "mag": 105
       }
     },
     "armor-kong-coat": {
       "id": "armor-kong-coat",
-      "name": "夜行狩衣",
-      "description": "黑革、红绸与银线缝合的猎装。",
+      "name": "红莲铠甲",
+      "description": "物防+10，魔防+7。",
       "slot": "armor",
-      "price": 0,
+      "price": 400,
       "allowed": [
         "kong"
       ],
       "bonus": {
-        "def": 4,
-        "spd": 2,
-        "hp": 8
+        "def": 10,
+        "mag": 7
       }
     },
     "armor-kong-blood": {
       "id": "armor-kong-blood",
-      "name": "血月战衣",
-      "description": "衣摆像凝固的血河一样垂落。",
+      "name": "镜之铠甲",
+      "description": "物防+32，魔防+35。",
       "slot": "armor",
-      "price": 520,
+      "price": 2950,
       "allowed": [
         "kong"
       ],
       "bonus": {
-        "def": 12,
-        "spd": 4,
-        "hp": 26
+        "def": 32,
+        "mag": 35
       }
     },
     "armor-helen-robe": {
       "id": "armor-helen-robe",
-      "name": "星霜法袍",
-      "description": "深蓝织物上绣着不属于这个季节的霜花。",
+      "name": "蝴蝶铠甲",
+      "description": "物防+18，魔防+18。",
       "slot": "armor",
-      "price": 0,
+      "price": 1180,
       "allowed": [
         "helen"
       ],
       "bonus": {
-        "def": 3,
-        "mag": 6,
-        "mp": 8
+        "def": 18,
+        "mag": 18
       }
     },
     "armor-helen-aurora": {
       "id": "armor-helen-aurora",
-      "name": "极光织衣",
-      "description": "布料的颜色会随极光与心跳缓缓变化。",
+      "name": "魔水晶铠甲",
+      "description": "物防+45，魔防+46。",
       "slot": "armor",
-      "price": 560,
+      "price": 5500,
       "allowed": [
         "helen"
       ],
       "bonus": {
-        "def": 9,
-        "mag": 11,
-        "mp": 14
+        "def": 45,
+        "mag": 46
       }
     },
     "armor-barbara-vestment": {
       "id": "armor-barbara-vestment",
-      "name": "白鸢尾圣衣",
-      "description": "象牙色长衣，金线中夹着真正的白鸢尾花瓣。",
+      "name": "玫瑰铠甲",
+      "description": "物防+13，魔防+12。",
       "slot": "armor",
-      "price": 0,
+      "price": 620,
       "allowed": [
         "barbara"
       ],
       "bonus": {
-        "def": 4,
-        "mag": 5,
-        "hp": 10
+        "def": 13,
+        "mag": 12
       }
     },
     "armor-barbara-eden": {
       "id": "armor-barbara-eden",
-      "name": "伊甸圣袍",
-      "description": "圣袍边缘有光在流动，仿佛仍身处未堕落的乐园。",
+      "name": "混沌铠甲",
+      "description": "物防+52，魔防+55。",
       "slot": "armor",
-      "price": 600,
+      "price": 17000,
       "allowed": [
         "barbara"
       ],
       "bonus": {
-        "def": 11,
-        "mag": 12,
-        "hp": 18
+        "def": 52,
+        "mag": 55
       }
     },
     "armor-simpe-plate": {
       "id": "armor-simpe-plate",
-      "name": "狮纹重甲",
-      "description": "沉重得像半座城墙，却能让穿戴者站得更稳。",
+      "name": "尖刺铠甲",
+      "description": "物防+16，魔防+10。",
       "slot": "armor",
-      "price": 0,
+      "price": 650,
       "allowed": [
         "simpe"
       ],
       "bonus": {
-        "def": 9,
-        "hp": 28
+        "def": 16,
+        "mag": 10
       }
     },
     "armor-simpe-lion": {
       "id": "armor-simpe-lion",
-      "name": "熔铸狮铠",
-      "description": "熔岩冷却后的黑金甲胄，狮瞳中仍有火光。",
+      "name": "幻天战甲",
+      "description": "物防+60，魔防+50。",
       "slot": "armor",
-      "price": 680,
+      "price": 17500,
       "allowed": [
         "simpe"
       ],
       "bonus": {
-        "def": 17,
-        "hp": 52
+        "def": 60,
+        "mag": 50
       }
     },
     "armor-william-gold": {
       "id": "armor-william-gold",
-      "name": "晨星铠",
-      "description": "象牙与古金相间的圣骑士甲，旧伤痕比装饰更多。",
+      "name": "燕尾铠甲",
+      "description": "物防+22，魔防+14。",
       "slot": "armor",
-      "price": 0,
+      "price": 1250,
       "allowed": [
         "william"
       ],
       "bonus": {
-        "def": 8,
-        "hp": 14,
-        "mag": 2
+        "def": 22,
+        "mag": 14
       }
     },
     "armor-william-redeemed": {
       "id": "armor-william-redeemed",
-      "name": "赎罪白铠",
-      "description": "黑刺脱落后，甲胄比从前更轻，也更明亮。",
+      "name": "辉煌之战甲",
+      "description": "物防+52，魔防+42。",
       "slot": "armor",
-      "price": 0,
+      "price": 5800,
       "allowed": [
         "william"
       ],
       "bonus": {
-        "def": 16,
-        "hp": 30,
-        "mag": 8
+        "def": 52,
+        "mag": 42
       }
     },
     "armor-asura-lacquer": {
       "id": "armor-asura-lacquer",
-      "name": "黑漆具足",
-      "description": "以魔骸与漆树共同制成的轻甲。",
+      "name": "纯银铠甲",
+      "description": "物防+30，魔防+20。",
       "slot": "armor",
-      "price": 0,
+      "price": 2050,
       "allowed": [
         "asura"
       ],
       "bonus": {
-        "def": 5,
-        "spd": 4,
-        "hp": 8
+        "def": 30,
+        "mag": 20
       }
     },
     "armor-asura-demon": {
       "id": "armor-asura-demon",
-      "name": "修罗魔甲",
-      "description": "甲片缝隙中偶尔会睁开红色的眼睛。",
+      "name": "修罗战甲",
+      "description": "物防+60，魔防+50，阿修罗专用。",
       "slot": "armor",
-      "price": 700,
+      "price": 13500,
       "allowed": [
         "asura"
       ],
       "bonus": {
-        "def": 14,
-        "spd": 8,
-        "hp": 24
+        "def": 60,
+        "mag": 50
       }
     },
     "relic-feather": {
       "id": "relic-feather",
-      "name": "圣羽护符",
-      "description": "一片不会落地的白色羽饰。",
+      "name": "星耀项链",
+      "description": "速度+25%，逃跑+30%。",
       "slot": "relic",
-      "price": 140,
+      "price": 6500,
       "bonus": {
-        "spd": 5,
-        "luck": 3
+        "spd_pct": 25,
+        "flee": 30
       }
     },
     "relic-moon": {
       "id": "relic-moon",
-      "name": "月相罗盘",
-      "description": "指针永远指向看不见的月亮。",
+      "name": "水晶项链",
+      "description": "魔法值上限+10%。",
       "slot": "relic",
-      "price": 160,
+      "price": 1800,
       "bonus": {
-        "mag": 8,
-        "mp": 12
+        "mp_pct": 10
       }
     },
     "relic-ivory": {
       "id": "relic-ivory",
-      "name": "象牙圣徽",
-      "description": "旧圣廷授予守灯人的徽记，触摸时仍有余温。",
+      "name": "生命戒指",
+      "description": "生命值上限+10%。",
       "slot": "relic",
-      "price": 150,
+      "price": 1650,
       "bonus": {
-        "hp": 18,
-        "mag": 3,
-        "luck": 2
+        "hp_pct": 10
       }
     },
     "relic-thorn": {
       "id": "relic-thorn",
-      "name": "荆棘指环",
-      "description": "戴上时不会流血，但会让人更想挥拳。",
+      "name": "琥珀戒指",
+      "description": "物攻+8%。",
       "slot": "relic",
-      "price": 180,
+      "price": 3500,
       "bonus": {
-        "atk": 7,
-        "def": 1
+        "atk_pct": 8
       }
     },
     "relic-bloodstone": {
       "id": "relic-bloodstone",
-      "name": "血滴石",
-      "description": "中心永远悬着一滴鲜红的液体。",
+      "name": "黑骑士戒指",
+      "description": "物攻+35%，重击+25%。",
       "slot": "relic",
-      "price": 220,
+      "price": 10000,
       "bonus": {
-        "hp": 28,
-        "atk": 5
+        "atk_pct": 35,
+        "crit": 25
       }
     },
     "relic-clockheart": {
       "id": "relic-clockheart",
-      "name": "停摆之心",
-      "description": "钟楼深处的齿轮之心。周围的时间会变得稍慢。",
+      "name": "会心戒指",
+      "description": "重击+20%，闪避+20%。",
       "slot": "relic",
-      "price": 0,
+      "price": 6500,
       "bonus": {
-        "spd": 9,
-        "def": 4
+        "crit": 20,
+        "dodge": 20
       }
     },
     "relic-rose-mirror": {
       "id": "relic-rose-mirror",
-      "name": "蔷薇镜",
-      "description": "镜面中的人总比现实慢半拍。",
+      "name": "女神项链",
+      "description": "魔攻+30%，速度+50%。",
       "slot": "relic",
-      "price": 0,
+      "price": 11000,
       "bonus": {
-        "mag": 6,
-        "spd": 4,
-        "luck": 5
+        "mag_pct": 30,
+        "spd_pct": 50
       }
     }
   },
   "items": {
     "potion": {
       "id": "potion",
-      "name": "血瓶",
-      "description": "混有神圣药草的浓稠药剂，恢复 75 点生命。",
+      "name": "红色药瓶",
+      "description": "生命值回复+35。",
       "category": "consumable",
-      "price": 30,
+      "price": 40,
       "use": {
         "kind": "heal",
-        "power": 75,
+        "power": 35,
         "target": "ally"
       }
     },
     "hi-potion": {
       "id": "hi-potion",
-      "name": "圣血瓶",
-      "description": "以圣血源之力炼成，恢复 210 点生命。",
+      "name": "红色大药瓶",
+      "description": "生命值回复+70。",
       "category": "consumable",
-      "price": 110,
+      "price": 120,
       "use": {
         "kind": "heal",
-        "power": 210,
+        "power": 70,
         "target": "ally"
       }
     },
     "ether": {
       "id": "ether",
-      "name": "月露",
-      "description": "凝结在月光下的澄澈露水，恢复 35 点魔力。",
+      "name": "蓝色药瓶",
+      "description": "魔法值回复+30。",
       "category": "consumable",
-      "price": 45,
+      "price": 75,
       "use": {
         "kind": "mana",
-        "power": 35,
+        "power": 30,
         "target": "ally"
       }
     },
     "hi-ether": {
       "id": "hi-ether",
-      "name": "星辉露",
-      "description": "盛在银瓶中的星辉，恢复 90 点魔力。",
+      "name": "蓝色大药瓶",
+      "description": "魔法值回复+60。",
       "category": "consumable",
-      "price": 150,
+      "price": 200,
       "use": {
         "kind": "mana",
-        "power": 90,
+        "power": 60,
         "target": "ally"
       }
     },
     "holy-water": {
       "id": "holy-water",
-      "name": "圣水",
-      "description": "净化灼烧、霜寒与虚弱，并恢复 40 点生命。",
+      "name": "痊愈圣水",
+      "description": "生命值完全回复。",
       "category": "consumable",
-      "price": 65,
+      "price": 1500,
       "use": {
         "kind": "cure",
-        "power": 40,
+        "power": 9999,
         "target": "ally"
       }
     },
     "revive-candle": {
       "id": "revive-candle",
-      "name": "往生烛",
-      "description": "呼唤尚未远去的灵魂，使一名同伴以 45% 生命苏醒。",
+      "name": "绿色药瓶",
+      "description": "单个角色复活，生命值回复20%。",
       "category": "consumable",
-      "price": 140,
+      "price": 250,
       "use": {
         "kind": "revive",
-        "power": 0.45,
+        "power": 0.2,
         "target": "ally"
       }
     },
-    "smoke-bomb": {
-      "id": "smoke-bomb",
-      "name": "退魔烟",
-      "description": "银粉与墓土制成的烟弹，确保从普通战斗中撤离。",
-      "category": "consumable",
-      "price": 50,
-      "use": {
-        "kind": "cure",
-        "power": 0,
-        "target": "all-allies"
-      },
-      "battleOnly": true
-    },
     "bone-key": {
       "id": "bone-key",
-      "name": "骨质钥匙",
-      "description": "由巨大指骨磨成的钥匙。它能打开沉水墓穴中的私藏墓室。",
+      "name": "铁门钥匙",
+      "description": "开启城堡中的铁门。",
       "category": "key",
-      "price": 0
+      "price": 1
     },
     "blood-rose": {
       "id": "blood-rose",
-      "name": "染血蔷薇",
-      "description": "在画像长廊尽头盛放的蔷薇。花瓣上凝着不属于人类的血。",
+      "name": "炼金之书",
+      "description": "收录恶魔城中各种物品合成方法。",
       "category": "treasure",
       "price": 0
     }
@@ -6498,8 +6463,8 @@
   "skills": {
     "moon-slash": {
       "id": "moon-slash",
-      "name": "血月斩",
-      "description": "以一道猩红弧光斩裂敌人。造成 150% 物理伤害。",
+      "name": "月华乱舞",
+      "description": "对单体造成 150% 物理伤害。",
       "mp": 8,
       "kind": "physical",
       "target": "enemy",
@@ -6509,8 +6474,8 @@
     },
     "silver-flurry": {
       "id": "silver-flurry",
-      "name": "银翼连斩",
-      "description": "银色剑光两度掠过，对单体造成两段伤害。",
+      "name": "恶魔幻影",
+      "description": "对单体造成两段物理伤害。",
       "mp": 14,
       "kind": "physical",
       "target": "enemy",
@@ -6521,8 +6486,8 @@
     },
     "crimson-echo": {
       "id": "crimson-echo",
-      "name": "猩红回响",
-      "description": "将伤害的一部分转化为自身生命。",
+      "name": "摄魂术",
+      "description": "吸取伤害的一部分恢复自身生命。",
       "mp": 18,
       "kind": "drain",
       "target": "enemy",
@@ -6533,8 +6498,8 @@
     },
     "last-oath": {
       "id": "last-oath",
-      "name": "终焉血誓",
-      "description": "以圣血源为引，对所有敌人降下血月。",
+      "name": "血之召唤",
+      "description": "对所有敌人造成物理伤害。",
       "mp": 28,
       "kind": "physical",
       "target": "all-enemies",
@@ -6544,8 +6509,8 @@
     },
     "frost-star": {
       "id": "frost-star",
-      "name": "霜星",
-      "description": "凝结一颗极夜寒星，对单体造成冰霜魔法伤害。",
+      "name": "冰冻术",
+      "description": "对单体造成冰霜伤害，可能附加霜缓。",
       "mp": 9,
       "kind": "magic",
       "target": "enemy",
@@ -6558,8 +6523,8 @@
     },
     "moon-prison": {
       "id": "moon-prison",
-      "name": "月轮冰狱",
-      "description": "月光化作冰狱，攻击全体敌人并有概率施加霜寒。",
+      "name": "极地冰峰",
+      "description": "对全体敌人造成冰霜伤害，可能附加霜缓。",
       "mp": 22,
       "kind": "magic",
       "target": "all-enemies",
@@ -6572,8 +6537,8 @@
     },
     "starlight-heal": {
       "id": "starlight-heal",
-      "name": "星辉治愈",
-      "description": "以星光缝合伤口，恢复一名同伴的生命。",
+      "name": "治疗术",
+      "description": "恢复一名同伴的生命。",
       "mp": 16,
       "kind": "heal",
       "target": "ally",
@@ -6583,8 +6548,8 @@
     },
     "astral-ward": {
       "id": "astral-ward",
-      "name": "星界壁障",
-      "description": "为全体同伴展开星界护盾，提升防御。",
+      "name": "水晶墙",
+      "description": "为全体同伴提升防御。",
       "mp": 20,
       "kind": "buff",
       "target": "all-allies",
@@ -6596,8 +6561,8 @@
     },
     "saint-light": {
       "id": "saint-light",
-      "name": "圣愈",
-      "description": "柔和圣光恢复一名同伴较多生命。",
+      "name": "治疗术",
+      "description": "恢复一名同伴的生命。",
       "mp": 12,
       "kind": "heal",
       "target": "ally",
@@ -6607,8 +6572,8 @@
     },
     "purifying-bell": {
       "id": "purifying-bell",
-      "name": "净罪钟声",
-      "description": "钟声涤净全体同伴的异常状态，并恢复少量生命。",
+      "name": "回复术",
+      "description": "恢复全体同伴少量生命并解除异常。",
       "mp": 18,
       "kind": "heal",
       "target": "all-allies",
@@ -6619,8 +6584,8 @@
     },
     "lily-oath": {
       "id": "lily-oath",
-      "name": "百合之誓",
-      "description": "以白鸢尾为凭，唤回一名倒下的同伴。",
+      "name": "祝福",
+      "description": "复活一名倒下的同伴。",
       "mp": 26,
       "kind": "revive",
       "target": "ally",
@@ -6631,8 +6596,8 @@
     },
     "sanctuary": {
       "id": "sanctuary",
-      "name": "无垢圣域",
-      "description": "展开圣域，恢复全体生命并净化异常。",
+      "name": "圣洁之雨",
+      "description": "恢复全体同伴生命并解除异常。",
       "mp": 32,
       "kind": "heal",
       "target": "all-allies",
@@ -6643,8 +6608,8 @@
     },
     "earth-cleaver": {
       "id": "earth-cleaver",
-      "name": "裂地",
-      "description": "以巨斧劈开地面，造成沉重单体伤害。",
+      "name": "野蛮冲击",
+      "description": "对单体造成物理伤害。",
       "mp": 10,
       "kind": "physical",
       "target": "enemy",
@@ -6654,8 +6619,8 @@
     },
     "lion-roar": {
       "id": "lion-roar",
-      "name": "狮心战吼",
-      "description": "战吼激励全体同伴，提升攻击力。",
+      "name": "热血",
+      "description": "提升全体同伴攻击力。",
       "mp": 16,
       "kind": "buff",
       "target": "all-allies",
@@ -6667,8 +6632,8 @@
     },
     "whirlwind-axe": {
       "id": "whirlwind-axe",
-      "name": "旋风巨斧",
-      "description": "巨斧横扫全场，对所有敌人造成伤害。",
+      "name": "恶魔冲击波",
+      "description": "对全体敌人造成物理伤害。",
       "mp": 22,
       "kind": "physical",
       "target": "all-enemies",
@@ -6678,8 +6643,8 @@
     },
     "unbroken": {
       "id": "unbroken",
-      "name": "不屈之躯",
-      "description": "以大地之血强化自身防御，并恢复少量生命。",
+      "name": "狂暴",
+      "description": "提升自身防御。",
       "mp": 18,
       "kind": "buff",
       "target": "self",
@@ -6691,8 +6656,8 @@
     },
     "dawn-slash": {
       "id": "dawn-slash",
-      "name": "晨光斩",
-      "description": "圣剑划破暮色，对单体造成神圣伤害。",
+      "name": "祈祷光环",
+      "description": "对单体造成神圣物理伤害。",
       "mp": 10,
       "kind": "physical",
       "target": "enemy",
@@ -6702,8 +6667,8 @@
     },
     "oath-of-guard": {
       "id": "oath-of-guard",
-      "name": "守护誓约",
-      "description": "以盾与誓言守护同伴，提升全体防御。",
+      "name": "铁壁",
+      "description": "提升全体同伴防御。",
       "mp": 18,
       "kind": "buff",
       "target": "all-allies",
@@ -6715,8 +6680,8 @@
     },
     "judgment-spear": {
       "id": "judgment-spear",
-      "name": "裁决之枪",
-      "description": "光之枪贯穿敌人，造成强大的单体魔法伤害。",
+      "name": "圣光灭魔弹",
+      "description": "对单体造成神圣魔法伤害。",
       "mp": 24,
       "kind": "magic",
       "target": "enemy",
@@ -6726,8 +6691,8 @@
     },
     "iris-blessing": {
       "id": "iris-blessing",
-      "name": "白鸢尾的祝福",
-      "description": "晨星与白鸢尾交叠，恢复全体生命并净化异常。",
+      "name": "惠之雨",
+      "description": "恢复全体同伴生命并解除异常。",
       "mp": 34,
       "kind": "heal",
       "target": "all-allies",
@@ -6738,8 +6703,8 @@
     },
     "oni-blade": {
       "id": "oni-blade",
-      "name": "鬼刃",
-      "description": "以半魔之力斩出漆黑刀光。",
+      "name": "月华乱舞",
+      "description": "对单体造成物理伤害。",
       "mp": 9,
       "kind": "physical",
       "target": "enemy",
@@ -6749,8 +6714,8 @@
     },
     "twin-shadows": {
       "id": "twin-shadows",
-      "name": "双影连斩",
-      "description": "双刀化作三重残影，对单体连续斩击。",
+      "name": "恶魔残影",
+      "description": "对单体造成三段物理伤害。",
       "mp": 17,
       "kind": "physical",
       "target": "enemy",
@@ -6761,8 +6726,8 @@
     },
     "blood-erosion": {
       "id": "blood-erosion",
-      "name": "血蚀",
-      "description": "侵蚀敌人的生命，并将其汲取为自身力量。",
+      "name": "摄魂术",
+      "description": "吸取伤害的一部分恢复自身生命。",
       "mp": 20,
       "kind": "drain",
       "target": "enemy",
@@ -6773,8 +6738,8 @@
     },
     "asura-flash": {
       "id": "asura-flash",
-      "name": "修罗一闪",
-      "description": "舍弃防备的极意居合，造成巨大的单体伤害。",
+      "name": "斩魔狂舞",
+      "description": "对单体造成物理伤害。",
       "mp": 30,
       "kind": "physical",
       "target": "enemy",
@@ -6786,9 +6751,9 @@
   "enemies": {
     "bone-knight": {
       "id": "bone-knight",
-      "name": "骷髅骑士",
-      "english": "SKELETON KNIGHT",
-      "title": "无冠的守墓人",
+      "name": "骷髅兵",
+      "english": "SKELETON SOLDIER",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-bone-knight.webp",
       "level": 3,
       "hp": 108,
@@ -6799,17 +6764,17 @@
       "luck": 3,
       "xp": 32,
       "gold": 24,
-      "description": "铠甲里只剩风与旧誓言。它们仍以为城堡需要被守护。",
+      "description": "恶魔城常见的骷髅士兵。",
       "moves": [
         {
-          "name": "锈剑劈砍",
+          "name": "野蛮冲击",
           "kind": "physical",
           "power": 1,
           "weight": 6,
           "element": "physical"
         },
         {
-          "name": "碎骨重击",
+          "name": "恶魔冲击波",
           "kind": "physical",
           "power": 1.3,
           "weight": 2,
@@ -6822,9 +6787,9 @@
     },
     "gargoyle": {
       "id": "gargoyle",
-      "name": "墓园石像鬼",
-      "english": "GARGOYLE",
-      "title": "檐上的活石",
+      "name": "铁血卫士",
+      "english": "IRON GUARD",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-gargoyle.webp",
       "level": 4,
       "hp": 148,
@@ -6835,24 +6800,24 @@
       "luck": 5,
       "xp": 44,
       "gold": 34,
-      "description": "石翼上的裂痕里渗出微光。它不是雕像，只是一直在等待醒来。",
+      "description": "守卫恶魔城的石像卫士。",
       "moves": [
         {
-          "name": "石爪",
+          "name": "匕首雨",
           "kind": "physical",
           "power": 1,
           "weight": 5,
           "element": "physical"
         },
         {
-          "name": "裂石扑击",
+          "name": "野蛮冲击",
           "kind": "physical",
           "power": 1.35,
           "weight": 2,
           "element": "physical"
         },
         {
-          "name": "尖啸",
+          "name": "积尸毒气",
           "kind": "aoe",
           "power": 0.52,
           "weight": 1,
@@ -6865,9 +6830,9 @@
     },
     "wraith": {
       "id": "wraith",
-      "name": "泣血女妖",
-      "english": "WRAITH",
-      "title": "遗恨之声",
+      "name": "无头幽灵",
+      "english": "HEADLESS GHOST",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-wraith.webp",
       "level": 6,
       "hp": 154,
@@ -6878,17 +6843,17 @@
       "luck": 8,
       "xp": 62,
       "gold": 47,
-      "description": "她的悲泣能穿过石墙。没人知道她究竟在为谁哀悼。",
+      "description": "在地下墓穴徘徊的无头幽灵。",
       "moves": [
         {
-          "name": "幽魂之触",
+          "name": "死亡魔音",
           "kind": "magic",
           "power": 1.08,
           "weight": 5,
           "element": "dark"
         },
         {
-          "name": "悼亡挽歌",
+          "name": "地狱震魂歌",
           "kind": "aoe",
           "power": 0.66,
           "weight": 3,
@@ -6898,7 +6863,7 @@
           "statusTurns": 2
         },
         {
-          "name": "生命汲取",
+          "name": "摄魂术",
           "kind": "drain",
           "power": 1.15,
           "weight": 2,
@@ -6908,9 +6873,9 @@
     },
     "mirror-knight": {
       "id": "mirror-knight",
-      "name": "镜骸骑士",
-      "english": "MIRROR REVENANT",
-      "title": "失落的倒影",
+      "name": "火焰刺客",
+      "english": "FIRE ASSASSIN",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-bone-knight.webp",
       "level": 8,
       "hp": 238,
@@ -6921,24 +6886,24 @@
       "luck": 7,
       "xp": 92,
       "gold": 86,
-      "description": "镜面破碎后，倒影没有随之消失。它捡起了剑。",
+      "description": "会使用火焰攻击的刺客。",
       "moves": [
         {
-          "name": "镜刃",
+          "name": "匕首雨",
           "kind": "physical",
           "power": 1.05,
           "weight": 5,
           "element": "physical"
         },
         {
-          "name": "倒影突刺",
+          "name": "恶魔残影",
           "kind": "physical",
           "power": 1.4,
           "weight": 2,
           "element": "dark"
         },
         {
-          "name": "碎镜风暴",
+          "name": "恶魔冲击波",
           "kind": "aoe",
           "power": 0.64,
           "weight": 2,
@@ -6948,9 +6913,9 @@
     },
     "ember-gargoyle": {
       "id": "ember-gargoyle",
-      "name": "熔火石像鬼",
-      "english": "EMBER GARGOYLE",
-      "title": "炉心哨兵",
+      "name": "炎灵",
+      "english": "FIRE SPIRIT",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-gargoyle.webp",
       "level": 8,
       "hp": 244,
@@ -6961,17 +6926,17 @@
       "luck": 6,
       "xp": 96,
       "gold": 90,
-      "description": "钟楼的炉火将它烧成了活物。它的心跳是齿轮转动的声音。",
+      "description": "由火焰构成的炎属性魔物。",
       "moves": [
         {
-          "name": "熔岩拳",
+          "name": "野蛮冲击",
           "kind": "physical",
           "power": 1.02,
           "weight": 5,
           "element": "fire"
         },
         {
-          "name": "火翼横扫",
+          "name": "烈焰龙卷",
           "kind": "aoe",
           "power": 0.72,
           "weight": 2,
@@ -6981,7 +6946,7 @@
           "statusTurns": 2
         },
         {
-          "name": "余烬喷吐",
+          "name": "炎星术",
           "kind": "magic",
           "power": 1.25,
           "weight": 2,
@@ -6991,9 +6956,9 @@
     },
     "abyss-wraith": {
       "id": "abyss-wraith",
-      "name": "深渊女妖",
-      "english": "ABYSS WRAITH",
-      "title": "书页间的低语",
+      "name": "长袍巫师",
+      "english": "ROBED WIZARD",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-wraith.webp",
       "level": 10,
       "hp": 260,
@@ -7004,17 +6969,17 @@
       "luck": 10,
       "xp": 126,
       "gold": 112,
-      "description": "她是由被遗忘的句子组成的。每个字都希望有人再读它一次。",
+      "description": "使用魔法的长袍巫师。",
       "moves": [
         {
-          "name": "禁忌咒文",
+          "name": "幽灵积尸气",
           "kind": "magic",
           "power": 1.15,
           "weight": 4,
           "element": "arcane"
         },
         {
-          "name": "深渊回声",
+          "name": "积尸毒气",
           "kind": "aoe",
           "power": 0.78,
           "weight": 3,
@@ -7024,7 +6989,7 @@
           "statusTurns": 2
         },
         {
-          "name": "灵魂索求",
+          "name": "摄魂术",
           "kind": "drain",
           "power": 1.25,
           "weight": 2,
@@ -7034,9 +6999,9 @@
     },
     "boss-bone-sentinel": {
       "id": "boss-bone-sentinel",
-      "name": "骨誓守卫·奥列格",
-      "english": "OSTE OATHKEEPER",
-      "title": "血门的最后守将",
+      "name": "幽灵使徒",
+      "english": "GHOST APOSTLE",
+      "title": "",
       "artwork": "/assets/cutouts/enemy-bone-knight.webp",
       "level": 5,
       "hp": 360,
@@ -7048,17 +7013,17 @@
       "xp": 130,
       "gold": 110,
       "boss": true,
-      "description": "生前，他向城主发誓守门到最后一刻。他确实做到了，只是没有人告诉他城堡早已易主。",
+      "description": "守卫城门的幽灵使徒。",
       "moves": [
         {
-          "name": "守门者之剑",
+          "name": "野蛮冲击",
           "kind": "physical",
           "power": 1.05,
           "weight": 5,
           "element": "physical"
         },
         {
-          "name": "骨誓回响",
+          "name": "地狱震魂歌",
           "kind": "aoe",
           "power": 0.7,
           "weight": 2,
@@ -7068,7 +7033,7 @@
           "statusTurns": 2
         },
         {
-          "name": "断甲猛击",
+          "name": "恶魔冲击波",
           "kind": "physical",
           "power": 1.55,
           "weight": 2,
@@ -7078,9 +7043,9 @@
     },
     "boss-ice-apostle": {
       "id": "boss-ice-apostle",
-      "name": "冰魔使徒·维洛妮卡",
-      "english": "APOSTLE OF FROST",
-      "title": "沉水圣堂的永冬",
+      "name": "冰魔使徒",
+      "english": "ICE APOSTLE",
+      "title": "",
       "artwork": "/assets/cutouts/boss-ice-apostle.webp",
       "level": 9,
       "hp": 980,
@@ -7092,10 +7057,10 @@
       "xp": 520,
       "gold": 430,
       "boss": true,
-      "description": "她曾是圣血源最虔诚的守墓人。如今，她将整座地下圣堂冻结，只为了让过去永不腐烂。",
+      "description": "驻守沉水圣堂的冰属性魔物。",
       "moves": [
         {
-          "name": "霜葬",
+          "name": "极地冰峰",
           "kind": "aoe",
           "power": 0.78,
           "weight": 3,
@@ -7105,14 +7070,14 @@
           "statusTurns": 2
         },
         {
-          "name": "寒狱之触",
+          "name": "冰冻术",
           "kind": "magic",
           "power": 1.42,
           "weight": 3,
           "element": "ice"
         },
         {
-          "name": "永冬圣盾",
+          "name": "铁壁",
           "kind": "buff",
           "power": 0,
           "weight": 1,
@@ -7121,7 +7086,7 @@
           "statusTurns": 3
         },
         {
-          "name": "冰棺",
+          "name": "风暴冰刺",
           "kind": "drain",
           "power": 1.12,
           "weight": 1,
@@ -7131,9 +7096,9 @@
     },
     "boss-fire-apostle": {
       "id": "boss-fire-apostle",
-      "name": "炎魔使徒·卡戎",
-      "english": "APOSTLE OF CINDER",
-      "title": "灰烬钟楼的暴君",
+      "name": "炎魔使徒",
+      "english": "FIRE APOSTLE",
+      "title": "",
       "artwork": "/assets/cutouts/boss-fire-apostle.webp",
       "level": 11,
       "hp": 1460,
@@ -7145,10 +7110,10 @@
       "xp": 880,
       "gold": 690,
       "boss": true,
-      "description": "他把自己的名字投入炉火，换来了驾驭恶魔火焰的力量。钟楼的每一记钟声都是他的战鼓。",
+      "description": "驻守灰烬钟楼的炎属性魔物。",
       "moves": [
         {
-          "name": "焚城钟声",
+          "name": "烈焰龙卷",
           "kind": "aoe",
           "power": 0.88,
           "weight": 3,
@@ -7158,14 +7123,14 @@
           "statusTurns": 3
         },
         {
-          "name": "炼狱香炉",
+          "name": "炎狱启示录",
           "kind": "magic",
           "power": 1.52,
           "weight": 3,
           "element": "fire"
         },
         {
-          "name": "燃血战意",
+          "name": "热血",
           "kind": "buff",
           "power": 0,
           "weight": 1,
@@ -7174,7 +7139,7 @@
           "statusTurns": 3
         },
         {
-          "name": "灼热汲取",
+          "name": "凤凰烈焰",
           "kind": "drain",
           "power": 1.15,
           "weight": 1,
@@ -7184,9 +7149,9 @@
     },
     "boss-william": {
       "id": "boss-william",
-      "name": "堕落圣骑士·威廉",
-      "english": "FALLEN WILLIAM",
-      "title": "折断的晨星",
+      "name": "威廉",
+      "english": "WILLIAM",
+      "title": "",
       "artwork": "/assets/cutouts/boss-william.webp",
       "level": 13,
       "hp": 1850,
@@ -7198,17 +7163,17 @@
       "xp": 1260,
       "gold": 920,
       "boss": true,
-      "description": "镜中的黑刺替他记起了所有没能救下的人。于是，德古拉把那些记忆变成了锁链。",
+      "description": "被德古拉控制后与队伍交战的威廉。",
       "moves": [
         {
-          "name": "堕落圣光",
+          "name": "祈祷光环",
           "kind": "physical",
           "power": 1.12,
           "weight": 4,
           "element": "holy"
         },
         {
-          "name": "镜中审判",
+          "name": "圣光灭魔弹",
           "kind": "aoe",
           "power": 0.9,
           "weight": 3,
@@ -7218,14 +7183,14 @@
           "statusTurns": 2
         },
         {
-          "name": "黑刺冲锋",
+          "name": "恶魔残影",
           "kind": "physical",
           "power": 1.6,
           "weight": 2,
           "element": "dark"
         },
         {
-          "name": "残存的誓约",
+          "name": "治疗术",
           "kind": "heal",
           "power": 0.1,
           "weight": 1,
@@ -7235,9 +7200,9 @@
     },
     "boss-dracula": {
       "id": "boss-dracula",
-      "name": "德古拉",
+      "name": "魔王德古拉",
       "english": "DRACULA",
-      "title": "永夜之主",
+      "title": "",
       "artwork": "/assets/cutouts/boss-dracula.webp",
       "level": 16,
       "hp": 3100,
@@ -7249,10 +7214,10 @@
       "xp": 3000,
       "gold": 2200,
       "boss": true,
-      "description": "他不是从坟墓中醒来，而是从人类愿意遗忘的那一刻醒来。只要恐惧仍在，永夜便不会结束。",
+      "description": "恶魔城之主德古拉。",
       "moves": [
         {
-          "name": "血月天罚",
+          "name": "地狱震魂歌",
           "kind": "aoe",
           "power": 0.95,
           "weight": 3,
@@ -7262,14 +7227,14 @@
           "statusTurns": 3
         },
         {
-          "name": "猩红渴血",
+          "name": "摄魂术",
           "kind": "drain",
           "power": 1.34,
           "weight": 3,
           "element": "dark"
         },
         {
-          "name": "夜幕降临",
+          "name": "狂暴",
           "kind": "buff",
           "power": 0,
           "weight": 1,
@@ -7278,7 +7243,7 @@
           "statusTurns": 3
         },
         {
-          "name": "穿刺之雨",
+          "name": "死亡火球",
           "kind": "magic",
           "power": 1.62,
           "weight": 3,
@@ -7290,8 +7255,8 @@
   "encounters": {
     "gate-patrol": {
       "id": "gate-patrol",
-      "name": "骨甲游荡者",
-      "subtitle": "雨声里传来铁器相撞的轻响。",
+      "name": "骷髅兵",
+      "subtitle": "骷髅兵挡住了去路。",
       "enemies": [
         "bone-knight",
         "bone-knight"
@@ -7300,8 +7265,8 @@
     },
     "gate-gargoyle": {
       "id": "gate-gargoyle",
-      "name": "檐上的活石",
-      "subtitle": "石像从雨幕中低下头，像是在确认猎物。",
+      "name": "铁血卫士",
+      "subtitle": "铁血卫士进入战斗。",
       "enemies": [
         "gargoyle"
       ],
@@ -7309,8 +7274,8 @@
     },
     "catacomb-bones": {
       "id": "catacomb-bones",
-      "name": "墓前守誓",
-      "subtitle": "浅水被踏碎，沉眠者睁开了不存在的眼睛。",
+      "name": "骷髅兵",
+      "subtitle": "骷髅兵进入战斗。",
       "enemies": [
         "bone-knight",
         "bone-knight"
@@ -7319,8 +7284,8 @@
     },
     "catacomb-wraith": {
       "id": "catacomb-wraith",
-      "name": "水下悲歌",
-      "subtitle": "有人在水面之下轻声唱着你的名字。",
+      "name": "无头幽灵",
+      "subtitle": "无头幽灵进入战斗。",
       "enemies": [
         "wraith"
       ],
@@ -7328,8 +7293,8 @@
     },
     "catacomb-depths": {
       "id": "catacomb-depths",
-      "name": "深水来客",
-      "subtitle": "蓝雾中浮现出不属于生者的影子。",
+      "name": "墓穴敌人",
+      "subtitle": "无头幽灵与骷髅兵进入战斗。",
       "enemies": [
         "wraith",
         "bone-knight"
@@ -7338,8 +7303,8 @@
     },
     "clock-ember": {
       "id": "clock-ember",
-      "name": "炉心巡逻",
-      "subtitle": "齿轮咬合的间隙，熔火哨兵展开了双翼。",
+      "name": "炎灵",
+      "subtitle": "炎灵进入战斗。",
       "enemies": [
         "ember-gargoyle"
       ],
@@ -7347,8 +7312,8 @@
     },
     "clock-guard": {
       "id": "clock-guard",
-      "name": "时间之外的卫兵",
-      "subtitle": "它们守在钟摆下方，似乎已经守了几个世纪。",
+      "name": "火焰刺客",
+      "subtitle": "火焰刺客进入战斗。",
       "enemies": [
         "mirror-knight"
       ],
@@ -7356,8 +7321,8 @@
     },
     "clock-mixed": {
       "id": "clock-mixed",
-      "name": "灰烬夹击",
-      "subtitle": "上方的阴影与下方的火焰同时动了。",
+      "name": "钟楼敌人",
+      "subtitle": "炎灵与火焰刺客进入战斗。",
       "enemies": [
         "ember-gargoyle",
         "mirror-knight"
@@ -7366,8 +7331,8 @@
     },
     "gallery-mirrors": {
       "id": "gallery-mirrors",
-      "name": "镜中伏兵",
-      "subtitle": "无数镜面同时映出拔剑的动作，却没有一张脸属于你。",
+      "name": "画廊敌人",
+      "subtitle": "火焰刺客与无头幽灵进入战斗。",
       "enemies": [
         "mirror-knight",
         "wraith"
@@ -7376,8 +7341,8 @@
     },
     "gallery-wraiths": {
       "id": "gallery-wraiths",
-      "name": "画像的呻吟",
-      "subtitle": "画布绷紧、撕裂，积尘化作两只哀鸣的幽灵。",
+      "name": "无头幽灵",
+      "subtitle": "两只无头幽灵进入战斗。",
       "enemies": [
         "wraith",
         "wraith"
@@ -7386,8 +7351,8 @@
     },
     "library-void": {
       "id": "library-void",
-      "name": "禁书低语",
-      "subtitle": "书页自行翻动，最后停在空白的下一页。",
+      "name": "书库敌人",
+      "subtitle": "长袍巫师与火焰刺客进入战斗。",
       "enemies": [
         "abyss-wraith",
         "mirror-knight"
@@ -7396,8 +7361,8 @@
     },
     "library-abyss": {
       "id": "library-abyss",
-      "name": "深渊读者",
-      "subtitle": "两团没有面孔的影子从书架上垂落。",
+      "name": "长袍巫师",
+      "subtitle": "两只长袍巫师进入战斗。",
       "enemies": [
         "abyss-wraith",
         "abyss-wraith"
@@ -7406,8 +7371,8 @@
     },
     "throne-guards": {
       "id": "throne-guards",
-      "name": "王座前庭",
-      "subtitle": "通往永夜的路，总由不肯安息的人把守。",
+      "name": "王座守卫",
+      "subtitle": "火焰刺客与炎灵进入战斗。",
       "enemies": [
         "mirror-knight",
         "ember-gargoyle"
@@ -7416,8 +7381,8 @@
     },
     "throne-void": {
       "id": "throne-void",
-      "name": "王座的阴影",
-      "subtitle": "王座上的男人没有动，阴影却已经醒来。",
+      "name": "长袍巫师",
+      "subtitle": "两只长袍巫师进入战斗。",
       "enemies": [
         "abyss-wraith",
         "abyss-wraith"
@@ -7426,8 +7391,8 @@
     },
     "boss-bone-sentinel": {
       "id": "boss-bone-sentinel",
-      "name": "骨誓守卫·奥列格",
-      "subtitle": "血门之后，最后一位守将举起了锈蚀的剑。",
+      "name": "幽灵使徒",
+      "subtitle": "与幽灵使徒交战。",
       "enemies": [
         "boss-bone-sentinel"
       ],
@@ -7436,8 +7401,8 @@
     },
     "boss-ice-apostle": {
       "id": "boss-ice-apostle",
-      "name": "冰魔使徒·维洛妮卡",
-      "subtitle": "永冬不是死亡，而是她拒绝让任何人离开。",
+      "name": "冰魔使徒",
+      "subtitle": "与冰魔使徒交战。",
       "enemies": [
         "boss-ice-apostle"
       ],
@@ -7446,8 +7411,8 @@
     },
     "boss-fire-apostle": {
       "id": "boss-fire-apostle",
-      "name": "炎魔使徒·卡戎",
-      "subtitle": "钟楼在燃烧，而灰烬正在钟声里醒来。",
+      "name": "炎魔使徒",
+      "subtitle": "与炎魔使徒交战。",
       "enemies": [
         "boss-fire-apostle"
       ],
@@ -7456,8 +7421,8 @@
     },
     "boss-william": {
       "id": "boss-william",
-      "name": "堕落圣骑士·威廉",
-      "subtitle": "晨星坠入镜中，倒影替他举起了染黑的剑。",
+      "name": "威廉",
+      "subtitle": "与被控制的威廉交战。",
       "enemies": [
         "boss-william"
       ],
@@ -7466,8 +7431,8 @@
     },
     "boss-dracula": {
       "id": "boss-dracula",
-      "name": "德古拉",
-      "subtitle": "永夜之主从王座上起身。整座城堡随之呼吸。",
+      "name": "魔王德古拉",
+      "subtitle": "与魔王德古拉交战。",
       "enemies": [
         "boss-dracula"
       ],
@@ -7476,8 +7441,8 @@
     },
     "graveyard-patrol": {
       "id": "graveyard-patrol",
-      "name": "墓园巡夜",
-      "subtitle": "旧墓碑之间传来甲胄相碰的轻响。",
+      "name": "骷髅兵",
+      "subtitle": "骷髅兵进入战斗。",
       "enemies": [
         "bone-knight",
         "bone-knight"
@@ -7485,8 +7450,8 @@
     },
     "castle-watch": {
       "id": "castle-watch",
-      "name": "城堡巡夜",
-      "subtitle": "烛火照不到的廊柱后，守夜者已经等候多时。",
+      "name": "城堡守卫",
+      "subtitle": "骷髅兵与铁血卫士进入战斗。",
       "enemies": [
         "bone-knight",
         "gargoyle"
@@ -7494,8 +7459,8 @@
     },
     "castle-mirrors": {
       "id": "castle-mirrors",
-      "name": "镜中的访客",
-      "subtitle": "镜面先一步映出了你的动作，却没有映出你的影子。",
+      "name": "画廊敌人",
+      "subtitle": "火焰刺客与无头幽灵进入战斗。",
       "enemies": [
         "mirror-knight",
         "wraith"
@@ -7503,8 +7468,8 @@
     },
     "castle-ember": {
       "id": "castle-ember",
-      "name": "炉火余烬",
-      "subtitle": "熄灭的壁炉重新燃起，灰烬中站起带翼的轮廓。",
+      "name": "钟楼敌人",
+      "subtitle": "炎灵与骷髅兵进入战斗。",
       "enemies": [
         "ember-gargoyle",
         "bone-knight"
@@ -7512,8 +7477,8 @@
     },
     "sanctuary-echoes": {
       "id": "sanctuary-echoes",
-      "name": "圣堂回声",
-      "subtitle": "祈祷声在穹顶下反复回荡，渐渐变成了别的声音。",
+      "name": "圣堂敌人",
+      "subtitle": "长袍巫师与火焰刺客进入战斗。",
       "enemies": [
         "abyss-wraith",
         "mirror-knight"
@@ -7521,8 +7486,8 @@
     },
     "huts-memory": {
       "id": "huts-memory",
-      "name": "灯火旧梦",
-      "subtitle": "窗纸上的影子并不属于屋里的任何一个人。",
+      "name": "小屋敌人",
+      "subtitle": "无头幽灵与长袍巫师进入战斗。",
       "enemies": [
         "wraith",
         "abyss-wraith"
@@ -7530,8 +7495,8 @@
     },
     "maze-phantoms": {
       "id": "maze-phantoms",
-      "name": "回廊幻影",
-      "subtitle": "同一个拐角已经走过三次，第四次却站着新的东西。",
+      "name": "迷宫敌人",
+      "subtitle": "长袍巫师与火焰刺客进入战斗。",
       "enemies": [
         "abyss-wraith",
         "mirror-knight"
@@ -7539,8 +7504,8 @@
     },
     "timegate-echoes": {
       "id": "timegate-echoes",
-      "name": "时之残响",
-      "subtitle": "不属于此地的战斗被符文重新播放。",
+      "name": "时空回廊敌人",
+      "subtitle": "两只长袍巫师进入战斗。",
       "enemies": [
         "abyss-wraith",
         "abyss-wraith"
@@ -7548,8 +7513,8 @@
     },
     "variants-trial": {
       "id": "variants-trial",
-      "name": "试炼守门人",
-      "subtitle": "被遗忘的房间里，守门人仍在执行早已结束的试炼。",
+      "name": "试炼敌人",
+      "subtitle": "火焰刺客与炎灵进入战斗。",
       "enemies": [
         "mirror-knight",
         "ember-gargoyle"
@@ -7559,76 +7524,56 @@
   "story": {
     "introSlides": [
       {
-        "kicker": "公元 1779 年",
-        "title": "血月再临",
-        "text": "恶魔城自黑海中重现。城堡的钟声越过风暴，唤醒了沉睡五百年的永夜之主。",
+        "kicker": "序章",
+        "title": "恶魔城复活",
+        "text": "公元1779年，恶魔城复活，灾难降临人类世界。",
         "background": "/assets/backdrops/key-art.webp"
       },
       {
-        "kicker": "五道圣血源",
-        "title": "最后的守护者",
-        "text": "拥有圣之血源的人类曾将德古拉封印。如今，他们只剩残缺的力量，以及彼此。",
+        "kicker": "圣之血源",
+        "title": "人类守护者",
+        "text": "五个拥有圣之血源的人类守护者接到召唤，从世界各地纷纷赶到恶魔城。",
         "background": "/assets/backdrops/bg-gate.webp"
       },
       {
-        "kicker": "恶魔城 · 外庭",
-        "title": "雨夜叩门",
-        "text": "箜与海伦抵达城堡。失散的同伴尚在城中某处，而血月正一寸寸升向王座。",
+        "kicker": "恶魔城",
+        "title": "孤岛",
+        "text": "他们的职责就是消灭恶魔城里复活的魔王德古拉，维护人类世界的安宁。",
         "background": "/assets/backdrops/bg-gate.webp"
       },
       {
-        "kicker": "现代重制 · 非商业同人",
-        "title": "重新点燃烛火",
-        "text": "探索、队伍战斗、装备与成长全部保留。所有付费门、付费复活与短信机制已移除。",
-        "background": "/assets/backdrops/key-art.webp"
+        "kicker": "大西洋中心",
+        "title": "孤岛",
+        "text": "大西洋中心，一座孤岛上……",
+        "background": "/assets/backdrops/bg-gate.webp"
       }
     ],
     "cutscenes": {
       "intro-gate": {
         "id": "intro-gate",
-        "title": "第一幕 · 血月门庭",
-        "subtitle": "1779 年，恶魔城复活之夜",
+        "title": "序幕",
+        "subtitle": "1779年，恶魔城复活",
         "background": "/assets/backdrops/bg-gate.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "公元 1779 年，恶魔城自血月中复活。风暴越过黑海，将灾难带向人类世界。"
+            "text": "公元1779年，恶魔城复活，灾难降临人类世界。"
           },
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "五名拥有圣之血源的守护者接到召唤。当箜与海伦抵达时，其中三人已经失散。"
+            "text": "五个拥有圣之血源的人类守护者接到召唤，从世界各地纷纷赶到恶魔城。"
           },
           {
-            "speaker": "箜",
-            "portrait": "kong",
-            "text": "恶魔城堡……久违了。"
+            "speaker": "旁白",
+            "narration": true,
+            "text": "他们的职责就是消灭恶魔城里复活的魔王德古拉，维护人类世界的安宁。"
           },
           {
-            "speaker": "海伦",
-            "portrait": "helen",
-            "text": "别用这种语气和一座刚刚杀死数万人的城堡打招呼。"
-          },
-          {
-            "speaker": "箜",
-            "portrait": "kong",
-            "text": "我只是在提醒它。上一次见面时，我把它烧掉了一半。"
-          },
-          {
-            "speaker": "海伦",
-            "portrait": "helen",
-            "text": "我们的圣血源只剩五分之二，战斗力不到从前的一半。芭芭拉和辛普失联，威廉也不知所踪。"
-          },
-          {
-            "speaker": "海伦",
-            "portrait": "helen",
-            "text": "但我们是五为一体的圣血源战士。一起作战的时候，才是最强的。"
-          },
-          {
-            "speaker": "箜",
-            "portrait": "kong",
-            "text": "那就把他们一个个带回来。门开了。"
+            "speaker": "旁白",
+            "narration": true,
+            "text": "大西洋中心，一座孤岛上……"
           }
         ],
         "effects": [
@@ -7641,133 +7586,108 @@
       },
       "bone-sentinel-pre": {
         "id": "bone-sentinel-pre",
-        "title": "血门守将",
-        "subtitle": "誓言比死亡更长",
+        "title": "幽灵使徒",
+        "subtitle": "恶魔城入口",
         "background": "/assets/backdrops/bg-gate.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "雨幕被一股锈蚀的寒气劈开。门洞深处，一具穿戴着旧式铠甲的骸骨缓缓站起。"
+            "text": "幽灵使徒挡住了通往城内的门。"
           },
           {
-            "speaker": "骨誓守卫·奥列格",
+            "speaker": "幽灵使徒",
             "portrait": "enemy-bone-knight",
-            "text": "归……还……者……止步。"
+            "text": "来者止步。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "你已经死了。誓言不该把亡者困在门口。"
-          },
-          {
-            "speaker": "骨誓守卫·奥列格",
-            "portrait": "enemy-bone-knight",
-            "text": "誓言……没有……期限。"
+            "text": "让开。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "他的执念被恶魔城当成了养料。箜，让他休息吧。"
+            "text": "它是守卫这里的魔物。"
           }
         ]
       },
       "bone-sentinel-post": {
         "id": "bone-sentinel-post",
-        "title": "归还誓言",
-        "subtitle": "守门者终于放下剑",
+        "title": "铁门钥匙",
+        "subtitle": "城门已开",
         "background": "/assets/backdrops/bg-gate.webp",
         "lines": [
           {
-            "speaker": "骨誓守卫·奥列格",
-            "portrait": "enemy-bone-knight",
-            "text": "门……开了。原来……已经……不需要我了。"
-          },
-          {
             "speaker": "旁白",
             "narration": true,
-            "text": "骸骨化作一捧铁锈与灰。风穿过门洞，像一声迟到数百年的叹息。"
+            "text": "幽灵使徒被击败，门前的路打开了。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "他留下了一把旧钥匙。上面刻着地下墓穴的徽记。"
+            "text": "它留下了铁门钥匙。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "先去前厅。芭芭拉的水牢，应该就在下面。"
+            "text": "继续前进。"
           }
         ]
       },
       "ice-apostle-pre": {
         "id": "ice-apostle-pre",
-        "title": "沉水圣堂",
-        "subtitle": "永冬拒绝一切告别",
+        "title": "冰魔使徒",
+        "subtitle": "沉水圣堂",
         "background": "/assets/backdrops/bg-catacomb.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "整座圣堂被一层透明的冰封住。祭坛前，芭芭拉跪在冰中，嘴唇仍在无声地念着祷词。"
+            "text": "芭芭拉被困在沉水圣堂的冰中。"
           },
           {
-            "speaker": "冰魔使徒·维洛妮卡",
+            "speaker": "冰魔使徒",
             "portrait": "boss-ice-apostle",
-            "text": "不要打扰她。只要冰不融化，她就不会死，也不会离开。"
+            "text": "不准靠近。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "你把自己的恐惧变成了囚笼，还称它为慈悲。"
-          },
-          {
-            "speaker": "冰魔使徒·维洛妮卡",
-            "portrait": "boss-ice-apostle",
-            "text": "慈悲？不。我只是终于学会了，如何让重要的东西永远属于我。"
+            "text": "打倒它才能救人。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "那就由我们教你最后一课：有些东西，从不属于你。"
+            "text": "动手。"
           }
         ]
       },
       "ice-apostle-post": {
         "id": "ice-apostle-post",
-        "title": "冰层之下",
-        "subtitle": "第一道圣印",
+        "title": "芭芭拉加入",
+        "subtitle": "霜之圣印",
         "background": "/assets/backdrops/bg-catacomb.webp",
         "lines": [
           {
-            "speaker": "冰魔使徒·维洛妮卡",
-            "portrait": "boss-ice-apostle",
-            "text": "原来……冰融化的声音……和春天一样。"
-          },
-          {
             "speaker": "旁白",
             "narration": true,
-            "text": "冰层崩解。芭芭拉咳出一口白雾，睁开眼时，先看到的是一柄指向她的剑。"
+            "text": "冰层融化，芭芭拉恢复了行动。"
           },
           {
             "speaker": "芭芭拉",
             "portrait": "barbara",
-            "text": "如果你们是来补刀的，能不能等我做完最后的祷告？"
+            "text": "谢谢你们。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "我们是来带你回去的。"
-          },
-          {
-            "speaker": "芭芭拉",
-            "portrait": "barbara",
-            "text": "……那比补刀更麻烦。不过，我正好有一笔账要和德古拉算。"
+            "text": "一起去讨伐德古拉。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "霜之圣印。第一把通向王座的钥匙，已经到手了。"
+            "text": "获得霜之圣印。"
           }
         ],
         "effects": [
@@ -7791,72 +7711,57 @@
       },
       "fire-apostle-pre": {
         "id": "fire-apostle-pre",
-        "title": "灰烬钟层",
-        "subtitle": "每一声钟响都在焚烧记忆",
+        "title": "炎魔使徒",
+        "subtitle": "灰烬钟楼",
         "background": "/assets/backdrops/bg-clocktower.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "钟楼内部像一只燃烧的巨兽。辛普被赤热锁链吊在钟摆之下，衣甲焦黑，却仍在笑。"
+            "text": "辛普被囚禁在灰烬钟楼。"
           },
           {
             "speaker": "辛普",
             "portrait": "simpe",
-            "text": "哈！你们再晚一点，我就把这串破钟拆下来当腰带了。"
+            "text": "你们终于来了。"
           },
           {
-            "speaker": "炎魔使徒·卡戎",
+            "speaker": "炎魔使徒",
             "portrait": "boss-fire-apostle",
-            "text": "沉默。你只是炉膛里一块还不肯裂开的矿石。"
+            "text": "闯入者，受死。"
           },
           {
             "speaker": "芭芭拉",
             "portrait": "barbara",
-            "text": "矿石先生，请再坚持一下。我们马上把炉子关掉。"
-          },
-          {
-            "speaker": "炎魔使徒·卡戎",
-            "portrait": "boss-fire-apostle",
-            "text": "钟声响起时，所有名字都会变成灰。你们也一样。"
+            "text": "先击败它。"
           }
         ]
       },
       "fire-apostle-post": {
         "id": "fire-apostle-post",
-        "title": "火后的寂静",
-        "subtitle": "第二道圣印",
+        "title": "辛普加入",
+        "subtitle": "炎之圣印",
         "background": "/assets/backdrops/bg-clocktower.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "齿轮终于停止转动。火焰退去后，钟楼里只剩下雨点敲击铁皮的声音。"
+            "text": "炎魔使徒被击败，辛普获救。"
           },
           {
             "speaker": "辛普",
             "portrait": "simpe",
-            "text": "我的斧头呢？我的斧头没被烧弯吧？"
-          },
-          {
-            "speaker": "海伦",
-            "portrait": "helen",
-            "text": "你先关心一下自己断掉的三根肋骨。"
-          },
-          {
-            "speaker": "辛普",
-            "portrait": "simpe",
-            "text": "它们会自己长好。斧头可不会。"
+            "text": "我的斧头还在。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "炎之圣印。还差威廉的那一道晨星。"
+            "text": "获得炎之圣印。"
           },
           {
             "speaker": "辛普",
             "portrait": "simpe",
-            "text": "画像长廊的最深处有一面通往地下的镜子。镜子尽头是座假墓，威廉的气息就在那里。"
+            "text": "去镜影画廊找威廉。"
           }
         ],
         "effects": [
@@ -7880,77 +7785,67 @@
       },
       "gallery-oath-pre": {
         "id": "gallery-oath-pre",
-        "title": "德古拉之墓",
-        "subtitle": "旧友在空棺前等待",
+        "title": "威廉",
+        "subtitle": "镜影画廊",
         "background": "/assets/backdrops/bg-catacomb.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "地下墓穴最深处的石门后，摆着一口刻有德古拉名字的空棺。威廉站在棺前，黑刺从肩甲里生长出来，像一棵倒错的树。"
+            "text": "威廉在镜影画廊等候。"
           },
           {
             "speaker": "威廉",
             "portrait": "boss-william",
-            "text": "你们终于来了。我一直在想，若我当时没有下令撤退，结局会不会不同。"
+            "text": "你们不该来这里。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "那不是你的错。"
+            "text": "威廉，清醒一点。"
           },
           {
             "speaker": "威廉",
             "portrait": "boss-william",
-            "text": "当然是我的错。每一个死者都在镜子里这样说。"
+            "text": "德古拉的力量已经控制了我。"
           },
           {
             "speaker": "芭芭拉",
             "portrait": "barbara",
-            "text": "他被黑刺控制了。先击碎那些刺，别伤及他的心脏。"
-          },
-          {
-            "speaker": "辛普",
-            "portrait": "simpe",
-            "text": "说得容易。那家伙可是我们里最硬的。"
+            "text": "他被黑暗控制了，先让他停下来。"
           }
         ]
       },
       "william-post": {
         "id": "william-post",
-        "title": "晨星归位",
-        "subtitle": "第三道圣印",
+        "title": "威廉归队",
+        "subtitle": "晨星圣印",
         "background": "/assets/backdrops/bg-catacomb.webp",
         "lines": [
           {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "威廉摆脱了控制。"
+          },
+          {
             "speaker": "威廉",
             "portrait": "william",
-            "text": "没有用了。我们都是圣血源的战士，死亡是必须面对的。"
+            "text": "是我大意了。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "面对不等于接受。现在还轮不到你死。"
-          },
-          {
-            "speaker": "旁白",
-            "narration": true,
-            "text": "最后一道黑刺断裂。威廉跪倒在空棺前，晨星长剑上的污黑被一点点照成金色。"
-          },
-          {
-            "speaker": "威廉",
-            "portrait": "william",
-            "text": "我看见了王座……德古拉正在恢复完整的力量。我们得赶在血月升到最高之前。"
+            "text": "归队吧。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "晨星之印、霜之印、炎之印。三道封印都齐了。"
+            "text": "获得晨星圣印。"
           },
           {
             "speaker": "威廉",
             "portrait": "william",
-            "text": "还有一个人在前面的忆之书库等我们。他并不属于圣血源，但他知道王座的捷径。"
+            "text": "书库里还有人愿意帮助我们。"
           }
         ],
         "effects": [
@@ -7978,19 +7873,19 @@
       },
       "asura-ambush-pre": {
         "id": "asura-ambush-pre",
-        "title": "忆之书库",
-        "subtitle": "不请自来的向导",
+        "title": "阿修罗",
+        "subtitle": "忆之书库",
         "background": "/assets/backdrops/bg-library.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "观星室的穹顶裂开一道黑缝。无数书页像被惊起的白鸟，从深渊中飞出。"
+            "text": "阿修罗在忆之书库等候。"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "喂。你们走路的声音，比这些书还吵。"
+            "text": "先证明你们的实力。"
           },
           {
             "speaker": "箜",
@@ -7998,52 +7893,42 @@
             "text": "让开。"
           },
           {
-            "speaker": "阿修罗",
-            "portrait": "asura",
-            "text": "不急。先帮我砍两只看门狗，再说要不要砍我。"
-          },
-          {
             "speaker": "辛普",
             "portrait": "simpe",
-            "text": "我喜欢这个提议。后半句可以取消。"
+            "text": "看来得打一场。"
           }
         ]
       },
       "asura-joins": {
         "id": "asura-joins",
-        "title": "无明之刃",
-        "subtitle": "不完整的五人，加上一个异类",
+        "title": "阿修罗加入",
+        "subtitle": "忆之书库",
         "background": "/assets/backdrops/bg-library.webp",
         "lines": [
           {
-            "speaker": "阿修罗",
-            "portrait": "asura",
-            "text": "刀不错。可惜挥刀的人太讲道理。"
-          },
-          {
-            "speaker": "箜",
-            "portrait": "kong",
-            "text": "你是谁？"
+            "speaker": "旁白",
+            "narration": true,
+            "text": "阿修罗停止战斗。"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "一个本来打算看德古拉把你们全杀掉，后来觉得那样太无聊的半魔。"
+            "text": "我和你们一起讨伐德古拉。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "你为什么要帮我们？"
+            "text": "为什么？"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "你只要知道我们有一个共同的目标，就是打败德古拉。理由不重要。"
+            "text": "目标相同，理由不重要。"
           },
           {
-            "speaker": "旁白",
-            "narration": true,
-            "text": "阿修罗把一枚漆黑的钥匙抛给箜。钥匙落地时，书库尽头的封印发出低沉的鸣响。"
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "跟上。"
           }
         ],
         "effects": [
@@ -8068,33 +7953,23 @@
       "throne-seal": {
         "id": "throne-seal",
         "title": "三道圣印",
-        "subtitle": "通往永夜王座",
+        "subtitle": "王座之门",
         "background": "/assets/backdrops/bg-library.webp",
         "lines": [
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "霜、炎、晨星，三道圣印依次嵌入石门。门后传来王座殿深处缓慢而有力的心跳。"
+            "text": "三道圣印打开通往王座的门。"
           },
           {
             "speaker": "威廉",
             "portrait": "william",
-            "text": "血月即将升到最高点。德古拉的圣血源会完全恢复。"
+            "text": "德古拉就在前面。"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "所以要在那之前砍掉他的头。很简单。"
-          },
-          {
-            "speaker": "芭芭拉",
-            "portrait": "barbara",
-            "text": "每次都这么说。"
-          },
-          {
-            "speaker": "箜",
-            "portrait": "kong",
-            "text": "走吧。这次不会让他再看到下一次日出。"
+            "text": "走吧。"
           }
         ],
         "effects": [
@@ -8107,72 +7982,67 @@
       },
       "dracula-pre": {
         "id": "dracula-pre",
-        "title": "永夜王座",
-        "subtitle": "最终之战",
+        "title": "魔王德古拉",
+        "subtitle": "王座",
         "background": "/assets/backdrops/bg-throne.webp",
         "lines": [
           {
-            "speaker": "德古拉",
+            "speaker": "魔王德古拉",
             "portrait": "boss-dracula",
-            "text": "五名圣血源战士，半魔，和一个已经死过一次的骑士。你们把最后的力量凑在一起，只为了再输一次。"
+            "text": "你们还是来了。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "不。我们不是来输的。"
+            "text": "德古拉，你的野心到此为止。"
           },
           {
-            "speaker": "德古拉",
+            "speaker": "魔王德古拉",
             "portrait": "boss-dracula",
-            "text": "我拥有不死之身。只要人类还需要恐惧，你们永远消灭不了我。"
-          },
-          {
-            "speaker": "海伦",
-            "portrait": "helen",
-            "text": "那就让我们成为你第一次真正害怕的东西。"
+            "text": "人类无法消灭我。"
           },
           {
             "speaker": "威廉",
             "portrait": "william",
-            "text": "以五道圣血源之名。"
+            "text": "以圣之血源之名。"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "别念了。他听得懂刀。"
+            "text": "废话够多了。"
           }
         ]
       },
       "dracula-post": {
         "id": "dracula-post",
-        "title": "血月落尽",
-        "subtitle": "并非所有门都通向归途",
+        "title": "恶魔城消失",
+        "subtitle": "时空门",
         "background": "/assets/backdrops/bg-throne.webp",
         "lines": [
           {
-            "speaker": "德古拉",
+            "speaker": "魔王德古拉",
             "portrait": "boss-dracula",
-            "text": "你们杀死的……不过是一具容器。城堡仍然活着，恐惧仍然活着……"
+            "text": "你们只击败了这具身体。"
           },
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "王座崩塌，血月出现第一道裂痕。城堡正在从内部坠入另一个世界。"
+            "text": "恶魔城开始崩塌，时空门出现在王座后。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "时空门！它想把自己移走，连同所有被它囚禁的灵魂！"
+            "text": "城堡要进入时空门。"
           },
           {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "门后面没有光。进去的人不一定回得来。"
+            "text": "进去的人未必能回来。"
           },
           {
             "speaker": "箜",
             "portrait": "kong",
-            "text": "那就回来之后再说。"
+            "text": "我去。"
           },
           {
             "speaker": "威廉",
@@ -8182,12 +8052,12 @@
           {
             "speaker": "旁白",
             "narration": true,
-            "text": "箜追入黑暗。血月熄灭，恶魔城从人间消失。留在原地的五人，听见门后传来一声遥远的拔剑声。"
+            "text": "箜进入时空门，恶魔城随之消失。"
           },
           {
             "speaker": "海伦",
             "portrait": "helen",
-            "text": "我们会等你。无论那扇门通向哪里。"
+            "text": "我们会等你。"
           }
         ]
       }
@@ -8195,31 +8065,31 @@
     "endingLines": [
       {
         "speaker": "旁白",
-        "text": "血月落尽后的第一个清晨，海面风平浪静。"
+        "text": "第二天清晨，海面恢复平静。"
       },
       {
         "speaker": "旁白",
-        "text": "恶魔城从悬崖上消失，只留下空无一物的地基，以及五道朝向大海的脚印。"
+        "text": "恶魔城从悬崖上消失。"
       },
       {
         "speaker": "威廉",
-        "text": "圣血源没有消失。它只是跟着他去了门的另一边。"
+        "text": "圣血源仍在门的另一边。"
       },
       {
         "speaker": "芭芭拉",
-        "text": "那我们就守着这边的灯。总得有人替他照路。"
+        "text": "我们会守住这里。"
       },
       {
         "speaker": "阿修罗",
-        "text": "别摆出葬礼的脸。那家伙连死都嫌麻烦。"
+        "text": "他会回来。"
       },
       {
         "speaker": "海伦",
-        "text": "恶魔城不会永远消失。但只要还有愿意握住剑的人，它就无法真正复活。"
+        "text": "只要有人持剑，恶魔城就无法真正复活。"
       },
       {
         "speaker": "旁白",
-        "text": "——血之召唤 · 第一部 完 ——"
+        "text": "——血之召唤 完——"
       }
     ]
   },

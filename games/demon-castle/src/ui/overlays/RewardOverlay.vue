@@ -21,7 +21,6 @@ const levelUps = computed(() => props.reward?.levels ?? []);
     <div class="battle-result-hero">
       <div class="result-sigil"><CrossSigil /></div>
       <DialogShell
-        kicker="VICTORY · BLOOD MOON RECEDES"
         title="战斗胜利"
         description="浓雾暂时退去，前路重新显现。"
         tone="victory"
@@ -45,7 +44,7 @@ const levelUps = computed(() => props.reward?.levels ?? []);
           </div>
 
           <div v-if="levelUps.length" class="reward-block">
-            <span class="block-label">LEVEL UP</span>
+            <span class="block-label">升级</span>
             <div class="reward-chips">
               <Badge v-for="entry in levelUps" :key="entry.hero" tone="good">
                 <Sparkles class="size-3" />
@@ -55,7 +54,7 @@ const levelUps = computed(() => props.reward?.levels ?? []);
           </div>
 
           <div class="reward-block">
-            <span class="block-label">SPOILS</span>
+            <span class="block-label">战利品</span>
             <div class="reward-chips">
               <Badge
                 v-for="([id, count], index) in Object.entries(reward.items)"

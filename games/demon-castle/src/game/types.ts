@@ -105,7 +105,7 @@ export interface EquipmentDef {
   slot: "weapon" | "armor" | "relic";
   price: number;
   allowed?: CharacterId[];
-  bonus: Partial<StatBlock>;
+  bonus: Record<string, number>;
 }
 
 export interface EnemyMove {

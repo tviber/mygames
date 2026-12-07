@@ -26,12 +26,11 @@ const progress = [
 <template>
   <Dialog title="此刻的旅途" size="md">
     <DialogShell
-      kicker="CURRENT OATH"
       title="此刻的旅途"
-      description="血契会记住你走过的每一段路。"
+      description="当前目标与探索进度。"
     >
       <template #actions>
-        <Badge tone="gold"><ScrollText class="size-3" /> OBJECTIVE</Badge>
+        <Badge tone="gold"><ScrollText class="size-3" /> 当前目标</Badge>
       </template>
     </DialogShell>
     <ScrollArea class="min-h-0 flex-1">
@@ -52,7 +51,7 @@ const progress = [
       </div>
       <div class="hint-strip">
         <Compass class="size-4" />
-        <p>祈祷室可免费恢复队伍并传送到已探索的安全区域。战斗失败不会损失进度与金币。</p>
+        <p>祈祷室可恢复队伍并传送到已探索的安全区域。战斗失败不会损失进度与金币。</p>
       </div>
       <div class="meta-row">
         <span>{{ partyHeroes(state).length }} 名同伴</span>
@@ -62,9 +61,11 @@ const progress = [
       </div>
     </ScrollArea>
     <footer class="dialog-footer">
-      <Button variant="ghost" data-overlay-action="close">继续深入</Button>
+      <Button variant="ghost" data-overlay-action="close">
+        <Compass class="size-4" /> 继续探索
+      </Button>
       <Button variant="primary" data-overlay-action="menu-quests">
-        打开旅途记录
+        <ScrollText class="size-4" /> 旅途记录
       </Button>
     </footer>
   </Dialog>
