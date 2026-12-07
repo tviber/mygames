@@ -1,0 +1,55 @@
+# 恶魔城·血之召唤 HD（Godot 重制）
+
+基于 2006 年 Java ME 手机游戏《恶魔城RPG·血之召唤加强版》的非商业同人重制。
+当前主实现使用 **Godot 4.7.2**，目标平台为桌面与未来 Android APK。
+
+本项目与原始权利人无关。原作设定、音乐、地图与角色版权归原权利人所有；
+重制代码、排版与新版美术仅用于学习与个人游玩。
+
+## 当前状态
+
+- 78 个原版地图房间已接入，66 个主流程可达，12 个原版不可达/变体房间保留为设计存档。
+- 78/78 房间使用全房间高清重绘背景，运行时不再依赖低清 tile atlas。
+- 6 名可操作角色、11 名敌人、28 组遭遇、5 名首领与完整结局。
+- 暗雷式地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷与存读档。
+- 11 只敌人均以原版 `fighters -> sprite` 正确编号重新生成 4 帧 GIF 动画，并拆成战斗帧表。
+- 6 名角色的战斗动画、剧情立绘与移动端界面均已接入。
+- 桌面 1280×720 设计分辨率；手机 844×390 已完成 compact 布局与 20/22px 最小字号验证。
+
+## 运行
+
+使用仓库内自带 Godot：
+
+```powershell
+godot --path godot
+```
+
+首次打开需让编辑器导入资源。主场景为 `res://scenes/main.tscn`。
+
+键盘操作：
+
+- `WASD` / 方向键：移动
+- `E` / `Space` / `Enter`：互动
+- `M` / `Esc`：菜单
+- 战斗中 `A`：开关自动普通攻击
+
+详细构建、素材流水线、测试与 Android 说明见 `godot/README.md` 和 `godot/docs/`。
+
+## 验证
+
+```powershell
+python -X utf8 scripts\validate_game_content.py --strict
+godot --headless --path godot res://tests/integration_smoke.tscn
+godot --headless --path godot res://scenes/exploration/smoke_test.tscn
+```
+
+## Android
+
+Godot Android 导出预设已经写好，但本机仍缺 Godot Android export templates、
+JDK 17 与 Android SDK/build-tools，当前**尚未成功产出 APK**。
+安装完整工具链后的导出步骤见 `godot/docs/ANDROID.md`。
+
+## 旧版本
+
+根目录的 TypeScript/Vite `src/` 与 `public/` 仅作为早期 Web 参考实现保留，
+不再是发行目标，也不应继续承接新功能。

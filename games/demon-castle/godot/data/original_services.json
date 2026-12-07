@@ -1,0 +1,1291 @@
+{
+  "schema_version": 1,
+  "source": {
+    "events": "analysis/scene-events.json",
+    "scripts": "original/scene/*.sce",
+    "snapshot": "2026-12-07",
+    "notes": "Original shop stocks, prayer outcomes, paid heals, and scene-to-room coverage recovered from the parsed scene commands."
+  },
+  "original_item_map": {
+    "6": {
+      "target_id": "potion",
+      "kind": "item",
+      "confidence": "strong",
+      "note": "Original red potion maps to the current single-target HP potion."
+    },
+    "7": {
+      "target_id": "hi-potion",
+      "kind": "item",
+      "confidence": "strong",
+      "note": "Original large red potion maps to the current high-grade HP potion."
+    },
+    "8": {
+      "target_id": "ether",
+      "kind": "item",
+      "confidence": "strong",
+      "note": "Original blue potion maps to the current single-target MP potion."
+    },
+    "9": {
+      "target_id": "hi-ether",
+      "kind": "item",
+      "confidence": "strong",
+      "note": "Original large blue potion maps to the current high-grade MP potion."
+    }
+  },
+  "mapping_notes": {
+    "original_item_10": "Original item 10 is a party-wide 20% heal. The current item set has no equivalent effect, so it is retained unresolved.",
+    "original_items_14_15_17": "Permanent stat-growth consumables have no current runtime effect and are retained unresolved.",
+    "original_items_18_35": "Quest and collectible items have no current item definition and are retained unresolved.",
+    "original_equipment": "Original equipment IDs 41-154 do not have a preserved mapping to the redesigned current equipment set. They are never substituted silently.",
+    "shop_fallback": "A configured room falls back to the global shop only when none of its original stock can be resolved safely."
+  },
+  "shops": {
+    "scene-26-main": {
+      "source_scene": 26,
+      "source_ref": "sprite:1:3",
+      "stock": [
+        {
+          "original_item_id": 108,
+          "price": 1500
+        },
+        {
+          "original_item_id": 109,
+          "price": 2000
+        },
+        {
+          "original_item_id": 111,
+          "price": 3000
+        },
+        {
+          "original_item_id": 110,
+          "price": 4000
+        }
+      ]
+    },
+    "scene-39-main": {
+      "source_scene": 39,
+      "source_ref": "sprite:3:3",
+      "stock": [
+        {
+          "original_item_id": 41,
+          "price": 9800
+        },
+        {
+          "original_item_id": 52,
+          "price": 8500
+        },
+        {
+          "original_item_id": 84,
+          "price": 13500
+        },
+        {
+          "original_item_id": 80,
+          "price": 10000
+        },
+        {
+          "original_item_id": 81,
+          "price": 11000
+        },
+        {
+          "original_item_id": 89,
+          "price": 8000
+        },
+        {
+          "original_item_id": 88,
+          "price": 12500
+        },
+        {
+          "original_item_id": 14,
+          "price": 5500
+        },
+        {
+          "original_item_id": 15,
+          "price": 5500
+        }
+      ]
+    },
+    "scene-46-main": {
+      "source_scene": 46,
+      "source_ref": "sprite:1:3",
+      "stock": [
+        {
+          "original_item_id": 49,
+          "price": 3000
+        },
+        {
+          "original_item_id": 60,
+          "price": 2800
+        },
+        {
+          "original_item_id": 69,
+          "price": 3200
+        },
+        {
+          "original_item_id": 70,
+          "price": 2950
+        },
+        {
+          "original_item_id": 71,
+          "price": 5800
+        },
+        {
+          "original_item_id": 72,
+          "price": 5500
+        },
+        {
+          "original_item_id": 77,
+          "price": 6500
+        },
+        {
+          "original_item_id": 78,
+          "price": 6500
+        }
+      ]
+    },
+    "scene-50-potions": {
+      "source_scene": 50,
+      "source_ref": "sprite:5:3",
+      "stock": [
+        {
+          "original_item_id": 6,
+          "price": 40
+        },
+        {
+          "original_item_id": 8,
+          "price": 75
+        },
+        {
+          "original_item_id": 10,
+          "price": 250
+        }
+      ]
+    },
+    "scene-50-gear": {
+      "source_scene": 50,
+      "source_ref": "sprite:7:3",
+      "stock": [
+        {
+          "original_item_id": 43,
+          "price": 1080
+        },
+        {
+          "original_item_id": 54,
+          "price": 950
+        },
+        {
+          "original_item_id": 63,
+          "price": 650
+        },
+        {
+          "original_item_id": 64,
+          "price": 620
+        },
+        {
+          "original_item_id": 73,
+          "price": 1650
+        },
+        {
+          "original_item_id": 74,
+          "price": 1800
+        }
+      ]
+    },
+    "scene-104-gear": {
+      "source_scene": 104,
+      "source_ref": "sprite:6:3",
+      "stock": [
+        {
+          "original_item_id": 43,
+          "price": 1080
+        },
+        {
+          "original_item_id": 45,
+          "price": 1450
+        },
+        {
+          "original_item_id": 54,
+          "price": 950
+        },
+        {
+          "original_item_id": 56,
+          "price": 1300
+        },
+        {
+          "original_item_id": 65,
+          "price": 1250
+        },
+        {
+          "original_item_id": 66,
+          "price": 1180
+        },
+        {
+          "original_item_id": 67,
+          "price": 2050
+        },
+        {
+          "original_item_id": 68,
+          "price": 1800
+        },
+        {
+          "original_item_id": 73,
+          "price": 1650
+        },
+        {
+          "original_item_id": 74,
+          "price": 1800
+        }
+      ]
+    },
+    "scene-104-potions": {
+      "source_scene": 104,
+      "source_ref": "sprite:7:3",
+      "stock": [
+        {
+          "original_item_id": 6,
+          "price": 40
+        },
+        {
+          "original_item_id": 7,
+          "price": 120
+        },
+        {
+          "original_item_id": 8,
+          "price": 75
+        },
+        {
+          "original_item_id": 10,
+          "price": 250
+        }
+      ]
+    },
+    "scene-105-potions": {
+      "source_scene": 105,
+      "source_ref": "sprite:8:3",
+      "stock": [
+        {
+          "original_item_id": 6,
+          "price": 40
+        },
+        {
+          "original_item_id": 8,
+          "price": 75
+        },
+        {
+          "original_item_id": 10,
+          "price": 250
+        }
+      ]
+    },
+    "scene-105-gear": {
+      "source_scene": 105,
+      "source_ref": "sprite:9:3",
+      "stock": [
+        {
+          "original_item_id": 43,
+          "price": 1080
+        },
+        {
+          "original_item_id": 54,
+          "price": 950
+        },
+        {
+          "original_item_id": 63,
+          "price": 650
+        },
+        {
+          "original_item_id": 64,
+          "price": 620
+        },
+        {
+          "original_item_id": 73,
+          "price": 1650
+        },
+        {
+          "original_item_id": 74,
+          "price": 1800
+        }
+      ]
+    },
+    "scene-106-potions": {
+      "source_scene": 106,
+      "source_ref": "sprite:5:3",
+      "stock": [
+        {
+          "original_item_id": 6,
+          "price": 40
+        },
+        {
+          "original_item_id": 7,
+          "price": 120
+        },
+        {
+          "original_item_id": 8,
+          "price": 75
+        },
+        {
+          "original_item_id": 9,
+          "price": 200
+        },
+        {
+          "original_item_id": 10,
+          "price": 250
+        }
+      ]
+    },
+    "scene-106-gear": {
+      "source_scene": 106,
+      "source_ref": "sprite:6:3",
+      "stock": [
+        {
+          "original_item_id": 47,
+          "price": 2100
+        },
+        {
+          "original_item_id": 58,
+          "price": 1850
+        },
+        {
+          "original_item_id": 67,
+          "price": 2050
+        },
+        {
+          "original_item_id": 68,
+          "price": 1800
+        },
+        {
+          "original_item_id": 69,
+          "price": 3200
+        },
+        {
+          "original_item_id": 70,
+          "price": 2950
+        },
+        {
+          "original_item_id": 75,
+          "price": 3500
+        },
+        {
+          "original_item_id": 76,
+          "price": 3800
+        }
+      ]
+    },
+    "scene-51-main": {
+      "source_scene": 51,
+      "source_ref": "sprite:15:3",
+      "stock": [
+        {
+          "original_item_id": 151,
+          "price": 25000
+        },
+        {
+          "original_item_id": 152,
+          "price": 24000
+        },
+        {
+          "original_item_id": 83,
+          "price": 28000
+        },
+        {
+          "original_item_id": 153,
+          "price": 17500
+        },
+        {
+          "original_item_id": 154,
+          "price": 17000
+        },
+        {
+          "original_item_id": 82,
+          "price": 16800
+        },
+        {
+          "original_item_id": 150,
+          "price": 30000
+        },
+        {
+          "original_item_id": 17,
+          "price": 18000
+        }
+      ]
+    }
+  },
+  "prayers": {
+    "scene-39-stone-oracle": {
+      "source_scene": 39,
+      "source_refs": [
+        "sprite:1:15",
+        "sprite:2:5",
+        "sprite:2:15",
+        "sprite:2:25",
+        "sprite:2:35",
+        "sprite:2:45"
+      ],
+      "label": "神石祈祷",
+      "description": "原版需要消耗道具 18「神石」，再随机获得一组装备。",
+      "kind": "consumable_gate",
+      "enabled": false,
+      "unavailable_reason": "原始道具 18「神石」没有当前物品映射；为避免伪造消耗品或误扣资源，此服务保留为不可用。",
+      "requires_original_items": [
+        {
+          "original_item_id": 18,
+          "quantity": 1
+        }
+      ],
+      "tree": {
+        "choices": [
+          {
+            "effects": [
+              {
+                "type": "original_item",
+                "original_item_id": 88
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 80
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 72
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "original_item",
+                "original_item_id": 88
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 81
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 71
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "original_item",
+                "original_item_id": 88
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 41
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 89
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "original_item",
+                "original_item_id": 88
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 52
+              },
+              {
+                "type": "original_item",
+                "original_item_id": 89
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scene-51-blessing-102": {
+      "source_scene": 51,
+      "source_ref": "sprite:6:10",
+      "label": "第一次祝福",
+      "description": "支付 100 G，获得 200 G。原版一次性祝福。",
+      "kind": "one_shot",
+      "enabled": true,
+      "cost": 100,
+      "once_flag": "original-prayer-51-blessing-102",
+      "effects": [
+        {
+          "type": "gold",
+          "amount": 200
+        }
+      ]
+    },
+    "scene-51-blessing-103": {
+      "source_scene": 51,
+      "source_ref": "sprite:6:29",
+      "label": "第二次祝福",
+      "description": "支付 100 G，返还 100 G。原版一次性祝福。",
+      "kind": "one_shot",
+      "enabled": true,
+      "cost": 100,
+      "once_flag": "original-prayer-51-blessing-103",
+      "prerequisite_flags": [
+        "original-prayer-51-blessing-102"
+      ],
+      "effects": [
+        {
+          "type": "gold",
+          "amount": 100
+        }
+      ]
+    },
+    "scene-51-blessing-104": {
+      "source_scene": 51,
+      "source_ref": "sprite:6:48",
+      "label": "第三次祝福",
+      "description": "支付 100 G，获得 1500 G 与两件原版收藏品。",
+      "kind": "one_shot",
+      "enabled": false,
+      "unavailable_reason": "原版道具 35 与 14 尚无当前物品映射，不能安全发放完整奖励。",
+      "cost": 100,
+      "once_flag": "original-prayer-51-blessing-104",
+      "prerequisite_flags": [
+        "original-prayer-51-blessing-103"
+      ],
+      "effects": [
+        {
+          "type": "gold",
+          "amount": 1500
+        },
+        {
+          "type": "original_item",
+          "original_item_id": 35
+        },
+        {
+          "type": "original_item",
+          "original_item_id": 14
+        }
+      ]
+    },
+    "scene-51-lottery-100": {
+      "source_scene": 51,
+      "source_ref": "sprite:6:77",
+      "label": "占卜 · 100 G",
+      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "kind": "lottery",
+      "enabled": true,
+      "cost": 100,
+      "tree": {
+        "choices": [
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 10
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 20
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 50
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 100
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 150
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 200
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 400
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 600
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 1000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 2000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 3000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 500
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 69
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 500
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 70
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 12
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 13
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 77
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 78
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scene-51-lottery-1000": {
+      "source_scene": 51,
+      "source_ref": "sprite:11:9",
+      "label": "占卜 · 1000 G",
+      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "kind": "lottery",
+      "enabled": true,
+      "cost": 1000,
+      "tree": {
+        "choices": [
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 200
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 300
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 500
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 1000
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 1500
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 2000
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 3000
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 4000
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 8000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 15000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 30000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 23
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 24
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 25
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 26
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 31
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 32
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 84
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 85
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 33
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 34
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 109
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 110
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 71
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 72
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 89
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 87
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 80
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scene-51-lottery-10000": {
+      "source_scene": 51,
+      "source_ref": "sprite:14:9",
+      "label": "占卜 · 10000 G",
+      "description": "按原版五段随机表抽取金币或装备。未迁移的装备分支不会扣款。",
+      "kind": "lottery",
+      "enabled": true,
+      "cost": 10000,
+      "tree": {
+        "choices": [
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 2000
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 3000
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 5000
+              }
+            ]
+          },
+          {
+            "effects": [
+              {
+                "type": "gold",
+                "amount": 10000
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 4000
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 6000
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 20000
+                  }
+                ]
+              },
+              {
+                "effects": [
+                  {
+                    "type": "gold",
+                    "amount": 30000
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 100000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 200000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "gold",
+                        "amount": 300000
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 17
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 83
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 82
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 151
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 152
+                      }
+                    ]
+                  },
+                  {
+                    "effects": [
+                      {
+                        "type": "original_item",
+                        "original_item_id": 14
+                      },
+                      {
+                        "type": "original_item",
+                        "original_item_id": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rooms": {
+    "gallery-sanctum": {
+      "scene_ids": [
+        26
+      ],
+      "shop_refs": [
+        "scene-26-main"
+      ],
+      "shop_interactables": [
+        {
+          "tile": [
+            4,
+            7
+          ],
+          "label": "原版商店"
+        }
+      ],
+      "prayer_refs": []
+    },
+    "orig-39": {
+      "scene_ids": [
+        39
+      ],
+      "shop_refs": [
+        "scene-39-main"
+      ],
+      "prayer_refs": [
+        "scene-39-stone-oracle"
+      ]
+    },
+    "orig-46": {
+      "scene_ids": [
+        46
+      ],
+      "shop_refs": [
+        "scene-46-main"
+      ],
+      "prayer_refs": []
+    },
+    "orig-50": {
+      "scene_ids": [
+        50,
+        104,
+        105,
+        106,
+        107
+      ],
+      "shop_refs": [
+        "scene-50-potions",
+        "scene-50-gear",
+        "scene-104-potions",
+        "scene-104-gear",
+        "scene-105-potions",
+        "scene-105-gear",
+        "scene-106-potions",
+        "scene-106-gear"
+      ],
+      "prayer_refs": [],
+      "notes": "Canonical aggregate for the five collapsed source scenes. The room's existing prayer marker provides free rest, save, and teleport."
+    },
+    "orig-51": {
+      "scene_ids": [
+        51
+      ],
+      "shop_refs": [
+        "scene-51-main"
+      ],
+      "prayer_refs": [
+        "scene-51-blessing-102",
+        "scene-51-blessing-103",
+        "scene-51-blessing-104",
+        "scene-51-lottery-100",
+        "scene-51-lottery-1000",
+        "scene-51-lottery-10000"
+      ]
+    },
+    "orig-104": {
+      "scene_ids": [
+        104
+      ],
+      "shop_refs": [
+        "scene-104-potions",
+        "scene-104-gear"
+      ],
+      "prayer_refs": []
+    },
+    "orig-105": {
+      "scene_ids": [
+        105
+      ],
+      "shop_refs": [
+        "scene-105-potions",
+        "scene-105-gear"
+      ],
+      "prayer_refs": []
+    },
+    "orig-106": {
+      "scene_ids": [
+        106
+      ],
+      "shop_refs": [
+        "scene-106-potions",
+        "scene-106-gear"
+      ],
+      "prayer_refs": []
+    }
+  },
+  "coverage": {
+    "shop_scenes": [
+      26,
+      39,
+      46,
+      50,
+      51,
+      104,
+      105,
+      106
+    ],
+    "shop_stock_groups": 12,
+    "prayer_scenes": [
+      39,
+      51
+    ],
+    "paid_heals": [
+      {
+        "source_scene": 31,
+        "room_id": "library-seal",
+        "cost": 50,
+        "save": true,
+        "teleport_scene": 8,
+        "status": "not_wired",
+        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+      },
+      {
+        "source_scene": 32,
+        "room_id": "orig-32",
+        "cost": 150,
+        "save": true,
+        "teleport_scene": 104,
+        "teleport_room_id": "orig-50",
+        "status": "not_wired",
+        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+      },
+      {
+        "source_scene": 53,
+        "room_id": "orig-53",
+        "cost": 300,
+        "save": true,
+        "teleport_scene": 106,
+        "teleport_room_id": "orig-50",
+        "status": "not_wired",
+        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+      }
+    ],
+    "external_payment_excluded": [
+      {
+        "source_scene": 39,
+        "ops": [
+          "prepay",
+          "payment"
+        ],
+        "reason": "Carrier/SMS purchase gate, not ordinary in-game gold."
+      },
+      {
+        "source_scene": 51,
+        "ops": [
+          "prepay",
+          "payment"
+        ],
+        "reason": "Carrier/SMS purchase gate, not ordinary in-game gold."
+      }
+    ]
+  }
+}

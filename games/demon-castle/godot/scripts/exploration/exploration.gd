@@ -1,0 +1,1123 @@
+extends Node2D
+
+signal encounter_requested(encounter_id: String)
+signal boss_requested(event_data: Dictionary)
+signal room_entered(room_data: Dictionary)
+signal cutscene_requested(cutscene_id: String)
+
+const UIStyle = preload("res://scripts/exploration/ui_style.gd")
+const EXPLORATION_HUD = preload("res://scripts/exploration/exploration_hud.gd")
+const PARTY_MENU = preload("res://scripts/exploration/party_menu.gd")
+const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
+const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
+
+const WALK_MANIFEST_PATH := "res://assets/characters/walk/walk_frames.json"
+const STEP_DURATION := 0.12
+const WALK_FRAME_TIME := 0.04
+const ENCOUNTER_CHANCE_CAP := 0.74
+const DIRECTION_ORDER := ["up", "left", "down", "right"]
+
+var current_room_id := ""
+var room: Dictionary = {}
+var tile_size := 64
+var player_tile := Vector2i.ZERO
+var player_direction := "down"
+
+var _ready_complete := false
+var _pending_room_id := ""
+var _pending_tile := Vector2i(-1, -1)
+var _pending_direction := ""
+
+var _walk_manifest: Dictionary = {}
+var _walk_rows: Array[String] = ["up", "left", "down", "right"]
+var _walk_row := 2
+var _leader_id := ""
+
+var _room_sprite: Sprite2D
+var _fallback_map: ColorRect
+var _marker_layer: Node2D
+var _boss_marker: Node2D
+var _boss_marker_panel: Panel
+var _boss_marker_base_position := Vector2.ZERO
+var _player: Node2D
+var _player_sprite: Sprite2D
+var _player_fallback: Label
+var _camera: Camera2D
+var _hud: CanvasLayer
+
+var _paused := false
+var _moving := false
+var _transitioning := false
+var _overlay_open := false
+var _active_overlay: Control
+var _encounter_locked := false
+var _encounter_emitted := false
+var _step_tween: Tween
+var _walk_clock := 0.0
+var _clock := 0.0
+
+
+func _ready() -> void:
+	_walk_manifest = _load_walk_manifest()
+	_build_world()
+	GameState.state_changed.connect(_on_game_state_changed)
+	_ready_complete = true
+	if not _pending_room_id.is_empty():
+		setup(_pending_room_id, _pending_tile, _pending_direction)
+	else:
+		call_deferred("_ensure_initial_room")
+
+
+func setup(room_id: String, tile: Vector2i, direction: String) -> void:
+	if not _ready_complete:
+		_pending_room_id = room_id
+		_pending_tile = tile
+		_pending_direction = direction
+		return
+	var chosen_room_id := room_id
+	if DataDB.room(chosen_room_id).is_empty():
+		chosen_room_id = "gate-approach"
+	if DataDB.room(chosen_room_id).is_empty():
+		push_error("Exploration setup received an unknown room: " + room_id)
+		return
+	var chosen_direction := player_direction
+	if not direction.is_empty():
+		chosen_direction = _normalize_direction(direction)
+	else:
+		chosen_direction = _normalize_direction(GameState.player_direction)
+	var previous_room := GameState.current_room
+	var chosen_tile := _resolve_setup_tile(chosen_room_id, tile, previous_room)
+	_transitioning = true
+	_activate_room(chosen_room_id, chosen_tile, chosen_direction, true, true, true)
+
+
+func set_world_paused(value: bool) -> void:
+	_paused = value
+	if _step_tween != null and _step_tween.is_valid():
+		if value:
+			_step_tween.pause()
+		else:
+			_step_tween.resume()
+	_refresh_control_state()
+	if value:
+		_hud.set_context("")
+	else:
+		_update_context_prompt()
+
+
+func refresh_room() -> void:
+	if not _ready_complete:
+		return
+	if _hud.is_message_open():
+		_hud.close_message(false)
+	if _active_overlay != null:
+		_close_overlay()
+	if _step_tween != null and _step_tween.is_valid():
+		_step_tween.kill()
+	_moving = false
+	_transitioning = false
+	_encounter_locked = false
+	_encounter_emitted = false
+	var target_room_id := GameState.current_room
+	if DataDB.room(target_room_id).is_empty():
+		target_room_id = current_room_id if not current_room_id.is_empty() else "gate-approach"
+	var target_tile := GameState.player_tile
+	var target_direction := _normalize_direction(GameState.player_direction)
+	var room_data: Dictionary = DataDB.room(target_room_id)
+	if not _is_tile_walkable_in(room_data, target_tile):
+		target_tile = _default_spawn_for_room(room_data)
+	_rebuild_room(target_room_id, target_tile, target_direction)
+	_refresh_control_state()
+	_update_context_prompt()
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _player != null and _camera != null:
+		_camera.position = _player.position
+	if _moving and _player_sprite != null:
+		_walk_clock += delta
+		var sequence := [0, 1, 2, 1]
+		var index := int(_walk_clock / WALK_FRAME_TIME) % sequence.size()
+		_set_walk_column(int(sequence[index]))
+	if _boss_marker != null and _boss_marker.visible:
+		var bob := sin(_clock * 3.2) * 3.0
+		_boss_marker.position = _boss_marker_base_position + Vector2(0, bob)
+		if _boss_marker_panel != null:
+			var pulse := 1.0 + sin(_clock * 4.0) * 0.025
+			_boss_marker_panel.scale = Vector2(pulse, pulse)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _ready_complete or _hud == null:
+		return
+	if _hud.is_message_open():
+		if (
+			event.is_action_pressed("cancel")
+			or event.is_action_pressed("interact")
+			or event.is_action_pressed("confirm")
+		):
+			_hud.close_message(true)
+			get_viewport().set_input_as_handled()
+		return
+	if _overlay_open:
+		if event.is_action_pressed("cancel"):
+			_close_overlay()
+			get_viewport().set_input_as_handled()
+		return
+	if _paused or _transitioning:
+		return
+	if event.is_action_pressed("menu"):
+		_open_menu()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("interact"):
+		_try_interact()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("move_up"):
+		_try_step("up")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("move_down"):
+		_try_step("down")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("move_left"):
+		_try_step("left")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("move_right"):
+		_try_step("right")
+		get_viewport().set_input_as_handled()
+
+
+func _build_world() -> void:
+	_fallback_map = ColorRect.new()
+	_fallback_map.name = "MapFallback"
+	_fallback_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fallback_map.color = UIStyle.PARCHMENT
+	_fallback_map.z_index = -20
+	add_child(_fallback_map)
+
+	_room_sprite = Sprite2D.new()
+	_room_sprite.name = "RoomBackground"
+	_room_sprite.centered = false
+	_room_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_room_sprite.z_index = -10
+	add_child(_room_sprite)
+
+	_marker_layer = Node2D.new()
+	_marker_layer.name = "RoomMarkers"
+	_marker_layer.z_index = 4
+	add_child(_marker_layer)
+
+	_boss_marker = Node2D.new()
+	_boss_marker.name = "BossMarker"
+	_boss_marker.visible = false
+	_marker_layer.add_child(_boss_marker)
+	_boss_marker_panel = Panel.new()
+	_boss_marker_panel.position = Vector2(-55, -116)
+	_boss_marker_panel.size = Vector2(110, 54)
+	_boss_marker_panel.pivot_offset = Vector2(55, 27)
+	_boss_marker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_marker_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
+		Color(1.0, 0.92, 0.83, 0.98),
+		UIStyle.ROSE,
+		13,
+		true
+	))
+	_boss_marker.add_child(_boss_marker_panel)
+	var boss_label := UIStyle.make_label("BOSS", 38, Color("8f2e39"))
+	boss_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boss_marker_panel.add_child(boss_label)
+
+	_player = Node2D.new()
+	_player.name = "Player"
+	_player.z_index = 6
+	add_child(_player)
+
+	var shadow := Polygon2D.new()
+	shadow.name = "PlayerShadow"
+	shadow.color = Color(0.18, 0.11, 0.06, 0.28)
+	var shadow_points := PackedVector2Array()
+	for index in range(24):
+		var angle := TAU * float(index) / 24.0
+		shadow_points.append(Vector2(cos(angle) * 22.0, 21.0 + sin(angle) * 7.0))
+	shadow.polygon = shadow_points
+	_player.add_child(shadow)
+
+	_player_sprite = Sprite2D.new()
+	_player_sprite.name = "WalkSheet"
+	_player_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_player_sprite.hframes = 3
+	_player_sprite.vframes = 4
+	_player_sprite.frame = 7
+	_player.add_child(_player_sprite)
+
+	_player_fallback = UIStyle.make_label("旅人", 16, UIStyle.INK)
+	_player_fallback.position = Vector2(-34, -72)
+	_player_fallback.size = Vector2(68, 56)
+	_player_fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_player_fallback.add_theme_font_override("font", UIStyle.get_ui_font())
+	_player_fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_fallback.visible = false
+	_player.add_child(_player_fallback)
+
+	_camera = Camera2D.new()
+	_camera.name = "FollowCamera"
+	_camera.enabled = true
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = 9.0
+	_camera.limit_smoothed = true
+	add_child(_camera)
+	_camera.make_current()
+
+	_hud = EXPLORATION_HUD.new()
+	_hud.name = "ExplorationHUD"
+	add_child(_hud)
+	_hud.move_pressed.connect(_try_step)
+	_hud.interact_pressed.connect(_try_interact)
+	_hud.menu_pressed.connect(_open_menu)
+	_hud.message_closed.connect(_on_message_closed)
+	_boss_marker_panel.theme = _hud.get_ui_theme()
+
+
+func _ensure_initial_room() -> void:
+	if not current_room_id.is_empty() or not _ready_complete:
+		return
+	var room_id := GameState.current_room
+	if DataDB.room(room_id).is_empty():
+		room_id = "gate-approach"
+	var tile := GameState.player_tile
+	var direction := _normalize_direction(GameState.player_direction)
+	setup(room_id, tile, direction)
+
+
+func _activate_room(
+	room_id: String,
+	tile: Vector2i,
+	direction: String,
+	announce: bool,
+	autosave: bool,
+	trigger_on_enter: bool
+) -> void:
+	var room_data: Dictionary = DataDB.room(room_id)
+	if room_data.is_empty():
+		push_error("Cannot activate unknown room: " + room_id)
+		_transitioning = false
+		return
+	var resolved_tile := _resolve_arrival_tile(room_id, tile, current_room_id)
+	var normalized_direction := _normalize_direction(direction)
+	GameState.enter_room(room_id, resolved_tile)
+	GameState.player_direction = normalized_direction
+	_rebuild_room(room_id, resolved_tile, normalized_direction)
+	_refresh_control_state()
+	_update_context_prompt()
+	if announce:
+		call_deferred(
+			"_announce_room_entry",
+			room_data.duplicate(true),
+			autosave,
+			trigger_on_enter
+		)
+	else:
+		_transitioning = false
+
+
+func _announce_room_entry(
+	room_snapshot: Dictionary,
+	autosave: bool,
+	trigger_on_enter: bool
+) -> void:
+	if not is_inside_tree():
+		return
+	_gameState_autosave_if_needed(autosave)
+	_hud.show_room_banner(room_snapshot)
+	room_entered.emit(room_snapshot)
+	if not is_inside_tree():
+		return
+	if trigger_on_enter:
+		_emit_on_enter_cutscene_if_needed()
+	_transitioning = false
+	_refresh_control_state()
+	_update_context_prompt()
+
+
+func _gameState_autosave_if_needed(enabled: bool) -> void:
+	if not enabled:
+		return
+	if GameState.party.is_empty():
+		return
+	GameState.save_game()
+
+
+func _emit_on_enter_cutscene_if_needed() -> void:
+	var cutscene_id := str(room.get("onEnter", ""))
+	if cutscene_id.is_empty():
+		return
+	var flag := str(room.get("onEnterFlag", "cutscene_" + cutscene_id))
+	if bool(GameState.flags.get(flag, false)):
+		return
+	GameState.flags[flag] = true
+	_gameState_autosave_if_needed(true)
+	cutscene_requested.emit(cutscene_id)
+
+
+func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String) -> void:
+	var room_data: Dictionary = DataDB.room(room_id)
+	if room_data.is_empty():
+		return
+	room = room_data
+	current_room_id = room_id
+	tile_size = maxi(int(room.get("tile_size", 64)), 1)
+	player_tile = _resolve_arrival_tile(room_id, target_tile, "")
+	player_direction = _normalize_direction(direction)
+	var map_width := maxi(int(room.get("width", 1)), 1) * tile_size
+	var map_height := maxi(int(room.get("height", 1)), 1) * tile_size
+	var map_size := Vector2(float(map_width), float(map_height))
+
+	var area: Dictionary = DataDB.areas.get(str(room.get("area", "")), {})
+	var accent_value := str(area.get("accent", "#d9b36a"))
+	var accent := Color.from_string(accent_value, UIStyle.HONEY_LIGHT)
+	_fallback_map.position = Vector2.ZERO
+	_fallback_map.size = map_size
+	_fallback_map.color = UIStyle.PARCHMENT_LIGHT.lerp(accent, 0.16)
+
+	var background_path := str(room.get("background", ""))
+	var background_texture: Texture2D = null
+	if not background_path.is_empty() and ResourceLoader.exists(background_path):
+		var loaded: Resource = load(background_path)
+		if loaded is Texture2D:
+			background_texture = loaded
+	_room_sprite.texture = background_texture
+	_room_sprite.position = Vector2.ZERO
+	_room_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	_rebuild_markers()
+	_update_player_texture()
+	_player.position = _tile_center(player_tile)
+	_walk_row = _walk_row_for_direction(player_direction)
+	_set_walk_column(1)
+	_configure_camera(map_width, map_height)
+	_hud.refresh_world_hud(room)
+
+
+func _configure_camera(map_width: int, map_height: int) -> void:
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = map_width
+	_camera.limit_bottom = map_height
+	var viewport_size := get_viewport_rect().size
+	var cover_zoom := maxf(
+		viewport_size.x / float(maxi(map_width, 1)),
+		viewport_size.y / float(maxi(map_height, 1))
+	)
+	cover_zoom = maxf(cover_zoom, 1.0)
+	_camera.zoom = Vector2(cover_zoom, cover_zoom)
+	_camera.position = _player.position
+	_camera.reset_smoothing()
+
+
+func _rebuild_markers() -> void:
+	for child in _marker_layer.get_children():
+		if child == _boss_marker:
+			continue
+		child.queue_free()
+	var interactables_value: Variant = room.get("interactables", [])
+	if interactables_value is Array:
+		var interactables: Array = interactables_value
+		for raw_interactable in interactables:
+			if not (raw_interactable is Dictionary):
+				continue
+			var interactable: Dictionary = raw_interactable
+			var type_value := str(interactable.get("type", ""))
+			if type_value == "search":
+				var search_value: Variant = interactable.get("search", room.get("search", {}))
+				if search_value is Dictionary:
+					var search_data: Dictionary = search_value
+					var search_id := str(search_data.get("id", ""))
+					if not search_id.is_empty() and bool(GameState.flags.get("searched_" + search_id, false)):
+						continue
+			var marker_tile := _tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
+			if marker_tile.x < 0:
+				continue
+			var badge_text := "?"
+			var badge_color := UIStyle.HONEY
+			var badge_background := UIStyle.PARCHMENT_LIGHT
+			match type_value:
+				"shop":
+					badge_text = "商"
+					badge_color = UIStyle.LEAF
+					badge_background = UIStyle.LEAF_LIGHT
+				"prayer":
+					badge_text = "祈"
+					badge_color = UIStyle.SKY
+					badge_background = UIStyle.SKY_LIGHT
+				_:
+					badge_text = "?"
+					badge_color = UIStyle.HONEY_DARK
+					badge_background = UIStyle.PARCHMENT_LIGHT
+			_add_world_badge(marker_tile, badge_text, badge_background, badge_color)
+	_update_boss_marker()
+
+
+func _add_world_badge(tile: Vector2i, text_value: String, background: Color, border: Color) -> void:
+	var badge_node := Node2D.new()
+	badge_node.position = _tile_center(tile)
+	_marker_layer.add_child(badge_node)
+	var panel := Panel.new()
+	panel.position = Vector2(-36, -96)
+	panel.size = Vector2(72, 58)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.theme = _hud.get_ui_theme()
+	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(background, border, 11, true))
+	badge_node.add_child(panel)
+	var label := UIStyle.make_label(text_value, 38, UIStyle.INK)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(label)
+
+
+func _update_boss_marker() -> void:
+	var event_value: Variant = room.get("event", {})
+	if not (event_value is Dictionary):
+		_boss_marker.visible = false
+		return
+	var event_data: Dictionary = event_value
+	if event_data.is_empty():
+		_boss_marker.visible = false
+		return
+	var event_flag := str(event_data.get("flag", ""))
+	if not event_flag.is_empty() and bool(GameState.flags.get(event_flag, false)):
+		_boss_marker.visible = false
+		return
+	var event_tile := _tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))
+	if event_tile.x < 0:
+		_boss_marker.visible = false
+		return
+	_boss_marker_base_position = _tile_center(event_tile)
+	_boss_marker.position = _boss_marker_base_position
+	_boss_marker.visible = true
+
+
+func _update_player_texture() -> void:
+	_leader_id = _select_leader_id()
+	var entry := _walk_entry_for_character(_leader_id)
+	var texture_path := str(entry.get("path", "res://assets/characters/walk/%s.png" % _leader_id))
+	var texture: Texture2D = null
+	if ResourceLoader.exists(texture_path):
+		var loaded: Resource = load(texture_path)
+		if loaded is Texture2D:
+			texture = loaded
+	if texture == null and _leader_id != "kong":
+		var fallback_path := "res://assets/characters/walk/kong.png"
+		if ResourceLoader.exists(fallback_path):
+			var fallback_loaded: Resource = load(fallback_path)
+			if fallback_loaded is Texture2D:
+				texture = fallback_loaded
+				entry = _walk_entry_for_character("kong")
+	if texture == null:
+		_player_sprite.visible = false
+		_player_fallback.visible = true
+		_player_fallback.text = str(DataDB.characters.get(_leader_id, {}).get("name", "旅人"))
+		return
+	_player_fallback.visible = false
+	_player_sprite.visible = true
+	_player_sprite.texture = texture
+	_player_sprite.hframes = maxi(int(entry.get("columns", 3)), 1)
+	_player_sprite.vframes = maxi(int(entry.get("rows", 4)), 1)
+	var frame_width := int(entry.get("frame_width", texture.get_width() / _player_sprite.hframes))
+	var frame_height := int(entry.get("frame_height", texture.get_height() / _player_sprite.vframes))
+	_player_sprite.offset = Vector2(0.0, -float(frame_height) * 0.5 + float(tile_size) * 0.5)
+	var raw_rows: Variant = entry.get("row_order", DIRECTION_ORDER)
+	var rows: Array[String] = []
+	if raw_rows is Array:
+		var row_values: Array = raw_rows
+		for raw_row in row_values:
+			rows.append(str(raw_row))
+	if rows.is_empty():
+		rows.assign(DIRECTION_ORDER)
+	_walk_rows = rows
+	_walk_row = _walk_row_for_direction(player_direction)
+	_set_walk_column(1)
+
+
+func _select_leader_id() -> String:
+	for raw_id in GameState.active_party:
+		var character_id := str(raw_id)
+		if GameState.party.has(character_id):
+			return character_id
+	var heroes: Array = GameState.party_heroes()
+	if not heroes.is_empty():
+		return str(heroes[0])
+	return "kong"
+
+
+func _walk_entry_for_character(character_id: String) -> Dictionary:
+	var entry_value: Variant = _walk_manifest.get(character_id, {})
+	if entry_value is Dictionary:
+		var entry: Dictionary = entry_value
+		if not entry.is_empty():
+			return entry
+	if character_id != "kong":
+		var kong_value: Variant = _walk_manifest.get("kong", {})
+		if kong_value is Dictionary:
+			var kong_entry: Dictionary = kong_value
+			return kong_entry
+	return {}
+
+
+func _walk_row_for_direction(direction: String) -> int:
+	var normalized := _normalize_direction(direction)
+	for index in range(_walk_rows.size()):
+		if _walk_rows[index] == normalized:
+			return index
+	match normalized:
+		"up":
+			return 0
+		"left":
+			return 1
+		"down":
+			return 2
+		_:
+			return 3
+
+
+func _set_walk_column(column: int) -> void:
+	if _player_sprite == null:
+		return
+	var clamped_column := clampi(column, 0, 2)
+	_player_sprite.frame = _walk_row * 3 + clamped_column
+
+
+func _try_step(direction: String) -> void:
+	if not _can_accept_world_input():
+		return
+	var normalized := _normalize_direction(direction)
+	player_direction = normalized
+	GameState.player_direction = normalized
+	_walk_row = _walk_row_for_direction(normalized)
+	_set_walk_column(1)
+	var vector := _direction_vector(normalized)
+	var target := player_tile + vector
+	if not _is_tile_walkable_in(room, target):
+		_update_context_prompt()
+		return
+	_moving = true
+	_walk_clock = 0.0
+	_set_walk_column(0)
+	_step_tween = create_tween()
+	_step_tween.set_trans(Tween.TRANS_SINE)
+	_step_tween.set_ease(Tween.EASE_IN_OUT)
+	_step_tween.tween_property(_player, "position", _tile_center(target), STEP_DURATION)
+	_step_tween.tween_callback(_finish_step.bind(target, normalized))
+
+
+func _finish_step(target: Vector2i, direction: String) -> void:
+	if not is_inside_tree():
+		return
+	_moving = false
+	player_tile = target
+	player_direction = direction
+	GameState.player_tile = target
+	GameState.player_direction = direction
+	GameState.steps_taken += 1
+	_player.position = _tile_center(target)
+	_set_walk_column(1)
+	_update_context_prompt()
+	if _handle_exit_at(target):
+		return
+	_try_random_encounter()
+
+
+func _handle_exit_at(tile: Vector2i) -> bool:
+	var exits_value: Variant = room.get("exits", [])
+	if not (exits_value is Array):
+		return false
+	var exits: Array = exits_value
+	var matching: Array = []
+	for raw_exit in exits:
+		if not (raw_exit is Dictionary):
+			continue
+		var exit_data: Dictionary = raw_exit
+		var exit_tile := _tile_from_array(exit_data.get("tile", []), Vector2i(-1, -1))
+		if exit_tile == tile:
+			matching.append(exit_data)
+	if matching.is_empty():
+		return false
+	var chosen_exit: Dictionary = matching[0]
+	if matching.size() > 1:
+		for raw_exit in matching:
+			var candidate: Dictionary = raw_exit
+			if _normalize_direction(str(candidate.get("direction", ""))) == player_direction:
+				chosen_exit = candidate
+				break
+	var requirement := _dictionary_value(chosen_exit.get("requires", {}))
+	var requirement_result: Dictionary = GameState.meets_requirement(requirement)
+	if not bool(requirement_result.get("ok", false)):
+		var locked_message := str(
+			chosen_exit.get(
+				"lockedMessage",
+				requirement_result.get("message", "道路被神圣的封印挡住了。")
+			)
+		)
+		_hud.show_toast(locked_message, "rose", 2.8)
+		return false
+	var target_room_id := str(chosen_exit.get("room", ""))
+	if target_room_id.is_empty() or DataDB.room(target_room_id).is_empty():
+		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
+		return false
+	var from_room := current_room_id
+	var arrival_tile := _tile_from_array(
+		chosen_exit.get("arrival_tile", []),
+		Vector2i(-1, -1)
+	)
+	if arrival_tile.x < 0:
+		arrival_tile = _reciprocal_arrival_tile(from_room, target_room_id)
+	var travel_direction := _normalize_direction(str(chosen_exit.get("direction", player_direction)))
+	_transitioning = true
+	_activate_room(target_room_id, arrival_tile, travel_direction, true, true, true)
+	return true
+
+
+func _try_random_encounter() -> void:
+	if _encounter_locked or _transitioning:
+		return
+	if bool(room.get("safe", false)):
+		return
+	var encounters_value: Variant = room.get("encounters", [])
+	if not (encounters_value is Array):
+		return
+	var encounters: Array = encounters_value
+	var danger := maxf(float(room.get("danger", 0.0)), 0.0)
+	if danger <= 0.0 and encounters.is_empty():
+		return
+	GameState.encounter_meter = maxi(int(GameState.encounter_meter) + 1, 1)
+	var chance := minf(
+		ENCOUNTER_CHANCE_CAP,
+		danger * 0.24 + float(GameState.encounter_meter) * 0.043
+	)
+	_hud.refresh_world_hud(room)
+	if encounters.is_empty():
+		return
+	if randf() >= chance:
+		return
+	GameState.encounter_meter = 0
+	_encounter_locked = true
+	_encounter_emitted = false
+	_transitioning = true
+	_hud.set_controls_enabled(false)
+	var encounter_index := randi_range(0, encounters.size() - 1)
+	var encounter_id := str(encounters[encounter_index])
+	_hud.play_encounter_flash(Color("f0c762"), func() -> void:
+		if not is_inside_tree() or _encounter_emitted:
+			return
+		_encounter_emitted = true
+		encounter_requested.emit(encounter_id)
+	)
+
+
+func _try_interact() -> void:
+	if not _can_accept_world_input():
+		return
+	var interaction := _find_nearby_interaction()
+	if interaction.is_empty():
+		_hud.show_toast("附近没有可以互动的东西。", "sky", 1.4)
+		return
+	var type_value := str(interaction.get("type", ""))
+	match type_value:
+		"boss":
+			_trigger_boss(interaction)
+		"search":
+			_interact_search(interaction)
+		"shop":
+			_open_shop()
+		"prayer":
+			_open_prayer()
+		_:
+			_hud.show_toast("这里没有反应。", "sky", 1.2)
+
+
+func _find_nearby_interaction() -> Dictionary:
+	var search_tiles := [
+		player_tile,
+		player_tile + Vector2i.UP,
+		player_tile + Vector2i.DOWN,
+		player_tile + Vector2i.LEFT,
+		player_tile + Vector2i.RIGHT,
+	]
+	if _boss_event_active():
+		var event_tile := _tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))
+		if search_tiles.has(event_tile):
+			var event_value: Variant = room.get("event", {})
+			if event_value is Dictionary:
+				var event_data: Dictionary = event_value
+				return {
+					"type": "boss",
+					"event": event_data,
+					"tile": event_tile,
+				}
+	var interactables_value: Variant = room.get("interactables", [])
+	if interactables_value is Array:
+		var interactables: Array = interactables_value
+		for raw_interactable in interactables:
+			if not (raw_interactable is Dictionary):
+				continue
+			var interactable: Dictionary = raw_interactable
+			var interactable_tile := _tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
+			if not search_tiles.has(interactable_tile):
+				continue
+			var type_value := str(interactable.get("type", ""))
+			if type_value == "search":
+				var search_value: Variant = interactable.get("search", room.get("search", {}))
+				if not (search_value is Dictionary):
+					continue
+				var search_data: Dictionary = search_value
+				var search_id := str(search_data.get("id", ""))
+				if bool(GameState.flags.get("searched_" + search_id, false)):
+					continue
+			return {
+				"type": type_value,
+				"data": interactable,
+				"tile": interactable_tile,
+			}
+	return {}
+
+
+func _interact_search(interaction: Dictionary) -> void:
+	var interactable := _dictionary_value(interaction.get("data", {}))
+	var search_data := _dictionary_value(interactable.get("search", room.get("search", {})))
+	if search_data.is_empty():
+		search_data = _dictionary_value(room.get("search", {}))
+	if search_data.is_empty():
+		_hud.show_toast("这里已经没有可以调查的东西。", "sky", 1.6)
+		return
+	var search_id := str(search_data.get("id", ""))
+	if search_id.is_empty():
+		search_id = "%s-%d-%d" % [current_room_id, player_tile.x, player_tile.y]
+	var flag := "searched_" + search_id
+	if bool(GameState.flags.get(flag, false)):
+		_hud.show_toast("这个角落已经调查过了。", "sky", 1.8)
+		return
+	var loot := _dictionary_value(search_data.get("loot", {}))
+	var rewards: Array = GameState.apply_loot(loot)
+	GameState.flags[flag] = true
+	GameState.state_changed.emit()
+	GameState.save_game()
+	_rebuild_markers()
+	_hud.refresh_world_hud(room)
+	_update_context_prompt()
+	var title_value := str(search_data.get("label", "调查"))
+	var body := str(search_data.get("description", ""))
+	if body.is_empty():
+		body = "你仔细调查了这里。"
+	var reward_lines: Array[String] = []
+	for raw_reward in rewards:
+		reward_lines.append("• " + str(raw_reward))
+	if not reward_lines.is_empty():
+		body += "\n\n获得\n" + "\n".join(reward_lines)
+	_hud.set_controls_enabled(false)
+	_hud.show_message(title_value, body, "gold")
+
+
+func _trigger_boss(interaction: Dictionary) -> void:
+	var event_data := _dictionary_value(interaction.get("event", {}))
+	if event_data.is_empty():
+		return
+	_transitioning = true
+	_hud.set_controls_enabled(false)
+	var payload := event_data.duplicate(true)
+	_hud.play_encounter_flash(Color("d95b65"), func() -> void:
+		if not is_inside_tree():
+			return
+		boss_requested.emit(payload)
+	)
+
+
+func _open_menu() -> void:
+	if not _can_open_overlay():
+		return
+	var menu := PARTY_MENU.new()
+	menu.closed.connect(_on_overlay_closed)
+	_open_overlay(menu)
+	menu.open_menu()
+
+
+func _open_shop() -> void:
+	if not _can_open_overlay():
+		return
+	var shop := SHOP_OVERLAY.new()
+	shop.closed.connect(_on_overlay_closed)
+	shop.purchase_made.connect(_on_shop_purchase)
+	_open_overlay(shop)
+	shop.open_shop(current_room_id)
+
+
+func _open_prayer() -> void:
+	if not _can_open_overlay():
+		return
+	var prayer := PRAYER_OVERLAY.new()
+	prayer.closed.connect(_on_overlay_closed)
+	prayer.teleport_requested.connect(_on_prayer_teleport)
+	_open_overlay(prayer)
+	prayer.open_prayer(current_room_id)
+
+
+func _open_overlay(overlay: Control) -> void:
+	_overlay_open = true
+	_active_overlay = overlay
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hud.overlay_host.add_child(overlay)
+	_hud.set_controls_enabled(false)
+	_hud.set_context("")
+
+
+func _close_overlay() -> void:
+	if not _overlay_open:
+		return
+	if _active_overlay != null and is_instance_valid(_active_overlay):
+		_active_overlay.queue_free()
+	_active_overlay = null
+	_overlay_open = false
+	_refresh_control_state()
+	_update_context_prompt()
+
+
+func _on_overlay_closed() -> void:
+	_close_overlay()
+
+
+func _on_shop_purchase(message: String) -> void:
+	_hud.refresh_world_hud(room)
+	if not message.is_empty():
+		_hud.show_toast(message, "leaf", 1.8)
+
+
+func _on_prayer_teleport(room_id: String) -> void:
+	if DataDB.room(room_id).is_empty():
+		return
+	_close_overlay()
+	_transitioning = true
+	var destination: Dictionary = DataDB.room(room_id)
+	var destination_tile := _default_spawn_for_room(destination)
+	_activate_room(room_id, destination_tile, "down", true, true, false)
+
+
+func _on_message_closed() -> void:
+	_refresh_control_state()
+	_update_context_prompt()
+
+
+func _on_game_state_changed() -> void:
+	if not _ready_complete or room.is_empty() or _hud == null:
+		return
+	_hud.refresh_world_hud(room)
+	_update_boss_marker()
+	if _leader_id != _select_leader_id():
+		_update_player_texture()
+
+
+func _can_accept_world_input() -> bool:
+	if _paused or _moving or _transitioning or _overlay_open or _encounter_locked:
+		return false
+	if _hud == null or _hud.is_message_open():
+		return false
+	return true
+
+
+func _can_open_overlay() -> bool:
+	if _paused or _moving or _transitioning or _overlay_open or _encounter_locked:
+		return false
+	if _hud == null or _hud.is_message_open():
+		return false
+	return true
+
+
+func _refresh_control_state() -> void:
+	if _hud == null:
+		return
+	var message_visible: bool = bool(_hud.is_message_open())
+	var enabled: bool = (
+		not _paused
+		and not _transitioning
+		and not _overlay_open
+		and not message_visible
+	)
+	_hud.set_controls_enabled(enabled)
+
+
+func _update_context_prompt() -> void:
+	if _hud == null:
+		return
+	if _paused or _overlay_open or _hud.is_message_open():
+		_hud.set_context("")
+		return
+	var interaction := _find_nearby_interaction()
+	if interaction.is_empty():
+		_hud.set_context("")
+		return
+	match str(interaction.get("type", "")):
+		"boss":
+			_hud.set_context("互动：挑战守关强敌")
+		"search":
+			var interactable := _dictionary_value(interaction.get("data", {}))
+			var search_data := _dictionary_value(interactable.get("search", room.get("search", {})))
+			_hud.set_context("互动：调查  " + str(search_data.get("label", "可疑之处")))
+		"shop":
+			_hud.set_context("互动：进入旅行商店")
+		"prayer":
+			_hud.set_context("互动：祈祷、休息与传送")
+		_:
+			_hud.set_context("互动")
+
+
+func _boss_event_active() -> bool:
+	var event_value: Variant = room.get("event", {})
+	if not (event_value is Dictionary):
+		return false
+	var event_data: Dictionary = event_value
+	if event_data.is_empty():
+		return false
+	var event_flag := str(event_data.get("flag", ""))
+	if not event_flag.is_empty() and bool(GameState.flags.get(event_flag, false)):
+		return false
+	var event_tile := _tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))
+	return event_tile.x >= 0 and event_tile.y >= 0
+
+
+func _resolve_setup_tile(room_id: String, requested: Vector2i, previous_room: String) -> Vector2i:
+	var room_data: Dictionary = DataDB.room(room_id)
+	if _is_tile_walkable_in(room_data, requested):
+		return requested
+	if GameState.current_room == room_id and _is_tile_walkable_in(room_data, GameState.player_tile):
+		return GameState.player_tile
+	if not previous_room.is_empty() and previous_room != room_id:
+		var reciprocal := _reciprocal_arrival_tile(previous_room, room_id)
+		if _is_tile_walkable_in(room_data, reciprocal):
+			return reciprocal
+	return _default_spawn_for_room(room_data)
+
+
+func _resolve_arrival_tile(room_id: String, requested: Vector2i, from_room: String) -> Vector2i:
+	var room_data: Dictionary = DataDB.room(room_id)
+	if _is_tile_walkable_in(room_data, requested):
+		return requested
+	if not from_room.is_empty() and from_room != room_id:
+		var reciprocal := _reciprocal_arrival_tile(from_room, room_id)
+		if _is_tile_walkable_in(room_data, reciprocal):
+			return reciprocal
+	return _default_spawn_for_room(room_data)
+
+
+func _reciprocal_arrival_tile(from_room_id: String, target_room_id: String) -> Vector2i:
+	var target_room: Dictionary = DataDB.room(target_room_id)
+	if target_room.is_empty():
+		return Vector2i(-1, -1)
+	var exits_value: Variant = target_room.get("exits", [])
+	if exits_value is Array:
+		var exits: Array = exits_value
+		for raw_exit in exits:
+			if not (raw_exit is Dictionary):
+				continue
+			var exit_data: Dictionary = raw_exit
+			if str(exit_data.get("room", "")) != from_room_id:
+				continue
+			var spawn_tile := _tile_from_array(exit_data.get("spawn_tile", []), Vector2i(-1, -1))
+			if _is_tile_walkable_in(target_room, spawn_tile):
+				return spawn_tile
+	return _default_spawn_for_room(target_room)
+
+
+func _default_spawn_for_room(room_data: Dictionary) -> Vector2i:
+	var spawn_tile := _tile_from_array(room_data.get("spawn_tile", []), Vector2i(-1, -1))
+	if _is_tile_walkable_in(room_data, spawn_tile):
+		return spawn_tile
+	var width := maxi(int(room_data.get("width", 0)), 0)
+	var height := maxi(int(room_data.get("height", 0)), 0)
+	for y in range(height):
+		for x in range(width):
+			var candidate := Vector2i(x, y)
+			if _is_tile_walkable_in(room_data, candidate):
+				return candidate
+	return Vector2i.ZERO
+
+
+func _is_tile_walkable_in(room_data: Dictionary, tile: Vector2i) -> bool:
+	var width := maxi(int(room_data.get("width", 0)), 0)
+	var height := maxi(int(room_data.get("height", 0)), 0)
+	if tile.x < 0 or tile.y < 0 or tile.x >= width or tile.y >= height:
+		return false
+	var solid_value: Variant = room_data.get("solid", [])
+	if not (solid_value is Array):
+		return false
+	var solid_rows: Array = solid_value
+	if tile.y >= solid_rows.size():
+		return false
+	var row_value: Variant = solid_rows[tile.y]
+	var row := str(row_value)
+	if tile.x >= row.length():
+		return false
+	return row.substr(tile.x, 1) != "1"
+
+
+func _tile_center(tile: Vector2i) -> Vector2:
+	return Vector2(
+		float(tile.x * tile_size) + float(tile_size) * 0.5,
+		float(tile.y * tile_size) + float(tile_size) * 0.5
+	)
+
+
+func _direction_vector(direction: String) -> Vector2i:
+	match _normalize_direction(direction):
+		"up":
+			return Vector2i.UP
+		"left":
+			return Vector2i.LEFT
+		"right":
+			return Vector2i.RIGHT
+		_:
+			return Vector2i.DOWN
+
+
+func _normalize_direction(direction: String) -> String:
+	match direction.to_lower():
+		"north", "up", "n":
+			return "up"
+		"south", "down", "s":
+			return "down"
+		"east", "right", "e":
+			return "right"
+		"west", "left", "w":
+			return "left"
+		_:
+			return "down"
+
+
+func _tile_from_array(value: Variant, fallback: Vector2i) -> Vector2i:
+	if value is Array:
+		var values: Array = value
+		if values.size() >= 2:
+			return Vector2i(int(values[0]), int(values[1]))
+	return fallback
+
+
+func _dictionary_value(value: Variant) -> Dictionary:
+	if value is Dictionary:
+		var dictionary: Dictionary = value
+		return dictionary
+	return {}
+
+
+func _load_walk_manifest() -> Dictionary:
+	if not FileAccess.file_exists(WALK_MANIFEST_PATH):
+		return {}
+	var text := FileAccess.get_file_as_string(WALK_MANIFEST_PATH)
+	if text.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed is Dictionary:
+		var manifest: Dictionary = parsed
+		return manifest
+	return {}

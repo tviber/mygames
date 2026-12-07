@@ -1,0 +1,13 @@
+node_modules/
+dist/
+original/
+decompiled/
+analysis/
+.tools/
+build/
+__pycache__/
+*.py[cod]
+.vite/
+*.log
+Thumbs.db
+.DS_Store

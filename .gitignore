@@ -1,0 +1,19 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies and build output
+**/node_modules/
+**/dist/
+**/build/
+**/__pycache__/
+*.py[cod]
+
+# Local tools and generated Godot data
+**/.tools/
+**/.godot/
+
+# Logs
+*.log

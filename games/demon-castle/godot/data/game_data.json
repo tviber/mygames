@@ -1,0 +1,8311 @@
+{
+  "source": {
+    "game": "恶魔城RPG-血之召唤加强版",
+    "note": "Data extracted from the original Java ME decompilation for the non-commercial Godot remake."
+  },
+  "areas": {
+    "gate": {
+      "id": "gate",
+      "name": "血月门庭",
+      "english": "THE BLOODMOON GATE",
+      "numeral": "I",
+      "description": "风暴、黑铁与失控的守门誓言。",
+      "accent": "#a73646"
+    },
+    "catacomb": {
+      "id": "catacomb",
+      "name": "沉水墓穴",
+      "english": "THE SUNKEN CATACOMBS",
+      "numeral": "II",
+      "description": "永冬封住了亡者的告解。",
+      "accent": "#62a9bc"
+    },
+    "clocktower": {
+      "id": "clocktower",
+      "name": "灰烬钟楼",
+      "english": "THE ASHEN CLOCKTOWER",
+      "numeral": "III",
+      "description": "每一圈齿轮都在焚烧一个名字。",
+      "accent": "#d88443"
+    },
+    "gallery": {
+      "id": "gallery",
+      "name": "镜影画廊",
+      "english": "THE MIRROR GALLERY",
+      "numeral": "IV",
+      "description": "倒影比本人更早学会说谎。",
+      "accent": "#a98fa9"
+    },
+    "library": {
+      "id": "library",
+      "name": "忆之书库",
+      "english": "THE LIBRARY OF MEMORY",
+      "numeral": "V",
+      "description": "被遗忘的句子在此等待复仇。",
+      "accent": "#c3a66b"
+    },
+    "throne": {
+      "id": "throne",
+      "name": "永夜王座",
+      "english": "THE THRONE OF ENDLESS NIGHT",
+      "numeral": "VI",
+      "description": "血月之下，所有道路都通向一顶王冠。",
+      "accent": "#bd3043"
+    },
+    "castle": {
+      "id": "castle",
+      "name": "血月城堡",
+      "english": "THE CRIMSON CASTLE",
+      "numeral": "II",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
+      "accent": "#c96a4a"
+    },
+    "graveyard": {
+      "id": "graveyard",
+      "name": "忘川墓园",
+      "english": "THE GRAVEYARD",
+      "numeral": "I",
+      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。",
+      "accent": "#6d8da8"
+    },
+    "sanctuary": {
+      "id": "sanctuary",
+      "name": "圣者礼拜堂",
+      "english": "THE SANCTUARY",
+      "numeral": "IV",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
+      "accent": "#e0b968"
+    },
+    "huts": {
+      "id": "huts",
+      "name": "记忆小屋",
+      "english": "THE HUTS OF MEMORY",
+      "numeral": "V",
+      "description": "森林边缘的木屋与灯火，收留着不愿被血月带走的名字。",
+      "accent": "#88a562"
+    },
+    "maze": {
+      "id": "maze",
+      "name": "无尽回廊",
+      "english": "THE ENDLESS MAZE",
+      "numeral": "VII",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
+      "accent": "#7b6bc4"
+    },
+    "timegate": {
+      "id": "timegate",
+      "name": "时之回廊",
+      "english": "THE TIME GATE",
+      "numeral": "IX",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
+      "accent": "#54b8c7"
+    },
+    "variants": {
+      "id": "variants",
+      "name": "试炼之间",
+      "english": "THE TRIAL CHAMBERS",
+      "numeral": "VIII",
+      "description": "原版遗留的试炼地图，只有在血月落幕后才会显露。",
+      "accent": "#8a9bb8"
+    }
+  },
+  "rooms": {
+    "gate-approach": {
+      "id": "gate-approach",
+      "area": "gate",
+      "name": "断桥门庭",
+      "subtitle": "雨幕中的第一级石阶",
+      "bg": "/assets/backdrops/bg-gate.webp",
+      "description": "黑铁门在血月下投出巨兽般的影子。雨水沿着断桥裂缝落入深渊，风里带着海盐与铁锈的味道。",
+      "danger": 0.12,
+      "exits": [
+        {
+          "room": "gate-bailey",
+          "label": "穿过雨幕，进入外庭",
+          "direction": "north",
+          "tile": [
+            13,
+            5
+          ],
+          "spawn_tile": [
+            13,
+            6
+          ]
+        }
+      ],
+      "onEnter": "intro-gate",
+      "onEnterFlag": "introGate",
+      "encounters": [
+        "gate-patrol"
+      ],
+      "map": {
+        "x": 16,
+        "y": 65,
+        "floor": 1
+      },
+      "map_id": 1,
+      "atlas_id": 1,
+      "chapter": 1,
+      "spawn_tile": [
+        13,
+        13
+      ]
+    },
+    "gate-bailey": {
+      "id": "gate-bailey",
+      "area": "gate",
+      "name": "外庭",
+      "subtitle": "被誓言困住的守门人",
+      "bg": "/assets/backdrops/bg-gate.webp",
+      "description": "破碎的圣徒雕像环绕着外庭。雨水在石缝间汇聚成细流，门洞深处有什么东西正拖着铁剑靠近。",
+      "danger": 0.3,
+      "exits": [
+        {
+          "room": "gate-approach",
+          "label": "退回断桥",
+          "direction": "south",
+          "tile": [
+            11,
+            36
+          ],
+          "spawn_tile": [
+            11,
+            35
+          ]
+        },
+        {
+          "room": "gate-hall",
+          "label": "进入前厅",
+          "direction": "north",
+          "requires": {
+            "flags": [
+              "boneSentinelDefeated"
+            ]
+          },
+          "lockedMessage": "雨幕中的骸骨守将挡住了前厅入口。",
+          "tile": [
+            10,
+            9
+          ],
+          "spawn_tile": [
+            10,
+            10
+          ]
+        }
+      ],
+      "event": {
+        "id": "boneSentinel",
+        "flag": "boneSentinelDefeated",
+        "encounter": "boss-bone-sentinel",
+        "pre": "bone-sentinel-pre",
+        "post": "bone-sentinel-post",
+        "reward": {
+          "items": {
+            "bone-key": 1,
+            "potion": 1
+          },
+          "gold": 80
+        }
+      },
+      "encounters": [
+        "gate-patrol",
+        "gate-gargoyle"
+      ],
+      "map": {
+        "x": 40,
+        "y": 52,
+        "floor": 1
+      },
+      "map_id": 2,
+      "atlas_id": 1,
+      "chapter": 1,
+      "spawn_tile": [
+        10,
+        18
+      ]
+    },
+    "orig-3": {
+      "id": "orig-3",
+      "area": "graveyard",
+      "name": "墓地回廊",
+      "subtitle": "原版地图 3 · 第 1 章",
+      "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。 原版区域：Entrance & Graveyard。",
+      "danger": 0.14500000000000002,
+      "exits": [
+        {
+          "room": "throne-hall",
+          "label": "前往永夜王座",
+          "direction": "north",
+          "tile": [
+            20,
+            0
+          ],
+          "spawn_tile": [
+            20,
+            1
+          ],
+          "arrival_tile": [
+            20,
+            36
+          ],
+          "target_tile": [
+            20,
+            36
+          ],
+          "target_scene": 4,
+          "door_group_id": "orig-3:door:20,0"
+        },
+        {
+          "room": "orig-41",
+          "label": "前往休息室",
+          "direction": "east",
+          "tile": [
+            39,
+            5
+          ],
+          "spawn_tile": [
+            38,
+            5
+          ],
+          "arrival_tile": [
+            1,
+            4
+          ],
+          "target_tile": [
+            1,
+            6
+          ],
+          "target_scene": 41,
+          "door_group_id": "orig-3:door:39,5"
+        }
+      ],
+      "map": {
+        "x": 20,
+        "y": 2,
+        "floor": 1
+      },
+      "map_id": 3,
+      "atlas_id": 1,
+      "chapter": 1,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "graveyard-patrol",
+        "gate-gargoyle"
+      ],
+      "music": "gate",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        20,
+        2
+      ]
+    },
+    "throne-hall": {
+      "id": "throne-hall",
+      "area": "throne",
+      "name": "空王座",
+      "subtitle": "血月下的回声",
+      "bg": "/assets/backdrops/bg-throne.webp",
+      "description": "黑曜石王座依旧悬浮在破碎月窗前，但王座上已经没有人。真正的德古拉大殿在最终迷宫的尽头等待着。",
+      "danger": 0,
+      "exits": [
+        {
+          "room": "throne-antechamber",
+          "label": "退出王座大殿",
+          "direction": "south"
+        },
+        {
+          "room": "orig-44",
+          "label": "前往墓地回廊",
+          "direction": "south",
+          "tile": [
+            20,
+            36
+          ],
+          "spawn_tile": [
+            20,
+            35
+          ],
+          "arrival_tile": [
+            5,
+            1
+          ],
+          "target_tile": [
+            2,
+            1
+          ],
+          "target_scene": 44,
+          "door_group_id": "throne-hall:door:20,36"
+        },
+        {
+          "room": "orig-52",
+          "label": "前往地下墓穴一层",
+          "direction": "west",
+          "tile": [
+            7,
+            7
+          ],
+          "spawn_tile": [
+            8,
+            7
+          ],
+          "arrival_tile": [
+            9,
+            2
+          ],
+          "target_tile": [
+            12,
+            2
+          ],
+          "target_scene": 52,
+          "door_group_id": "throne-hall:door:7,7"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 76,
+        "y": 42,
+        "floor": 6
+      },
+      "map_id": 4,
+      "atlas_id": 1,
+      "chapter": 2,
+      "spawn_tile": [
+        20,
+        18
+      ],
+      "search": {
+        "id": "throne-embers",
+        "label": "查看王座的余烬",
+        "description": "王座扶手上落着一层温热的灰。灰烬里埋着一支尚未燃尽的往生烛，以及一小瓶凝成星形的月露。",
+        "loot": {
+          "items": {
+            "hi-ether": 1,
+            "revive-candle": 1
+          }
+        }
+      }
+    },
+    "orig-5": {
+      "id": "orig-5",
+      "area": "castle",
+      "name": "塔楼长廊",
+      "subtitle": "原版地图 5 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "gate-hall",
+          "label": "前往失落前厅",
+          "direction": "east",
+          "tile": [
+            46,
+            17
+          ],
+          "spawn_tile": [
+            45,
+            17
+          ],
+          "arrival_tile": [
+            1,
+            20
+          ],
+          "target_tile": [
+            1,
+            20
+          ],
+          "target_scene": 7,
+          "door_group_id": "orig-5:door:46,17"
+        },
+        {
+          "room": "orig-6",
+          "label": "前往塔楼过道",
+          "direction": "west",
+          "tile": [
+            0,
+            1
+          ],
+          "spawn_tile": [
+            0,
+            2
+          ],
+          "arrival_tile": [
+            15,
+            36
+          ],
+          "target_tile": [
+            18,
+            36
+          ],
+          "target_scene": 6,
+          "door_group_id": "orig-5:door:0,1"
+        }
+      ],
+      "map": {
+        "x": 23,
+        "y": 11,
+        "floor": 2
+      },
+      "map_id": 5,
+      "atlas_id": 1,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "gate",
+      "spawn_tile": [
+        23,
+        11
+      ]
+    },
+    "orig-6": {
+      "id": "orig-6",
+      "area": "castle",
+      "name": "塔楼过道",
+      "subtitle": "原版地图 6 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-5",
+          "label": "前往塔楼长廊",
+          "direction": "south",
+          "tile": [
+            15,
+            36
+          ],
+          "spawn_tile": [
+            15,
+            35
+          ],
+          "arrival_tile": [
+            0,
+            1
+          ],
+          "target_tile": [
+            3,
+            1
+          ],
+          "target_scene": 5,
+          "door_group_id": "orig-6:door:15,36"
+        },
+        {
+          "room": "orig-32",
+          "label": "前往塔楼底层",
+          "direction": "west",
+          "tile": [
+            4,
+            8
+          ],
+          "spawn_tile": [
+            4,
+            7
+          ],
+          "arrival_tile": [
+            5,
+            17
+          ],
+          "target_tile": [
+            8,
+            16
+          ],
+          "target_scene": 32,
+          "door_group_id": "orig-6:door:4,8"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 18,
+        "floor": 2
+      },
+      "map_id": 6,
+      "atlas_id": 1,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "gate",
+      "spawn_tile": [
+        11,
+        18
+      ]
+    },
+    "gate-hall": {
+      "id": "gate-hall",
+      "area": "gate",
+      "name": "失落前厅",
+      "subtitle": "五道圣血源的交汇处",
+      "bg": "/assets/backdrops/bg-gate.webp",
+      "description": "前厅穹顶刻着五道相连的血源纹章。左侧石阶沉入地下水声，右侧螺旋梯消失在焦黑的钟声里。",
+      "danger": 0.08,
+      "safe": true,
+      "prayer": true,
+      "exits": [
+        {
+          "room": "gate-bailey",
+          "label": "回到外庭",
+          "direction": "south",
+          "tile": [
+            17,
+            24
+          ],
+          "spawn_tile": [
+            17,
+            23
+          ]
+        },
+        {
+          "room": "catacomb-stairs",
+          "label": "下到沉水墓穴",
+          "direction": "down"
+        },
+        {
+          "room": "clock-stairs",
+          "label": "登上灰烬钟楼",
+          "direction": "up",
+          "requires": {
+            "flags": [
+              "sigilIce"
+            ]
+          },
+          "lockedMessage": "螺旋梯被霜之圣印的共鸣封锁。先救出芭芭拉。",
+          "tile": [
+            28,
+            9
+          ],
+          "spawn_tile": [
+            27,
+            9
+          ]
+        },
+        {
+          "room": "gallery-approach",
+          "label": "进入镜影画廊",
+          "direction": "east",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "双生门需要霜与炎两道圣印同时共鸣。"
+        },
+        {
+          "room": "orig-20",
+          "label": "前往偏厅过道",
+          "direction": "east",
+          "tile": [
+            33,
+            19
+          ],
+          "spawn_tile": [
+            32,
+            19
+          ],
+          "arrival_tile": [
+            1,
+            5
+          ],
+          "target_tile": [
+            1,
+            8
+          ],
+          "target_scene": 20,
+          "door_group_id": "gate-hall:door:33,19"
+        },
+        {
+          "room": "orig-65",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            34,
+            19
+          ],
+          "spawn_tile": [
+            33,
+            19
+          ],
+          "arrival_tile": [
+            16,
+            10
+          ],
+          "target_tile": [
+            16,
+            7
+          ],
+          "target_scene": 123,
+          "door_group_id": "gate-hall:door:34,19",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。"
+        },
+        {
+          "room": "orig-5",
+          "label": "前往塔楼长廊",
+          "direction": "west",
+          "tile": [
+            1,
+            20
+          ],
+          "spawn_tile": [
+            1,
+            19
+          ],
+          "arrival_tile": [
+            46,
+            17
+          ],
+          "target_tile": [
+            46,
+            14
+          ],
+          "target_scene": 5,
+          "door_group_id": "gate-hall:door:1,20"
+        }
+      ],
+      "search": {
+        "id": "gate-statue",
+        "label": "检查无首圣徒像",
+        "description": "雕像底座藏着旧时代守门人留下的应急物资。",
+        "loot": {
+          "items": {
+            "potion": 2
+          },
+          "gold": 120
+        }
+      },
+      "encounters": [],
+      "map": {
+        "x": 68,
+        "y": 35,
+        "floor": 1
+      },
+      "map_id": 7,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        17,
+        12
+      ]
+    },
+    "clock-gears": {
+      "id": "clock-gears",
+      "area": "clocktower",
+      "name": "巨心齿轮室",
+      "subtitle": "时间在这里被碾碎",
+      "bg": "/assets/backdrops/bg-clocktower.webp",
+      "description": "数十枚青铜齿轮在头顶缓慢咬合。每转动一格，墙上的影子就更苍老一些。",
+      "danger": 0.5,
+      "exits": [
+        {
+          "room": "clock-stairs",
+          "label": "返回螺旋灰梯",
+          "direction": "down"
+        },
+        {
+          "room": "clock-bell",
+          "label": "穿过齿轮桥",
+          "direction": "north",
+          "tile": [
+            7,
+            7
+          ],
+          "spawn_tile": [
+            7,
+            8
+          ]
+        },
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "east",
+          "tile": [
+            12,
+            27
+          ],
+          "spawn_tile": [
+            11,
+            27
+          ],
+          "arrival_tile": [
+            13,
+            14
+          ],
+          "target_tile": [
+            11,
+            13
+          ],
+          "target_scene": 50,
+          "door_group_id": "clock-gears:door:12,27"
+        }
+      ],
+      "search": {
+        "id": "clock-heart",
+        "label": "取下停摆的齿轮之心",
+        "description": "一枚仍在跳动的黑色齿轮。它不属于这座钟，而像属于某个已经停止的人。",
+        "loot": {
+          "equipment": [
+            "relic-clockheart"
+          ],
+          "items": {
+            "ether": 1
+          }
+        }
+      },
+      "encounters": [
+        "clock-ember",
+        "clock-mixed"
+      ],
+      "map": {
+        "x": 37,
+        "y": 38,
+        "floor": 3
+      },
+      "map_id": 8,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        6,
+        20
+      ]
+    },
+    "clock-stairs": {
+      "id": "clock-stairs",
+      "area": "clocktower",
+      "name": "螺旋灰梯",
+      "subtitle": "楼梯上方落着热灰",
+      "bg": "/assets/backdrops/bg-clocktower.webp",
+      "description": "螺旋楼梯围绕巨大的主发条向上延伸。热灰像雪一样落下，踩上去却没有声音。",
+      "danger": 0.42,
+      "exits": [
+        {
+          "room": "gate-hall",
+          "label": "返回失落前厅",
+          "direction": "down",
+          "tile": [
+            6,
+            39
+          ],
+          "spawn_tile": [
+            6,
+            38
+          ]
+        },
+        {
+          "room": "clock-gears",
+          "label": "进入齿轮室",
+          "direction": "up"
+        }
+      ],
+      "encounters": [
+        "clock-ember",
+        "clock-guard"
+      ],
+      "map": {
+        "x": 18,
+        "y": 18,
+        "floor": 3
+      },
+      "map_id": 9,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        7,
+        20
+      ]
+    },
+    "clock-bell": {
+      "id": "clock-bell",
+      "area": "clocktower",
+      "name": "焚钟楼",
+      "subtitle": "灰烬在天花板上燃烧",
+      "bg": "/assets/backdrops/bg-clocktower.webp",
+      "description": "巨钟被熔出一道贯穿裂口。钟摆每一次晃动，整层楼都像在屏住呼吸。辛普的怒吼从下方传来。",
+      "danger": 0.54,
+      "exits": [
+        {
+          "room": "clock-gears",
+          "label": "返回齿轮室",
+          "direction": "south",
+          "tile": [
+            23,
+            13
+          ],
+          "spawn_tile": [
+            22,
+            13
+          ]
+        },
+        {
+          "room": "clock-bridge",
+          "label": "走向熔铁桥",
+          "direction": "north",
+          "tile": [
+            46,
+            7
+          ],
+          "spawn_tile": [
+            45,
+            7
+          ]
+        },
+        {
+          "room": "orig-49",
+          "label": "前往炼金材料室",
+          "direction": "west",
+          "tile": [
+            12,
+            5
+          ],
+          "spawn_tile": [
+            13,
+            5
+          ],
+          "arrival_tile": [
+            9,
+            20
+          ],
+          "target_tile": [
+            6,
+            20
+          ],
+          "target_scene": 49,
+          "door_group_id": "clock-bell:door:12,5"
+        }
+      ],
+      "search": {
+        "id": "bell-ash",
+        "label": "在钟摆下搜寻",
+        "description": "灰烬里埋着一只完好的银瓶，标签已经被烧掉了。",
+        "loot": {
+          "items": {
+            "hi-ether": 1,
+            "potion": 1
+          }
+        }
+      },
+      "encounters": [
+        "clock-mixed",
+        "clock-ember"
+      ],
+      "map": {
+        "x": 58,
+        "y": 27,
+        "floor": 3
+      },
+      "map_id": 10,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        23,
+        6
+      ]
+    },
+    "clock-bridge": {
+      "id": "clock-bridge",
+      "area": "clocktower",
+      "name": "熔铁祷台",
+      "subtitle": "火焰无法触及的微小安宁",
+      "bg": "/assets/backdrops/bg-clocktower.webp",
+      "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
+      "danger": 0,
+      "safe": true,
+      "prayer": true,
+      "exits": [
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south",
+          "tile": [
+            1,
+            5
+          ],
+          "spawn_tile": [
+            2,
+            5
+          ]
+        },
+        {
+          "room": "clock-sanctum",
+          "label": "走进炎魔圣所",
+          "direction": "north"
+        },
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "north",
+          "tile": [
+            13,
+            3
+          ],
+          "spawn_tile": [
+            14,
+            3
+          ],
+          "arrival_tile": [
+            13,
+            14
+          ],
+          "target_tile": [
+            11,
+            13
+          ],
+          "target_scene": 104,
+          "door_group_id": "clock-bridge:door:13,3"
+        },
+        {
+          "room": "orig-40",
+          "label": "前往教堂",
+          "direction": "east",
+          "tile": [
+            25,
+            5
+          ],
+          "spawn_tile": [
+            24,
+            5
+          ],
+          "arrival_tile": [
+            13,
+            29
+          ],
+          "target_tile": [
+            13,
+            29
+          ],
+          "target_scene": 40,
+          "door_group_id": "clock-bridge:door:25,5"
+        },
+        {
+          "room": "orig-51",
+          "label": "前往神秘小屋",
+          "direction": "east",
+          "tile": [
+            38,
+            6
+          ],
+          "spawn_tile": [
+            38,
+            5
+          ],
+          "arrival_tile": [
+            2,
+            13
+          ],
+          "target_tile": [
+            5,
+            13
+          ],
+          "target_scene": 51,
+          "door_group_id": "clock-bridge:door:38,6"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 44,
+        "y": 62,
+        "floor": 3
+      },
+      "map_id": 11,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        19,
+        5
+      ]
+    },
+    "clock-sanctum": {
+      "id": "clock-sanctum",
+      "area": "clocktower",
+      "name": "熄灭的炉座",
+      "subtitle": "火焰离开后的空壳",
+      "bg": "/assets/backdrops/bg-clocktower.webp",
+      "description": "辛普曾被锁在这里的铜炉下。如今炉火已经熄灭，只剩铁链与焦黑的脚印，证明那场战斗确实发生过。",
+      "danger": 0,
+      "exits": [
+        {
+          "room": "clock-bridge",
+          "label": "退出圣所",
+          "direction": "south"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 72,
+        "y": 74,
+        "floor": 3
+      },
+      "map_id": 12,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        8,
+        3
+      ],
+      "search": {
+        "id": "furnace-embers",
+        "label": "拾取炉灰中的余温",
+        "description": "铜炉已经冷却，炉灰深处却还埋着几瓶没有被烧裂的药剂。",
+        "loot": {
+          "items": {
+            "ether": 2,
+            "hi-potion": 1
+          }
+        }
+      }
+    },
+    "catacomb-stairs": {
+      "id": "catacomb-stairs",
+      "area": "catacomb",
+      "name": "沉水石阶",
+      "subtitle": "水面没过脚踝",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "石阶被地下水淹去一半。墙上的烛火没有温度，蓝色的倒影在每一步之间轻轻摇晃。",
+      "danger": 0.38,
+      "exits": [
+        {
+          "room": "gate-hall",
+          "label": "返回前厅",
+          "direction": "up"
+        },
+        {
+          "room": "catacomb-cistern",
+          "label": "沿着水道深入",
+          "direction": "north"
+        }
+      ],
+      "encounters": [
+        "catacomb-bones",
+        "catacomb-wraith"
+      ],
+      "map": {
+        "x": 16,
+        "y": 18,
+        "floor": 2
+      },
+      "map_id": 13,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        8,
+        4
+      ]
+    },
+    "catacomb-cistern": {
+      "id": "catacomb-cistern",
+      "area": "catacomb",
+      "name": "沉没蓄水室",
+      "subtitle": "倒影里的第二座城",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "巨大的蓄水池在这里沉没。水面像一面黑色镜子，镜子底下隐约矗立着一座倒置的恶魔城。",
+      "danger": 0.44,
+      "exits": [
+        {
+          "room": "catacomb-stairs",
+          "label": "返回石阶",
+          "direction": "south"
+        },
+        {
+          "room": "catacomb-ossuary",
+          "label": "穿过拱门",
+          "direction": "north"
+        }
+      ],
+      "search": {
+        "id": "cistern-alcove",
+        "label": "打捞浸水壁龛",
+        "description": "壁龛中的木箱已经发黑，但里面的药瓶仍完好无损。",
+        "loot": {
+          "items": {
+            "potion": 2,
+            "ether": 2
+          },
+          "gold": 60
+        }
+      },
+      "encounters": [
+        "catacomb-bones",
+        "catacomb-wraith",
+        "catacomb-depths"
+      ],
+      "map": {
+        "x": 38,
+        "y": 30,
+        "floor": 2
+      },
+      "map_id": 14,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        9,
+        4
+      ]
+    },
+    "catacomb-ossuary": {
+      "id": "catacomb-ossuary",
+      "area": "catacomb",
+      "name": "万骨回廊",
+      "subtitle": "所有名字都被刻在骨上",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "数不清的骸骨被排列成拱顶与花纹。每一根骨头上都刻着一个名字，最近的一根还湿着。",
+      "danger": 0.5,
+      "exits": [
+        {
+          "room": "catacomb-cistern",
+          "label": "返回蓄水室",
+          "direction": "south"
+        },
+        {
+          "room": "catacomb-vault",
+          "label": "开启私葬墓室",
+          "direction": "east",
+          "requires": {
+            "items": [
+              "bone-key"
+            ]
+          },
+          "lockedMessage": "骨质钥匙的齿形与门锁吻合，但你还未持有它。"
+        },
+        {
+          "room": "catacomb-chapel",
+          "label": "前往沉水圣堂",
+          "direction": "north"
+        }
+      ],
+      "search": {
+        "id": "ossuary-reliquary",
+        "label": "打开碎裂的圣骨匣",
+        "description": "匣中只有一枚带刺的指环，像是为某个不愿服输的人留下的。",
+        "loot": {
+          "equipment": [
+            "relic-thorn"
+          ],
+          "items": {
+            "holy-water": 1
+          }
+        }
+      },
+      "encounters": [
+        "catacomb-depths",
+        "catacomb-wraith"
+      ],
+      "map": {
+        "x": 58,
+        "y": 20,
+        "floor": 2
+      },
+      "map_id": 15,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        9,
+        13
+      ]
+    },
+    "catacomb-vault": {
+      "id": "catacomb-vault",
+      "area": "catacomb",
+      "name": "私葬墓室",
+      "subtitle": "不欢迎活人的会客室",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "墓室小得只容得下一口石棺。棺盖上摆着两套叠好的衣甲，仿佛主人只是暂时离开。",
+      "danger": 0.55,
+      "exits": [
+        {
+          "room": "catacomb-ossuary",
+          "label": "返回万骨回廊",
+          "direction": "west"
+        }
+      ],
+      "search": {
+        "id": "private-sarcophagus",
+        "label": "推开石棺",
+        "description": "石棺里没有尸体，只有一件保存完好的血月战衣和一只沉甸甸的钱袋。",
+        "loot": {
+          "equipment": [
+            "armor-kong-blood"
+          ],
+          "items": {
+            "hi-potion": 1
+          },
+          "gold": 320
+        }
+      },
+      "encounters": [
+        "catacomb-depths"
+      ],
+      "map": {
+        "x": 82,
+        "y": 14,
+        "floor": 2
+      },
+      "map_id": 16,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        10,
+        5
+      ]
+    },
+    "catacomb-chapel": {
+      "id": "catacomb-chapel",
+      "area": "catacomb",
+      "name": "沉水圣堂",
+      "subtitle": "最后一盏没有熄灭的灯",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "圣堂的长椅漂在浅水中，祭坛上的白烛仍在燃烧。只要这盏灯还亮着，周围的亡者就无法靠近。",
+      "danger": 0,
+      "safe": true,
+      "prayer": true,
+      "exits": [
+        {
+          "room": "catacomb-ossuary",
+          "label": "返回万骨回廊",
+          "direction": "south"
+        },
+        {
+          "room": "catacomb-sanctum",
+          "label": "进入冰封内殿",
+          "direction": "north"
+        }
+      ],
+      "search": {
+        "id": "chapel-offering",
+        "label": "查看祭坛供奉",
+        "description": "不知是谁在圣坛上留下了药品，仿佛知道后来者一定会需要它。",
+        "loot": {
+          "items": {
+            "hi-potion": 2,
+            "ether": 1
+          }
+        }
+      },
+      "encounters": [],
+      "map": {
+        "x": 52,
+        "y": 55,
+        "floor": 2
+      },
+      "map_id": 17,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        12,
+        4
+      ]
+    },
+    "orig-18": {
+      "id": "orig-18",
+      "area": "castle",
+      "name": "宴会厅",
+      "subtitle": "原版地图 18 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "catacomb-sanctum",
+          "label": "前往永冬内殿",
+          "direction": "east",
+          "tile": [
+            22,
+            8
+          ],
+          "spawn_tile": [
+            21,
+            8
+          ],
+          "arrival_tile": [
+            0,
+            14
+          ],
+          "target_tile": [
+            1,
+            12
+          ],
+          "target_scene": 19,
+          "door_group_id": "orig-18:door:22,8"
+        },
+        {
+          "room": "catacomb-vault",
+          "label": "前往私葬墓室",
+          "direction": "south",
+          "tile": [
+            9,
+            18
+          ],
+          "spawn_tile": [
+            9,
+            17
+          ],
+          "arrival_tile": [
+            13,
+            1
+          ],
+          "target_tile": [
+            13,
+            1
+          ],
+          "target_scene": 101,
+          "door_group_id": "orig-18:door:9,18"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 9,
+        "floor": 2
+      },
+      "map_id": 18,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        11,
+        9
+      ]
+    },
+    "catacomb-sanctum": {
+      "id": "catacomb-sanctum",
+      "area": "catacomb",
+      "name": "沉水空堂",
+      "subtitle": "冰层消融后的回响",
+      "bg": "/assets/backdrops/bg-catacomb.webp",
+      "description": "堂内的冰已经融化，只剩下湿漉漉的石阶与空荡的祭坛。芭芭拉已经不在这里，但冰水还留着她的祷词回声。",
+      "danger": 0,
+      "exits": [
+        {
+          "room": "catacomb-chapel",
+          "label": "离开内殿",
+          "direction": "south"
+        },
+        {
+          "room": "orig-18",
+          "label": "前往宴会厅",
+          "direction": "west",
+          "tile": [
+            0,
+            14
+          ],
+          "spawn_tile": [
+            0,
+            15
+          ],
+          "arrival_tile": [
+            22,
+            8
+          ],
+          "target_tile": [
+            22,
+            8
+          ],
+          "target_scene": 18,
+          "door_group_id": "catacomb-sanctum:door:0,14"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 76,
+        "y": 68,
+        "floor": 2
+      },
+      "map_id": 19,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        8,
+        4
+      ],
+      "search": {
+        "id": "melted-cell",
+        "label": "搜查融冰的牢房",
+        "description": "碎冰下压着一小瓶还未冻结的圣水，以及一封被水浸透的旧信。",
+        "loot": {
+          "items": {
+            "holy-water": 1,
+            "hi-ether": 1
+          }
+        }
+      }
+    },
+    "orig-20": {
+      "id": "orig-20",
+      "area": "castle",
+      "name": "偏厅过道",
+      "subtitle": "原版地图 20 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-21",
+          "label": "前往偏厅过道",
+          "direction": "north",
+          "tile": [
+            15,
+            1
+          ],
+          "spawn_tile": [
+            14,
+            1
+          ],
+          "arrival_tile": [
+            9,
+            25
+          ],
+          "target_tile": [
+            7,
+            24
+          ],
+          "target_scene": 21,
+          "door_group_id": "orig-20:door:15,1"
+        },
+        {
+          "room": "gate-hall",
+          "label": "前往失落前厅",
+          "direction": "west",
+          "tile": [
+            1,
+            5
+          ],
+          "spawn_tile": [
+            2,
+            5
+          ],
+          "arrival_tile": [
+            33,
+            19
+          ],
+          "target_tile": [
+            33,
+            19
+          ],
+          "target_scene": 7,
+          "door_group_id": "orig-20:door:1,5"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 3,
+        "floor": 2
+      },
+      "map_id": 20,
+      "atlas_id": 2,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "gate",
+      "spawn_tile": [
+        11,
+        3
+      ]
+    },
+    "orig-21": {
+      "id": "orig-21",
+      "area": "castle",
+      "name": "偏厅过道",
+      "subtitle": "原版地图 21 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-39",
+          "label": "前往祈祷室",
+          "direction": "north",
+          "tile": [
+            4,
+            5
+          ],
+          "spawn_tile": [
+            4,
+            4
+          ],
+          "arrival_tile": [
+            8,
+            23
+          ],
+          "target_tile": [
+            8,
+            23
+          ],
+          "target_scene": 39,
+          "door_group_id": "orig-21:door:4,5"
+        },
+        {
+          "room": "orig-20",
+          "label": "前往偏厅过道",
+          "direction": "south",
+          "tile": [
+            9,
+            25
+          ],
+          "spawn_tile": [
+            10,
+            25
+          ],
+          "arrival_tile": [
+            15,
+            1
+          ],
+          "target_tile": [
+            17,
+            1
+          ],
+          "target_scene": 20,
+          "door_group_id": "orig-21:door:9,25"
+        }
+      ],
+      "map": {
+        "x": 4,
+        "y": 13,
+        "floor": 2
+      },
+      "map_id": 21,
+      "atlas_id": 2,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "gate",
+      "spawn_tile": [
+        4,
+        13
+      ]
+    },
+    "gallery-approach": {
+      "id": "gallery-approach",
+      "area": "gallery",
+      "name": "镜廊入口",
+      "subtitle": "第一面镜子没有影子",
+      "bg": "/assets/backdrops/bg-gallery.webp",
+      "description": "金色门框后是一条长得不合常理的走廊。最先映入眼帘的镜子干净极了，却映不出站在它面前的人。",
+      "danger": 0.28,
+      "exits": [
+        {
+          "room": "gate-hall",
+          "label": "返回失落前厅",
+          "direction": "west"
+        },
+        {
+          "room": "gallery-mirror-hall",
+          "label": "走入镜廊",
+          "direction": "north",
+          "tile": [
+            1,
+            8
+          ],
+          "spawn_tile": [
+            1,
+            7
+          ]
+        }
+      ],
+      "encounters": [
+        "gallery-mirrors"
+      ],
+      "map": {
+        "x": 13,
+        "y": 22,
+        "floor": 4
+      },
+      "map_id": 22,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        13,
+        6
+      ]
+    },
+    "gallery-mirror-hall": {
+      "id": "gallery-mirror-hall",
+      "area": "gallery",
+      "name": "旧影长廊",
+      "subtitle": "所有过去同时转头",
+      "bg": "/assets/backdrops/bg-gallery.webp",
+      "description": "每一面镜子都播放着不同的记忆。有一面里，威廉正跪在烧毁的村庄前；另一面里，他从未站起来。",
+      "danger": 0.55,
+      "exits": [
+        {
+          "room": "gallery-approach",
+          "label": "返回镜廊入口",
+          "direction": "south",
+          "tile": [
+            20,
+            8
+          ],
+          "spawn_tile": [
+            20,
+            7
+          ]
+        },
+        {
+          "room": "gallery-rest",
+          "label": "前往守烛室",
+          "direction": "north"
+        }
+      ],
+      "search": {
+        "id": "mirror-rose",
+        "label": "拾起镜中掉落的蔷薇",
+        "description": "镜面像水面一样荡开，一朵染血蔷薇落到你掌中。花茎上缠着半枚镜片。",
+        "loot": {
+          "items": {
+            "blood-rose": 1
+          },
+          "equipment": [
+            "relic-rose-mirror"
+          ]
+        }
+      },
+      "encounters": [
+        "gallery-mirrors",
+        "gallery-wraiths"
+      ],
+      "map": {
+        "x": 38,
+        "y": 30,
+        "floor": 4
+      },
+      "map_id": 23,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        10,
+        5
+      ]
+    },
+    "gallery-rest": {
+      "id": "gallery-rest",
+      "area": "gallery",
+      "name": "守烛室",
+      "subtitle": "镜面照不到的地方",
+      "bg": "/assets/backdrops/bg-gallery.webp",
+      "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
+      "danger": 0,
+      "safe": true,
+      "prayer": true,
+      "exits": [
+        {
+          "room": "gallery-mirror-hall",
+          "label": "返回旧影长廊",
+          "direction": "south"
+        },
+        {
+          "room": "gallery-portrait-hall",
+          "label": "前往画像长厅",
+          "direction": "east",
+          "tile": [
+            3,
+            11
+          ],
+          "spawn_tile": [
+            3,
+            10
+          ]
+        },
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "north",
+          "tile": [
+            14,
+            5
+          ],
+          "spawn_tile": [
+            14,
+            4
+          ],
+          "arrival_tile": [
+            9,
+            31
+          ],
+          "target_tile": [
+            12,
+            31
+          ],
+          "target_scene": 42,
+          "door_group_id": "gallery-rest:door:14,5"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 61,
+        "y": 36,
+        "floor": 4
+      },
+      "map_id": 24,
+      "atlas_id": 2,
+      "chapter": 2,
+      "spawn_tile": [
+        13,
+        12
+      ]
+    },
+    "gallery-portrait-hall": {
+      "id": "gallery-portrait-hall",
+      "area": "gallery",
+      "name": "画像长厅",
+      "subtitle": "最后一张肖像正在流黑血",
+      "bg": "/assets/backdrops/bg-gallery.webp",
+      "description": "历任圣血源守护者的肖像悬挂在高处。尽头那张画布被黑刺完全覆盖，只露出威廉的一只眼睛。",
+      "danger": 0.62,
+      "exits": [
+        {
+          "room": "gallery-rest",
+          "label": "返回守烛室",
+          "direction": "west",
+          "tile": [
+            14,
+            31
+          ],
+          "spawn_tile": [
+            14,
+            30
+          ]
+        },
+        {
+          "room": "gallery-sanctum",
+          "label": "走向破碎肖像",
+          "direction": "east",
+          "tile": [
+            18,
+            7
+          ],
+          "spawn_tile": [
+            17,
+            7
+          ]
+        }
+      ],
+      "search": {
+        "id": "fallen-shield",
+        "label": "查看烧焦的鸢盾",
+        "description": "盾牌内侧刻着威廉的名字，旁边还有一行更浅的小字：愿无人需要它。",
+        "loot": {
+          "items": {
+            "hi-potion": 2
+          },
+          "gold": 260
+        }
+      },
+      "encounters": [
+        "gallery-mirrors",
+        "gallery-wraiths"
+      ],
+      "map": {
+        "x": 82,
+        "y": 54,
+        "floor": 4
+      },
+      "map_id": 25,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        11,
+        17
+      ]
+    },
+    "gallery-sanctum": {
+      "id": "gallery-sanctum",
+      "area": "gallery",
+      "name": "破碎肖像厅",
+      "subtitle": "镜子退潮之后",
+      "bg": "/assets/backdrops/bg-gallery.webp",
+      "description": "镜面已经黯淡，威廉留下的黑刺碎成满地紫晶。最深处那面完好的镜子，映出的却是一口地下石棺。",
+      "danger": 0,
+      "exits": [
+        {
+          "room": "gallery-portrait-hall",
+          "label": "退回画像长厅",
+          "direction": "west",
+          "tile": [
+            15,
+            14
+          ],
+          "spawn_tile": [
+            16,
+            14
+          ]
+        },
+        {
+          "room": "library-atrium",
+          "label": "推开晨星之门",
+          "direction": "east",
+          "requires": {
+            "flags": [
+              "sigilDawn"
+            ]
+          },
+          "lockedMessage": "晨星之门拒绝被黑暗污染的人通过。"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 91,
+        "y": 77,
+        "floor": 4
+      },
+      "map_id": 26,
+      "atlas_id": 3,
+      "chapter": 2,
+      "spawn_tile": [
+        8,
+        5
+      ],
+      "search": {
+        "id": "tomb-mirror",
+        "label": "查看完好的镜子",
+        "description": "镜中没有你的倒影，只有一条通往地下墓穴的湿冷石阶。镜框下压着一小瓶尚未干涸的圣水。",
+        "loot": {
+          "items": {
+            "holy-water": 1,
+            "hi-ether": 1
+          }
+        }
+      }
+    },
+    "library-atrium": {
+      "id": "library-atrium",
+      "area": "library",
+      "name": "忆之中央圆厅",
+      "subtitle": "渡鸦商人的临时据点",
+      "bg": "/assets/backdrops/bg-library.webp",
+      "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
+      "danger": 0.08,
+      "safe": true,
+      "prayer": true,
+      "shop": true,
+      "exits": [
+        {
+          "room": "gallery-sanctum",
+          "label": "返回破碎肖像厅",
+          "direction": "west",
+          "requires": {
+            "flags": [
+              "sigilDawn"
+            ]
+          }
+        },
+        {
+          "room": "library-stacks",
+          "label": "进入禁书高架",
+          "direction": "north",
+          "tile": [
+            5,
+            3
+          ],
+          "spawn_tile": [
+            6,
+            3
+          ]
+        },
+        {
+          "room": "library-observatory",
+          "label": "登上观星台",
+          "direction": "up"
+        },
+        {
+          "room": "library-seal",
+          "label": "走向三道封印",
+          "direction": "east",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire",
+              "sigilDawn"
+            ]
+          },
+          "lockedMessage": "三道圣印尚未齐鸣。"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 16,
+        "y": 70,
+        "floor": 5
+      },
+      "map_id": 27,
+      "atlas_id": 4,
+      "chapter": 2,
+      "spawn_tile": [
+        10,
+        9
+      ]
+    },
+    "library-stacks": {
+      "id": "library-stacks",
+      "area": "library",
+      "name": "禁书高架",
+      "subtitle": "书架高到看不见天花板",
+      "bg": "/assets/backdrops/bg-library.webp",
+      "description": "黑橡木书架像峡谷一样向两侧延伸。某些书名会随着你的视线移动，某些书则故意背过身去。",
+      "danger": 0.48,
+      "exits": [
+        {
+          "room": "library-atrium",
+          "label": "返回中央圆厅",
+          "direction": "south",
+          "tile": [
+            21,
+            4
+          ],
+          "spawn_tile": [
+            20,
+            4
+          ]
+        },
+        {
+          "room": "library-archive",
+          "label": "穿过禁书闸门",
+          "direction": "north",
+          "tile": [
+            6,
+            19
+          ],
+          "spawn_tile": [
+            7,
+            19
+          ]
+        }
+      ],
+      "search": {
+        "id": "forbidden-shelf",
+        "label": "翻阅标注红蜡的书架",
+        "description": "一本没有封面的星图掉了下来。夹页里用极光般的颜料写满了月相咒文。",
+        "loot": {
+          "equipment": [
+            "weapon-helen-aurora",
+            "armor-asura-demon"
+          ],
+          "items": {
+            "hi-ether": 2
+          }
+        }
+      },
+      "encounters": [
+        "library-void",
+        "library-abyss"
+      ],
+      "map": {
+        "x": 35,
+        "y": 53,
+        "floor": 5
+      },
+      "map_id": 28,
+      "atlas_id": 4,
+      "chapter": 2,
+      "spawn_tile": [
+        11,
+        9
+      ]
+    },
+    "library-archive": {
+      "id": "library-archive",
+      "area": "library",
+      "name": "无名档案室",
+      "subtitle": "每一个被删去的结局",
+      "bg": "/assets/backdrops/bg-library.webp",
+      "description": "房间中央放着一本永远写不完的书。每一页都记录着某个圣血源战士可能的死法，最后一页仍是空白。",
+      "danger": 0.56,
+      "exits": [
+        {
+          "room": "library-stacks",
+          "label": "返回禁书高架",
+          "direction": "south",
+          "tile": [
+            4,
+            3
+          ],
+          "spawn_tile": [
+            5,
+            3
+          ]
+        }
+      ],
+      "search": {
+        "id": "unfinished-book",
+        "label": "阅读未完成的结局",
+        "description": "书页里夹着一枚古金书签和一小瓶星光。空白页上隐约浮现一行字：别让箜独自进去。",
+        "loot": {
+          "equipment": [
+            "weapon-barbara-eden"
+          ],
+          "items": {
+            "hi-potion": 2,
+            "revive-candle": 1
+          },
+          "gold": 420
+        }
+      },
+      "encounters": [
+        "library-void",
+        "library-abyss"
+      ],
+      "map": {
+        "x": 22,
+        "y": 28,
+        "floor": 5
+      },
+      "map_id": 29,
+      "atlas_id": 4,
+      "chapter": 2,
+      "spawn_tile": [
+        10,
+        10
+      ]
+    },
+    "library-observatory": {
+      "id": "library-observatory",
+      "area": "library",
+      "name": "破碎观星台",
+      "subtitle": "半魔在等一个无聊的答案",
+      "bg": "/assets/backdrops/bg-library.webp",
+      "description": "穹顶裂开一道通向虚无的缝隙。星图碎片缓慢旋转，一个白发半魔坐在栏杆上，双刀交叉抱在胸前。",
+      "danger": 0,
+      "exits": [
+        {
+          "room": "library-atrium",
+          "label": "返回中央圆厅",
+          "direction": "down"
+        }
+      ],
+      "event": {
+        "id": "asuraAmbush",
+        "flag": "asuraJoined",
+        "encounter": "library-void",
+        "pre": "asura-ambush-pre",
+        "post": "asura-joins",
+        "reward": {
+          "items": {
+            "hi-potion": 3
+          },
+          "gold": 600
+        }
+      },
+      "encounters": [],
+      "map": {
+        "x": 58,
+        "y": 36,
+        "floor": 5
+      },
+      "map_id": 30,
+      "atlas_id": 4,
+      "chapter": 2,
+      "spawn_tile": [
+        12,
+        11
+      ]
+    },
+    "library-seal": {
+      "id": "library-seal",
+      "area": "library",
+      "name": "冰牢封印",
+      "subtitle": "霜之圣印与永夜之门",
+      "bg": "/assets/backdrops/bg-library.webp",
+      "description": "书库最深处的石级通向一座水牢。寒冰封住了囚笼，也封住了王座的心跳。三道圣印就在这里等待重鸣。",
+      "danger": 0,
+      "onEnter": "throne-seal",
+      "onEnterFlag": "throneSealSeen",
+      "exits": [
+        {
+          "room": "library-atrium",
+          "label": "返回中央圆厅",
+          "direction": "west"
+        },
+        {
+          "room": "throne-antechamber",
+          "label": "打开永夜之门",
+          "direction": "north",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire",
+              "sigilDawn"
+            ]
+          },
+          "lockedMessage": "三道圣印尚未齐鸣。"
+        },
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "south",
+          "tile": [
+            4,
+            31
+          ],
+          "spawn_tile": [
+            4,
+            30
+          ],
+          "arrival_tile": [
+            3,
+            9
+          ],
+          "target_tile": [
+            4,
+            8
+          ],
+          "target_scene": 50,
+          "door_group_id": "library-seal:door:4,31"
+        }
+      ],
+      "encounters": [],
+      "map": {
+        "x": 78,
+        "y": 18,
+        "floor": 5
+      },
+      "map_id": 31,
+      "atlas_id": 4,
+      "chapter": 2,
+      "spawn_tile": [
+        17,
+        14
+      ],
+      "event": {
+        "id": "iceApostle",
+        "flag": "iceApostleDefeated",
+        "encounter": "boss-ice-apostle",
+        "pre": "ice-apostle-pre",
+        "post": "ice-apostle-post",
+        "reward": {
+          "items": {
+            "hi-potion": 2,
+            "hi-ether": 1
+          },
+          "gold": 380
+        }
+      }
+    },
+    "orig-32": {
+      "id": "orig-32",
+      "area": "clocktower",
+      "name": "塔楼底层",
+      "subtitle": "原版地图 32 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "north",
+          "tile": [
+            8,
+            0
+          ],
+          "spawn_tile": [
+            8,
+            1
+          ],
+          "arrival_tile": [
+            8,
+            3
+          ],
+          "target_tile": [
+            8,
+            6
+          ],
+          "target_scene": 104,
+          "door_group_id": "orig-32:door:8,0"
+        },
+        {
+          "room": "orig-33",
+          "label": "前往塔楼二层",
+          "direction": "north",
+          "tile": [
+            3,
+            2
+          ],
+          "spawn_tile": [
+            4,
+            2
+          ],
+          "arrival_tile": [
+            24,
+            0
+          ],
+          "target_tile": [
+            24,
+            3
+          ],
+          "target_scene": 33,
+          "door_group_id": "orig-32:door:3,2"
+        },
+        {
+          "room": "orig-6",
+          "label": "前往塔楼过道",
+          "direction": "south",
+          "tile": [
+            5,
+            17
+          ],
+          "spawn_tile": [
+            4,
+            17
+          ],
+          "arrival_tile": [
+            4,
+            8
+          ],
+          "target_tile": [
+            6,
+            9
+          ],
+          "target_scene": 6,
+          "door_group_id": "orig-32:door:5,17"
+        }
+      ],
+      "map": {
+        "x": 8,
+        "y": 5,
+        "floor": 3
+      },
+      "map_id": 32,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        8,
+        5
+      ]
+    },
+    "orig-33": {
+      "id": "orig-33",
+      "area": "clocktower",
+      "name": "塔楼二层",
+      "subtitle": "原版地图 33 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-32",
+          "label": "前往塔楼底层",
+          "direction": "north",
+          "tile": [
+            24,
+            0
+          ],
+          "spawn_tile": [
+            23,
+            0
+          ],
+          "arrival_tile": [
+            3,
+            2
+          ],
+          "target_tile": [
+            3,
+            5
+          ],
+          "target_scene": 32,
+          "door_group_id": "orig-33:door:24,0"
+        },
+        {
+          "room": "orig-34",
+          "label": "前往塔楼三层",
+          "direction": "north",
+          "tile": [
+            10,
+            1
+          ],
+          "spawn_tile": [
+            11,
+            1
+          ],
+          "arrival_tile": [
+            22,
+            1
+          ],
+          "target_tile": [
+            22,
+            4
+          ],
+          "target_scene": 34,
+          "door_group_id": "orig-33:door:10,1"
+        },
+        {
+          "room": "orig-35",
+          "label": "前往塔楼三层",
+          "direction": "east",
+          "tile": [
+            24,
+            15
+          ],
+          "spawn_tile": [
+            24,
+            14
+          ],
+          "arrival_tile": [
+            5,
+            20
+          ],
+          "target_tile": [
+            5,
+            18
+          ],
+          "target_scene": 35,
+          "door_group_id": "orig-33:door:24,15"
+        }
+      ],
+      "map": {
+        "x": 15,
+        "y": 4,
+        "floor": 3
+      },
+      "map_id": 33,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        15,
+        4
+      ]
+    },
+    "orig-34": {
+      "id": "orig-34",
+      "area": "clocktower",
+      "name": "塔楼三层",
+      "subtitle": "原版地图 34 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-33",
+          "label": "前往塔楼二层",
+          "direction": "north",
+          "tile": [
+            22,
+            1
+          ],
+          "spawn_tile": [
+            21,
+            1
+          ],
+          "arrival_tile": [
+            10,
+            1
+          ],
+          "target_tile": [
+            10,
+            3
+          ],
+          "target_scene": 33,
+          "door_group_id": "orig-34:door:22,1"
+        },
+        {
+          "room": "orig-36",
+          "label": "前往塔楼四层",
+          "direction": "east",
+          "tile": [
+            26,
+            5
+          ],
+          "spawn_tile": [
+            26,
+            4
+          ],
+          "arrival_tile": [
+            3,
+            12
+          ],
+          "target_tile": [
+            3,
+            15
+          ],
+          "target_scene": 36,
+          "door_group_id": "orig-34:door:26,5"
+        },
+        {
+          "room": "orig-37",
+          "label": "前往塔楼四层",
+          "direction": "west",
+          "tile": [
+            3,
+            17
+          ],
+          "spawn_tile": [
+            3,
+            16
+          ],
+          "arrival_tile": [
+            4,
+            10
+          ],
+          "target_tile": [
+            4,
+            7
+          ],
+          "target_scene": 37,
+          "door_group_id": "orig-34:door:3,17"
+        }
+      ],
+      "map": {
+        "x": 15,
+        "y": 18,
+        "floor": 3
+      },
+      "map_id": 34,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        15,
+        18
+      ]
+    },
+    "orig-35": {
+      "id": "orig-35",
+      "area": "clocktower",
+      "name": "塔楼三层",
+      "subtitle": "原版地图 35 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-36",
+          "label": "前往塔楼四层",
+          "direction": "north",
+          "tile": [
+            17,
+            1
+          ],
+          "spawn_tile": [
+            16,
+            1
+          ],
+          "arrival_tile": [
+            10,
+            2
+          ],
+          "target_tile": [
+            10,
+            5
+          ],
+          "target_scene": 36,
+          "door_group_id": "orig-35:door:17,1"
+        },
+        {
+          "room": "orig-33",
+          "label": "前往塔楼二层",
+          "direction": "south",
+          "tile": [
+            5,
+            20
+          ],
+          "spawn_tile": [
+            6,
+            20
+          ],
+          "arrival_tile": [
+            24,
+            15
+          ],
+          "target_tile": [
+            24,
+            17
+          ],
+          "target_scene": 33,
+          "door_group_id": "orig-35:door:5,20"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 2,
+        "floor": 3
+      },
+      "map_id": 35,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        11,
+        2
+      ]
+    },
+    "orig-36": {
+      "id": "orig-36",
+      "area": "clocktower",
+      "name": "塔楼四层",
+      "subtitle": "原版地图 36 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-35",
+          "label": "前往塔楼三层",
+          "direction": "north",
+          "tile": [
+            21,
+            1
+          ],
+          "spawn_tile": [
+            20,
+            1
+          ],
+          "arrival_tile": [
+            2,
+            2
+          ],
+          "target_tile": [
+            2,
+            4
+          ],
+          "target_scene": 35,
+          "door_group_id": "orig-36:door:21,1"
+        },
+        {
+          "room": "orig-34",
+          "label": "前往塔楼三层",
+          "direction": "south",
+          "tile": [
+            6,
+            23
+          ],
+          "spawn_tile": [
+            7,
+            23
+          ],
+          "arrival_tile": [
+            26,
+            5
+          ],
+          "target_tile": [
+            26,
+            8
+          ],
+          "target_scene": 34,
+          "door_group_id": "orig-36:door:6,23"
+        }
+      ],
+      "map": {
+        "x": 6,
+        "y": 12,
+        "floor": 3
+      },
+      "map_id": 36,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        6,
+        12
+      ]
+    },
+    "orig-37": {
+      "id": "orig-37",
+      "area": "clocktower",
+      "name": "塔楼四层",
+      "subtitle": "原版地图 37 · 第 3 章",
+      "description": "每一圈齿轮都在焚烧一个名字。 原版区域：Ashen Clocktower。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-38",
+          "label": "前往塔楼五层",
+          "direction": "east",
+          "tile": [
+            19,
+            2
+          ],
+          "spawn_tile": [
+            18,
+            2
+          ],
+          "arrival_tile": [
+            3,
+            24
+          ],
+          "target_tile": [
+            3,
+            27
+          ],
+          "target_scene": 38,
+          "door_group_id": "orig-37:door:19,2"
+        },
+        {
+          "room": "orig-34",
+          "label": "前往塔楼三层",
+          "direction": "south",
+          "tile": [
+            4,
+            10
+          ],
+          "spawn_tile": [
+            5,
+            10
+          ],
+          "arrival_tile": [
+            3,
+            17
+          ],
+          "target_tile": [
+            3,
+            20
+          ],
+          "target_scene": 34,
+          "door_group_id": "orig-37:door:4,10"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 8,
+        "floor": 3
+      },
+      "map_id": 37,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "clock-ember",
+        "clock-guard",
+        "clock-mixed"
+      ],
+      "music": "clocktower",
+      "spawn_tile": [
+        11,
+        8
+      ]
+    },
+    "orig-38": {
+      "id": "orig-38",
+      "area": "clocktower",
+      "name": "灰烬钟层",
+      "subtitle": "辛普被囚的焚炉",
+      "description": "塔楼五层的铜钟被烈火熔成赤红。辛普被锁在钟摆之下，衣甲焦黑，却仍朝你们咧嘴大笑。",
+      "danger": 0.23500000000000001,
+      "exits": [
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "south",
+          "tile": [
+            4,
+            31
+          ],
+          "spawn_tile": [
+            5,
+            31
+          ],
+          "arrival_tile": [
+            3,
+            9
+          ],
+          "target_tile": [
+            4,
+            8
+          ],
+          "target_scene": 105,
+          "door_group_id": "orig-38:door:4,31"
+        },
+        {
+          "room": "orig-37",
+          "label": "前往塔楼四层",
+          "direction": "west",
+          "tile": [
+            3,
+            24
+          ],
+          "spawn_tile": [
+            3,
+            23
+          ],
+          "arrival_tile": [
+            19,
+            2
+          ],
+          "target_tile": [
+            19,
+            5
+          ],
+          "target_scene": 37,
+          "door_group_id": "orig-38:door:3,24"
+        }
+      ],
+      "map": {
+        "x": 6,
+        "y": 12,
+        "floor": 3
+      },
+      "map_id": 38,
+      "atlas_id": 4,
+      "chapter": 3,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [],
+      "music": "clocktower",
+      "spawn_tile": [
+        6,
+        12
+      ],
+      "event": {
+        "id": "fireApostle",
+        "flag": "fireApostleDefeated",
+        "encounter": "boss-fire-apostle",
+        "pre": "fire-apostle-pre",
+        "post": "fire-apostle-post",
+        "reward": {
+          "items": {
+            "hi-potion": 3,
+            "revive-candle": 1
+          },
+          "gold": 520
+        }
+      }
+    },
+    "orig-39": {
+      "id": "orig-39",
+      "area": "sanctuary",
+      "name": "祈祷室",
+      "subtitle": "原版地图 39 · 第 4 章",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "danger": 0.0,
+      "exits": [
+        {
+          "room": "orig-21",
+          "label": "前往偏厅过道",
+          "direction": "south",
+          "tile": [
+            8,
+            23
+          ],
+          "spawn_tile": [
+            8,
+            22
+          ],
+          "arrival_tile": [
+            4,
+            5
+          ],
+          "target_tile": [
+            6,
+            6
+          ],
+          "target_scene": 21,
+          "door_group_id": "orig-39:door:8,23"
+        }
+      ],
+      "map": {
+        "x": 8,
+        "y": 12,
+        "floor": 4
+      },
+      "map_id": 39,
+      "atlas_id": 5,
+      "chapter": 4,
+      "safe": true,
+      "prayer": true,
+      "shop": true,
+      "encounters": [],
+      "music": "safe",
+      "spawn_tile": [
+        8,
+        12
+      ]
+    },
+    "orig-40": {
+      "id": "orig-40",
+      "area": "sanctuary",
+      "name": "教堂",
+      "subtitle": "原版地图 40 · 第 4 章",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "danger": 0.0,
+      "exits": [
+        {
+          "room": "throne-antechamber",
+          "label": "前往王座前庭",
+          "direction": "east",
+          "tile": [
+            22,
+            9
+          ],
+          "spawn_tile": [
+            21,
+            9
+          ],
+          "arrival_tile": [
+            9,
+            16
+          ],
+          "target_tile": [
+            9,
+            16
+          ],
+          "target_scene": 60,
+          "door_group_id": "orig-40:door:22,9",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。"
+        },
+        {
+          "room": "clock-bridge",
+          "label": "前往熔铁祷台",
+          "direction": "south",
+          "tile": [
+            13,
+            29
+          ],
+          "spawn_tile": [
+            13,
+            28
+          ],
+          "arrival_tile": [
+            25,
+            5
+          ],
+          "target_tile": [
+            27,
+            7
+          ],
+          "target_scene": 11,
+          "door_group_id": "orig-40:door:13,29"
+        },
+        {
+          "room": "orig-41",
+          "label": "前往休息室",
+          "direction": "west",
+          "tile": [
+            4,
+            9
+          ],
+          "spawn_tile": [
+            5,
+            9
+          ],
+          "arrival_tile": [
+            16,
+            16
+          ],
+          "target_tile": [
+            14,
+            16
+          ],
+          "target_scene": 41,
+          "door_group_id": "orig-40:door:4,9"
+        }
+      ],
+      "map": {
+        "x": 13,
+        "y": 15,
+        "floor": 4
+      },
+      "map_id": 40,
+      "atlas_id": 5,
+      "chapter": 4,
+      "safe": true,
+      "prayer": true,
+      "shop": false,
+      "encounters": [],
+      "music": "safe",
+      "search": {
+        "id": "sanctuary-offering",
+        "label": "查看圣堂的供物",
+        "description": "祭坛边留着朝圣者未能带走的药品，像是专门为后来者准备的。",
+        "loot": {
+          "items": {
+            "hi-potion": 2,
+            "ether": 2
+          }
+        }
+      },
+      "spawn_tile": [
+        13,
+        15
+      ]
+    },
+    "orig-41": {
+      "id": "orig-41",
+      "area": "sanctuary",
+      "name": "休息室",
+      "subtitle": "原版地图 41 · 第 4 章",
+      "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。 原版区域：Sanctuary。",
+      "danger": 0.0,
+      "exits": [
+        {
+          "room": "orig-40",
+          "label": "前往教堂",
+          "direction": "south",
+          "tile": [
+            16,
+            16
+          ],
+          "spawn_tile": [
+            17,
+            16
+          ],
+          "arrival_tile": [
+            4,
+            9
+          ],
+          "target_tile": [
+            4,
+            9
+          ],
+          "target_scene": 40,
+          "door_group_id": "orig-41:door:16,16"
+        },
+        {
+          "room": "orig-44",
+          "label": "前往墓地回廊",
+          "direction": "west",
+          "tile": [
+            1,
+            4
+          ],
+          "spawn_tile": [
+            2,
+            4
+          ],
+          "arrival_tile": [
+            22,
+            6
+          ],
+          "target_tile": [
+            22,
+            8
+          ],
+          "target_scene": 44,
+          "door_group_id": "orig-41:door:1,4"
+        }
+      ],
+      "map": {
+        "x": 10,
+        "y": 4,
+        "floor": 4
+      },
+      "map_id": 41,
+      "atlas_id": 5,
+      "chapter": 4,
+      "safe": true,
+      "prayer": true,
+      "shop": false,
+      "encounters": [],
+      "music": "safe",
+      "spawn_tile": [
+        10,
+        4
+      ]
+    },
+    "orig-42": {
+      "id": "orig-42",
+      "area": "castle",
+      "name": "二层中廊",
+      "subtitle": "原版地图 42 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "north",
+          "tile": [
+            20,
+            10
+          ],
+          "spawn_tile": [
+            19,
+            10
+          ],
+          "arrival_tile": [
+            13,
+            14
+          ],
+          "target_tile": [
+            11,
+            13
+          ],
+          "target_scene": 106,
+          "door_group_id": "orig-42:door:20,10"
+        },
+        {
+          "room": "orig-70",
+          "label": "前往时空之门入口",
+          "direction": "east",
+          "tile": [
+            26,
+            14
+          ],
+          "spawn_tile": [
+            25,
+            14
+          ],
+          "arrival_tile": [
+            15,
+            7
+          ],
+          "target_tile": [
+            15,
+            9
+          ],
+          "target_scene": 108,
+          "door_group_id": "orig-42:door:26,14",
+          "requires": {
+            "flags": [
+              "draculaDefeated"
+            ]
+          },
+          "lockedMessage": "血月未落，这扇门还不属于此刻。"
+        },
+        {
+          "room": "orig-45",
+          "label": "前往魔法室",
+          "direction": "east",
+          "tile": [
+            17,
+            15
+          ],
+          "spawn_tile": [
+            16,
+            15
+          ],
+          "arrival_tile": [
+            1,
+            15
+          ],
+          "target_tile": [
+            1,
+            13
+          ],
+          "target_scene": 45,
+          "door_group_id": "orig-42:door:17,15"
+        },
+        {
+          "room": "orig-43",
+          "label": "前往后庭过道",
+          "direction": "east",
+          "tile": [
+            26,
+            26
+          ],
+          "spawn_tile": [
+            26,
+            25
+          ],
+          "arrival_tile": [
+            5,
+            4
+          ],
+          "target_tile": [
+            3,
+            4
+          ],
+          "target_scene": 43,
+          "door_group_id": "orig-42:door:26,26"
+        },
+        {
+          "room": "orig-47",
+          "label": "前往二层卧室",
+          "direction": "south",
+          "tile": [
+            17,
+            24
+          ],
+          "spawn_tile": [
+            17,
+            23
+          ],
+          "arrival_tile": [
+            0,
+            16
+          ],
+          "target_tile": [
+            1,
+            14
+          ],
+          "target_scene": 47,
+          "door_group_id": "orig-42:door:17,24"
+        },
+        {
+          "room": "gallery-rest",
+          "label": "前往守烛室",
+          "direction": "south",
+          "tile": [
+            9,
+            31
+          ],
+          "spawn_tile": [
+            8,
+            31
+          ],
+          "arrival_tile": [
+            14,
+            5
+          ],
+          "target_tile": [
+            16,
+            7
+          ],
+          "target_scene": 24,
+          "door_group_id": "orig-42:door:9,31"
+        },
+        {
+          "room": "orig-46",
+          "label": "前往魔法试验室",
+          "direction": "west",
+          "tile": [
+            4,
+            10
+          ],
+          "spawn_tile": [
+            5,
+            10
+          ],
+          "arrival_tile": [
+            21,
+            18
+          ],
+          "target_tile": [
+            18,
+            18
+          ],
+          "target_scene": 46,
+          "door_group_id": "orig-42:door:4,10"
+        },
+        {
+          "room": "catacomb-cistern",
+          "label": "前往沉没蓄水室",
+          "direction": "west",
+          "tile": [
+            7,
+            15
+          ],
+          "spawn_tile": [
+            8,
+            15
+          ],
+          "arrival_tile": [
+            19,
+            11
+          ],
+          "target_tile": [
+            18,
+            13
+          ],
+          "target_scene": 103,
+          "door_group_id": "orig-42:door:7,15"
+        },
+        {
+          "room": "orig-48",
+          "label": "前往二层卧室",
+          "direction": "west",
+          "tile": [
+            7,
+            24
+          ],
+          "spawn_tile": [
+            7,
+            23
+          ],
+          "arrival_tile": [
+            18,
+            13
+          ],
+          "target_tile": [
+            17,
+            15
+          ],
+          "target_scene": 48,
+          "door_group_id": "orig-42:door:7,24"
+        }
+      ],
+      "map": {
+        "x": 15,
+        "y": 15,
+        "floor": 2
+      },
+      "map_id": 42,
+      "atlas_id": 2,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "graveyard",
+      "spawn_tile": [
+        15,
+        15
+      ]
+    },
+    "orig-43": {
+      "id": "orig-43",
+      "area": "castle",
+      "name": "后庭过道",
+      "subtitle": "原版地图 43 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-44",
+          "label": "前往墓地回廊",
+          "direction": "east",
+          "tile": [
+            9,
+            4
+          ],
+          "spawn_tile": [
+            8,
+            4
+          ],
+          "arrival_tile": [
+            12,
+            3
+          ],
+          "target_tile": [
+            12,
+            6
+          ],
+          "target_scene": 44,
+          "door_group_id": "orig-43:door:9,4"
+        },
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "west",
+          "tile": [
+            5,
+            4
+          ],
+          "spawn_tile": [
+            6,
+            4
+          ],
+          "arrival_tile": [
+            26,
+            26
+          ],
+          "target_tile": [
+            28,
+            26
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-43:door:5,4"
+        }
+      ],
+      "map": {
+        "x": 7,
+        "y": 5,
+        "floor": 2
+      },
+      "map_id": 43,
+      "atlas_id": 2,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "graveyard",
+      "spawn_tile": [
+        7,
+        5
+      ]
+    },
+    "orig-44": {
+      "id": "orig-44",
+      "area": "castle",
+      "name": "墓地回廊",
+      "subtitle": "原版地图 44 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "throne-hall",
+          "label": "前往永夜王座",
+          "direction": "north",
+          "tile": [
+            5,
+            1
+          ],
+          "spawn_tile": [
+            6,
+            1
+          ],
+          "arrival_tile": [
+            20,
+            36
+          ],
+          "target_tile": [
+            20,
+            36
+          ],
+          "target_scene": 4,
+          "door_group_id": "orig-44:door:5,1"
+        },
+        {
+          "room": "orig-43",
+          "label": "前往后庭过道",
+          "direction": "north",
+          "tile": [
+            12,
+            3
+          ],
+          "spawn_tile": [
+            11,
+            3
+          ],
+          "arrival_tile": [
+            9,
+            4
+          ],
+          "target_tile": [
+            11,
+            4
+          ],
+          "target_scene": 43,
+          "door_group_id": "orig-44:door:12,3"
+        },
+        {
+          "room": "orig-41",
+          "label": "前往休息室",
+          "direction": "east",
+          "tile": [
+            22,
+            6
+          ],
+          "spawn_tile": [
+            21,
+            6
+          ],
+          "arrival_tile": [
+            1,
+            4
+          ],
+          "target_tile": [
+            1,
+            6
+          ],
+          "target_scene": 41,
+          "door_group_id": "orig-44:door:22,6"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 4,
+        "floor": 2
+      },
+      "map_id": 44,
+      "atlas_id": 2,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "graveyard",
+      "spawn_tile": [
+        11,
+        4
+      ]
+    },
+    "orig-45": {
+      "id": "orig-45",
+      "area": "castle",
+      "name": "魔法室",
+      "subtitle": "原版地图 45 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "west",
+          "tile": [
+            1,
+            15
+          ],
+          "spawn_tile": [
+            2,
+            15
+          ],
+          "arrival_tile": [
+            17,
+            15
+          ],
+          "target_tile": [
+            17,
+            17
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-45:door:1,15"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 5,
+        "floor": 2
+      },
+      "map_id": 45,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        11,
+        5
+      ]
+    },
+    "orig-46": {
+      "id": "orig-46",
+      "area": "castle",
+      "name": "魔法试验室",
+      "subtitle": "原版地图 46 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "south",
+          "tile": [
+            21,
+            18
+          ],
+          "spawn_tile": [
+            22,
+            18
+          ],
+          "arrival_tile": [
+            4,
+            10
+          ],
+          "target_tile": [
+            4,
+            7
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-46:door:21,18"
+        }
+      ],
+      "map": {
+        "x": 12,
+        "y": 7,
+        "floor": 2
+      },
+      "map_id": 46,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": true,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        12,
+        7
+      ]
+    },
+    "orig-47": {
+      "id": "orig-47",
+      "area": "castle",
+      "name": "二层卧室",
+      "subtitle": "原版地图 47 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "west",
+          "tile": [
+            0,
+            16
+          ],
+          "spawn_tile": [
+            0,
+            17
+          ],
+          "arrival_tile": [
+            17,
+            24
+          ],
+          "target_tile": [
+            17,
+            26
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-47:door:0,16"
+        }
+      ],
+      "map": {
+        "x": 12,
+        "y": 5,
+        "floor": 2
+      },
+      "map_id": 47,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        12,
+        5
+      ]
+    },
+    "orig-48": {
+      "id": "orig-48",
+      "area": "castle",
+      "name": "二层卧室",
+      "subtitle": "原版地图 48 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "east",
+          "tile": [
+            18,
+            13
+          ],
+          "spawn_tile": [
+            18,
+            12
+          ],
+          "arrival_tile": [
+            7,
+            24
+          ],
+          "target_tile": [
+            7,
+            26
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-48:door:18,13"
+        }
+      ],
+      "map": {
+        "x": 6,
+        "y": 10,
+        "floor": 2
+      },
+      "map_id": 48,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        6,
+        10
+      ]
+    },
+    "orig-49": {
+      "id": "orig-49",
+      "area": "castle",
+      "name": "炼金材料室",
+      "subtitle": "原版地图 49 · 第 2 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Bloodmoon Castle。",
+      "danger": 0.19,
+      "exits": [
+        {
+          "room": "clock-bell",
+          "label": "前往焚钟楼",
+          "direction": "south",
+          "tile": [
+            9,
+            20
+          ],
+          "spawn_tile": [
+            10,
+            20
+          ],
+          "arrival_tile": [
+            12,
+            5
+          ],
+          "target_tile": [
+            12,
+            9
+          ],
+          "target_scene": 10,
+          "door_group_id": "orig-49:door:9,20"
+        }
+      ],
+      "map": {
+        "x": 7,
+        "y": 10,
+        "floor": 2
+      },
+      "map_id": 49,
+      "atlas_id": 3,
+      "chapter": 2,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "explore",
+      "spawn_tile": [
+        7,
+        10
+      ]
+    },
+    "orig-50": {
+      "id": "orig-50",
+      "area": "huts",
+      "name": "忆之小屋",
+      "subtitle": "原版地图 50 · 第 5 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "danger": 0.0,
+      "exits": [
+        {
+          "room": "clock-gears",
+          "label": "前往巨心齿轮室",
+          "direction": "south",
+          "tile": [
+            13,
+            14
+          ],
+          "spawn_tile": [
+            14,
+            14
+          ],
+          "arrival_tile": [
+            13,
+            27
+          ],
+          "target_tile": [
+            13,
+            27
+          ],
+          "target_scene": 8,
+          "door_group_id": "orig-50:door:13,14"
+        }
+      ],
+      "map": {
+        "x": 10,
+        "y": 4,
+        "floor": 5
+      },
+      "map_id": 50,
+      "atlas_id": 5,
+      "chapter": 5,
+      "safe": true,
+      "prayer": true,
+      "shop": true,
+      "encounters": [],
+      "music": "safe",
+      "search": {
+        "id": "memory-hut-chest",
+        "label": "打开记忆屋的旧箱",
+        "description": "箱盖内侧刻着几个早已褪色的名字，里面放着干净的换洗衣物与一枚护符。",
+        "loot": {
+          "equipment": [
+            "relic-moon"
+          ],
+          "items": {
+            "hi-ether": 2
+          }
+        }
+      },
+      "spawn_tile": [
+        10,
+        4
+      ]
+    },
+    "orig-51": {
+      "id": "orig-51",
+      "area": "huts",
+      "name": "神秘小屋",
+      "subtitle": "原版地图 51 · 第 5 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Huts of Memory。",
+      "danger": 0.0,
+      "exits": [
+        {
+          "room": "orig-63",
+          "label": "前往最终迷宫",
+          "direction": "south",
+          "tile": [
+            17,
+            14
+          ],
+          "spawn_tile": [
+            16,
+            14
+          ],
+          "arrival_tile": [
+            11,
+            16
+          ],
+          "target_tile": [
+            12,
+            13
+          ],
+          "target_scene": 126,
+          "door_group_id": "orig-51:door:17,14",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。"
+        },
+        {
+          "room": "clock-bridge",
+          "label": "前往熔铁祷台",
+          "direction": "west",
+          "tile": [
+            2,
+            13
+          ],
+          "spawn_tile": [
+            1,
+            13
+          ],
+          "arrival_tile": [
+            38,
+            6
+          ],
+          "target_tile": [
+            36,
+            7
+          ],
+          "target_scene": 11,
+          "door_group_id": "orig-51:door:2,13"
+        }
+      ],
+      "map": {
+        "x": 16,
+        "y": 6,
+        "floor": 5
+      },
+      "map_id": 51,
+      "atlas_id": 5,
+      "chapter": 5,
+      "safe": true,
+      "prayer": true,
+      "shop": true,
+      "encounters": [],
+      "music": "safe",
+      "spawn_tile": [
+        16,
+        6
+      ]
+    },
+    "orig-52": {
+      "id": "orig-52",
+      "area": "catacomb",
+      "name": "地下墓穴一层",
+      "subtitle": "原版地图 52 · 第 6 章",
+      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "danger": 0.37,
+      "exits": [
+        {
+          "room": "throne-hall",
+          "label": "前往永夜王座",
+          "direction": "north",
+          "tile": [
+            9,
+            2
+          ],
+          "spawn_tile": [
+            9,
+            3
+          ],
+          "arrival_tile": [
+            7,
+            7
+          ],
+          "target_tile": [
+            7,
+            9
+          ],
+          "target_scene": 4,
+          "door_group_id": "orig-52:door:9,2"
+        },
+        {
+          "room": "orig-53",
+          "label": "前往地下墓穴二层",
+          "direction": "south",
+          "tile": [
+            12,
+            22
+          ],
+          "spawn_tile": [
+            11,
+            22
+          ],
+          "arrival_tile": [
+            22,
+            5
+          ],
+          "target_tile": [
+            22,
+            5
+          ],
+          "target_scene": 53,
+          "door_group_id": "orig-52:door:12,22"
+        }
+      ],
+      "map": {
+        "x": 2,
+        "y": 12,
+        "floor": 6
+      },
+      "map_id": 52,
+      "atlas_id": 1,
+      "chapter": 6,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "catacomb-bones",
+        "catacomb-wraith",
+        "catacomb-depths"
+      ],
+      "music": "catacomb",
+      "spawn_tile": [
+        2,
+        12
+      ]
+    },
+    "orig-53": {
+      "id": "orig-53",
+      "area": "catacomb",
+      "name": "地下墓穴二层",
+      "subtitle": "原版地图 53 · 第 6 章",
+      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "danger": 0.37,
+      "exits": [
+        {
+          "room": "orig-50",
+          "label": "前往忆之小屋",
+          "direction": "north",
+          "tile": [
+            22,
+            3
+          ],
+          "spawn_tile": [
+            22,
+            4
+          ],
+          "arrival_tile": [
+            8,
+            3
+          ],
+          "target_tile": [
+            8,
+            6
+          ],
+          "target_scene": 106,
+          "door_group_id": "orig-53:door:22,3"
+        },
+        {
+          "room": "orig-52",
+          "label": "前往地下墓穴一层",
+          "direction": "east",
+          "tile": [
+            22,
+            5
+          ],
+          "spawn_tile": [
+            21,
+            5
+          ],
+          "arrival_tile": [
+            12,
+            22
+          ],
+          "target_tile": [
+            12,
+            18
+          ],
+          "target_scene": 52,
+          "door_group_id": "orig-53:door:22,5"
+        },
+        {
+          "room": "orig-54",
+          "label": "前往地下墓穴三层",
+          "direction": "south",
+          "tile": [
+            13,
+            25
+          ],
+          "spawn_tile": [
+            13,
+            24
+          ],
+          "arrival_tile": [
+            12,
+            28
+          ],
+          "target_tile": [
+            15,
+            28
+          ],
+          "target_scene": 54,
+          "door_group_id": "orig-53:door:13,25"
+        }
+      ],
+      "map": {
+        "x": 13,
+        "y": 13,
+        "floor": 6
+      },
+      "map_id": 53,
+      "atlas_id": 1,
+      "chapter": 6,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "catacomb-bones",
+        "catacomb-wraith",
+        "catacomb-depths"
+      ],
+      "music": "catacomb",
+      "spawn_tile": [
+        13,
+        13
+      ]
+    },
+    "orig-54": {
+      "id": "orig-54",
+      "area": "catacomb",
+      "name": "地下墓穴三层",
+      "subtitle": "原版地图 54 · 第 6 章",
+      "description": "永冬封住了亡者的告解。 原版区域：Sunken Catacombs。",
+      "danger": 0.37,
+      "exits": [
+        {
+          "room": "orig-55",
+          "label": "前往德古拉之墓",
+          "direction": "north",
+          "tile": [
+            15,
+            1
+          ],
+          "spawn_tile": [
+            15,
+            0
+          ],
+          "arrival_tile": [
+            12,
+            23
+          ],
+          "target_tile": [
+            12,
+            23
+          ],
+          "target_scene": 55,
+          "door_group_id": "orig-54:door:15,1"
+        },
+        {
+          "room": "orig-53",
+          "label": "前往地下墓穴二层",
+          "direction": "south",
+          "tile": [
+            12,
+            28
+          ],
+          "spawn_tile": [
+            12,
+            29
+          ],
+          "arrival_tile": [
+            13,
+            25
+          ],
+          "target_tile": [
+            13,
+            25
+          ],
+          "target_scene": 53,
+          "door_group_id": "orig-54:door:12,28"
+        }
+      ],
+      "map": {
+        "x": 15,
+        "y": 14,
+        "floor": 6
+      },
+      "map_id": 54,
+      "atlas_id": 1,
+      "chapter": 6,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "catacomb-bones",
+        "catacomb-wraith",
+        "catacomb-depths"
+      ],
+      "music": "catacomb",
+      "spawn_tile": [
+        15,
+        14
+      ]
+    },
+    "orig-55": {
+      "id": "orig-55",
+      "area": "catacomb",
+      "name": "德古拉之墓",
+      "subtitle": "空棺与旧友",
+      "description": "地下墓穴最深处立着一口刻有德古拉名字的空棺。威廉站在棺前，黑刺从肩甲里生长出来，像一棵倒错的树。",
+      "danger": 0.37,
+      "exits": [
+        {
+          "room": "orig-54",
+          "label": "前往地下墓穴三层",
+          "direction": "south",
+          "tile": [
+            12,
+            23
+          ],
+          "spawn_tile": [
+            12,
+            22
+          ],
+          "arrival_tile": [
+            15,
+            1
+          ],
+          "target_tile": [
+            15,
+            5
+          ],
+          "target_scene": 54,
+          "door_group_id": "orig-55:door:12,23"
+        }
+      ],
+      "map": {
+        "x": 12,
+        "y": 12,
+        "floor": 6
+      },
+      "map_id": 55,
+      "atlas_id": 1,
+      "chapter": 6,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [],
+      "music": "sorrow",
+      "search": {
+        "id": "william-tomb",
+        "label": "查看空棺旁的遗物",
+        "description": "石棺旁放着一件叠得整齐的旧披风。威廉说，等他卸下黑刺，再回来取。",
+        "loot": {
+          "items": {
+            "hi-potion": 2,
+            "ether": 1
+          }
+        }
+      },
+      "spawn_tile": [
+        12,
+        12
+      ],
+      "event": {
+        "id": "williamFallen",
+        "flag": "williamFreed",
+        "encounter": "boss-william",
+        "pre": "gallery-oath-pre",
+        "post": "william-post",
+        "reward": {
+          "equipment": [
+            "weapon-kong-moon"
+          ],
+          "items": {
+            "hi-potion": 3,
+            "revive-candle": 1
+          },
+          "gold": 760
+        }
+      }
+    },
+    "throne-antechamber": {
+      "id": "throne-antechamber",
+      "area": "throne",
+      "name": "王座前庭",
+      "subtitle": "最后的烛火",
+      "bg": "/assets/backdrops/bg-throne.webp",
+      "description": "王座殿前的祈祷室异常温暖。长明烛照亮六只空烛台，仿佛早已为你们数好了人数。",
+      "danger": 0,
+      "safe": true,
+      "prayer": true,
+      "exits": [
+        {
+          "room": "library-seal",
+          "label": "返回三道封印",
+          "direction": "south"
+        },
+        {
+          "room": "throne-hall",
+          "label": "踏入永夜王座",
+          "direction": "north"
+        },
+        {
+          "room": "orig-61",
+          "label": "前往最终迷宫",
+          "direction": "north",
+          "tile": [
+            9,
+            5
+          ],
+          "spawn_tile": [
+            9,
+            6
+          ],
+          "arrival_tile": [
+            9,
+            16
+          ],
+          "target_tile": [
+            9,
+            16
+          ],
+          "target_scene": 61,
+          "door_group_id": "throne-antechamber:door:9,5"
+        },
+        {
+          "room": "orig-62",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            17,
+            10
+          ],
+          "spawn_tile": [
+            16,
+            10
+          ],
+          "arrival_tile": [
+            1,
+            10
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 86,
+          "door_group_id": "throne-antechamber:door:17,10"
+        },
+        {
+          "room": "orig-40",
+          "label": "前往教堂",
+          "direction": "south",
+          "tile": [
+            9,
+            16
+          ],
+          "spawn_tile": [
+            9,
+            15
+          ],
+          "arrival_tile": [
+            22,
+            9
+          ],
+          "target_tile": [
+            22,
+            9
+          ],
+          "target_scene": 40,
+          "door_group_id": "throne-antechamber:door:9,16"
+        },
+        {
+          "room": "orig-64",
+          "label": "踏入隐藏的镜门",
+          "direction": "north",
+          "tile": [
+            9,
+            7
+          ],
+          "spawn_tile": [
+            9,
+            8
+          ],
+          "arrival_tile": [
+            1,
+            15
+          ],
+          "target_tile": [
+            1,
+            15
+          ],
+          "target_scene": 80,
+          "door_group_id": "manual:throne-antechamber:mirror-gate"
+        }
+      ],
+      "search": {
+        "id": "last-offering",
+        "label": "点亮第六只烛台",
+        "description": "烛台底座放着一袭从未被穿过的白色圣袍，以及一支以百合为冠的长杖。",
+        "loot": {
+          "equipment": [
+            "armor-barbara-eden"
+          ],
+          "items": {
+            "hi-potion": 3,
+            "hi-ether": 2,
+            "revive-candle": 1
+          }
+        }
+      },
+      "encounters": [],
+      "map": {
+        "x": 22,
+        "y": 62,
+        "floor": 6
+      },
+      "map_id": 60,
+      "atlas_id": 5,
+      "chapter": 7,
+      "spawn_tile": [
+        9,
+        7
+      ]
+    },
+    "orig-61": {
+      "id": "orig-61",
+      "area": "maze",
+      "name": "最终迷宫",
+      "subtitle": "原版地图 61 · 第 7 章",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "throne-antechamber",
+          "label": "前往王座前庭",
+          "direction": "north",
+          "tile": [
+            9,
+            5
+          ],
+          "spawn_tile": [
+            9,
+            6
+          ],
+          "arrival_tile": [
+            9,
+            16
+          ],
+          "target_tile": [
+            9,
+            16
+          ],
+          "target_scene": 73,
+          "door_group_id": "orig-61:door:9,5"
+        },
+        {
+          "room": "orig-62",
+          "label": "前往最终迷宫",
+          "direction": "west",
+          "tile": [
+            1,
+            10
+          ],
+          "spawn_tile": [
+            2,
+            10
+          ],
+          "arrival_tile": [
+            17,
+            10
+          ],
+          "target_tile": [
+            17,
+            10
+          ],
+          "target_scene": 62,
+          "door_group_id": "orig-61:door:1,10"
+        }
+      ],
+      "map": {
+        "x": 9,
+        "y": 6,
+        "floor": 7
+      },
+      "map_id": 61,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "maze-phantoms",
+        "throne-void",
+        "library-void"
+      ],
+      "music": "final_maze",
+      "spawn_tile": [
+        9,
+        6
+      ]
+    },
+    "orig-62": {
+      "id": "orig-62",
+      "area": "maze",
+      "name": "最终迷宫",
+      "subtitle": "原版地图 62 · 第 7 章",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "throne-antechamber",
+          "label": "前往王座前庭",
+          "direction": "north",
+          "tile": [
+            9,
+            5
+          ],
+          "spawn_tile": [
+            9,
+            6
+          ],
+          "arrival_tile": [
+            9,
+            16
+          ],
+          "target_tile": [
+            9,
+            16
+          ],
+          "target_scene": 65,
+          "door_group_id": "orig-62:door:9,5"
+        },
+        {
+          "room": "orig-61",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            17,
+            10
+          ],
+          "spawn_tile": [
+            16,
+            10
+          ],
+          "arrival_tile": [
+            1,
+            10
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 74,
+          "door_group_id": "orig-62:door:17,10"
+        },
+        {
+          "room": "orig-65",
+          "label": "前往最终迷宫",
+          "direction": "west",
+          "tile": [
+            1,
+            10
+          ],
+          "spawn_tile": [
+            2,
+            10
+          ],
+          "arrival_tile": [
+            31,
+            15
+          ],
+          "target_tile": [
+            31,
+            17
+          ],
+          "target_scene": 91,
+          "door_group_id": "orig-62:door:1,10"
+        }
+      ],
+      "map": {
+        "x": 9,
+        "y": 7,
+        "floor": 7
+      },
+      "map_id": 62,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "maze-phantoms",
+        "throne-void",
+        "library-void"
+      ],
+      "music": "final_maze",
+      "spawn_tile": [
+        9,
+        7
+      ]
+    },
+    "orig-63": {
+      "id": "orig-63",
+      "area": "maze",
+      "name": "最终迷宫",
+      "subtitle": "原版地图 63 · 第 7 章",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "orig-61",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            17,
+            13
+          ],
+          "spawn_tile": [
+            17,
+            12
+          ],
+          "arrival_tile": [
+            1,
+            10
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 66,
+          "door_group_id": "orig-63:door:17,13"
+        },
+        {
+          "room": "orig-51",
+          "label": "前往神秘小屋",
+          "direction": "south",
+          "tile": [
+            11,
+            16
+          ],
+          "spawn_tile": [
+            10,
+            16
+          ],
+          "arrival_tile": [
+            17,
+            14
+          ],
+          "target_tile": [
+            17,
+            12
+          ],
+          "target_scene": 51,
+          "door_group_id": "orig-63:door:11,16"
+        }
+      ],
+      "map": {
+        "x": 9,
+        "y": 3,
+        "floor": 7
+      },
+      "map_id": 63,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "maze-phantoms",
+        "throne-void",
+        "library-void"
+      ],
+      "music": "final_maze",
+      "spawn_tile": [
+        9,
+        3
+      ]
+    },
+    "orig-64": {
+      "id": "orig-64",
+      "area": "maze",
+      "name": "最终迷宫",
+      "subtitle": "原版地图 64 · 第 7 章",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "throne-antechamber",
+          "label": "前往王座前庭",
+          "direction": "west",
+          "tile": [
+            1,
+            13
+          ],
+          "spawn_tile": [
+            1,
+            12
+          ],
+          "arrival_tile": [
+            17,
+            10
+          ],
+          "target_tile": [
+            17,
+            10
+          ],
+          "target_scene": 79,
+          "door_group_id": "orig-64:door:1,13"
+        }
+      ],
+      "map": {
+        "x": 9,
+        "y": 3,
+        "floor": 7
+      },
+      "map_id": 64,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "maze-phantoms",
+        "throne-void",
+        "library-void"
+      ],
+      "music": "final_maze",
+      "spawn_tile": [
+        9,
+        3
+      ]
+    },
+    "orig-65": {
+      "id": "orig-65",
+      "area": "maze",
+      "name": "最终迷宫",
+      "subtitle": "原版地图 65 · 第 7 章",
+      "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。 原版区域：Final Maze。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "orig-66",
+          "label": "前往德古拉大殿",
+          "direction": "north",
+          "tile": [
+            14,
+            4
+          ],
+          "spawn_tile": [
+            14,
+            3
+          ],
+          "arrival_tile": [
+            13,
+            29
+          ],
+          "target_tile": [
+            13,
+            29
+          ],
+          "target_scene": 92,
+          "door_group_id": "orig-65:door:14,4",
+          "requires": {
+            "flags": [
+              "sigilDawn"
+            ]
+          },
+          "lockedMessage": "德古拉大殿被晨星的光封住。先去德古拉之墓找回威廉。"
+        },
+        {
+          "room": "orig-62",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            31,
+            15
+          ],
+          "spawn_tile": [
+            31,
+            14
+          ],
+          "arrival_tile": [
+            1,
+            10
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 72,
+          "door_group_id": "orig-65:door:31,15"
+        }
+      ],
+      "map": {
+        "x": 16,
+        "y": 10,
+        "floor": 7
+      },
+      "map_id": 65,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "maze-phantoms",
+        "throne-void",
+        "library-void"
+      ],
+      "music": "final_maze",
+      "spawn_tile": [
+        16,
+        10
+      ]
+    },
+    "orig-66": {
+      "id": "orig-66",
+      "area": "maze",
+      "name": "德古拉大殿",
+      "subtitle": "血月最高处",
+      "description": "巨大黑曜石王座悬浮在破碎月窗前。德古拉背对你们，正在看一场只有他能看见的日出。",
+      "danger": 0.41500000000000004,
+      "exits": [
+        {
+          "room": "gate-approach",
+          "label": "前往断桥门庭",
+          "direction": "north",
+          "tile": [
+            14,
+            0
+          ],
+          "spawn_tile": [
+            13,
+            0
+          ],
+          "arrival_tile": [
+            14,
+            20
+          ],
+          "target_tile": [
+            14,
+            20
+          ],
+          "target_scene": 125,
+          "door_group_id": "orig-66:door:14,0",
+          "requires": {
+            "flags": [
+              "draculaDefeated"
+            ]
+          }
+        },
+        {
+          "room": "orig-65",
+          "label": "前往最终迷宫",
+          "direction": "south",
+          "tile": [
+            13,
+            29
+          ],
+          "spawn_tile": [
+            13,
+            28
+          ],
+          "arrival_tile": [
+            14,
+            4
+          ],
+          "target_tile": [
+            16,
+            5
+          ],
+          "target_scene": 91,
+          "door_group_id": "orig-66:door:13,29"
+        }
+      ],
+      "map": {
+        "x": 13,
+        "y": 16,
+        "floor": 7
+      },
+      "map_id": 66,
+      "atlas_id": 5,
+      "chapter": 7,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [],
+      "music": "dracula",
+      "spawn_tile": [
+        13,
+        16
+      ],
+      "event": {
+        "id": "dracula",
+        "flag": "draculaDefeated",
+        "encounter": "boss-dracula",
+        "pre": "dracula-pre",
+        "post": "dracula-post",
+        "reward": {
+          "items": {
+            "blood-rose": 1
+          },
+          "gold": 1600
+        }
+      }
+    },
+    "orig-70": {
+      "id": "orig-70",
+      "area": "timegate",
+      "name": "时空之门入口",
+      "subtitle": "原版地图 70 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [
+        {
+          "room": "orig-42",
+          "label": "前往二层中廊",
+          "direction": "east",
+          "tile": [
+            15,
+            7
+          ],
+          "spawn_tile": [
+            15,
+            6
+          ],
+          "arrival_tile": [
+            26,
+            14
+          ],
+          "target_tile": [
+            26,
+            16
+          ],
+          "target_scene": 42,
+          "door_group_id": "orig-70:door:15,7"
+        },
+        {
+          "room": "orig-71",
+          "label": "前往时空之门通道内",
+          "direction": "west",
+          "tile": [
+            5,
+            5
+          ],
+          "spawn_tile": [
+            5,
+            4
+          ],
+          "arrival_tile": [
+            21,
+            2
+          ],
+          "target_tile": [
+            21,
+            5
+          ],
+          "target_scene": 109,
+          "door_group_id": "orig-70:door:5,5"
+        }
+      ],
+      "map": {
+        "x": 9,
+        "y": 5,
+        "floor": 9
+      },
+      "map_id": 70,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "graveyard",
+      "spawn_tile": [
+        9,
+        5
+      ]
+    },
+    "orig-71": {
+      "id": "orig-71",
+      "area": "timegate",
+      "name": "时空之门通道内",
+      "subtitle": "原版地图 71 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [
+        {
+          "room": "orig-70",
+          "label": "前往时空之门入口",
+          "direction": "north",
+          "tile": [
+            21,
+            2
+          ],
+          "spawn_tile": [
+            20,
+            2
+          ],
+          "arrival_tile": [
+            5,
+            5
+          ],
+          "target_tile": [
+            7,
+            6
+          ],
+          "target_scene": 108,
+          "door_group_id": "orig-71:door:21,2"
+        },
+        {
+          "room": "orig-72",
+          "label": "前往时空之门通道内",
+          "direction": "west",
+          "tile": [
+            3,
+            14
+          ],
+          "spawn_tile": [
+            3,
+            13
+          ],
+          "arrival_tile": [
+            12,
+            19
+          ],
+          "target_tile": [
+            12,
+            14
+          ],
+          "target_scene": 110,
+          "door_group_id": "orig-71:door:3,14"
+        }
+      ],
+      "map": {
+        "x": 13,
+        "y": 4,
+        "floor": 9
+      },
+      "map_id": 71,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "spawn_tile": [
+        13,
+        4
+      ]
+    },
+    "orig-72": {
+      "id": "orig-72",
+      "area": "timegate",
+      "name": "时空之门通道内",
+      "subtitle": "原版地图 72 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [
+        {
+          "room": "orig-71",
+          "label": "前往时空之门通道内",
+          "direction": "south",
+          "tile": [
+            12,
+            19
+          ],
+          "spawn_tile": [
+            11,
+            19
+          ],
+          "arrival_tile": [
+            3,
+            14
+          ],
+          "target_tile": [
+            3,
+            17
+          ],
+          "target_scene": 109,
+          "door_group_id": "orig-72:door:12,19"
+        },
+        {
+          "room": "orig-72",
+          "label": "前往时空之门通道内",
+          "direction": "west",
+          "tile": [
+            4,
+            6
+          ],
+          "spawn_tile": [
+            4,
+            5
+          ],
+          "arrival_tile": [
+            12,
+            19
+          ],
+          "target_tile": [
+            12,
+            14
+          ],
+          "target_scene": 110,
+          "door_group_id": "orig-72:door:4,6"
+        },
+        {
+          "room": "orig-74",
+          "label": "前往时空之门",
+          "direction": "west",
+          "tile": [
+            0,
+            18
+          ],
+          "spawn_tile": [
+            0,
+            17
+          ],
+          "arrival_tile": [
+            4,
+            24
+          ],
+          "target_tile": [
+            7,
+            24
+          ],
+          "target_scene": 114,
+          "door_group_id": "orig-72:door:0,18"
+        }
+      ],
+      "map": {
+        "x": 12,
+        "y": 5,
+        "floor": 9
+      },
+      "map_id": 72,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "spawn_tile": [
+        12,
+        5
+      ]
+    },
+    "orig-73": {
+      "id": "orig-73",
+      "area": "timegate",
+      "name": "时空之门通道内",
+      "subtitle": "原版地图 73 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [
+        {
+          "room": "orig-74",
+          "label": "前往时空之门",
+          "direction": "north",
+          "tile": [
+            16,
+            0
+          ],
+          "spawn_tile": [
+            15,
+            0
+          ],
+          "arrival_tile": [
+            4,
+            24
+          ],
+          "target_tile": [
+            7,
+            24
+          ],
+          "target_scene": 113,
+          "door_group_id": "orig-73:door:16,0"
+        },
+        {
+          "room": "orig-72",
+          "label": "前往时空之门通道内",
+          "direction": "south",
+          "tile": [
+            22,
+            19
+          ],
+          "spawn_tile": [
+            22,
+            20
+          ],
+          "arrival_tile": [
+            4,
+            6
+          ],
+          "target_tile": [
+            4,
+            9
+          ],
+          "target_scene": 111,
+          "door_group_id": "orig-73:door:22,19"
+        }
+      ],
+      "map": {
+        "x": 16,
+        "y": 18,
+        "floor": 9
+      },
+      "map_id": 73,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "spawn_tile": [
+        16,
+        18
+      ]
+    },
+    "orig-74": {
+      "id": "orig-74",
+      "area": "timegate",
+      "name": "时空之门",
+      "subtitle": "原版地图 74 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [
+        {
+          "room": "orig-73",
+          "label": "前往时空之门通道内",
+          "direction": "south",
+          "tile": [
+            4,
+            24
+          ],
+          "spawn_tile": [
+            4,
+            23
+          ],
+          "arrival_tile": [
+            16,
+            0
+          ],
+          "target_tile": [
+            16,
+            4
+          ],
+          "target_scene": 112,
+          "door_group_id": "orig-74:door:4,24"
+        }
+      ],
+      "map": {
+        "x": 11,
+        "y": 11,
+        "floor": 9
+      },
+      "map_id": 74,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "final_maze",
+      "search": {
+        "id": "final-time-chest",
+        "label": "开启时之尽头的宝箱",
+        "description": "箱中同时放着数件不属于同一时代的宝物，最上方是一封没有署名的信。",
+        "loot": {
+          "equipment": [
+            "weapon-kong-moon",
+            "weapon-helen-aurora",
+            "armor-barbara-eden",
+            "relic-clockheart"
+          ],
+          "items": {
+            "hi-potion": 5,
+            "hi-ether": 3,
+            "revive-candle": 2
+          },
+          "gold": 2400
+        }
+      },
+      "spawn_tile": [
+        11,
+        11
+      ]
+    },
+    "orig-101": {
+      "id": "orig-101",
+      "area": "variants",
+      "name": "Map 101",
+      "subtitle": "原版地图 101 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 101,
+      "atlas_id": 2,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-102": {
+      "id": "orig-102",
+      "area": "variants",
+      "name": "Map 102",
+      "subtitle": "原版地图 102 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 102,
+      "atlas_id": 2,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-103": {
+      "id": "orig-103",
+      "area": "variants",
+      "name": "Map 103",
+      "subtitle": "原版地图 103 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 103,
+      "atlas_id": 3,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-104": {
+      "id": "orig-104",
+      "area": "variants",
+      "name": "Map 104",
+      "subtitle": "原版地图 104 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 104,
+      "atlas_id": 3,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": true,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-105": {
+      "id": "orig-105",
+      "area": "variants",
+      "name": "Map 105",
+      "subtitle": "原版地图 105 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 105,
+      "atlas_id": 5,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": true,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-106": {
+      "id": "orig-106",
+      "area": "variants",
+      "name": "Map 106",
+      "subtitle": "原版地图 106 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 106,
+      "atlas_id": 4,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": true,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-107": {
+      "id": "orig-107",
+      "area": "variants",
+      "name": "Map 107",
+      "subtitle": "原版地图 107 · 第 8 章",
+      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。 原版区域：Unreferenced Variants。",
+      "danger": 0.45999999999999996,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 8
+      },
+      "map_id": 107,
+      "atlas_id": 4,
+      "chapter": 8,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "castle-watch",
+        "castle-mirrors",
+        "castle-ember"
+      ],
+      "music": "sorrow",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-108": {
+      "id": "orig-108",
+      "area": "timegate",
+      "name": "Map 108",
+      "subtitle": "原版地图 108 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 9
+      },
+      "map_id": 108,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-109": {
+      "id": "orig-109",
+      "area": "timegate",
+      "name": "Map 109",
+      "subtitle": "原版地图 109 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 9
+      },
+      "map_id": 109,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-110": {
+      "id": "orig-110",
+      "area": "timegate",
+      "name": "Map 110",
+      "subtitle": "原版地图 110 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 9
+      },
+      "map_id": 110,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    },
+    "orig-111": {
+      "id": "orig-111",
+      "area": "timegate",
+      "name": "Map 111",
+      "subtitle": "原版地图 111 · 第 9 章",
+      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。 原版区域：Time Gate。",
+      "danger": 0.505,
+      "exits": [],
+      "map": {
+        "x": 7,
+        "y": 8,
+        "floor": 9
+      },
+      "map_id": 111,
+      "atlas_id": 2,
+      "chapter": 9,
+      "safe": false,
+      "prayer": false,
+      "shop": false,
+      "encounters": [
+        "timegate-echoes",
+        "throne-void"
+      ],
+      "music": "time_gate",
+      "unreachableByDesign": true,
+      "spawn_tile": [
+        7,
+        8
+      ]
+    }
+  },
+  "prayerRooms": [
+    "catacomb-chapel",
+    "clock-bridge",
+    "gallery-rest",
+    "gate-hall",
+    "library-atrium",
+    "orig-39",
+    "orig-40",
+    "orig-41",
+    "orig-50",
+    "orig-51",
+    "throne-antechamber"
+  ],
+  "shopStock": {
+    "items": [
+      "potion",
+      "hi-potion",
+      "ether",
+      "hi-ether",
+      "holy-water",
+      "revive-candle",
+      "smoke-bomb"
+    ],
+    "equipment": [
+      "relic-moon",
+      "relic-thorn",
+      "relic-bloodstone",
+      "relic-feather"
+    ]
+  },
+  "characters": {
+    "kong": {
+      "id": "kong",
+      "name": "箜",
+      "english": "KONG",
+      "title": "苍月之刃",
+      "role": "剑士",
+      "bloodSource": "苍雷",
+      "color": "#b7c8dd",
+      "artwork": "/assets/cutouts/char-kong.webp",
+      "portraitPosition": "50% 12%",
+      "tagline": "在风暴沉默之前，剑不会归鞘。",
+      "description": "东方圣血源一族的末裔。寡言、冷静，习惯把危险挡在同伴之前。银白长发与黑红长衣是恶魔城守卫最后看见的东西。",
+      "base": {
+        "hp": 118,
+        "mp": 34,
+        "atk": 27,
+        "def": 15,
+        "mag": 13,
+        "spd": 22,
+        "luck": 8
+      },
+      "growth": {
+        "hp": 14,
+        "mp": 3.2,
+        "atk": 4.2,
+        "def": 2.5,
+        "mag": 1.2,
+        "spd": 1.8,
+        "luck": 0.5
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "moon-slash"
+        },
+        {
+          "level": 3,
+          "skill": "silver-flurry"
+        },
+        {
+          "level": 6,
+          "skill": "crimson-echo"
+        },
+        {
+          "level": 9,
+          "skill": "last-oath"
+        }
+      ],
+      "startLevel": 4,
+      "startingEquipment": {
+        "weapon": "weapon-kong-silver",
+        "armor": "armor-kong-coat",
+        "relic": "relic-feather"
+      }
+    },
+    "helen": {
+      "id": "helen",
+      "name": "海伦",
+      "english": "HELEN",
+      "title": "极夜之星",
+      "role": "法师",
+      "bloodSource": "极光",
+      "color": "#86b8e8",
+      "artwork": "/assets/cutouts/char-helen.webp",
+      "portraitPosition": "50% 10%",
+      "tagline": "群星从不预言末日，它们只照亮仍愿前行的人。",
+      "description": "来自南极圣殿的白金发法师。她能听见冰层下星辰的低语，也能用最冷静的声音说出最不祥的真相。",
+      "base": {
+        "hp": 84,
+        "mp": 66,
+        "atk": 12,
+        "def": 11,
+        "mag": 31,
+        "spd": 18,
+        "luck": 9
+      },
+      "growth": {
+        "hp": 8,
+        "mp": 6.2,
+        "atk": 1,
+        "def": 1.5,
+        "mag": 4.6,
+        "spd": 1.4,
+        "luck": 0.6
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "frost-star"
+        },
+        {
+          "level": 4,
+          "skill": "moon-prison"
+        },
+        {
+          "level": 6,
+          "skill": "starlight-heal"
+        },
+        {
+          "level": 8,
+          "skill": "astral-ward"
+        }
+      ],
+      "startLevel": 4,
+      "startingEquipment": {
+        "weapon": "weapon-helen-star",
+        "armor": "armor-helen-robe",
+        "relic": "relic-moon"
+      }
+    },
+    "barbara": {
+      "id": "barbara",
+      "name": "芭芭拉",
+      "english": "BARBARA",
+      "title": "白鸢尾圣女",
+      "role": "祭司",
+      "bloodSource": "晨露",
+      "color": "#e2cfa3",
+      "artwork": "/assets/cutouts/char-barbara.webp",
+      "portraitPosition": "50% 11%",
+      "tagline": "伤口会记住疼痛，也会记住曾被谁温柔地缝合。",
+      "description": "南美雨林圣所最后的守灯人。她被迫为冰魔使徒延续仪式，却始终没有让祷词中断。她说，治愈也是一种反抗。",
+      "base": {
+        "hp": 96,
+        "mp": 60,
+        "atk": 14,
+        "def": 13,
+        "mag": 27,
+        "spd": 16,
+        "luck": 11
+      },
+      "growth": {
+        "hp": 9.5,
+        "mp": 5.5,
+        "atk": 1.3,
+        "def": 2,
+        "mag": 4.1,
+        "spd": 1.4,
+        "luck": 0.8
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "saint-light"
+        },
+        {
+          "level": 3,
+          "skill": "purifying-bell"
+        },
+        {
+          "level": 6,
+          "skill": "lily-oath"
+        },
+        {
+          "level": 9,
+          "skill": "sanctuary"
+        }
+      ],
+      "startLevel": 6,
+      "startingEquipment": {
+        "weapon": "weapon-barbara-lily",
+        "armor": "armor-barbara-vestment",
+        "relic": "relic-ivory"
+      }
+    },
+    "simpe": {
+      "id": "simpe",
+      "name": "辛普",
+      "english": "SIMPE",
+      "title": "狮心不灭",
+      "role": "守护者",
+      "bloodSource": "大地",
+      "color": "#d0a15b",
+      "artwork": "/assets/cutouts/char-simpe.webp",
+      "portraitPosition": "50% 9%",
+      "tagline": "巨斧不是为了杀戮，而是为了让身后的人不必举起武器。",
+      "description": "非洲赤土王庭的圣血源战士。曾在万军之中独自守住城门三日。被炎魔使徒囚禁后，他仍把这当作一场漫长的热身。",
+      "base": {
+        "hp": 168,
+        "mp": 26,
+        "atk": 32,
+        "def": 25,
+        "mag": 8,
+        "spd": 10,
+        "luck": 6
+      },
+      "growth": {
+        "hp": 19,
+        "mp": 2,
+        "atk": 4.8,
+        "def": 3.8,
+        "mag": 0.8,
+        "spd": 1,
+        "luck": 0.4
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "earth-cleaver"
+        },
+        {
+          "level": 4,
+          "skill": "lion-roar"
+        },
+        {
+          "level": 7,
+          "skill": "whirlwind-axe"
+        },
+        {
+          "level": 10,
+          "skill": "unbroken"
+        }
+      ],
+      "startLevel": 7,
+      "startingEquipment": {
+        "weapon": "weapon-simpe-axe",
+        "armor": "armor-simpe-plate",
+        "relic": "relic-thorn"
+      }
+    },
+    "william": {
+      "id": "william",
+      "name": "威廉",
+      "english": "WILLIAM",
+      "title": "失落晨星",
+      "role": "圣骑士",
+      "bloodSource": "晨星",
+      "color": "#e9d7aa",
+      "artwork": "/assets/cutouts/char-william.webp",
+      "portraitPosition": "50% 10%",
+      "tagline": "纵使信仰被黑暗折断，也要用断刃守住黎明。",
+      "description": "欧洲圣血源骑士团团长。在画像长廊失踪后，被德古拉以旧日罪疚侵入心智。击败他，是朋友们能给予他的最后慈悲，也是第一次救赎。",
+      "base": {
+        "hp": 142,
+        "mp": 40,
+        "atk": 25,
+        "def": 22,
+        "mag": 18,
+        "spd": 14,
+        "luck": 8
+      },
+      "growth": {
+        "hp": 15,
+        "mp": 3.1,
+        "atk": 3.6,
+        "def": 3.3,
+        "mag": 2.3,
+        "spd": 1.2,
+        "luck": 0.5
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "dawn-slash"
+        },
+        {
+          "level": 4,
+          "skill": "oath-of-guard"
+        },
+        {
+          "level": 7,
+          "skill": "judgment-spear"
+        },
+        {
+          "level": 10,
+          "skill": "iris-blessing"
+        }
+      ],
+      "startLevel": 9,
+      "startingEquipment": {
+        "weapon": "weapon-william-dawn",
+        "armor": "armor-william-gold",
+        "relic": "relic-ivory"
+      }
+    },
+    "asura": {
+      "id": "asura",
+      "name": "阿修罗",
+      "english": "ASURA",
+      "title": "无明之鬼",
+      "role": "半魔武士",
+      "bloodSource": "无明",
+      "color": "#d17268",
+      "artwork": "/assets/cutouts/char-asura.webp",
+      "portraitPosition": "50% 9%",
+      "tagline": "我不信仰光明。但谁若熄灭它，我便斩谁。",
+      "description": "拥有恶魔血统却拒绝臣服德古拉的浪人。他说话轻佻，出手却毫无余地。加入队伍的理由从不明说，但双刀始终朝着王座。",
+      "base": {
+        "hp": 112,
+        "mp": 38,
+        "atk": 30,
+        "def": 13,
+        "mag": 16,
+        "spd": 28,
+        "luck": 12
+      },
+      "growth": {
+        "hp": 11.5,
+        "mp": 3.2,
+        "atk": 4.7,
+        "def": 1.8,
+        "mag": 1.6,
+        "spd": 2.5,
+        "luck": 0.9
+      },
+      "unlocks": [
+        {
+          "level": 1,
+          "skill": "oni-blade"
+        },
+        {
+          "level": 3,
+          "skill": "twin-shadows"
+        },
+        {
+          "level": 6,
+          "skill": "blood-erosion"
+        },
+        {
+          "level": 9,
+          "skill": "asura-flash"
+        }
+      ],
+      "startLevel": 10,
+      "startingEquipment": {
+        "weapon": "weapon-asura-twin",
+        "armor": "armor-asura-lacquer",
+        "relic": "relic-bloodstone"
+      }
+    }
+  },
+  "characterOrder": [
+    "kong",
+    "helen",
+    "william",
+    "simpe",
+    "barbara",
+    "asura"
+  ],
+  "equipment": {
+    "weapon-kong-silver": {
+      "id": "weapon-kong-silver",
+      "name": "银狼长剑",
+      "description": "东方猎人世代相传的细长银剑。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "kong"
+      ],
+      "bonus": {
+        "atk": 5,
+        "spd": 1
+      }
+    },
+    "weapon-kong-moon": {
+      "id": "weapon-kong-moon",
+      "name": "血月刃",
+      "description": "剑身映不出一轮完整的月亮，却会映出敌人的死亡。",
+      "slot": "weapon",
+      "price": 760,
+      "allowed": [
+        "kong"
+      ],
+      "bonus": {
+        "atk": 17,
+        "spd": 4,
+        "luck": 2
+      }
+    },
+    "weapon-helen-star": {
+      "id": "weapon-helen-star",
+      "name": "拂晓星杖",
+      "description": "南极圣殿以陨星核心铸成的法杖。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "helen"
+      ],
+      "bonus": {
+        "mag": 7,
+        "mp": 6
+      }
+    },
+    "weapon-helen-aurora": {
+      "id": "weapon-helen-aurora",
+      "name": "极光月轮",
+      "description": "杖尖封存着一道永不消散的极光。",
+      "slot": "weapon",
+      "price": 890,
+      "allowed": [
+        "helen"
+      ],
+      "bonus": {
+        "mag": 19,
+        "mp": 16,
+        "spd": 2
+      }
+    },
+    "weapon-barbara-lily": {
+      "id": "weapon-barbara-lily",
+      "name": "百合圣杖",
+      "description": "铁与白百合花共同生长，象征温柔并不意味着软弱。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "barbara"
+      ],
+      "bonus": {
+        "mag": 7,
+        "mp": 6
+      }
+    },
+    "weapon-barbara-eden": {
+      "id": "weapon-barbara-eden",
+      "name": "伊甸白枝",
+      "description": "传说中尚未被逐出乐园的树枝，仍带着晨露。",
+      "slot": "weapon",
+      "price": 920,
+      "allowed": [
+        "barbara"
+      ],
+      "bonus": {
+        "mag": 17,
+        "mp": 20,
+        "luck": 4
+      }
+    },
+    "weapon-simpe-axe": {
+      "id": "weapon-simpe-axe",
+      "name": "裂岩战斧",
+      "description": "斧刃上的缺口记录着赤土王庭的每一场守城战。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "simpe"
+      ],
+      "bonus": {
+        "atk": 9,
+        "def": 1
+      }
+    },
+    "weapon-simpe-lion": {
+      "id": "weapon-simpe-lion",
+      "name": "狮王双刃",
+      "description": "在炎魔使徒的熔炉中重铸，斧面浮现金色狮纹。",
+      "slot": "weapon",
+      "price": 980,
+      "allowed": [
+        "simpe"
+      ],
+      "bonus": {
+        "atk": 24,
+        "def": 3
+      }
+    },
+    "weapon-william-dawn": {
+      "id": "weapon-william-dawn",
+      "name": "晨星长剑",
+      "description": "圣血源骑士团团长佩剑，剑格形如初升之星。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "william"
+      ],
+      "bonus": {
+        "atk": 8,
+        "mag": 3,
+        "def": 2
+      }
+    },
+    "weapon-william-judgment": {
+      "id": "weapon-william-judgment",
+      "name": "裁决之枪",
+      "description": "断裂的晨星在光中重铸，成为一把沉重的光之长枪。",
+      "slot": "weapon",
+      "price": 1020,
+      "allowed": [
+        "william"
+      ],
+      "bonus": {
+        "atk": 20,
+        "mag": 9,
+        "def": 3
+      }
+    },
+    "weapon-asura-twin": {
+      "id": "weapon-asura-twin",
+      "name": "影哭双刃",
+      "description": "两把弯刀的刀鸣，听起来像有人在极远处哭泣。",
+      "slot": "weapon",
+      "price": 0,
+      "allowed": [
+        "asura"
+      ],
+      "bonus": {
+        "atk": 12,
+        "spd": 5
+      }
+    },
+    "weapon-asura-abyss": {
+      "id": "weapon-asura-abyss",
+      "name": "无明之刃",
+      "description": "刀身吞噬光线。被斩中的人只记得一阵很轻的风。",
+      "slot": "weapon",
+      "price": 1080,
+      "allowed": [
+        "asura"
+      ],
+      "bonus": {
+        "atk": 27,
+        "spd": 9,
+        "luck": 3
+      }
+    },
+    "armor-kong-coat": {
+      "id": "armor-kong-coat",
+      "name": "夜行狩衣",
+      "description": "黑革、红绸与银线缝合的猎装。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "kong"
+      ],
+      "bonus": {
+        "def": 4,
+        "spd": 2,
+        "hp": 8
+      }
+    },
+    "armor-kong-blood": {
+      "id": "armor-kong-blood",
+      "name": "血月战衣",
+      "description": "衣摆像凝固的血河一样垂落。",
+      "slot": "armor",
+      "price": 520,
+      "allowed": [
+        "kong"
+      ],
+      "bonus": {
+        "def": 12,
+        "spd": 4,
+        "hp": 26
+      }
+    },
+    "armor-helen-robe": {
+      "id": "armor-helen-robe",
+      "name": "星霜法袍",
+      "description": "深蓝织物上绣着不属于这个季节的霜花。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "helen"
+      ],
+      "bonus": {
+        "def": 3,
+        "mag": 6,
+        "mp": 8
+      }
+    },
+    "armor-helen-aurora": {
+      "id": "armor-helen-aurora",
+      "name": "极光织衣",
+      "description": "布料的颜色会随极光与心跳缓缓变化。",
+      "slot": "armor",
+      "price": 560,
+      "allowed": [
+        "helen"
+      ],
+      "bonus": {
+        "def": 9,
+        "mag": 11,
+        "mp": 14
+      }
+    },
+    "armor-barbara-vestment": {
+      "id": "armor-barbara-vestment",
+      "name": "白鸢尾圣衣",
+      "description": "象牙色长衣，金线中夹着真正的白鸢尾花瓣。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "barbara"
+      ],
+      "bonus": {
+        "def": 4,
+        "mag": 5,
+        "hp": 10
+      }
+    },
+    "armor-barbara-eden": {
+      "id": "armor-barbara-eden",
+      "name": "伊甸圣袍",
+      "description": "圣袍边缘有光在流动，仿佛仍身处未堕落的乐园。",
+      "slot": "armor",
+      "price": 600,
+      "allowed": [
+        "barbara"
+      ],
+      "bonus": {
+        "def": 11,
+        "mag": 12,
+        "hp": 18
+      }
+    },
+    "armor-simpe-plate": {
+      "id": "armor-simpe-plate",
+      "name": "狮纹重甲",
+      "description": "沉重得像半座城墙，却能让穿戴者站得更稳。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "simpe"
+      ],
+      "bonus": {
+        "def": 9,
+        "hp": 28
+      }
+    },
+    "armor-simpe-lion": {
+      "id": "armor-simpe-lion",
+      "name": "熔铸狮铠",
+      "description": "熔岩冷却后的黑金甲胄，狮瞳中仍有火光。",
+      "slot": "armor",
+      "price": 680,
+      "allowed": [
+        "simpe"
+      ],
+      "bonus": {
+        "def": 17,
+        "hp": 52
+      }
+    },
+    "armor-william-gold": {
+      "id": "armor-william-gold",
+      "name": "晨星铠",
+      "description": "象牙与古金相间的圣骑士甲，旧伤痕比装饰更多。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "william"
+      ],
+      "bonus": {
+        "def": 8,
+        "hp": 14,
+        "mag": 2
+      }
+    },
+    "armor-william-redeemed": {
+      "id": "armor-william-redeemed",
+      "name": "赎罪白铠",
+      "description": "黑刺脱落后，甲胄比从前更轻，也更明亮。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "william"
+      ],
+      "bonus": {
+        "def": 16,
+        "hp": 30,
+        "mag": 8
+      }
+    },
+    "armor-asura-lacquer": {
+      "id": "armor-asura-lacquer",
+      "name": "黑漆具足",
+      "description": "以魔骸与漆树共同制成的轻甲。",
+      "slot": "armor",
+      "price": 0,
+      "allowed": [
+        "asura"
+      ],
+      "bonus": {
+        "def": 5,
+        "spd": 4,
+        "hp": 8
+      }
+    },
+    "armor-asura-demon": {
+      "id": "armor-asura-demon",
+      "name": "修罗魔甲",
+      "description": "甲片缝隙中偶尔会睁开红色的眼睛。",
+      "slot": "armor",
+      "price": 700,
+      "allowed": [
+        "asura"
+      ],
+      "bonus": {
+        "def": 14,
+        "spd": 8,
+        "hp": 24
+      }
+    },
+    "relic-feather": {
+      "id": "relic-feather",
+      "name": "圣羽护符",
+      "description": "一片不会落地的白色羽饰。",
+      "slot": "relic",
+      "price": 140,
+      "bonus": {
+        "spd": 5,
+        "luck": 3
+      }
+    },
+    "relic-moon": {
+      "id": "relic-moon",
+      "name": "月相罗盘",
+      "description": "指针永远指向看不见的月亮。",
+      "slot": "relic",
+      "price": 160,
+      "bonus": {
+        "mag": 8,
+        "mp": 12
+      }
+    },
+    "relic-ivory": {
+      "id": "relic-ivory",
+      "name": "象牙圣徽",
+      "description": "旧圣廷授予守灯人的徽记，触摸时仍有余温。",
+      "slot": "relic",
+      "price": 150,
+      "bonus": {
+        "hp": 18,
+        "mag": 3,
+        "luck": 2
+      }
+    },
+    "relic-thorn": {
+      "id": "relic-thorn",
+      "name": "荆棘指环",
+      "description": "戴上时不会流血，但会让人更想挥拳。",
+      "slot": "relic",
+      "price": 180,
+      "bonus": {
+        "atk": 7,
+        "def": 1
+      }
+    },
+    "relic-bloodstone": {
+      "id": "relic-bloodstone",
+      "name": "血滴石",
+      "description": "中心永远悬着一滴鲜红的液体。",
+      "slot": "relic",
+      "price": 220,
+      "bonus": {
+        "hp": 28,
+        "atk": 5
+      }
+    },
+    "relic-clockheart": {
+      "id": "relic-clockheart",
+      "name": "停摆之心",
+      "description": "钟楼深处的齿轮之心。周围的时间会变得稍慢。",
+      "slot": "relic",
+      "price": 0,
+      "bonus": {
+        "spd": 9,
+        "def": 4
+      }
+    },
+    "relic-rose-mirror": {
+      "id": "relic-rose-mirror",
+      "name": "蔷薇镜",
+      "description": "镜面中的人总比现实慢半拍。",
+      "slot": "relic",
+      "price": 0,
+      "bonus": {
+        "mag": 6,
+        "spd": 4,
+        "luck": 5
+      }
+    }
+  },
+  "items": {
+    "potion": {
+      "id": "potion",
+      "name": "血瓶",
+      "description": "混有神圣药草的浓稠药剂，恢复 75 点生命。",
+      "category": "consumable",
+      "price": 30,
+      "use": {
+        "kind": "heal",
+        "power": 75,
+        "target": "ally"
+      }
+    },
+    "hi-potion": {
+      "id": "hi-potion",
+      "name": "圣血瓶",
+      "description": "以圣血源之力炼成，恢复 210 点生命。",
+      "category": "consumable",
+      "price": 110,
+      "use": {
+        "kind": "heal",
+        "power": 210,
+        "target": "ally"
+      }
+    },
+    "ether": {
+      "id": "ether",
+      "name": "月露",
+      "description": "凝结在月光下的澄澈露水，恢复 35 点魔力。",
+      "category": "consumable",
+      "price": 45,
+      "use": {
+        "kind": "mana",
+        "power": 35,
+        "target": "ally"
+      }
+    },
+    "hi-ether": {
+      "id": "hi-ether",
+      "name": "星辉露",
+      "description": "盛在银瓶中的星辉，恢复 90 点魔力。",
+      "category": "consumable",
+      "price": 150,
+      "use": {
+        "kind": "mana",
+        "power": 90,
+        "target": "ally"
+      }
+    },
+    "holy-water": {
+      "id": "holy-water",
+      "name": "圣水",
+      "description": "净化灼烧、霜寒与虚弱，并恢复 40 点生命。",
+      "category": "consumable",
+      "price": 65,
+      "use": {
+        "kind": "cure",
+        "power": 40,
+        "target": "ally"
+      }
+    },
+    "revive-candle": {
+      "id": "revive-candle",
+      "name": "往生烛",
+      "description": "呼唤尚未远去的灵魂，使一名同伴以 45% 生命苏醒。",
+      "category": "consumable",
+      "price": 140,
+      "use": {
+        "kind": "revive",
+        "power": 0.45,
+        "target": "ally"
+      }
+    },
+    "smoke-bomb": {
+      "id": "smoke-bomb",
+      "name": "退魔烟",
+      "description": "银粉与墓土制成的烟弹，确保从普通战斗中撤离。",
+      "category": "consumable",
+      "price": 50,
+      "use": {
+        "kind": "cure",
+        "power": 0,
+        "target": "all-allies"
+      },
+      "battleOnly": true
+    },
+    "bone-key": {
+      "id": "bone-key",
+      "name": "骨质钥匙",
+      "description": "由巨大指骨磨成的钥匙。它能打开沉水墓穴中的私藏墓室。",
+      "category": "key",
+      "price": 0
+    },
+    "blood-rose": {
+      "id": "blood-rose",
+      "name": "染血蔷薇",
+      "description": "在画像长廊尽头盛放的蔷薇。花瓣上凝着不属于人类的血。",
+      "category": "treasure",
+      "price": 0
+    }
+  },
+  "skills": {
+    "moon-slash": {
+      "id": "moon-slash",
+      "name": "血月斩",
+      "description": "以一道猩红弧光斩裂敌人。造成 150% 物理伤害。",
+      "mp": 8,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "dark",
+      "power": 1.5,
+      "animation": "slash"
+    },
+    "silver-flurry": {
+      "id": "silver-flurry",
+      "name": "银翼连斩",
+      "description": "银色剑光两度掠过，对单体造成两段伤害。",
+      "mp": 14,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "physical",
+      "power": 0.82,
+      "hits": 2,
+      "animation": "slash"
+    },
+    "crimson-echo": {
+      "id": "crimson-echo",
+      "name": "猩红回响",
+      "description": "将伤害的一部分转化为自身生命。",
+      "mp": 18,
+      "kind": "drain",
+      "target": "enemy",
+      "element": "dark",
+      "power": 1.4,
+      "healRatio": 0.48,
+      "animation": "dark"
+    },
+    "last-oath": {
+      "id": "last-oath",
+      "name": "终焉血誓",
+      "description": "以圣血源为引，对所有敌人降下血月。",
+      "mp": 28,
+      "kind": "physical",
+      "target": "all-enemies",
+      "element": "dark",
+      "power": 1.08,
+      "animation": "dark"
+    },
+    "frost-star": {
+      "id": "frost-star",
+      "name": "霜星",
+      "description": "凝结一颗极夜寒星，对单体造成冰霜魔法伤害。",
+      "mp": 9,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "ice",
+      "power": 1.32,
+      "status": "chill",
+      "statusChance": 0.25,
+      "statusTurns": 2,
+      "animation": "ice"
+    },
+    "moon-prison": {
+      "id": "moon-prison",
+      "name": "月轮冰狱",
+      "description": "月光化作冰狱，攻击全体敌人并有概率施加霜寒。",
+      "mp": 22,
+      "kind": "magic",
+      "target": "all-enemies",
+      "element": "ice",
+      "power": 0.92,
+      "status": "chill",
+      "statusChance": 0.45,
+      "statusTurns": 2,
+      "animation": "ice"
+    },
+    "starlight-heal": {
+      "id": "starlight-heal",
+      "name": "星辉治愈",
+      "description": "以星光缝合伤口，恢复一名同伴的生命。",
+      "mp": 16,
+      "kind": "heal",
+      "target": "ally",
+      "element": "arcane",
+      "power": 1.85,
+      "animation": "star"
+    },
+    "astral-ward": {
+      "id": "astral-ward",
+      "name": "星界壁障",
+      "description": "为全体同伴展开星界护盾，提升防御。",
+      "mp": 20,
+      "kind": "buff",
+      "target": "all-allies",
+      "element": "arcane",
+      "power": 0,
+      "status": "shield",
+      "statusTurns": 3,
+      "animation": "star"
+    },
+    "saint-light": {
+      "id": "saint-light",
+      "name": "圣愈",
+      "description": "柔和圣光恢复一名同伴较多生命。",
+      "mp": 12,
+      "kind": "heal",
+      "target": "ally",
+      "element": "holy",
+      "power": 2.15,
+      "animation": "holy"
+    },
+    "purifying-bell": {
+      "id": "purifying-bell",
+      "name": "净罪钟声",
+      "description": "钟声涤净全体同伴的异常状态，并恢复少量生命。",
+      "mp": 18,
+      "kind": "heal",
+      "target": "all-allies",
+      "element": "holy",
+      "power": 1.05,
+      "cleanse": true,
+      "animation": "holy"
+    },
+    "lily-oath": {
+      "id": "lily-oath",
+      "name": "百合之誓",
+      "description": "以白鸢尾为凭，唤回一名倒下的同伴。",
+      "mp": 26,
+      "kind": "revive",
+      "target": "ally",
+      "element": "holy",
+      "power": 0,
+      "healRatio": 0.42,
+      "animation": "holy"
+    },
+    "sanctuary": {
+      "id": "sanctuary",
+      "name": "无垢圣域",
+      "description": "展开圣域，恢复全体生命并净化异常。",
+      "mp": 32,
+      "kind": "heal",
+      "target": "all-allies",
+      "element": "holy",
+      "power": 1.55,
+      "cleanse": true,
+      "animation": "holy"
+    },
+    "earth-cleaver": {
+      "id": "earth-cleaver",
+      "name": "裂地",
+      "description": "以巨斧劈开地面，造成沉重单体伤害。",
+      "mp": 10,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "physical",
+      "power": 1.6,
+      "animation": "axe"
+    },
+    "lion-roar": {
+      "id": "lion-roar",
+      "name": "狮心战吼",
+      "description": "战吼激励全体同伴，提升攻击力。",
+      "mp": 16,
+      "kind": "buff",
+      "target": "all-allies",
+      "element": "physical",
+      "power": 0,
+      "status": "might",
+      "statusTurns": 3,
+      "animation": "axe"
+    },
+    "whirlwind-axe": {
+      "id": "whirlwind-axe",
+      "name": "旋风巨斧",
+      "description": "巨斧横扫全场，对所有敌人造成伤害。",
+      "mp": 22,
+      "kind": "physical",
+      "target": "all-enemies",
+      "element": "physical",
+      "power": 0.95,
+      "animation": "axe"
+    },
+    "unbroken": {
+      "id": "unbroken",
+      "name": "不屈之躯",
+      "description": "以大地之血强化自身防御，并恢复少量生命。",
+      "mp": 18,
+      "kind": "buff",
+      "target": "self",
+      "element": "physical",
+      "power": 0.18,
+      "status": "shield",
+      "statusTurns": 3,
+      "animation": "axe"
+    },
+    "dawn-slash": {
+      "id": "dawn-slash",
+      "name": "晨光斩",
+      "description": "圣剑划破暮色，对单体造成神圣伤害。",
+      "mp": 10,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "holy",
+      "power": 1.55,
+      "animation": "holy"
+    },
+    "oath-of-guard": {
+      "id": "oath-of-guard",
+      "name": "守护誓约",
+      "description": "以盾与誓言守护同伴，提升全体防御。",
+      "mp": 18,
+      "kind": "buff",
+      "target": "all-allies",
+      "element": "holy",
+      "power": 0,
+      "status": "shield",
+      "statusTurns": 3,
+      "animation": "holy"
+    },
+    "judgment-spear": {
+      "id": "judgment-spear",
+      "name": "裁决之枪",
+      "description": "光之枪贯穿敌人，造成强大的单体魔法伤害。",
+      "mp": 24,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "holy",
+      "power": 1.7,
+      "animation": "thrust"
+    },
+    "iris-blessing": {
+      "id": "iris-blessing",
+      "name": "白鸢尾的祝福",
+      "description": "晨星与白鸢尾交叠，恢复全体生命并净化异常。",
+      "mp": 34,
+      "kind": "heal",
+      "target": "all-allies",
+      "element": "holy",
+      "power": 1.72,
+      "cleanse": true,
+      "animation": "holy"
+    },
+    "oni-blade": {
+      "id": "oni-blade",
+      "name": "鬼刃",
+      "description": "以半魔之力斩出漆黑刀光。",
+      "mp": 9,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "dark",
+      "power": 1.58,
+      "animation": "slash"
+    },
+    "twin-shadows": {
+      "id": "twin-shadows",
+      "name": "双影连斩",
+      "description": "双刀化作三重残影，对单体连续斩击。",
+      "mp": 17,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "physical",
+      "power": 0.62,
+      "hits": 3,
+      "animation": "slash"
+    },
+    "blood-erosion": {
+      "id": "blood-erosion",
+      "name": "血蚀",
+      "description": "侵蚀敌人的生命，并将其汲取为自身力量。",
+      "mp": 20,
+      "kind": "drain",
+      "target": "enemy",
+      "element": "dark",
+      "power": 1.48,
+      "healRatio": 0.55,
+      "animation": "dark"
+    },
+    "asura-flash": {
+      "id": "asura-flash",
+      "name": "修罗一闪",
+      "description": "舍弃防备的极意居合，造成巨大的单体伤害。",
+      "mp": 30,
+      "kind": "physical",
+      "target": "enemy",
+      "element": "dark",
+      "power": 2.7,
+      "animation": "slash"
+    }
+  },
+  "enemies": {
+    "bone-knight": {
+      "id": "bone-knight",
+      "name": "骷髅骑士",
+      "english": "SKELETON KNIGHT",
+      "title": "无冠的守墓人",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 3,
+      "hp": 108,
+      "atk": 19,
+      "def": 10,
+      "mag": 7,
+      "spd": 10,
+      "luck": 3,
+      "xp": 32,
+      "gold": 24,
+      "description": "铠甲里只剩风与旧誓言。它们仍以为城堡需要被守护。",
+      "moves": [
+        {
+          "name": "锈剑劈砍",
+          "kind": "physical",
+          "power": 1,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "碎骨重击",
+          "kind": "physical",
+          "power": 1.3,
+          "weight": 2,
+          "element": "physical",
+          "status": "weaken",
+          "statusChance": 0.18,
+          "statusTurns": 2
+        }
+      ]
+    },
+    "gargoyle": {
+      "id": "gargoyle",
+      "name": "墓园石像鬼",
+      "english": "GARGOYLE",
+      "title": "檐上的活石",
+      "artwork": "/assets/cutouts/enemy-gargoyle.webp",
+      "level": 4,
+      "hp": 148,
+      "atk": 23,
+      "def": 15,
+      "mag": 9,
+      "spd": 13,
+      "luck": 5,
+      "xp": 44,
+      "gold": 34,
+      "description": "石翼上的裂痕里渗出微光。它不是雕像，只是一直在等待醒来。",
+      "moves": [
+        {
+          "name": "石爪",
+          "kind": "physical",
+          "power": 1,
+          "weight": 5,
+          "element": "physical"
+        },
+        {
+          "name": "裂石扑击",
+          "kind": "physical",
+          "power": 1.35,
+          "weight": 2,
+          "element": "physical"
+        },
+        {
+          "name": "尖啸",
+          "kind": "aoe",
+          "power": 0.52,
+          "weight": 1,
+          "element": "arcane",
+          "status": "weaken",
+          "statusChance": 0.2,
+          "statusTurns": 2
+        }
+      ]
+    },
+    "wraith": {
+      "id": "wraith",
+      "name": "泣血女妖",
+      "english": "WRAITH",
+      "title": "遗恨之声",
+      "artwork": "/assets/cutouts/enemy-wraith.webp",
+      "level": 6,
+      "hp": 154,
+      "atk": 15,
+      "def": 10,
+      "mag": 29,
+      "spd": 18,
+      "luck": 8,
+      "xp": 62,
+      "gold": 47,
+      "description": "她的悲泣能穿过石墙。没人知道她究竟在为谁哀悼。",
+      "moves": [
+        {
+          "name": "幽魂之触",
+          "kind": "magic",
+          "power": 1.08,
+          "weight": 5,
+          "element": "dark"
+        },
+        {
+          "name": "悼亡挽歌",
+          "kind": "aoe",
+          "power": 0.66,
+          "weight": 3,
+          "element": "dark",
+          "status": "chill",
+          "statusChance": 0.25,
+          "statusTurns": 2
+        },
+        {
+          "name": "生命汲取",
+          "kind": "drain",
+          "power": 1.15,
+          "weight": 2,
+          "element": "dark"
+        }
+      ]
+    },
+    "mirror-knight": {
+      "id": "mirror-knight",
+      "name": "镜骸骑士",
+      "english": "MIRROR REVENANT",
+      "title": "失落的倒影",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 8,
+      "hp": 238,
+      "atk": 32,
+      "def": 20,
+      "mag": 16,
+      "spd": 17,
+      "luck": 7,
+      "xp": 92,
+      "gold": 86,
+      "description": "镜面破碎后，倒影没有随之消失。它捡起了剑。",
+      "moves": [
+        {
+          "name": "镜刃",
+          "kind": "physical",
+          "power": 1.05,
+          "weight": 5,
+          "element": "physical"
+        },
+        {
+          "name": "倒影突刺",
+          "kind": "physical",
+          "power": 1.4,
+          "weight": 2,
+          "element": "dark"
+        },
+        {
+          "name": "碎镜风暴",
+          "kind": "aoe",
+          "power": 0.64,
+          "weight": 2,
+          "element": "arcane"
+        }
+      ]
+    },
+    "ember-gargoyle": {
+      "id": "ember-gargoyle",
+      "name": "熔火石像鬼",
+      "english": "EMBER GARGOYLE",
+      "title": "炉心哨兵",
+      "artwork": "/assets/cutouts/enemy-gargoyle.webp",
+      "level": 8,
+      "hp": 244,
+      "atk": 34,
+      "def": 21,
+      "mag": 18,
+      "spd": 15,
+      "luck": 6,
+      "xp": 96,
+      "gold": 90,
+      "description": "钟楼的炉火将它烧成了活物。它的心跳是齿轮转动的声音。",
+      "moves": [
+        {
+          "name": "熔岩拳",
+          "kind": "physical",
+          "power": 1.02,
+          "weight": 5,
+          "element": "fire"
+        },
+        {
+          "name": "火翼横扫",
+          "kind": "aoe",
+          "power": 0.72,
+          "weight": 2,
+          "element": "fire",
+          "status": "burn",
+          "statusChance": 0.32,
+          "statusTurns": 2
+        },
+        {
+          "name": "余烬喷吐",
+          "kind": "magic",
+          "power": 1.25,
+          "weight": 2,
+          "element": "fire"
+        }
+      ]
+    },
+    "abyss-wraith": {
+      "id": "abyss-wraith",
+      "name": "深渊女妖",
+      "english": "ABYSS WRAITH",
+      "title": "书页间的低语",
+      "artwork": "/assets/cutouts/enemy-wraith.webp",
+      "level": 10,
+      "hp": 260,
+      "atk": 22,
+      "def": 16,
+      "mag": 40,
+      "spd": 23,
+      "luck": 10,
+      "xp": 126,
+      "gold": 112,
+      "description": "她是由被遗忘的句子组成的。每个字都希望有人再读它一次。",
+      "moves": [
+        {
+          "name": "禁忌咒文",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "arcane"
+        },
+        {
+          "name": "深渊回声",
+          "kind": "aoe",
+          "power": 0.78,
+          "weight": 3,
+          "element": "dark",
+          "status": "chill",
+          "statusChance": 0.28,
+          "statusTurns": 2
+        },
+        {
+          "name": "灵魂索求",
+          "kind": "drain",
+          "power": 1.25,
+          "weight": 2,
+          "element": "dark"
+        }
+      ]
+    },
+    "boss-bone-sentinel": {
+      "id": "boss-bone-sentinel",
+      "name": "骨誓守卫·奥列格",
+      "english": "OSTE OATHKEEPER",
+      "title": "血门的最后守将",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 5,
+      "hp": 360,
+      "atk": 24,
+      "def": 16,
+      "mag": 12,
+      "spd": 12,
+      "luck": 4,
+      "xp": 130,
+      "gold": 110,
+      "boss": true,
+      "description": "生前，他向城主发誓守门到最后一刻。他确实做到了，只是没有人告诉他城堡早已易主。",
+      "moves": [
+        {
+          "name": "守门者之剑",
+          "kind": "physical",
+          "power": 1.05,
+          "weight": 5,
+          "element": "physical"
+        },
+        {
+          "name": "骨誓回响",
+          "kind": "aoe",
+          "power": 0.7,
+          "weight": 2,
+          "element": "dark",
+          "status": "weaken",
+          "statusChance": 0.25,
+          "statusTurns": 2
+        },
+        {
+          "name": "断甲猛击",
+          "kind": "physical",
+          "power": 1.55,
+          "weight": 2,
+          "element": "physical"
+        }
+      ]
+    },
+    "boss-ice-apostle": {
+      "id": "boss-ice-apostle",
+      "name": "冰魔使徒·维洛妮卡",
+      "english": "APOSTLE OF FROST",
+      "title": "沉水圣堂的永冬",
+      "artwork": "/assets/cutouts/boss-ice-apostle.webp",
+      "level": 9,
+      "hp": 980,
+      "atk": 33,
+      "def": 23,
+      "mag": 41,
+      "spd": 16,
+      "luck": 8,
+      "xp": 520,
+      "gold": 430,
+      "boss": true,
+      "description": "她曾是圣血源最虔诚的守墓人。如今，她将整座地下圣堂冻结，只为了让过去永不腐烂。",
+      "moves": [
+        {
+          "name": "霜葬",
+          "kind": "aoe",
+          "power": 0.78,
+          "weight": 3,
+          "element": "ice",
+          "status": "chill",
+          "statusChance": 0.45,
+          "statusTurns": 2
+        },
+        {
+          "name": "寒狱之触",
+          "kind": "magic",
+          "power": 1.42,
+          "weight": 3,
+          "element": "ice"
+        },
+        {
+          "name": "永冬圣盾",
+          "kind": "buff",
+          "power": 0,
+          "weight": 1,
+          "element": "ice",
+          "status": "shield",
+          "statusTurns": 3
+        },
+        {
+          "name": "冰棺",
+          "kind": "drain",
+          "power": 1.12,
+          "weight": 1,
+          "element": "ice"
+        }
+      ]
+    },
+    "boss-fire-apostle": {
+      "id": "boss-fire-apostle",
+      "name": "炎魔使徒·卡戎",
+      "english": "APOSTLE OF CINDER",
+      "title": "灰烬钟楼的暴君",
+      "artwork": "/assets/cutouts/boss-fire-apostle.webp",
+      "level": 11,
+      "hp": 1460,
+      "atk": 43,
+      "def": 27,
+      "mag": 44,
+      "spd": 18,
+      "luck": 9,
+      "xp": 880,
+      "gold": 690,
+      "boss": true,
+      "description": "他把自己的名字投入炉火，换来了驾驭恶魔火焰的力量。钟楼的每一记钟声都是他的战鼓。",
+      "moves": [
+        {
+          "name": "焚城钟声",
+          "kind": "aoe",
+          "power": 0.88,
+          "weight": 3,
+          "element": "fire",
+          "status": "burn",
+          "statusChance": 0.48,
+          "statusTurns": 3
+        },
+        {
+          "name": "炼狱香炉",
+          "kind": "magic",
+          "power": 1.52,
+          "weight": 3,
+          "element": "fire"
+        },
+        {
+          "name": "燃血战意",
+          "kind": "buff",
+          "power": 0,
+          "weight": 1,
+          "element": "fire",
+          "status": "might",
+          "statusTurns": 3
+        },
+        {
+          "name": "灼热汲取",
+          "kind": "drain",
+          "power": 1.15,
+          "weight": 1,
+          "element": "fire"
+        }
+      ]
+    },
+    "boss-william": {
+      "id": "boss-william",
+      "name": "堕落圣骑士·威廉",
+      "english": "FALLEN WILLIAM",
+      "title": "折断的晨星",
+      "artwork": "/assets/cutouts/boss-william.webp",
+      "level": 13,
+      "hp": 1850,
+      "atk": 48,
+      "def": 32,
+      "mag": 40,
+      "spd": 23,
+      "luck": 10,
+      "xp": 1260,
+      "gold": 920,
+      "boss": true,
+      "description": "镜中的黑刺替他记起了所有没能救下的人。于是，德古拉把那些记忆变成了锁链。",
+      "moves": [
+        {
+          "name": "堕落圣光",
+          "kind": "physical",
+          "power": 1.12,
+          "weight": 4,
+          "element": "holy"
+        },
+        {
+          "name": "镜中审判",
+          "kind": "aoe",
+          "power": 0.9,
+          "weight": 3,
+          "element": "dark",
+          "status": "weaken",
+          "statusChance": 0.35,
+          "statusTurns": 2
+        },
+        {
+          "name": "黑刺冲锋",
+          "kind": "physical",
+          "power": 1.6,
+          "weight": 2,
+          "element": "dark"
+        },
+        {
+          "name": "残存的誓约",
+          "kind": "heal",
+          "power": 0.1,
+          "weight": 1,
+          "element": "holy"
+        }
+      ]
+    },
+    "boss-dracula": {
+      "id": "boss-dracula",
+      "name": "德古拉",
+      "english": "DRACULA",
+      "title": "永夜之主",
+      "artwork": "/assets/cutouts/boss-dracula.webp",
+      "level": 16,
+      "hp": 3100,
+      "atk": 58,
+      "def": 37,
+      "mag": 55,
+      "spd": 27,
+      "luck": 13,
+      "xp": 3000,
+      "gold": 2200,
+      "boss": true,
+      "description": "他不是从坟墓中醒来，而是从人类愿意遗忘的那一刻醒来。只要恐惧仍在，永夜便不会结束。",
+      "moves": [
+        {
+          "name": "血月天罚",
+          "kind": "aoe",
+          "power": 0.95,
+          "weight": 3,
+          "element": "dark",
+          "status": "burn",
+          "statusChance": 0.35,
+          "statusTurns": 3
+        },
+        {
+          "name": "猩红渴血",
+          "kind": "drain",
+          "power": 1.34,
+          "weight": 3,
+          "element": "dark"
+        },
+        {
+          "name": "夜幕降临",
+          "kind": "buff",
+          "power": 0,
+          "weight": 1,
+          "element": "dark",
+          "status": "might",
+          "statusTurns": 3
+        },
+        {
+          "name": "穿刺之雨",
+          "kind": "magic",
+          "power": 1.62,
+          "weight": 3,
+          "element": "dark"
+        }
+      ]
+    }
+  },
+  "encounters": {
+    "gate-patrol": {
+      "id": "gate-patrol",
+      "name": "骨甲游荡者",
+      "subtitle": "雨声里传来铁器相撞的轻响。",
+      "enemies": [
+        "bone-knight",
+        "bone-knight"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "gate-gargoyle": {
+      "id": "gate-gargoyle",
+      "name": "檐上的活石",
+      "subtitle": "石像从雨幕中低下头，像是在确认猎物。",
+      "enemies": [
+        "gargoyle"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "catacomb-bones": {
+      "id": "catacomb-bones",
+      "name": "墓前守誓",
+      "subtitle": "浅水被踏碎，沉眠者睁开了不存在的眼睛。",
+      "enemies": [
+        "bone-knight",
+        "bone-knight"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "catacomb-wraith": {
+      "id": "catacomb-wraith",
+      "name": "水下悲歌",
+      "subtitle": "有人在水面之下轻声唱着你的名字。",
+      "enemies": [
+        "wraith"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "catacomb-depths": {
+      "id": "catacomb-depths",
+      "name": "深水来客",
+      "subtitle": "蓝雾中浮现出不属于生者的影子。",
+      "enemies": [
+        "wraith",
+        "bone-knight"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "clock-ember": {
+      "id": "clock-ember",
+      "name": "炉心巡逻",
+      "subtitle": "齿轮咬合的间隙，熔火哨兵展开了双翼。",
+      "enemies": [
+        "ember-gargoyle"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "clock-guard": {
+      "id": "clock-guard",
+      "name": "时间之外的卫兵",
+      "subtitle": "它们守在钟摆下方，似乎已经守了几个世纪。",
+      "enemies": [
+        "mirror-knight"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "clock-mixed": {
+      "id": "clock-mixed",
+      "name": "灰烬夹击",
+      "subtitle": "上方的阴影与下方的火焰同时动了。",
+      "enemies": [
+        "ember-gargoyle",
+        "mirror-knight"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "gallery-mirrors": {
+      "id": "gallery-mirrors",
+      "name": "镜中伏兵",
+      "subtitle": "无数镜面同时映出拔剑的动作，却没有一张脸属于你。",
+      "enemies": [
+        "mirror-knight",
+        "wraith"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "gallery-wraiths": {
+      "id": "gallery-wraiths",
+      "name": "画像的呻吟",
+      "subtitle": "画布绷紧、撕裂，积尘化作两只哀鸣的幽灵。",
+      "enemies": [
+        "wraith",
+        "wraith"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "library-void": {
+      "id": "library-void",
+      "name": "禁书低语",
+      "subtitle": "书页自行翻动，最后停在空白的下一页。",
+      "enemies": [
+        "abyss-wraith",
+        "mirror-knight"
+      ],
+      "bg": "/assets/backdrops/bg-library.webp"
+    },
+    "library-abyss": {
+      "id": "library-abyss",
+      "name": "深渊读者",
+      "subtitle": "两团没有面孔的影子从书架上垂落。",
+      "enemies": [
+        "abyss-wraith",
+        "abyss-wraith"
+      ],
+      "bg": "/assets/backdrops/bg-library.webp"
+    },
+    "throne-guards": {
+      "id": "throne-guards",
+      "name": "王座前庭",
+      "subtitle": "通往永夜的路，总由不肯安息的人把守。",
+      "enemies": [
+        "mirror-knight",
+        "ember-gargoyle"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "throne-void": {
+      "id": "throne-void",
+      "name": "王座的阴影",
+      "subtitle": "王座上的男人没有动，阴影却已经醒来。",
+      "enemies": [
+        "abyss-wraith",
+        "abyss-wraith"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "boss-bone-sentinel": {
+      "id": "boss-bone-sentinel",
+      "name": "骨誓守卫·奥列格",
+      "subtitle": "血门之后，最后一位守将举起了锈蚀的剑。",
+      "enemies": [
+        "boss-bone-sentinel"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "boss-ice-apostle": {
+      "id": "boss-ice-apostle",
+      "name": "冰魔使徒·维洛妮卡",
+      "subtitle": "永冬不是死亡，而是她拒绝让任何人离开。",
+      "enemies": [
+        "boss-ice-apostle"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "boss-fire-apostle": {
+      "id": "boss-fire-apostle",
+      "name": "炎魔使徒·卡戎",
+      "subtitle": "钟楼在燃烧，而灰烬正在钟声里醒来。",
+      "enemies": [
+        "boss-fire-apostle"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "boss-william": {
+      "id": "boss-william",
+      "name": "堕落圣骑士·威廉",
+      "subtitle": "晨星坠入镜中，倒影替他举起了染黑的剑。",
+      "enemies": [
+        "boss-william"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "boss-dracula": {
+      "id": "boss-dracula",
+      "name": "德古拉",
+      "subtitle": "永夜之主从王座上起身。整座城堡随之呼吸。",
+      "enemies": [
+        "boss-dracula"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "graveyard-patrol": {
+      "id": "graveyard-patrol",
+      "name": "墓园巡夜",
+      "subtitle": "旧墓碑之间传来甲胄相碰的轻响。",
+      "enemies": [
+        "bone-knight",
+        "bone-knight"
+      ]
+    },
+    "castle-watch": {
+      "id": "castle-watch",
+      "name": "城堡巡夜",
+      "subtitle": "烛火照不到的廊柱后，守夜者已经等候多时。",
+      "enemies": [
+        "bone-knight",
+        "gargoyle"
+      ]
+    },
+    "castle-mirrors": {
+      "id": "castle-mirrors",
+      "name": "镜中的访客",
+      "subtitle": "镜面先一步映出了你的动作，却没有映出你的影子。",
+      "enemies": [
+        "mirror-knight",
+        "wraith"
+      ]
+    },
+    "castle-ember": {
+      "id": "castle-ember",
+      "name": "炉火余烬",
+      "subtitle": "熄灭的壁炉重新燃起，灰烬中站起带翼的轮廓。",
+      "enemies": [
+        "ember-gargoyle",
+        "bone-knight"
+      ]
+    },
+    "sanctuary-echoes": {
+      "id": "sanctuary-echoes",
+      "name": "圣堂回声",
+      "subtitle": "祈祷声在穹顶下反复回荡，渐渐变成了别的声音。",
+      "enemies": [
+        "abyss-wraith",
+        "mirror-knight"
+      ]
+    },
+    "huts-memory": {
+      "id": "huts-memory",
+      "name": "灯火旧梦",
+      "subtitle": "窗纸上的影子并不属于屋里的任何一个人。",
+      "enemies": [
+        "wraith",
+        "abyss-wraith"
+      ]
+    },
+    "maze-phantoms": {
+      "id": "maze-phantoms",
+      "name": "回廊幻影",
+      "subtitle": "同一个拐角已经走过三次，第四次却站着新的东西。",
+      "enemies": [
+        "abyss-wraith",
+        "mirror-knight"
+      ]
+    },
+    "timegate-echoes": {
+      "id": "timegate-echoes",
+      "name": "时之残响",
+      "subtitle": "不属于此地的战斗被符文重新播放。",
+      "enemies": [
+        "abyss-wraith",
+        "abyss-wraith"
+      ]
+    },
+    "variants-trial": {
+      "id": "variants-trial",
+      "name": "试炼守门人",
+      "subtitle": "被遗忘的房间里，守门人仍在执行早已结束的试炼。",
+      "enemies": [
+        "mirror-knight",
+        "ember-gargoyle"
+      ]
+    }
+  },
+  "story": {
+    "introSlides": [
+      {
+        "kicker": "公元 1779 年",
+        "title": "血月再临",
+        "text": "恶魔城自黑海中重现。城堡的钟声越过风暴，唤醒了沉睡五百年的永夜之主。",
+        "background": "/assets/backdrops/key-art.webp"
+      },
+      {
+        "kicker": "五道圣血源",
+        "title": "最后的守护者",
+        "text": "拥有圣之血源的人类曾将德古拉封印。如今，他们只剩残缺的力量，以及彼此。",
+        "background": "/assets/backdrops/bg-gate.webp"
+      },
+      {
+        "kicker": "恶魔城 · 外庭",
+        "title": "雨夜叩门",
+        "text": "箜与海伦抵达城堡。失散的同伴尚在城中某处，而血月正一寸寸升向王座。",
+        "background": "/assets/backdrops/bg-gate.webp"
+      },
+      {
+        "kicker": "现代重制 · 非商业同人",
+        "title": "重新点燃烛火",
+        "text": "探索、队伍战斗、装备与成长全部保留。所有付费门、付费复活与短信机制已移除。",
+        "background": "/assets/backdrops/key-art.webp"
+      }
+    ],
+    "cutscenes": {
+      "intro-gate": {
+        "id": "intro-gate",
+        "title": "第一幕 · 血月门庭",
+        "subtitle": "1779 年，恶魔城复活之夜",
+        "background": "/assets/backdrops/bg-gate.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "公元 1779 年，恶魔城自血月中复活。风暴越过黑海，将灾难带向人类世界。"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "五名拥有圣之血源的守护者接到召唤。当箜与海伦抵达时，其中三人已经失散。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "恶魔城堡……久违了。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "别用这种语气和一座刚刚杀死数万人的城堡打招呼。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "我只是在提醒它。上一次见面时，我把它烧掉了一半。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "我们的圣血源只剩五分之二，战斗力不到从前的一半。芭芭拉和辛普失联，威廉也不知所踪。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "但我们是五为一体的圣血源战士。一起作战的时候，才是最强的。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "那就把他们一个个带回来。门开了。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "flag",
+            "id": "introGate"
+          }
+        ],
+        "flag": "introGate"
+      },
+      "bone-sentinel-pre": {
+        "id": "bone-sentinel-pre",
+        "title": "血门守将",
+        "subtitle": "誓言比死亡更长",
+        "background": "/assets/backdrops/bg-gate.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "雨幕被一股锈蚀的寒气劈开。门洞深处，一具穿戴着旧式铠甲的骸骨缓缓站起。"
+          },
+          {
+            "speaker": "骨誓守卫·奥列格",
+            "portrait": "enemy-bone-knight",
+            "text": "归……还……者……止步。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "你已经死了。誓言不该把亡者困在门口。"
+          },
+          {
+            "speaker": "骨誓守卫·奥列格",
+            "portrait": "enemy-bone-knight",
+            "text": "誓言……没有……期限。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "他的执念被恶魔城当成了养料。箜，让他休息吧。"
+          }
+        ]
+      },
+      "bone-sentinel-post": {
+        "id": "bone-sentinel-post",
+        "title": "归还誓言",
+        "subtitle": "守门者终于放下剑",
+        "background": "/assets/backdrops/bg-gate.webp",
+        "lines": [
+          {
+            "speaker": "骨誓守卫·奥列格",
+            "portrait": "enemy-bone-knight",
+            "text": "门……开了。原来……已经……不需要我了。"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "骸骨化作一捧铁锈与灰。风穿过门洞，像一声迟到数百年的叹息。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "他留下了一把旧钥匙。上面刻着地下墓穴的徽记。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "先去前厅。芭芭拉的水牢，应该就在下面。"
+          }
+        ]
+      },
+      "ice-apostle-pre": {
+        "id": "ice-apostle-pre",
+        "title": "沉水圣堂",
+        "subtitle": "永冬拒绝一切告别",
+        "background": "/assets/backdrops/bg-catacomb.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "整座圣堂被一层透明的冰封住。祭坛前，芭芭拉跪在冰中，嘴唇仍在无声地念着祷词。"
+          },
+          {
+            "speaker": "冰魔使徒·维洛妮卡",
+            "portrait": "boss-ice-apostle",
+            "text": "不要打扰她。只要冰不融化，她就不会死，也不会离开。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "你把自己的恐惧变成了囚笼，还称它为慈悲。"
+          },
+          {
+            "speaker": "冰魔使徒·维洛妮卡",
+            "portrait": "boss-ice-apostle",
+            "text": "慈悲？不。我只是终于学会了，如何让重要的东西永远属于我。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "那就由我们教你最后一课：有些东西，从不属于你。"
+          }
+        ]
+      },
+      "ice-apostle-post": {
+        "id": "ice-apostle-post",
+        "title": "冰层之下",
+        "subtitle": "第一道圣印",
+        "background": "/assets/backdrops/bg-catacomb.webp",
+        "lines": [
+          {
+            "speaker": "冰魔使徒·维洛妮卡",
+            "portrait": "boss-ice-apostle",
+            "text": "原来……冰融化的声音……和春天一样。"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "冰层崩解。芭芭拉咳出一口白雾，睁开眼时，先看到的是一柄指向她的剑。"
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "如果你们是来补刀的，能不能等我做完最后的祷告？"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "我们是来带你回去的。"
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "……那比补刀更麻烦。不过，我正好有一笔账要和德古拉算。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "霜之圣印。第一把通向王座的钥匙，已经到手了。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "recruit",
+            "id": "barbara"
+          },
+          {
+            "type": "flag",
+            "id": "sigilIce"
+          },
+          {
+            "type": "chapter",
+            "amount": 3
+          },
+          {
+            "type": "equipment",
+            "id": "armor-helen-aurora"
+          }
+        ]
+      },
+      "fire-apostle-pre": {
+        "id": "fire-apostle-pre",
+        "title": "灰烬钟层",
+        "subtitle": "每一声钟响都在焚烧记忆",
+        "background": "/assets/backdrops/bg-clocktower.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "钟楼内部像一只燃烧的巨兽。辛普被赤热锁链吊在钟摆之下，衣甲焦黑，却仍在笑。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "哈！你们再晚一点，我就把这串破钟拆下来当腰带了。"
+          },
+          {
+            "speaker": "炎魔使徒·卡戎",
+            "portrait": "boss-fire-apostle",
+            "text": "沉默。你只是炉膛里一块还不肯裂开的矿石。"
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "矿石先生，请再坚持一下。我们马上把炉子关掉。"
+          },
+          {
+            "speaker": "炎魔使徒·卡戎",
+            "portrait": "boss-fire-apostle",
+            "text": "钟声响起时，所有名字都会变成灰。你们也一样。"
+          }
+        ]
+      },
+      "fire-apostle-post": {
+        "id": "fire-apostle-post",
+        "title": "火后的寂静",
+        "subtitle": "第二道圣印",
+        "background": "/assets/backdrops/bg-clocktower.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "齿轮终于停止转动。火焰退去后，钟楼里只剩下雨点敲击铁皮的声音。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "我的斧头呢？我的斧头没被烧弯吧？"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "你先关心一下自己断掉的三根肋骨。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "它们会自己长好。斧头可不会。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "炎之圣印。还差威廉的那一道晨星。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "画像长廊的最深处有一面通往地下的镜子。镜子尽头是座假墓，威廉的气息就在那里。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "recruit",
+            "id": "simpe"
+          },
+          {
+            "type": "flag",
+            "id": "sigilFire"
+          },
+          {
+            "type": "chapter",
+            "amount": 4
+          },
+          {
+            "type": "equipment",
+            "id": "weapon-simpe-lion"
+          }
+        ]
+      },
+      "gallery-oath-pre": {
+        "id": "gallery-oath-pre",
+        "title": "德古拉之墓",
+        "subtitle": "旧友在空棺前等待",
+        "background": "/assets/backdrops/bg-catacomb.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "地下墓穴最深处的石门后，摆着一口刻有德古拉名字的空棺。威廉站在棺前，黑刺从肩甲里生长出来，像一棵倒错的树。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "boss-william",
+            "text": "你们终于来了。我一直在想，若我当时没有下令撤退，结局会不会不同。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "那不是你的错。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "boss-william",
+            "text": "当然是我的错。每一个死者都在镜子里这样说。"
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "他被黑刺控制了。先击碎那些刺，别伤及他的心脏。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "说得容易。那家伙可是我们里最硬的。"
+          }
+        ]
+      },
+      "william-post": {
+        "id": "william-post",
+        "title": "晨星归位",
+        "subtitle": "第三道圣印",
+        "background": "/assets/backdrops/bg-catacomb.webp",
+        "lines": [
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "没有用了。我们都是圣血源的战士，死亡是必须面对的。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "面对不等于接受。现在还轮不到你死。"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "最后一道黑刺断裂。威廉跪倒在空棺前，晨星长剑上的污黑被一点点照成金色。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "我看见了王座……德古拉正在恢复完整的力量。我们得赶在血月升到最高之前。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "晨星之印、霜之印、炎之印。三道封印都齐了。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "还有一个人在前面的忆之书库等我们。他并不属于圣血源，但他知道王座的捷径。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "recruit",
+            "id": "william"
+          },
+          {
+            "type": "flag",
+            "id": "sigilDawn"
+          },
+          {
+            "type": "chapter",
+            "amount": 5
+          },
+          {
+            "type": "equipment",
+            "id": "weapon-william-judgment"
+          },
+          {
+            "type": "equipment",
+            "id": "armor-william-redeemed"
+          }
+        ]
+      },
+      "asura-ambush-pre": {
+        "id": "asura-ambush-pre",
+        "title": "忆之书库",
+        "subtitle": "不请自来的向导",
+        "background": "/assets/backdrops/bg-library.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "观星室的穹顶裂开一道黑缝。无数书页像被惊起的白鸟，从深渊中飞出。"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "喂。你们走路的声音，比这些书还吵。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "让开。"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "不急。先帮我砍两只看门狗，再说要不要砍我。"
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "我喜欢这个提议。后半句可以取消。"
+          }
+        ]
+      },
+      "asura-joins": {
+        "id": "asura-joins",
+        "title": "无明之刃",
+        "subtitle": "不完整的五人，加上一个异类",
+        "background": "/assets/backdrops/bg-library.webp",
+        "lines": [
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "刀不错。可惜挥刀的人太讲道理。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "你是谁？"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "一个本来打算看德古拉把你们全杀掉，后来觉得那样太无聊的半魔。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "你为什么要帮我们？"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "你只要知道我们有一个共同的目标，就是打败德古拉。理由不重要。"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "阿修罗把一枚漆黑的钥匙抛给箜。钥匙落地时，书库尽头的封印发出低沉的鸣响。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "recruit",
+            "id": "asura"
+          },
+          {
+            "type": "flag",
+            "id": "asuraJoined"
+          },
+          {
+            "type": "chapter",
+            "amount": 6
+          },
+          {
+            "type": "equipment",
+            "id": "weapon-asura-abyss"
+          }
+        ]
+      },
+      "throne-seal": {
+        "id": "throne-seal",
+        "title": "三道圣印",
+        "subtitle": "通往永夜王座",
+        "background": "/assets/backdrops/bg-library.webp",
+        "lines": [
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "霜、炎、晨星，三道圣印依次嵌入石门。门后传来王座殿深处缓慢而有力的心跳。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "血月即将升到最高点。德古拉的圣血源会完全恢复。"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "所以要在那之前砍掉他的头。很简单。"
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "每次都这么说。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "走吧。这次不会让他再看到下一次日出。"
+          }
+        ],
+        "effects": [
+          {
+            "type": "flag",
+            "id": "throneSealSeen"
+          }
+        ],
+        "flag": "throneSealSeen"
+      },
+      "dracula-pre": {
+        "id": "dracula-pre",
+        "title": "永夜王座",
+        "subtitle": "最终之战",
+        "background": "/assets/backdrops/bg-throne.webp",
+        "lines": [
+          {
+            "speaker": "德古拉",
+            "portrait": "boss-dracula",
+            "text": "五名圣血源战士，半魔，和一个已经死过一次的骑士。你们把最后的力量凑在一起，只为了再输一次。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "不。我们不是来输的。"
+          },
+          {
+            "speaker": "德古拉",
+            "portrait": "boss-dracula",
+            "text": "我拥有不死之身。只要人类还需要恐惧，你们永远消灭不了我。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "那就让我们成为你第一次真正害怕的东西。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "以五道圣血源之名。"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "别念了。他听得懂刀。"
+          }
+        ]
+      },
+      "dracula-post": {
+        "id": "dracula-post",
+        "title": "血月落尽",
+        "subtitle": "并非所有门都通向归途",
+        "background": "/assets/backdrops/bg-throne.webp",
+        "lines": [
+          {
+            "speaker": "德古拉",
+            "portrait": "boss-dracula",
+            "text": "你们杀死的……不过是一具容器。城堡仍然活着，恐惧仍然活着……"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "王座崩塌，血月出现第一道裂痕。城堡正在从内部坠入另一个世界。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "时空门！它想把自己移走，连同所有被它囚禁的灵魂！"
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "门后面没有光。进去的人不一定回得来。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "那就回来之后再说。"
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "箜！"
+          },
+          {
+            "speaker": "旁白",
+            "narration": true,
+            "text": "箜追入黑暗。血月熄灭，恶魔城从人间消失。留在原地的五人，听见门后传来一声遥远的拔剑声。"
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "我们会等你。无论那扇门通向哪里。"
+          }
+        ]
+      }
+    },
+    "endingLines": [
+      {
+        "speaker": "旁白",
+        "text": "血月落尽后的第一个清晨，海面风平浪静。"
+      },
+      {
+        "speaker": "旁白",
+        "text": "恶魔城从悬崖上消失，只留下空无一物的地基，以及五道朝向大海的脚印。"
+      },
+      {
+        "speaker": "威廉",
+        "text": "圣血源没有消失。它只是跟着他去了门的另一边。"
+      },
+      {
+        "speaker": "芭芭拉",
+        "text": "那我们就守着这边的灯。总得有人替他照路。"
+      },
+      {
+        "speaker": "阿修罗",
+        "text": "别摆出葬礼的脸。那家伙连死都嫌麻烦。"
+      },
+      {
+        "speaker": "海伦",
+        "text": "恶魔城不会永远消失。但只要还有愿意握住剑的人，它就无法真正复活。"
+      },
+      {
+        "speaker": "旁白",
+        "text": "——血之召唤 · 第一部 完 ——"
+      }
+    ]
+  },
+  "routePlan": {
+    "source": "analysis/route-plan.json",
+    "roomOrder": [
+      "gate-approach",
+      "gate-bailey",
+      "orig-3",
+      "throne-hall",
+      "orig-5",
+      "orig-6",
+      "gate-hall",
+      "clock-gears",
+      "clock-stairs",
+      "clock-bell",
+      "clock-bridge",
+      "clock-sanctum",
+      "catacomb-stairs",
+      "catacomb-cistern",
+      "catacomb-ossuary",
+      "catacomb-vault",
+      "catacomb-chapel",
+      "orig-18",
+      "catacomb-sanctum",
+      "orig-20",
+      "orig-21",
+      "gallery-approach",
+      "gallery-mirror-hall",
+      "gallery-rest",
+      "gallery-portrait-hall",
+      "gallery-sanctum",
+      "library-atrium",
+      "library-stacks",
+      "library-archive",
+      "library-observatory",
+      "library-seal",
+      "orig-32",
+      "orig-33",
+      "orig-34",
+      "orig-35",
+      "orig-36",
+      "orig-37",
+      "orig-38",
+      "orig-39",
+      "orig-40",
+      "orig-41",
+      "orig-42",
+      "orig-43",
+      "orig-44",
+      "orig-45",
+      "orig-46",
+      "orig-47",
+      "orig-48",
+      "orig-49",
+      "orig-50",
+      "orig-51",
+      "orig-52",
+      "orig-53",
+      "orig-54",
+      "orig-55",
+      "throne-antechamber",
+      "orig-61",
+      "orig-62",
+      "orig-63",
+      "orig-64",
+      "orig-65",
+      "orig-66",
+      "orig-70",
+      "orig-71",
+      "orig-72",
+      "orig-73",
+      "orig-74",
+      "orig-101",
+      "orig-102",
+      "orig-103",
+      "orig-104",
+      "orig-105",
+      "orig-106",
+      "orig-107",
+      "orig-108",
+      "orig-109",
+      "orig-110",
+      "orig-111"
+    ],
+    "totalOriginalMaps": 78,
+    "mainlineRoomCount": 78
+  }
+}

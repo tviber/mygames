@@ -1,0 +1,80 @@
+{
+  "kong": {
+    "path": "res://assets/characters/walk/kong.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  "helen": {
+    "path": "res://assets/characters/walk/helen.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  "william": {
+    "path": "res://assets/characters/walk/william.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  "simpe": {
+    "path": "res://assets/characters/walk/simpe.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  "barbara": {
+    "path": "res://assets/characters/walk/barbara.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  },
+  "asura": {
+    "path": "res://assets/characters/walk/asura.png",
+    "frame_width": 72,
+    "frame_height": 120,
+    "columns": 3,
+    "rows": 4,
+    "row_order": [
+      "up",
+      "left",
+      "down",
+      "right"
+    ]
+  }
+}

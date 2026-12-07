@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "source_license": "The source MIDI arrangements belong to the original game's rights holders. These renders are derivative assets for this non-commercial fan remake only.",
+  "render": {
+    "sample_rate": 44100,
+    "channels": 2,
+    "fluidsynth_gain": 0.42,
+    "target_lufs": -18.0,
+    "max_true_peak_dbfs": -1.5,
+    "tail_gate_dbfs": -30.0,
+    "tail_pad_seconds": 0.12,
+    "loop_fade_in_seconds": 0.015,
+    "loop_fade_out_seconds": 0.05,
+    "one_shot_fade_out_seconds": 0.08,
+    "ogg_quality": 5
+  },
+  "tracks": [
+    {
+      "id": "00-title",
+      "midi": "original/audio/0.mid",
+      "output": "godot/assets/audio/music/00-title.ogg",
+      "title": "Blood Moon Overture",
+      "usage": "Title screen and prayer-reward fanfare",
+      "loop": true
+    },
+    {
+      "id": "01-battle",
+      "midi": "original/audio/1.mid",
+      "output": "godot/assets/audio/music/01-battle.ogg",
+      "title": "Battle at the Gate",
+      "usage": "Normal encounters",
+      "loop": true
+    },
+    {
+      "id": "02-boss",
+      "midi": "original/audio/2.mid",
+      "output": "godot/assets/audio/music/02-boss.ogg",
+      "title": "Lord of the Crimson Keep",
+      "usage": "Story bosses and named apostles",
+      "loop": true
+    },
+    {
+      "id": "03-victory",
+      "midi": "original/audio/3.mid",
+      "output": "godot/assets/audio/music/03-victory.ogg",
+      "title": "Victory",
+      "usage": "Victory jingle",
+      "loop": false
+    },
+    {
+      "id": "04-battle-alt",
+      "midi": "original/audio/4.mid",
+      "output": "godot/assets/audio/music/04-battle-alt.ogg",
+      "title": "Ambush",
+      "usage": "Special or alternate battle cue",
+      "loop": true
+    },
+    {
+      "id": "10-gate",
+      "midi": "original/audio/10.mid",
+      "output": "godot/assets/audio/music/10-gate.ogg",
+      "title": "Approach to the Castle",
+      "usage": "Gate courtyard and castle entrance exploration",
+      "loop": true
+    },
+    {
+      "id": "11-time-gate",
+      "midi": "original/audio/11.mid",
+      "output": "godot/assets/audio/music/11-time-gate.ogg",
+      "title": "Beyond the Time Gate",
+      "usage": "Time-gate and otherworldly regions",
+      "loop": true
+    },
+    {
+      "id": "12-sorrow",
+      "midi": "original/audio/12.mid",
+      "output": "godot/assets/audio/music/12-sorrow.ogg",
+      "title": "A Memory in Sorrow",
+      "usage": "Somber story scenes and memory-themed exploration",
+      "loop": true
+    },
+    {
+      "id": "13-clocktower",
+      "midi": "original/audio/13.mid",
+      "output": "godot/assets/audio/music/13-clocktower.ogg",
+      "title": "The Ashen Clocktower",
+      "usage": "Clocktower exploration",
+      "loop": true
+    },
+    {
+      "id": "14-catacomb",
+      "midi": "original/audio/14.mid",
+      "output": "godot/assets/audio/music/14-catacomb.ogg",
+      "title": "The Sunken Catacombs",
+      "usage": "Catacomb exploration",
+      "loop": true
+    },
+    {
+      "id": "15-sanctuary",
+      "midi": "original/audio/15.mid",
+      "output": "godot/assets/audio/music/15-sanctuary.ogg",
+      "title": "Sanctuary",
+      "usage": "Prayer rooms, healing, and safe havens",
+      "loop": true
+    },
+    {
+      "id": "16-explore",
+      "midi": "original/audio/16.mid",
+      "output": "godot/assets/audio/music/16-explore.ogg",
+      "title": "Halls of the Castle",
+      "usage": "Interior castle and gallery exploration",
+      "loop": true
+    },
+    {
+      "id": "17-final-maze",
+      "midi": "original/audio/17.mid",
+      "output": "godot/assets/audio/music/17-final-maze.ogg",
+      "title": "The Endless Night Labyrinth",
+      "usage": "Final maze and throne approach",
+      "loop": true
+    },
+    {
+      "id": "18-graveyard",
+      "midi": "original/audio/18.mid",
+      "output": "godot/assets/audio/music/18-graveyard.ogg",
+      "title": "The Graveyard Road",
+      "usage": "Graveyard and exterior regions",
+      "loop": true
+    },
+    {
+      "id": "19-dracula",
+      "midi": "original/audio/19.mid",
+      "output": "godot/assets/audio/music/19-dracula.ogg",
+      "title": "Dracula's Judgment",
+      "usage": "Dracula confrontation",
+      "loop": true
+    },
+    {
+      "id": "20-ending",
+      "midi": "original/audio/20.mid",
+      "output": "godot/assets/audio/music/20-ending.ogg",
+      "title": "Dawn After the Night",
+      "usage": "Ending narration and credits",
+      "loop": true
+    },
+    {
+      "id": "21-intro",
+      "midi": "original/audio/21.mid",
+      "output": "godot/assets/audio/music/21-intro.ogg",
+      "title": "Prologue: The Summons",
+      "usage": "Prologue and opening story sequence",
+      "loop": true
+    }
+  ],
+  "sfx": [
+    {
+      "id": "confirm",
+      "kind": "confirm",
+      "output": "godot/assets/audio/sfx/confirm.ogg",
+      "description": "Confirmation chime"
+    },
+    {
+      "id": "cancel",
+      "kind": "cancel",
+      "output": "godot/assets/audio/sfx/cancel.ogg",
+      "description": "Back or cancel tone"
+    },
+    {
+      "id": "cursor",
+      "kind": "cursor",
+      "output": "godot/assets/audio/sfx/cursor.ogg",
+      "description": "Menu cursor tick"
+    },
+    {
+      "id": "hit",
+      "kind": "hit",
+      "output": "godot/assets/audio/sfx/hit.ogg",
+      "description": "Physical attack impact"
+    },
+    {
+      "id": "critical",
+      "kind": "critical",
+      "output": "godot/assets/audio/sfx/critical.ogg",
+      "description": "Heavy critical impact"
+    },
+    {
+      "id": "guard",
+      "kind": "guard",
+      "output": "godot/assets/audio/sfx/guard.ogg",
+      "description": "Guarded hit and shield ring"
+    },
+    {
+      "id": "heal",
+      "kind": "heal",
+      "output": "godot/assets/audio/sfx/heal.ogg",
+      "description": "Restorative magic shimmer"
+    },
+    {
+      "id": "pickup",
+      "kind": "pickup",
+      "output": "godot/assets/audio/sfx/pickup.ogg",
+      "description": "Item or treasure pickup"
+    },
+    {
+      "id": "door",
+      "kind": "door",
+      "output": "godot/assets/audio/sfx/door.ogg",
+      "description": "Heavy door or gate"
+    },
+    {
+      "id": "encounter",
+      "kind": "encounter",
+      "output": "godot/assets/audio/sfx/encounter.ogg",
+      "description": "Encounter transition stinger"
+    },
+    {
+      "id": "save",
+      "kind": "save",
+      "output": "godot/assets/audio/sfx/save.ogg",
+      "description": "Save or prayer confirmation"
+    },
+    {
+      "id": "defeat",
+      "kind": "defeat",
+      "output": "godot/assets/audio/sfx/defeat.ogg",
+      "description": "Party defeat sting"
+    },
+    {
+      "id": "flee",
+      "kind": "flee",
+      "output": "godot/assets/audio/sfx/flee.ogg",
+      "description": "Escape whoosh"
+    }
+  ]
+}

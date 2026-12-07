@@ -1,0 +1,359 @@
+extends Node
+
+const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
+const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
+
+var _failures: Array[String] = []
+
+
+func _ready() -> void:
+	GameState.new_game()
+	_check(DataDB.rooms.size() == 78, "expected 78 walkable rooms")
+	_check(DataDB.characters.size() == 6, "expected 6 characters")
+	_check(DataDB.enemies.size() == 11, "expected 11 enemies")
+	_check(DataDB.encounters.size() == 28, "expected 28 encounters")
+	_check_original_services()
+	_check_art_manifest()
+	_check_boss_routing()
+
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	_check(main.active_overlay != null, "title screen did not appear")
+
+	main._begin_new_game()
+	await get_tree().process_frame
+	_check(main.intro_index == 0, "new game did not begin at the first intro slide")
+	for _index in range(4):
+		main._next_intro_slide()
+	await get_tree().create_timer(0.8).timeout
+	_check(main.world != null, "exploration scene did not start after the intro")
+	_check(main.world.current_room_id == "gate-approach", "world did not open at gate-approach")
+
+	if main.world != null:
+		var world: Node = main.world
+		if world._paused and not main.cutscene_lines.is_empty():
+			main._finish_cutscene()
+			await get_tree().process_frame
+		var ready_waited := 0.0
+		while not world._can_accept_world_input() and ready_waited < 2.0:
+			await get_tree().create_timer(0.05).timeout
+			ready_waited += 0.05
+		var origin: Vector2i = world.player_tile
+		var direction := ""
+		var delta := Vector2i.ZERO
+		for candidate in [
+			["up", Vector2i.UP],
+			["down", Vector2i.DOWN],
+			["left", Vector2i.LEFT],
+			["right", Vector2i.RIGHT],
+		]:
+			if world._is_tile_walkable_in(world.room, origin + candidate[1]):
+				direction = candidate[0]
+				delta = candidate[1]
+				break
+		_check(not direction.is_empty(), "no walkable tile beside the spawn")
+		if not direction.is_empty():
+			var original_danger: float = float(world.room.get("danger", 0.12))
+			world.room["danger"] = 0.0
+			var target: Vector2i = origin + delta
+			var target_walkable: bool = world._is_tile_walkable_in(world.room, target)
+			world._try_step(direction)
+			print("MOVE_START target=%s walkable=%s moving=%s tween=%s paused=%s" % [
+				str(target),
+				str(target_walkable),
+				str(world._moving),
+				str(world._step_tween != null and world._step_tween.is_valid()),
+				str(world._paused),
+			])
+			await get_tree().create_timer(0.24).timeout
+			world.room["danger"] = original_danger
+			print("MOVE_DEBUG direction=%s origin=%s expected=%s actual=%s moving=%s transition=%s" % [
+				direction,
+				str(origin),
+				str(origin + delta),
+				str(world.player_tile),
+				str(world._moving),
+				str(world._transitioning),
+			])
+			_check(world.player_tile == origin + delta, "grid movement was not exactly one tile")
+
+	GameState.save_game()
+	_check(GameState.has_save(), "save file was not written")
+	GameState.clear_save()
+	_check(not GameState.has_save(), "save file was not removed")
+
+	if main.world != null:
+		main._start_battle("gate-patrol", {
+			"pacing": 0.02,
+			"auto_battle": true,
+			"apply_rewards": true,
+		})
+		await get_tree().process_frame
+		var battle: Node = main.battle_scene
+		_check(battle != null, "battle scene did not open through main")
+		if battle != null:
+			await get_tree().process_frame
+			var ally_ok: bool = not battle.allies.is_empty() and battle.allies[0].get("view") != null
+			var enemy_ok: bool = not battle.enemies.is_empty() and battle.enemies[0].get("view") != null
+			if ally_ok:
+				_check(bool(battle.allies[0].view._has_frames), "hero battle sheet did not load")
+			if enemy_ok:
+				_check(bool(battle.enemies[0].view._has_art), "enemy illustration did not load")
+				var first_enemy_frames: Dictionary = DataDB.enemy_battle_frames(
+					str(battle.enemies[0].get("id", ""))
+				)
+				if not first_enemy_frames.is_empty():
+					_check(
+						bool(battle.enemies[0].view._has_frames),
+						"enemy battle animation manifest did not load"
+					)
+			_check(bool(battle.auto_battle), "auto battle did not start enabled")
+			var gold_before: int = GameState.gold
+			var xp_before := int(GameState.party["kong"].get("xp", 0))
+			var waited := 0.0
+			while main.battle_scene != null and waited < 12.0:
+				await get_tree().create_timer(0.1).timeout
+				waited += 0.1
+			_check(main.battle_scene == null, "battle did not finish and return control")
+			_check(GameState.gold > gold_before, "victory rewards did not apply gold")
+			var kong: Dictionary = GameState.party["kong"]
+			_check(
+				int(kong.get("xp", 0)) > xp_before or int(kong.get("level", 1)) > 4,
+				"victory rewards did not apply experience"
+			)
+			await get_tree().create_timer(0.3).timeout
+			_check(main.world != null, "exploration did not resume after battle")
+			_check(not main.world._paused, "exploration stayed paused after battle")
+
+	if _failures.is_empty():
+		GameState.clear_save()
+		print("INTEGRATION_OK party=%d rooms=%d enemies=%d auto=%s" % [
+			GameState.party.size(),
+			GameState.visited.size(),
+			DataDB.enemies.size(),
+			str(GameState.settings.get("auto_battle", false)),
+		])
+		get_tree().quit(0)
+	else:
+		GameState.clear_save()
+		for failure in _failures:
+			push_error("INTEGRATION_FAIL: " + failure)
+		get_tree().quit(1)
+
+
+func _check_art_manifest() -> void:
+	for character_id in DataDB.character_order:
+		var frames: Dictionary = DataDB.character_battle_frames(str(character_id))
+		var sheet := str(frames.get("sheet", ""))
+		var portrait := "res://assets/characters/%s/portrait.png" % str(character_id)
+		_check(not frames.is_empty(), "missing battle manifest for " + str(character_id))
+		_check(ResourceLoader.exists(sheet), "missing battle sheet for " + str(character_id))
+		_check(ResourceLoader.exists(portrait), "missing portrait for " + str(character_id))
+	for enemy_id in DataDB.enemies.keys():
+		var art_path: String = DataDB.enemy_art(str(enemy_id))
+		_check(ResourceLoader.exists(art_path), "missing enemy art for " + str(enemy_id))
+		var enemy_frames: Dictionary = DataDB.enemy_battle_frames(str(enemy_id))
+		if not enemy_frames.is_empty():
+			var sheet := str(enemy_frames.get("sheet", ""))
+			_check(
+				ResourceLoader.exists(sheet),
+				"missing enemy animation sheet for " + str(enemy_id)
+			)
+			_check(
+				int(enemy_frames.get("frame_width", 0)) > 0
+				and int(enemy_frames.get("frame_height", 0)) > 0,
+				"invalid enemy animation frame size for " + str(enemy_id)
+			)
+			var idle_frames: Array = enemy_frames.get("idle", [])
+			var attack_frames: Array = enemy_frames.get("attack", [])
+			_check(
+				idle_frames.size() >= 2,
+				"enemy animation needs at least two idle frames for " + str(enemy_id)
+			)
+			_check(
+				attack_frames.size() >= 2,
+				"enemy animation needs at least two attack frames for " + str(enemy_id)
+			)
+	for area_id in DataDB.areas.keys():
+		_check(
+			ResourceLoader.exists(DataDB.battle_background(str(area_id))),
+			"missing battle background for " + str(area_id)
+		)
+	_check(
+		ResourceLoader.exists("res://assets/ui/key-art.png"),
+		"missing title key art"
+	)
+
+
+func _check_original_services() -> void:
+	_check(not DataDB.original_services.is_empty(), "original service data did not load")
+	var shops: Dictionary = DataDB.original_services.get("shops", {})
+	_check(shops.size() == 12, "expected 12 original shop stock groups")
+	var prayers: Dictionary = DataDB.original_services.get("prayers", {})
+	_check(prayers.size() == 7, "expected 7 original prayer definitions")
+
+	var orig_50_stock := DataDB.shop_stock_for_room("orig-50")
+	var orig_50_items: Array = orig_50_stock.get("items", [])
+	_check("potion" in orig_50_items, "orig-50 does not expose the mapped potion")
+	_check("ether" in orig_50_items, "orig-50 does not expose the mapped ether")
+	_check(
+		DataDB.shop_price_for_room("orig-50", "item", "potion") == 40,
+		"orig-50 potion price is not the original 40 G"
+	)
+	_check(
+		DataDB.shop_price_for_room("orig-50", "item", "ether") == 75,
+		"orig-50 ether price is not the original 75 G"
+	)
+	_check(
+		DataDB.shop_stock_for_room("library-atrium").is_empty(),
+		"library-atrium should keep using the global shop fallback"
+	)
+	var gallery_services := DataDB.service_room("gallery-sanctum")
+	_check(not gallery_services.is_empty(), "scene 26 is missing its gallery service mapping")
+	var gallery_shop_found := false
+	var gallery_interactables: Array = DataDB.room("gallery-sanctum").get("interactables", [])
+	for raw_interactable in gallery_interactables:
+		if raw_interactable is Dictionary:
+			var interactable: Dictionary = raw_interactable
+			if str(interactable.get("type", "")) == "shop":
+				gallery_shop_found = true
+	_check(gallery_shop_found, "gallery-sanctum has no shop interactable")
+	_check(
+		DataDB.prayers_for_room("orig-51").size() == 6,
+		"orig-51 prayer definitions did not load"
+	)
+
+	var shop = SHOP_OVERLAY.new()
+	add_child(shop)
+	shop.open_shop("orig-50")
+	var gold_before: int = GameState.gold
+	var potions_before := GameState.item_count("potion")
+	shop.call("_buy_item", "potion")
+	_check(
+		GameState.gold == gold_before - 40,
+		"orig-50 purchase did not use the original 40 G price"
+	)
+	_check(
+		GameState.item_count("potion") == potions_before + 1,
+		"orig-50 purchase did not add the potion"
+	)
+	shop.open_shop("library-atrium")
+	gold_before = GameState.gold
+	shop.call("_buy_item", "potion")
+	_check(
+		GameState.gold == gold_before - 30,
+		"global shop fallback did not use the current potion price"
+	)
+	shop.queue_free()
+
+	var prayer = PRAYER_OVERLAY.new()
+	add_child(prayer)
+	prayer.open_prayer("orig-51")
+	GameState.flags.erase("original-prayer-51-blessing-102")
+	GameState.gold = 500
+	var blessing: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-51-blessing-102"
+	)
+	_check(bool(blessing.get("ok", false)), "one-time blessing 102 did not execute")
+	_check(GameState.gold == 600, "blessing 102 did not apply its 200 G reward")
+	_check(
+		bool(GameState.flags.get("original-prayer-51-blessing-102", false)),
+		"blessing 102 did not persist its one-time flag"
+	)
+	gold_before = GameState.gold
+	var duplicate: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-51-blessing-102"
+	)
+	_check(not bool(duplicate.get("ok", false)), "blessing 102 could be claimed twice")
+	_check(GameState.gold == gold_before, "duplicate blessing still deducted gold")
+
+	GameState.gold = 100
+	var insufficient: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-51-lottery-1000",
+		[0]
+	)
+	_check(not bool(insufficient.get("ok", false)), "1000 G lottery accepted insufficient gold")
+	_check(GameState.gold == 100, "insufficient lottery attempt deducted gold")
+
+	GameState.gold = 500
+	var unresolved: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-51-lottery-100",
+		[4, 4, 3]
+	)
+	_check(
+		str(unresolved.get("reason", "")) == "unresolved_reward",
+		"unresolved lottery branch was not rejected"
+	)
+	_check(GameState.gold == 500, "unresolved lottery branch deducted gold")
+
+	prayer.open_prayer("orig-39")
+	GameState.gold = 500
+	var stone_oracle: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-39-stone-oracle",
+		[0]
+	)
+	_check(not bool(stone_oracle.get("ok", false)), "stone oracle ran without its item")
+	_check(GameState.gold == 500, "unavailable stone oracle deducted gold")
+	prayer.queue_free()
+
+
+func _check_boss_routing() -> void:
+	var expected := {
+		"library-seal": "iceApostle",
+		"orig-38": "fireApostle",
+		"orig-55": "williamFallen",
+		"orig-66": "dracula",
+	}
+	for room_id in expected:
+		var event_data: Dictionary = DataDB.room(room_id).get("event", {})
+		_check(
+			str(event_data.get("id", "")) == str(expected[room_id]),
+			"boss event %s is not on %s" % [expected[room_id], room_id]
+		)
+	for old_room in ["catacomb-sanctum", "clock-sanctum", "gallery-sanctum", "throne-hall"]:
+		_check(
+			DataDB.room(old_room).get("event", {}).is_empty(),
+			"old boss room %s still triggers an event" % old_room
+		)
+	var final_door_ok := false
+	for exit_data in DataDB.room("library-seal").get("exits", []):
+		if str(exit_data.get("room", "")) != "throne-antechamber":
+			continue
+		var flags: Array = exit_data.get("requires", {}).get("flags", [])
+		final_door_ok = (
+			"sigilIce" in flags
+			and "sigilFire" in flags
+			and "sigilDawn" in flags
+		)
+	if not final_door_ok:
+		_failures.append("library-seal seal door does not require all three sigils")
+	final_door_ok = false
+	for exit_data in DataDB.room("orig-65").get("exits", []):
+		if str(exit_data.get("room", "")) != "orig-66":
+			continue
+		var flags: Array = exit_data.get("requires", {}).get("flags", [])
+		final_door_ok = "sigilDawn" in flags
+	if not final_door_ok:
+		_failures.append("orig-65 -> orig-66 is not gated by sigilDawn")
+	var no_self_loop := true
+	var exit_requires_victory := false
+	for exit_data in DataDB.room("orig-66").get("exits", []):
+		var target_room := str(exit_data.get("room", ""))
+		if target_room == "orig-66":
+			no_self_loop = false
+		if target_room == "gate-approach":
+			var flags: Array = exit_data.get("requires", {}).get("flags", [])
+			exit_requires_victory = "draculaDefeated" in flags
+	_check(no_self_loop, "orig-66 still contains a self-loop exit")
+	_check(exit_requires_victory, "orig-66 exit is not gated by draculaDefeated")
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)

@@ -1,0 +1,554 @@
+{
+  "source": "analysis/route-plan.json",
+  "generatedBy": "scripts/merge_original_route.py",
+  "roomOrder": [
+    "gate-approach",
+    "gate-bailey",
+    "orig-3",
+    "throne-hall",
+    "orig-5",
+    "orig-6",
+    "gate-hall",
+    "clock-gears",
+    "clock-stairs",
+    "clock-bell",
+    "clock-bridge",
+    "clock-sanctum",
+    "catacomb-stairs",
+    "catacomb-cistern",
+    "catacomb-ossuary",
+    "catacomb-vault",
+    "catacomb-chapel",
+    "orig-18",
+    "catacomb-sanctum",
+    "orig-20",
+    "orig-21",
+    "gallery-approach",
+    "gallery-mirror-hall",
+    "gallery-rest",
+    "gallery-portrait-hall",
+    "gallery-sanctum",
+    "library-atrium",
+    "library-stacks",
+    "library-archive",
+    "library-observatory",
+    "library-seal",
+    "orig-32",
+    "orig-33",
+    "orig-34",
+    "orig-35",
+    "orig-36",
+    "orig-37",
+    "orig-38",
+    "orig-39",
+    "orig-40",
+    "orig-41",
+    "orig-42",
+    "orig-43",
+    "orig-44",
+    "orig-45",
+    "orig-46",
+    "orig-47",
+    "orig-48",
+    "orig-49",
+    "orig-50",
+    "orig-51",
+    "orig-52",
+    "orig-53",
+    "orig-54",
+    "orig-55",
+    "throne-antechamber",
+    "orig-61",
+    "orig-62",
+    "orig-63",
+    "orig-64",
+    "orig-65",
+    "orig-66",
+    "orig-70",
+    "orig-71",
+    "orig-72",
+    "orig-73",
+    "orig-74",
+    "orig-101",
+    "orig-102",
+    "orig-103",
+    "orig-104",
+    "orig-105",
+    "orig-106",
+    "orig-107",
+    "orig-108",
+    "orig-109",
+    "orig-110",
+    "orig-111"
+  ],
+  "rooms": {
+    "gate-approach": {
+      "source_map": 1,
+      "atlas_id": 1,
+      "chapter": 1,
+      "area": "gate"
+    },
+    "gate-bailey": {
+      "source_map": 2,
+      "atlas_id": 1,
+      "chapter": 1,
+      "area": "gate"
+    },
+    "orig-3": {
+      "source_map": 3,
+      "atlas_id": 1,
+      "chapter": 1,
+      "area": "graveyard"
+    },
+    "throne-hall": {
+      "source_map": 4,
+      "atlas_id": 1,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-5": {
+      "source_map": 5,
+      "atlas_id": 1,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-6": {
+      "source_map": 6,
+      "atlas_id": 1,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gate-hall": {
+      "source_map": 7,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "clock-gears": {
+      "source_map": 8,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "clock-stairs": {
+      "source_map": 9,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "clock-bell": {
+      "source_map": 10,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "clock-bridge": {
+      "source_map": 11,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "clock-sanctum": {
+      "source_map": 12,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-stairs": {
+      "source_map": 13,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-cistern": {
+      "source_map": 14,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-ossuary": {
+      "source_map": 15,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-vault": {
+      "source_map": 16,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-chapel": {
+      "source_map": 17,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-18": {
+      "source_map": 18,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "catacomb-sanctum": {
+      "source_map": 19,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-20": {
+      "source_map": 20,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-21": {
+      "source_map": 21,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gallery-approach": {
+      "source_map": 22,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gallery-mirror-hall": {
+      "source_map": 23,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gallery-rest": {
+      "source_map": 24,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gallery-portrait-hall": {
+      "source_map": 25,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "gallery-sanctum": {
+      "source_map": 26,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "library-atrium": {
+      "source_map": 27,
+      "atlas_id": 4,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "library-stacks": {
+      "source_map": 28,
+      "atlas_id": 4,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "library-archive": {
+      "source_map": 29,
+      "atlas_id": 4,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "library-observatory": {
+      "source_map": 30,
+      "atlas_id": 4,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "library-seal": {
+      "source_map": 31,
+      "atlas_id": 4,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-32": {
+      "source_map": 32,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-33": {
+      "source_map": 33,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-34": {
+      "source_map": 34,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-35": {
+      "source_map": 35,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-36": {
+      "source_map": 36,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-37": {
+      "source_map": 37,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-38": {
+      "source_map": 38,
+      "atlas_id": 4,
+      "chapter": 3,
+      "area": "clocktower"
+    },
+    "orig-39": {
+      "source_map": 39,
+      "atlas_id": 5,
+      "chapter": 4,
+      "area": "sanctuary"
+    },
+    "orig-40": {
+      "source_map": 40,
+      "atlas_id": 5,
+      "chapter": 4,
+      "area": "sanctuary"
+    },
+    "orig-41": {
+      "source_map": 41,
+      "atlas_id": 5,
+      "chapter": 4,
+      "area": "sanctuary"
+    },
+    "orig-42": {
+      "source_map": 42,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-43": {
+      "source_map": 43,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-44": {
+      "source_map": 44,
+      "atlas_id": 2,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-45": {
+      "source_map": 45,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-46": {
+      "source_map": 46,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-47": {
+      "source_map": 47,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-48": {
+      "source_map": 48,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-49": {
+      "source_map": 49,
+      "atlas_id": 3,
+      "chapter": 2,
+      "area": "castle"
+    },
+    "orig-50": {
+      "source_map": 50,
+      "atlas_id": 5,
+      "chapter": 5,
+      "area": "huts"
+    },
+    "orig-51": {
+      "source_map": 51,
+      "atlas_id": 5,
+      "chapter": 5,
+      "area": "huts"
+    },
+    "orig-52": {
+      "source_map": 52,
+      "atlas_id": 1,
+      "chapter": 6,
+      "area": "catacomb"
+    },
+    "orig-53": {
+      "source_map": 53,
+      "atlas_id": 1,
+      "chapter": 6,
+      "area": "catacomb"
+    },
+    "orig-54": {
+      "source_map": 54,
+      "atlas_id": 1,
+      "chapter": 6,
+      "area": "catacomb"
+    },
+    "orig-55": {
+      "source_map": 55,
+      "atlas_id": 1,
+      "chapter": 6,
+      "area": "catacomb"
+    },
+    "throne-antechamber": {
+      "source_map": 60,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-61": {
+      "source_map": 61,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-62": {
+      "source_map": 62,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-63": {
+      "source_map": 63,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-64": {
+      "source_map": 64,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-65": {
+      "source_map": 65,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-66": {
+      "source_map": 66,
+      "atlas_id": 5,
+      "chapter": 7,
+      "area": "maze"
+    },
+    "orig-70": {
+      "source_map": 70,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-71": {
+      "source_map": 71,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-72": {
+      "source_map": 72,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-73": {
+      "source_map": 73,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-74": {
+      "source_map": 74,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-101": {
+      "source_map": 101,
+      "atlas_id": 2,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-102": {
+      "source_map": 102,
+      "atlas_id": 2,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-103": {
+      "source_map": 103,
+      "atlas_id": 3,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-104": {
+      "source_map": 104,
+      "atlas_id": 3,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-105": {
+      "source_map": 105,
+      "atlas_id": 5,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-106": {
+      "source_map": 106,
+      "atlas_id": 4,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-107": {
+      "source_map": 107,
+      "atlas_id": 4,
+      "chapter": 8,
+      "area": "variants"
+    },
+    "orig-108": {
+      "source_map": 108,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-109": {
+      "source_map": 109,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-110": {
+      "source_map": 110,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    },
+    "orig-111": {
+      "source_map": 111,
+      "atlas_id": 2,
+      "chapter": 9,
+      "area": "timegate"
+    }
+  }
+}
