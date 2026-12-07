@@ -1,8 +1,9 @@
 # Android export
 
-The project contains a validated Godot 4.7.2 Android export preset. No APK has
-been generated in this workspace because the machine currently lacks the
-matching export templates, JDK, and Android SDK.
+The project contains a validated Godot 4.7.2 Android export preset and a
+working local toolchain (Godot 4.7.2 export templates, Temurin JDK 17, Android
+SDK Platform 36 and Build-Tools 36.1.0). A debug APK builds successfully with
+the commands below.
 
 ## Preset summary
 
@@ -19,21 +20,18 @@ File: `export_presets.cfg`
 | Architectures | `arm64-v8a` only |
 | Gradle build | disabled |
 | Renderer | GL Compatibility (from `project.godot`) |
+| Texture import | ETC2/ASTC enabled (Android requirement) |
 | Screen | immersive, edge-to-edge disabled |
 | SDK defaults | min 24, target 36 |
 | Launch icon | `res://assets/ui/key-art.png` |
 | Splash icon | `res://assets/ui/key-art.png` |
 | Data backup | disabled |
 
-The preset parses successfully. A headless export currently stops with the
-expected environment errors:
-
-- missing `android_debug.apk` / `android_release.apk` templates
-- missing Java SDK
-- missing Android SDK `platform-tools` / `build-tools`
-
-That is a toolchain failure, not an invalid preset, and it did not produce an
-APK.
+Godot 4.7 requires ETC2/ASTC texture import for Android exports. The project
+enables it in `project.godot` under
+`rendering/textures/vram_compression/import_etc2_astc`. If the toolchain is
+incomplete, headless export instead reports missing export templates, a missing
+Java SDK, or a missing Android SDK `platform-tools` / `build-tools`.
 
 ## Landscape requirement
 
@@ -158,8 +156,9 @@ Preset smoke test:
   "$((Get-Location).Path)\godot\build\demon-castle-debug.apk"
 ```
 
-On the current machine this is expected to fail at the SDK/template checks.
-On a configured machine it should write the APK and exit 0.
+On this machine the command writes `godot/build/demon-castle-debug.apk` and
+exits 0. A successful debug build is roughly 300 MB because it is arm64-only
+and ships debug assets.
 
 Device checklist:
 
@@ -172,7 +171,8 @@ Device checklist:
 
 ## Known limitations
 
-- No APK has been built or device-tested here.
+- A debug APK has been built, but it has not been installed or tested on a
+  physical device.
 - The project is configured for fixed landscape (`orientation=0`).
 - `key-art.png` is 1920x1080, not a square launcher icon. Android tooling may
   crop or scale it. A dedicated 512x512 launcher icon and 432x432 adaptive icon
