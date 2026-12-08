@@ -52,5 +52,8 @@ GitHub Actions（`.github/workflows/demon-castle.yml`）会构建并上传：
 - `demon-castle-windows-x86_64`：Windows x86_64 可执行目录
 - `demon-castle-macos-universal`：macOS universal `.zip`
 
+`main` 分支构建成功后，会自动创建 `demon-castle-v<版本>-<短 SHA>` GitHub
+Release，并附带打包后的 Android、Windows 和 macOS 产物。
+
 本机导出需要 Godot 4.7.2 export templates、JDK 17 与 Android
 SDK/build-tools；Android 工具链与签名步骤见 `godot/docs/ANDROID.md`。

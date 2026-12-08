@@ -15,6 +15,7 @@ permissions:
   contents: read
 
 env:
+  GAME_VERSION: 0.1.0
   GODOT_VERSION: 4.7.2
   GODOT_RELEASE: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
@@ -141,3 +142,45 @@ jobs:
           name: demon-castle-macos-universal
           path: games/demon-castle/build/macos/BloodSummonHD.zip
           if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: desktop-and-android
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Package release assets
+        run: |
+          set -euo pipefail
+          DIST="$PWD/dist"
+          mkdir -p "$DIST"
+          cp release-assets/demon-castle-android-debug/BloodSummonHD-debug.apk \
+            "$DIST/BloodSummonHD-v${GAME_VERSION}-android-debug.apk"
+          cp release-assets/demon-castle-macos-universal/BloodSummonHD.zip \
+            "$DIST/BloodSummonHD-v${GAME_VERSION}-macos-universal.zip"
+          cd release-assets/demon-castle-windows-x86_64
+          zip -qr "$DIST/BloodSummonHD-v${GAME_VERSION}-windows-x86_64.zip" .
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="demon-castle-v${GAME_VERSION}-${GITHUB_SHA::7}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --target "$GITHUB_SHA" \
+              --title "Demon Castle v${GAME_VERSION} (${GITHUB_SHA::7})" \
+              --generate-notes
+          fi
