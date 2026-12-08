@@ -178,6 +178,29 @@ jobs:
           )
           ls -lh "$DIST"
 
+      - name: Ensure CNB main branch
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CNB_TOKEN:?Missing CNB_TOKEN secret; add it in GitHub repository secrets}"
+          REPO="${CNB_REPO#/}"; REPO="${REPO%/}"
+          GIT_URL="https://cnb:${CNB_TOKEN}@cnb.cool/${REPO}.git"
+          if GIT_TERMINAL_PROMPT=0 git ls-remote "$GIT_URL" refs/heads/main | grep -q .; then
+            echo "CNB main branch already exists"
+            exit 0
+          fi
+
+          SEED="$(mktemp -d)"
+          trap 'rm -rf "$SEED"' EXIT
+          cd "$SEED"
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -q --allow-empty -m "Initialize CNB repository for latest releases"
+          GIT_TERMINAL_PROMPT=0 git push -q "$GIT_URL" main
+          echo "Created CNB main branch"
+
       - name: Publish latest to CNB
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
