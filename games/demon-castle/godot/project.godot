@@ -8,6 +8,9 @@ config_version=5
 config/name="恶魔城 · 血之召唤 HD"
 config/description="A dark gothic JRPG remake of the 2006 Java ME classic, built for desktop and Android."
 config/version="0.1.4"
+config/icon="res://assets/ui/app-icon.png"
+config/windows_native_icon="res://assets/ui/app-icon.ico"
+config/macos_native_icon="res://assets/ui/app-icon.icns"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
