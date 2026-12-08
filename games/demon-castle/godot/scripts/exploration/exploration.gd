@@ -36,6 +36,8 @@ var _walk_row := 2
 var _leader_id := ""
 
 var _room_sprite: Sprite2D
+var _backdrop_fill: ColorRect
+var _map_frame: Line2D
 var _fallback_map: ColorRect
 var _marker_layer: Node2D
 var _boss_marker: Node2D
@@ -357,12 +359,29 @@ func _try_tap_to_move(screen_position: Vector2) -> void:
 
 
 func _build_world() -> void:
+	_backdrop_fill = ColorRect.new()
+	_backdrop_fill.name = "StageBackdrop"
+	_backdrop_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_fill.color = Color(0.035, 0.032, 0.055, 1.0)
+	_backdrop_fill.position = Vector2(-2400.0, -2400.0)
+	_backdrop_fill.size = Vector2(9600.0, 9600.0)
+	_backdrop_fill.z_index = -30
+	add_child(_backdrop_fill)
+
 	_fallback_map = ColorRect.new()
 	_fallback_map.name = "MapFallback"
 	_fallback_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fallback_map.color = UIStyle.PARCHMENT
 	_fallback_map.z_index = -20
 	add_child(_fallback_map)
+
+	_map_frame = Line2D.new()
+	_map_frame.name = "MapFrame"
+	_map_frame.width = 3.0
+	_map_frame.default_color = Color(UIStyle.GOLD, 0.42)
+	_map_frame.closed = true
+	_map_frame.z_index = -5
+	add_child(_map_frame)
 
 	_room_sprite = Sprite2D.new()
 	_room_sprite.name = "RoomBackground"
@@ -576,17 +595,29 @@ func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String, pr
 
 
 func _configure_camera(map_width: int, map_height: int) -> void:
-	_camera.limit_left = 0
-	_camera.limit_top = 0
-	_camera.limit_right = map_width
-	_camera.limit_bottom = map_height
 	var viewport_size := get_viewport_rect().size
-	var cover_zoom := maxf(
-		viewport_size.x / float(maxi(map_width, 1)),
-		viewport_size.y / float(maxi(map_height, 1))
-	)
-	cover_zoom = maxf(cover_zoom, 1.0)
-	_camera.zoom = Vector2(cover_zoom, cover_zoom)
+	_camera.zoom = Vector2.ONE
+	if float(map_width) < viewport_size.x:
+		var pad_x := int(round((viewport_size.x - float(map_width)) * 0.5))
+		_camera.limit_left = -pad_x
+		_camera.limit_right = map_width + pad_x
+	else:
+		_camera.limit_left = 0
+		_camera.limit_right = map_width
+	if float(map_height) < viewport_size.y:
+		var pad_y := int(round((viewport_size.y - float(map_height)) * 0.5))
+		_camera.limit_top = -pad_y
+		_camera.limit_bottom = map_height + pad_y
+	else:
+		_camera.limit_top = 0
+		_camera.limit_bottom = map_height
+	if _map_frame != null:
+		_map_frame.points = PackedVector2Array([
+			Vector2(0.0, 0.0),
+			Vector2(float(map_width), 0.0),
+			Vector2(float(map_width), float(map_height)),
+			Vector2(0.0, float(map_height)),
+		])
 	_camera.position = _player.position
 	_camera.reset_smoothing()
 

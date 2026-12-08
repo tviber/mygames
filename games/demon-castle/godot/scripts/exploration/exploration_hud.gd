@@ -466,10 +466,12 @@ func _build_overlay_layer() -> void:
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body_scroll.clip_contents = true
 	UIStyle.apply_scroll_theme(body_scroll)
+	UIStyle.enable_touch_scroll(body_scroll)
 	content.add_child(body_scroll)
 	_message_body = RichTextLabel.new()
 	_message_body.fit_content = true
 	_message_body.scroll_active = false
+	_message_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_message_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_message_body.add_theme_font_size_override("normal_font_size", 20)

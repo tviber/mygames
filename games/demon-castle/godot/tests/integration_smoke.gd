@@ -106,6 +106,7 @@ func _ready() -> void:
 	_check(not GameState.has_save(), "save file was not removed")
 
 	if main.world != null:
+		GameState.add_experience(400)
 		main._start_battle("gate-patrol", {
 			"pacing": 0.02,
 			"auto_battle": true,

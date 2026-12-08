@@ -562,3 +562,32 @@ static func danger_text(danger: float, safe: bool) -> String:
 	if danger <= 0.55:
 		return "高危"
 	return "极危"
+
+static func enable_touch_scroll(scroll: ScrollContainer) -> void:
+	if scroll == null:
+		return
+	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	scroll.set_meta("_drag_active", false)
+	scroll.set_meta("_drag_last_y", 0.0)
+	scroll.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			var te := event as InputEventScreenTouch
+			if te.index == 0:
+				scroll.set_meta("_drag_active", te.pressed)
+				scroll.set_meta("_drag_last_y", te.position.y)
+		elif event is InputEventScreenDrag:
+			var de := event as InputEventScreenDrag
+			if de.index == 0:
+				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(de.relative.y))
+				scroll.accept_event()
+		elif event is InputEventMouseButton:
+			var me := event as InputEventMouseButton
+			if me.button_index == MOUSE_BUTTON_LEFT:
+				scroll.set_meta("_drag_active", me.pressed)
+				scroll.set_meta("_drag_last_y", me.position.y)
+		elif event is InputEventMouseMotion:
+			if bool(scroll.get_meta("_drag_active", false)):
+				var mm := event as InputEventMouseMotion
+				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(mm.relative.y))
+				scroll.accept_event()
+	)

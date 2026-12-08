@@ -753,19 +753,27 @@ func _build_cutscene_overlay(scene: Dictionary) -> void:
 	var speaker := _label("", 20 if compact else 21, WINE)
 	speaker.name = "Speaker"
 	text_column.add_child(speaker)
+	var body_scroll := ScrollContainer.new()
+	body_scroll.name = "BodyScroll"
+	body_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_scroll.custom_minimum_size = Vector2(0.0, 68.0)
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UIStyle.apply_scroll_theme(body_scroll)
+	UIStyle.enable_touch_scroll(body_scroll)
+	text_column.add_child(body_scroll)
 	var body := RichTextLabel.new()
 	body.name = "Body"
 	body.bbcode_enabled = true
-	body.fit_content = false
-	body.scroll_active = true
+	body.fit_content = true
+	body.scroll_active = false
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.custom_minimum_size = Vector2(0.0, 68.0)
 	body.add_theme_font_size_override("normal_font_size", 19 if compact else 20)
 	body.add_theme_font_size_override("bold_font_size", 19 if compact else 20)
 	body.add_theme_constant_override("line_separation", 2)
 	body.add_theme_color_override("default_color", INK)
-	text_column.add_child(body)
+	body_scroll.add_child(body)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	text_column.add_child(footer)
@@ -811,6 +819,9 @@ func _render_cutscene_line() -> void:
 		speaker_label.text = str(line.get("speaker", ""))
 	if body != null:
 		body.text = str(line.get("text", ""))
+	var body_scroll := active_overlay.find_child("BodyScroll", true, false) as ScrollContainer
+	if body_scroll != null:
+		body_scroll.scroll_vertical = 0
 	if portrait != null:
 		portrait.texture = _portrait_for(line)
 		portrait.modulate = Color(1, 1, 1, 0.95)
@@ -1178,6 +1189,7 @@ func _show_guide() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.clip_contents = true
 	UIStyle.apply_scroll_theme(scroll)
+	UIStyle.enable_touch_scroll(scroll)
 	scroll_wrap.add_child(scroll)
 	scroll_wrap.add_child(UIStyle.make_scroll_fade())
 	var scroll_content := VBoxContainer.new()
@@ -1260,6 +1272,7 @@ func _show_confirm(title_text: String, message: String, confirm_text: String, on
 	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UIStyle.apply_scroll_theme(body_scroll)
+	UIStyle.enable_touch_scroll(body_scroll)
 	column.add_child(body_scroll)
 	var body := RichTextLabel.new()
 	body.fit_content = true
