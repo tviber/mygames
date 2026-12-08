@@ -182,7 +182,7 @@
               "boneSentinelDefeated"
             ]
           },
-          "lockedMessage": "幽灵使徒挡住了前厅入口。",
+          "lockedMessage": "城堡正门紧闭，必须先击败门前的幽灵使徒取得铁门钥匙。",
           "tile": [
             10,
             9
@@ -362,7 +362,10 @@
           "door_group_id": "throne-hall:door:7,7"
         }
       ],
-      "encounters": [],
+      "encounters": [
+        "orig-armor-a",
+        "orig-armor-b"
+      ],
       "map": {
         "x": 76,
         "y": 42,
@@ -454,9 +457,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-entry-outer-a",
+        "orig-entry-outer-b"
       ],
       "music": "gate",
       "spawn_tile": [
@@ -531,9 +533,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-entry-outer-a",
+        "orig-entry-outer-b"
       ],
       "music": "gate",
       "spawn_tile": [
@@ -768,9 +769,8 @@
         }
       },
       "encounters": [
-        "clock-ember",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "map": {
         "x": 37,
@@ -814,9 +814,8 @@
         }
       ],
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clocktower-flames"
+        "orig-hall2-a",
+        "orig-hall2-b"
       ],
       "map": {
         "x": 18,
@@ -902,9 +901,8 @@
         }
       },
       "encounters": [
-        "clock-mixed",
-        "clock-ember",
-        "clocktower-flames"
+        "orig-hall1-bone-a",
+        "orig-hall1-bone-b"
       ],
       "map": {
         "x": 58,
@@ -1048,7 +1046,8 @@
         }
       ],
       "encounters": [
-        "clocktower-flames"
+        "orig-hall1-bone-a",
+        "orig-hall1-bone-b"
       ],
       "map": {
         "x": 72,
@@ -1258,9 +1257,8 @@
         }
       },
       "encounters": [
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-hall2-a",
+        "orig-hall2-b"
       ],
       "map": {
         "x": 82,
@@ -1532,9 +1530,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "music": "gate",
       "spawn_tile": [
@@ -1609,9 +1606,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "music": "gate",
       "spawn_tile": [
@@ -2035,9 +2031,8 @@
         }
       },
       "encounters": [
-        "library-void",
-        "library-abyss",
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "map": {
         "x": 35,
@@ -2091,9 +2086,8 @@
         }
       },
       "encounters": [
-        "library-void",
-        "library-abyss",
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "map": {
         "x": 22,
@@ -2137,7 +2131,8 @@
         }
       },
       "encounters": [
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "map": {
         "x": 58,
@@ -2206,7 +2201,8 @@
         }
       ],
       "encounters": [
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "map": {
         "x": 78,
@@ -2325,10 +2321,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2426,10 +2420,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2527,10 +2519,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2605,10 +2595,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2683,10 +2671,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2761,10 +2747,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2839,7 +2823,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -3332,9 +3317,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "music": "graveyard",
       "spawn_tile": [
@@ -3409,9 +3393,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "music": "graveyard",
       "spawn_tile": [
@@ -3509,9 +3492,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "music": "graveyard",
       "spawn_tile": [
@@ -3999,11 +3981,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4101,11 +4080,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4180,11 +4156,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4236,8 +4209,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "music": "sorrow",
       "search": {
@@ -4483,10 +4456,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4584,10 +4555,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4662,10 +4631,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4717,10 +4684,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4801,10 +4766,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4884,7 +4847,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "music": "dracula",
       "spawn_tile": [
@@ -4972,10 +4936,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "music": "graveyard",
       "spawn_tile": [
@@ -5050,10 +5012,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-sky-a",
+        "orig-sky-b"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5151,10 +5111,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-sky-a",
+        "orig-sky-b"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5229,10 +5187,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-abyss-a",
+        "orig-abyss-b"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5284,10 +5240,8 @@
       "prayer": false,
       "shop": false,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-abyss-a",
+        "orig-abyss-b"
       ],
       "music": "final_maze",
       "search": {
@@ -7617,6 +7571,641 @@
           "statusTurns": 3
         }
       ]
+    },
+    "orig-outpost-demon": {
+      "id": "orig-outpost-demon",
+      "name": "前哨恶魔",
+      "sprite_id": "orig-outpost-demon",
+      "level": 2,
+      "hp": 75,
+      "mp": 9,
+      "atk": 35,
+      "def": 18,
+      "mag": 22,
+      "spd": 14,
+      "exp": 18,
+      "gold": 25,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-short-hound": {
+      "id": "orig-short-hound",
+      "name": "短尾恶犬",
+      "sprite_id": "orig-short-hound",
+      "level": 2,
+      "hp": 65,
+      "mp": 9,
+      "atk": 32,
+      "def": 16,
+      "mag": 12,
+      "spd": 20,
+      "exp": 14,
+      "gold": 14,
+      "element": "physical",
+      "weak": "fire",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-ghost-mask": {
+      "id": "orig-ghost-mask",
+      "name": "幽灵面具",
+      "sprite_id": "orig-ghost-mask",
+      "level": 3,
+      "hp": 72,
+      "mp": 12,
+      "atk": 34,
+      "def": 17,
+      "mag": 26,
+      "spd": 19,
+      "exp": 20,
+      "gold": 18,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain"
+      ]
+    },
+    "orig-hunting-imp": {
+      "id": "orig-hunting-imp",
+      "name": "狩猎小妖",
+      "sprite_id": "orig-hunting-imp",
+      "level": 2,
+      "hp": 62,
+      "mp": 9,
+      "atk": 31,
+      "def": 15,
+      "mag": 14,
+      "spd": 18,
+      "exp": 15,
+      "gold": 12,
+      "element": "physical",
+      "weak": "fire",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-bone-vulture": {
+      "id": "orig-bone-vulture",
+      "name": "食骨秃鹫",
+      "sprite_id": "orig-bone-vulture",
+      "level": 4,
+      "hp": 105,
+      "mp": 12,
+      "atk": 42,
+      "def": 20,
+      "mag": 20,
+      "spd": 23,
+      "exp": 24,
+      "gold": 30,
+      "element": "physical",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-water-bean": {
+      "id": "orig-water-bean",
+      "name": "水豆",
+      "sprite_id": "orig-water-bean",
+      "level": 5,
+      "hp": 115,
+      "mp": 18,
+      "atk": 46,
+      "def": 28,
+      "mag": 34,
+      "spd": 16,
+      "exp": 28,
+      "gold": 22,
+      "element": "ice",
+      "weak": "fire",
+      "skills": [
+        "enemy-frost"
+      ]
+    },
+    "orig-prison-nymph": {
+      "id": "orig-prison-nymph",
+      "name": "地牢水仙",
+      "sprite_id": "orig-prison-nymph",
+      "level": 6,
+      "hp": 125,
+      "mp": 24,
+      "atk": 48,
+      "def": 29,
+      "mag": 42,
+      "spd": 21,
+      "exp": 34,
+      "gold": 28,
+      "element": "ice",
+      "weak": "fire",
+      "skills": [
+        "enemy-frost"
+      ]
+    },
+    "orig-half-naga": {
+      "id": "orig-half-naga",
+      "name": "半蛇妖",
+      "sprite_id": "orig-half-naga",
+      "level": 7,
+      "hp": 145,
+      "mp": 20,
+      "atk": 54,
+      "def": 31,
+      "mag": 36,
+      "spd": 26,
+      "exp": 40,
+      "gold": 42,
+      "element": "ice",
+      "weak": "fire",
+      "skills": [
+        "enemy-claw",
+        "enemy-frost"
+      ]
+    },
+    "orig-ice-spirit": {
+      "id": "orig-ice-spirit",
+      "name": "冰灵",
+      "sprite_id": "orig-ice-spirit",
+      "level": 7,
+      "hp": 135,
+      "mp": 32,
+      "atk": 50,
+      "def": 32,
+      "mag": 54,
+      "spd": 25,
+      "exp": 46,
+      "gold": 36,
+      "element": "ice",
+      "weak": "fire",
+      "skills": [
+        "enemy-frost"
+      ]
+    },
+    "orig-marionette": {
+      "id": "orig-marionette",
+      "name": "提线木偶",
+      "sprite_id": "orig-marionette",
+      "level": 6,
+      "hp": 125,
+      "mp": 16,
+      "atk": 58,
+      "def": 27,
+      "mag": 24,
+      "spd": 22,
+      "exp": 36,
+      "gold": 26,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-silver-scorpion": {
+      "id": "orig-silver-scorpion",
+      "name": "银甲蝎子",
+      "sprite_id": "orig-silver-scorpion",
+      "level": 7,
+      "hp": 135,
+      "mp": 14,
+      "atk": 62,
+      "def": 36,
+      "mag": 22,
+      "spd": 27,
+      "exp": 42,
+      "gold": 40,
+      "element": "physical",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-demon-maid": {
+      "id": "orig-demon-maid",
+      "name": "恶魔女仆",
+      "sprite_id": "orig-demon-maid",
+      "level": 8,
+      "hp": 142,
+      "mp": 30,
+      "atk": 60,
+      "def": 29,
+      "mag": 52,
+      "spd": 24,
+      "exp": 48,
+      "gold": 38,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain"
+      ]
+    },
+    "orig-sanctum-blade": {
+      "id": "orig-sanctum-blade",
+      "name": "圣堂魔剑",
+      "sprite_id": "orig-sanctum-blade",
+      "level": 9,
+      "hp": 158,
+      "mp": 20,
+      "atk": 72,
+      "def": 33,
+      "mag": 34,
+      "spd": 32,
+      "exp": 56,
+      "gold": 44,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-minotaur": {
+      "id": "orig-minotaur",
+      "name": "牛头战士",
+      "sprite_id": "orig-minotaur",
+      "level": 10,
+      "hp": 250,
+      "mp": 18,
+      "atk": 80,
+      "def": 46,
+      "mag": 26,
+      "spd": 31,
+      "exp": 68,
+      "gold": 52,
+      "element": "fire",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw",
+        "enemy-flame"
+      ]
+    },
+    "orig-heavy-samurai": {
+      "id": "orig-heavy-samurai",
+      "name": "重铠武士",
+      "sprite_id": "orig-heavy-samurai",
+      "level": 12,
+      "hp": 320,
+      "mp": 22,
+      "atk": 94,
+      "def": 54,
+      "mag": 34,
+      "spd": 32,
+      "exp": 86,
+      "gold": 64,
+      "element": "physical",
+      "weak": "fire",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-brawler-beast": {
+      "id": "orig-brawler-beast",
+      "name": "格斗之兽",
+      "sprite_id": "orig-brawler-beast",
+      "level": 11,
+      "hp": 280,
+      "mp": 18,
+      "atk": 88,
+      "def": 48,
+      "mag": 28,
+      "spd": 34,
+      "exp": 78,
+      "gold": 50,
+      "element": "physical",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-treasure-thief": {
+      "id": "orig-treasure-thief",
+      "name": "寻宝盗贼",
+      "sprite_id": "orig-treasure-thief",
+      "level": 11,
+      "hp": 270,
+      "mp": 20,
+      "atk": 84,
+      "def": 44,
+      "mag": 32,
+      "spd": 42,
+      "exp": 74,
+      "gold": 125,
+      "element": "physical",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-dancing-coffin": {
+      "id": "orig-dancing-coffin",
+      "name": "跳舞的石棺",
+      "sprite_id": "orig-dancing-coffin",
+      "level": 13,
+      "hp": 310,
+      "mp": 28,
+      "atk": 102,
+      "def": 62,
+      "mag": 46,
+      "spd": 36,
+      "exp": 94,
+      "gold": 68,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw",
+        "enemy-drain"
+      ]
+    },
+    "orig-bone-archer": {
+      "id": "orig-bone-archer",
+      "name": "骷髅弓箭手",
+      "sprite_id": "orig-bone-archer",
+      "level": 14,
+      "hp": 330,
+      "mp": 22,
+      "atk": 108,
+      "def": 56,
+      "mag": 38,
+      "spd": 44,
+      "exp": 98,
+      "gold": 56,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-nether-guide": {
+      "id": "orig-nether-guide",
+      "name": "冥界引路者",
+      "sprite_id": "orig-nether-guide",
+      "level": 15,
+      "hp": 345,
+      "mp": 48,
+      "atk": 100,
+      "def": 58,
+      "mag": 88,
+      "spd": 34,
+      "exp": 116,
+      "gold": 84,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain"
+      ]
+    },
+    "orig-fire-medusa": {
+      "id": "orig-fire-medusa",
+      "name": "火蛇梅杜莎",
+      "sprite_id": "orig-fire-medusa",
+      "level": 18,
+      "hp": 620,
+      "mp": 52,
+      "atk": 142,
+      "def": 72,
+      "mag": 96,
+      "spd": 64,
+      "exp": 185,
+      "gold": 135,
+      "element": "fire",
+      "weak": "ice",
+      "skills": [
+        "enemy-flame",
+        "enemy-drain"
+      ]
+    },
+    "orig-giant-warrior": {
+      "id": "orig-giant-warrior",
+      "name": "巨人战士",
+      "sprite_id": "orig-giant-warrior",
+      "level": 19,
+      "hp": 720,
+      "mp": 32,
+      "atk": 156,
+      "def": 78,
+      "mag": 48,
+      "spd": 58,
+      "exp": 210,
+      "gold": 160,
+      "element": "physical",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-deathwing-beast": {
+      "id": "orig-deathwing-beast",
+      "name": "死翼魔爪兽",
+      "sprite_id": "orig-deathwing-beast",
+      "level": 18,
+      "hp": 650,
+      "mp": 36,
+      "atk": 148,
+      "def": 74,
+      "mag": 62,
+      "spd": 70,
+      "exp": 195,
+      "gold": 125,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-moon-chanter": {
+      "id": "orig-moon-chanter",
+      "name": "月下唱魔者",
+      "sprite_id": "orig-moon-chanter",
+      "level": 19,
+      "hp": 670,
+      "mp": 72,
+      "atk": 134,
+      "def": 70,
+      "mag": 112,
+      "spd": 74,
+      "exp": 225,
+      "gold": 145,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain",
+        "enemy-flame"
+      ]
+    },
+    "orig-thunder-hawk": {
+      "id": "orig-thunder-hawk",
+      "name": "雷鹰",
+      "sprite_id": "orig-thunder-hawk",
+      "level": 16,
+      "hp": 480,
+      "mp": 40,
+      "atk": 124,
+      "def": 68,
+      "mag": 84,
+      "spd": 72,
+      "exp": 155,
+      "gold": 96,
+      "element": "fire",
+      "weak": "ice",
+      "skills": [
+        "enemy-flame"
+      ]
+    },
+    "orig-proud-catgirl": {
+      "id": "orig-proud-catgirl",
+      "name": "高傲的猫女",
+      "sprite_id": "orig-proud-catgirl",
+      "level": 16,
+      "hp": 460,
+      "mp": 34,
+      "atk": 130,
+      "def": 64,
+      "mag": 76,
+      "spd": 68,
+      "exp": 150,
+      "gold": 180,
+      "element": "physical",
+      "weak": "holy",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-demon-pixie": {
+      "id": "orig-demon-pixie",
+      "name": "恶魔小精灵",
+      "sprite_id": "orig-demon-pixie",
+      "level": 15,
+      "hp": 410,
+      "mp": 56,
+      "atk": 106,
+      "def": 62,
+      "mag": 92,
+      "spd": 65,
+      "exp": 140,
+      "gold": 110,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain"
+      ]
+    },
+    "orig-beast-king": {
+      "id": "orig-beast-king",
+      "name": "兽王斯哥拉",
+      "sprite_id": "orig-beast-king",
+      "level": 24,
+      "hp": 1200,
+      "mp": 50,
+      "atk": 192,
+      "def": 86,
+      "mag": 78,
+      "spd": 88,
+      "exp": 320,
+      "gold": 250,
+      "element": "physical",
+      "weak": "ice",
+      "skills": [
+        "enemy-claw"
+      ]
+    },
+    "orig-night-angel": {
+      "id": "orig-night-angel",
+      "name": "暗夜天使兽",
+      "sprite_id": "orig-night-angel",
+      "level": 25,
+      "hp": 1150,
+      "mp": 68,
+      "atk": 184,
+      "def": 84,
+      "mag": 110,
+      "spd": 94,
+      "exp": 340,
+      "gold": 230,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-flame",
+        "enemy-drain"
+      ]
+    },
+    "orig-magic-witch": {
+      "id": "orig-magic-witch",
+      "name": "魔法女巫",
+      "sprite_id": "orig-magic-witch",
+      "level": 25,
+      "hp": 1080,
+      "mp": 96,
+      "atk": 170,
+      "def": 80,
+      "mag": 146,
+      "spd": 98,
+      "exp": 360,
+      "gold": 300,
+      "element": "dark",
+      "weak": "holy",
+      "skills": [
+        "enemy-drain",
+        "enemy-frost"
+      ]
+    },
+    "prologue-dracula-a": {
+      "id": "prologue-dracula-a",
+      "name": "魔王德古拉",
+      "sprite_id": "boss-dracula",
+      "level": 30,
+      "hp": 12000,
+      "mp": 999,
+      "atk": 220,
+      "def": 140,
+      "mag": 240,
+      "spd": 95,
+      "xp": 0,
+      "gold": 0,
+      "boss": true,
+      "moves": [
+        {
+          "name": "血月暗潮",
+          "kind": "aoe",
+          "element": "dark",
+          "power": 2.4
+        },
+        {
+          "name": "猩红审判",
+          "kind": "magic",
+          "element": "dark",
+          "power": 2.8
+        }
+      ]
+    },
+    "prologue-dracula-b": {
+      "id": "prologue-dracula-b",
+      "name": "魔王德古拉（分身）",
+      "sprite_id": "boss-dracula",
+      "level": 30,
+      "hp": 12000,
+      "mp": 999,
+      "atk": 220,
+      "def": 140,
+      "mag": 240,
+      "spd": 90,
+      "xp": 0,
+      "gold": 0,
+      "boss": true,
+      "moves": [
+        {
+          "name": "深渊魔光",
+          "kind": "aoe",
+          "element": "dark",
+          "power": 2.5
+        },
+        {
+          "name": "暗影穿刺",
+          "kind": "physical",
+          "element": "dark",
+          "power": 2.6
+        }
+      ]
     }
   },
   "encounters": {
@@ -7966,6 +8555,237 @@
         "time-guardian"
       ],
       "bg": "/assets/backdrops/bg-timegate.webp"
+    },
+    "orig-entry-outer-a": {
+      "id": "orig-entry-outer-a",
+      "name": "前哨恶魔群",
+      "subtitle": "前哨恶魔与短尾恶犬挡住了去路。",
+      "enemies": [
+        "orig-outpost-demon",
+        "orig-short-hound"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-entry-outer-b": {
+      "id": "orig-entry-outer-b",
+      "name": "荒野魔群",
+      "subtitle": "狩猎小妖与食骨秃鹫袭来。",
+      "enemies": [
+        "orig-hunting-imp",
+        "orig-bone-vulture"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-hall1-a": {
+      "id": "orig-hall1-a",
+      "name": "一楼徘徊魔物",
+      "subtitle": "短尾恶犬与幽灵面具现身。",
+      "enemies": [
+        "orig-short-hound",
+        "orig-ghost-mask"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-hall1-b": {
+      "id": "orig-hall1-b",
+      "name": "前哨巡逻队",
+      "subtitle": "前哨恶魔与狩猎小妖冲了过来。",
+      "enemies": [
+        "orig-outpost-demon",
+        "orig-hunting-imp"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-hall1-bone-a": {
+      "id": "orig-hall1-bone-a",
+      "name": "骸骨巡哨",
+      "subtitle": "骷髅兵与前哨恶魔拔剑迎敌。",
+      "enemies": [
+        "bone-knight",
+        "orig-outpost-demon"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-hall1-bone-b": {
+      "id": "orig-hall1-bone-b",
+      "name": "恶犬与小妖",
+      "subtitle": "短尾恶犬与狩猎小妖扑了过来。",
+      "enemies": [
+        "orig-short-hound",
+        "orig-hunting-imp"
+      ],
+      "bg": "/assets/backdrops/bg-gate.webp"
+    },
+    "orig-hall2-a": {
+      "id": "orig-hall2-a",
+      "name": "魔偶与银甲蝎",
+      "subtitle": "提线木偶与银甲蝎子拦住走廊。",
+      "enemies": [
+        "orig-marionette",
+        "orig-silver-scorpion"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "orig-hall2-b": {
+      "id": "orig-hall2-b",
+      "name": "女仆与魔剑",
+      "subtitle": "恶魔女仆与圣堂魔剑现身。",
+      "enemies": [
+        "orig-demon-maid",
+        "orig-sanctum-blade"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "orig-water-a": {
+      "id": "orig-water-a",
+      "name": "水牢魔物",
+      "subtitle": "水豆与地牢水仙从积水中涌出。",
+      "enemies": [
+        "orig-water-bean",
+        "orig-prison-nymph"
+      ],
+      "bg": "/assets/backdrops/bg-library.webp"
+    },
+    "orig-water-b": {
+      "id": "orig-water-b",
+      "name": "深寒妖影",
+      "subtitle": "半蛇妖与冰灵散发着刺骨寒气。",
+      "enemies": [
+        "orig-half-naga",
+        "orig-ice-spirit"
+      ],
+      "bg": "/assets/backdrops/bg-library.webp"
+    },
+    "orig-tower-a": {
+      "id": "orig-tower-a",
+      "name": "塔楼烈焰阵",
+      "subtitle": "炎灵与牛头战士挡在楼梯口。",
+      "enemies": [
+        "ember-gargoyle",
+        "orig-minotaur"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "orig-tower-b": {
+      "id": "orig-tower-b",
+      "name": "暗焰突袭",
+      "subtitle": "吸血蝙蝠与火焰刺客从阴影扑出。",
+      "enemies": [
+        "blood-bat",
+        "mirror-knight"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "orig-armor-a": {
+      "id": "orig-armor-a",
+      "name": "重铠守卫",
+      "subtitle": "重铠武士与格斗之兽联手逼近。",
+      "enemies": [
+        "orig-heavy-samurai",
+        "orig-brawler-beast"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "orig-armor-b": {
+      "id": "orig-armor-b",
+      "name": "盗贼与巫师",
+      "subtitle": "寻宝盗贼与长袍巫师拦住去路。",
+      "enemies": [
+        "orig-treasure-thief",
+        "abyss-wraith"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "orig-tomb-a": {
+      "id": "orig-tomb-a",
+      "name": "墓穴亡灵",
+      "subtitle": "跳舞的石棺与骷髅弓箭手苏醒。",
+      "enemies": [
+        "orig-dancing-coffin",
+        "orig-bone-archer"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "orig-tomb-b": {
+      "id": "orig-tomb-b",
+      "name": "冥界幽魂",
+      "subtitle": "无头幽灵与冥界引路者悄然浮现。",
+      "enemies": [
+        "wraith",
+        "orig-nether-guide"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "orig-maze-a": {
+      "id": "orig-maze-a",
+      "name": "魔宫守卫",
+      "subtitle": "火蛇梅杜莎与巨人战士踏步逼近。",
+      "enemies": [
+        "orig-fire-medusa",
+        "orig-giant-warrior"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "orig-maze-b": {
+      "id": "orig-maze-b",
+      "name": "暗月魔阵",
+      "subtitle": "死翼魔爪兽与月下唱魔者现身。",
+      "enemies": [
+        "orig-deathwing-beast",
+        "orig-moon-chanter"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "orig-sky-a": {
+      "id": "orig-sky-a",
+      "name": "雷鹰与卫士",
+      "subtitle": "雷鹰与铁血卫士封锁了通道。",
+      "enemies": [
+        "orig-thunder-hawk",
+        "gargoyle"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "orig-sky-b": {
+      "id": "orig-sky-b",
+      "name": "魔境奇袭",
+      "subtitle": "高傲的猫女与恶魔小精灵跃出。",
+      "enemies": [
+        "orig-proud-catgirl",
+        "orig-demon-pixie"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "orig-abyss-a": {
+      "id": "orig-abyss-a",
+      "name": "深渊霸主",
+      "subtitle": "兽王斯哥拉与暗夜天使兽咆哮而至。",
+      "enemies": [
+        "orig-beast-king",
+        "orig-night-angel"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "orig-abyss-b": {
+      "id": "orig-abyss-b",
+      "name": "暗夜魔女",
+      "subtitle": "魔法女巫与暗夜天使兽吟唱禁忌咒文。",
+      "enemies": [
+        "orig-magic-witch",
+        "orig-night-angel"
+      ],
+      "bg": "/assets/backdrops/bg-throne.webp"
+    },
+    "prologue-dracula-twin": {
+      "id": "prologue-dracula-twin",
+      "name": "双生魔王德古拉",
+      "subtitle": "两尊德古拉同时释放压倒性的黑暗魔力！",
+      "enemies": [
+        "prologue-dracula-a",
+        "prologue-dracula-b"
+      ],
+      "boss": true,
+      "bg": "/assets/backdrops/bg-throne.webp"
     }
   },
   "story": {
@@ -7998,38 +8818,908 @@
     "cutscenes": {
       "intro-gate": {
         "id": "intro-gate",
-        "title": "序幕",
-        "subtitle": "1779年，恶魔城复活",
-        "background": "/assets/backdrops/bg-gate.webp",
+        "title": "序幕 · 恶魔城正门",
+        "stage": {
+          "room": "gate-bailey",
+          "label": "恶魔城正门",
+          "focus": [
+            10,
+            7
+          ],
+          "actors": [
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                10,
+                8
+              ],
+              "dir": "up"
+            }
+          ]
+        },
+        "next_battle": {
+          "encounter": "prologue-dracula-twin",
+          "boss": true,
+          "scripted_defeat": true,
+          "apply_rewards": false,
+          "party_override": [
+            {
+              "id": "william",
+              "level": 20
+            },
+            {
+              "id": "simpe",
+              "level": 20
+            },
+            {
+              "id": "barbara",
+              "level": 20
+            }
+          ],
+          "after_cutscene": "intro-gate-aftermath"
+        },
         "lines": [
           {
             "speaker": "旁白",
-            "narration": true,
-            "text": "公元1779年，恶魔城复活，灾难降临人类世界。"
+            "text": "大西洋深处的孤岛上，沉睡百年的恶魔城堡再度现世。两日前，三位圣之血源战士率先抵达了恶魔城正门。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                7
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "恶魔城堡，久违了！大门紧闭，看来我是第一个到达这里。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                7
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "你守护的欧洲大陆距离这里最近，当然应该第一个到达。我们也没有来晚吧？",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "时间刚好！哈哈……辛普、芭芭拉！多年不见了，我的同伴们。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "威廉还是这样，越危机关头越是一副毫不在乎的样子。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "好，言归正传。守护亚洲大陆的箜和南极洲大陆的海伦还没有到。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "他们距离这座孤岛太远，估计还在路上，会比我们晚两天到。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "两天时间足够我们消灭掉恶魔城中的小喽罗，找出魔王德古拉的巢穴所在！",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "芭芭拉",
+            "portrait": "barbara",
+            "text": "不行，打败德古拉必须集合我们五个圣血源战士的力量。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "辛普",
+            "portrait": "simpe",
+            "text": "只是先进去清扫障碍、在里面等他们，我们三个一同进去应该没有问题。",
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                8
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    8
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    8,
+                    9
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    9
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
           },
           {
             "speaker": "旁白",
-            "narration": true,
-            "text": "五个拥有圣之血源的人类守护者接到召唤，从世界各地纷纷赶到恶魔城。"
+            "text": "三人踏入一楼前厅，击退了迎面扑来的恶魔。就在此时，一道黑影出现在大厅深处。",
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                17,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    19,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
           },
           {
-            "speaker": "旁白",
-            "narration": true,
-            "text": "他们的职责就是消灭恶魔城里复活的魔王德古拉，维护人类世界的安宁。"
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "不愧是圣之血源的战士们，实力果然很强大。不过只要魔王德古拉不死，这里的恶魔就会不断复活，你们永远杀不完！",
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                17,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    19,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
           },
           {
-            "speaker": "旁白",
-            "narration": true,
-            "text": "大西洋中心，一座孤岛上……"
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "你是什么人，竟然比我们先到恶魔城？",
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                17,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    19,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "我来这里是为了帮助你们。魔王德古拉刚苏醒过来，能力正处于最薄弱的状态，我可以带你们去德古拉巢穴的入口处——有胆量就跟我来。",
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                17,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    19,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "哼，口气真大。辛普、芭芭拉，我们跟过去看看！",
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                17,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    17,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    19,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "阿修罗",
+            "portrait": "asura",
+            "text": "这里就是德古拉大殿的入口，我帮你们挡住外面的四大恶魔使徒，里面就交给你们了。",
+            "stage": {
+              "room": "orig-65",
+              "label": "最终迷宫 · 大殿入口",
+              "focus": [
+                16,
+                7
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    16,
+                    6
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    16,
+                    8
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    8
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    18,
+                    8
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "魔王德古拉",
+            "portrait": "boss-dracula",
+            "text": "你们是圣血源战士！怎么会这么快就找到我的大殿……哼哼，我倒想看看现在的圣血源战士实力如何，来吧！",
+            "stage": {
+              "room": "orig-66",
+              "label": "德古拉大殿",
+              "focus": [
+                13,
+                13
+              ],
+              "actors": [
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    13,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    15
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    16
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    16
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "威廉",
+            "portrait": "william",
+            "text": "什么！！！两个德古拉！",
+            "stage": {
+              "room": "orig-66",
+              "label": "德古拉大殿",
+              "focus": [
+                13,
+                13
+              ],
+              "actors": [
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    11,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    15,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    15
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    16
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    16
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "魔王德古拉",
+            "portrait": "boss-dracula",
+            "text": "哼，你们高兴得太早了！这是专门用来对付你们的，受死吧！",
+            "stage": {
+              "room": "orig-66",
+              "label": "德古拉大殿",
+              "focus": [
+                13,
+                13
+              ],
+              "actors": [
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    11,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    15,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    15
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    16
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    16
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
           }
-        ],
-        "effects": [
-          {
-            "type": "flag",
-            "id": "introGate"
-          }
-        ],
-        "flag": "introGate"
+        ]
       },
       "bone-sentinel-pre": {
         "id": "bone-sentinel-pre",
@@ -8057,7 +9747,44 @@
             "portrait": "helen",
             "text": "它是守卫这里的魔物。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "gate-bailey",
+          "label": "外庭",
+          "focus": [
+            10,
+            8
+          ],
+          "actors": [
+            {
+              "id": "boss-bone-sentinel",
+              "kind": "enemy",
+              "tile": [
+                10,
+                8
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                9,
+                9
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                11,
+                9
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "bone-sentinel-post": {
         "id": "bone-sentinel-post",
@@ -8080,7 +9807,35 @@
             "portrait": "kong",
             "text": "继续前进。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "gate-bailey",
+          "label": "外庭",
+          "focus": [
+            10,
+            8
+          ],
+          "actors": [
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                9,
+                9
+              ],
+              "dir": "right"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                11,
+                9
+              ],
+              "dir": "left"
+            }
+          ]
+        }
       },
       "ice-apostle-pre": {
         "id": "ice-apostle-pre",
@@ -8108,7 +9863,44 @@
             "portrait": "kong",
             "text": "动手。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "library-seal",
+          "label": "冰牢封印",
+          "focus": [
+            8,
+            21
+          ],
+          "actors": [
+            {
+              "id": "boss-ice-apostle",
+              "kind": "enemy",
+              "tile": [
+                8,
+                21
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                7,
+                22
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                9,
+                22
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "ice-apostle-post": {
         "id": "ice-apostle-post",
@@ -8154,7 +9946,44 @@
             "type": "equipment",
             "id": "armor-helen-aurora"
           }
-        ]
+        ],
+        "stage": {
+          "room": "library-seal",
+          "label": "冰牢封印",
+          "focus": [
+            8,
+            21
+          ],
+          "actors": [
+            {
+              "id": "barbara",
+              "kind": "hero",
+              "tile": [
+                8,
+                21
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                7,
+                22
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                9,
+                22
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "fire-apostle-pre": {
         "id": "fire-apostle-pre",
@@ -8182,7 +10011,53 @@
             "portrait": "barbara",
             "text": "先击败它。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "orig-38",
+          "label": "火焰塔顶",
+          "focus": [
+            9,
+            5
+          ],
+          "actors": [
+            {
+              "id": "boss-fire-apostle",
+              "kind": "enemy",
+              "tile": [
+                9,
+                3
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "simpe",
+              "kind": "hero",
+              "tile": [
+                7,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                9,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "barbara",
+              "kind": "hero",
+              "tile": [
+                11,
+                7
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "fire-apostle-post": {
         "id": "fire-apostle-post",
@@ -8228,7 +10103,44 @@
             "type": "equipment",
             "id": "weapon-simpe-lion"
           }
-        ]
+        ],
+        "stage": {
+          "room": "orig-38",
+          "label": "火焰塔顶",
+          "focus": [
+            9,
+            6
+          ],
+          "actors": [
+            {
+              "id": "simpe",
+              "kind": "hero",
+              "tile": [
+                9,
+                6
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                8,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "barbara",
+              "kind": "hero",
+              "tile": [
+                10,
+                7
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "gallery-oath-pre": {
         "id": "gallery-oath-pre",
@@ -8261,7 +10173,53 @@
             "portrait": "barbara",
             "text": "他被黑暗控制了，先让他停下来。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "orig-55",
+          "label": "德古拉之墓",
+          "focus": [
+            12,
+            9
+          ],
+          "actors": [
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                12,
+                9
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                10,
+                10
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                12,
+                10
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "barbara",
+              "kind": "hero",
+              "tile": [
+                14,
+                10
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "william-post": {
         "id": "william-post",
@@ -8316,7 +10274,44 @@
             "type": "equipment",
             "id": "armor-william-redeemed"
           }
-        ]
+        ],
+        "stage": {
+          "room": "orig-55",
+          "label": "德古拉之墓",
+          "focus": [
+            12,
+            9
+          ],
+          "actors": [
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                12,
+                9
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                11,
+                10
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                13,
+                10
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "asura-ambush-pre": {
         "id": "asura-ambush-pre",
@@ -8344,7 +10339,44 @@
             "portrait": "simpe",
             "text": "看来得打一场。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "throne-antechamber",
+          "label": "王座前庭",
+          "focus": [
+            9,
+            7
+          ],
+          "actors": [
+            {
+              "id": "asura",
+              "kind": "hero",
+              "tile": [
+                9,
+                6
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                8,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "simpe",
+              "kind": "hero",
+              "tile": [
+                10,
+                7
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "asura-joins": {
         "id": "asura-joins",
@@ -8395,7 +10427,44 @@
             "type": "equipment",
             "id": "weapon-asura-abyss"
           }
-        ]
+        ],
+        "stage": {
+          "room": "throne-antechamber",
+          "label": "王座前庭",
+          "focus": [
+            9,
+            7
+          ],
+          "actors": [
+            {
+              "id": "asura",
+              "kind": "hero",
+              "tile": [
+                9,
+                6
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                8,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                10,
+                7
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "throne-seal": {
         "id": "throne-seal",
@@ -8425,7 +10494,53 @@
             "id": "throneSealSeen"
           }
         ],
-        "flag": "throneSealSeen"
+        "flag": "throneSealSeen",
+        "stage": {
+          "room": "throne-antechamber",
+          "label": "王座前庭",
+          "focus": [
+            9,
+            7
+          ],
+          "actors": [
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                8,
+                6
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "asura",
+              "kind": "hero",
+              "tile": [
+                10,
+                6
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                7,
+                7
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                11,
+                7
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "dracula-pre": {
         "id": "dracula-pre",
@@ -8458,7 +10573,53 @@
             "portrait": "asura",
             "text": "废话够多了。"
           }
-        ]
+        ],
+        "stage": {
+          "room": "orig-66",
+          "label": "魔王御座",
+          "focus": [
+            13,
+            13
+          ],
+          "actors": [
+            {
+              "id": "boss-dracula",
+              "kind": "enemy",
+              "tile": [
+                13,
+                10
+              ],
+              "dir": "down"
+            },
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                13,
+                15
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                11,
+                16
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "asura",
+              "kind": "hero",
+              "tile": [
+                15,
+                16
+              ],
+              "dir": "up"
+            }
+          ]
+        }
       },
       "dracula-post": {
         "id": "dracula-post",
@@ -8505,6 +10666,343 @@
             "speaker": "海伦",
             "portrait": "helen",
             "text": "我们会等你。"
+          }
+        ],
+        "stage": {
+          "room": "orig-66",
+          "label": "魔王御座",
+          "focus": [
+            13,
+            15
+          ],
+          "actors": [
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                12,
+                16
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                14,
+                16
+              ],
+              "dir": "up"
+            },
+            {
+              "id": "william",
+              "kind": "hero",
+              "tile": [
+                10,
+                16
+              ],
+              "dir": "right"
+            },
+            {
+              "id": "asura",
+              "kind": "hero",
+              "tile": [
+                16,
+                16
+              ],
+              "dir": "left"
+            }
+          ]
+        }
+      },
+      "intro-gate-aftermath": {
+        "id": "intro-gate-aftermath",
+        "title": "两日后 · 恶魔城入口",
+        "stage": {
+          "room": "gate-approach",
+          "label": "恶魔城入口",
+          "focus": [
+            13,
+            12
+          ],
+          "actors": [
+            {
+              "id": "kong",
+              "kind": "hero",
+              "tile": [
+                12,
+                12
+              ],
+              "dir": "right"
+            },
+            {
+              "id": "helen",
+              "kind": "hero",
+              "tile": [
+                14,
+                12
+              ],
+              "dir": "left"
+            }
+          ]
+        },
+        "lines": [
+          {
+            "speaker": "魔王德古拉",
+            "portrait": "boss-dracula",
+            "text": "哈哈哈……仅凭三名圣血源战士，也敢妄想挑战我？",
+            "stage": {
+              "room": "orig-66",
+              "label": "德古拉大殿",
+              "focus": [
+                13,
+                13
+              ],
+              "actors": [
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    11,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "boss-dracula",
+                  "kind": "enemy",
+                  "tile": [
+                    15,
+                    10
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    15
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    16
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    15,
+                    16
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "旁白",
+            "text": "——两日后，恶魔城入口。",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "终于赶到了恶魔城，不知道同伴们现在情况怎样，要尽快与他们会合。……是海伦！",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "你也到了，箜。情况不妙，威廉他们似乎出事了！现在只能感觉到他们很微弱的气息。",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "是的，来的路上我已经感觉到自己的能力在不断下降。",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "我们是五为一体的圣之血源战士，其中有人出事，其他人的战斗力也会受到影响。现在我们的力量只剩下五分之二。",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "事不宜迟，我们立刻进入恶魔城，一定要救出他们！",
+            "stage": {
+              "room": "gate-approach",
+              "label": "恶魔城入口",
+              "focus": [
+                13,
+                12
+              ],
+              "actors": [
+                {
+                  "id": "kong",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    12
+                  ],
+                  "dir": "right"
+                },
+                {
+                  "id": "helen",
+                  "kind": "hero",
+                  "tile": [
+                    14,
+                    12
+                  ],
+                  "dir": "left"
+                }
+              ]
+            }
           }
         ]
       }

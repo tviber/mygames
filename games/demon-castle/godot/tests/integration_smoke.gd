@@ -16,11 +16,32 @@ func _ready() -> void:
 	_check_original_services()
 	_check_art_manifest()
 	_check_boss_routing()
+	_check_new_ux_and_original_fidelity()
 
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	_check(main.active_overlay != null, "title screen did not appear")
+
+	GameState.save_game()
+	main._request_new_game()
+	await get_tree().process_frame
+	_check(main._modal_overlay != null, "new game confirm modal did not open when save exists")
+	main._close_modal()
+	await get_tree().process_frame
+	_check(main._modal_overlay == null, "new game confirm modal did not close")
+	_check(main.active_overlay != null, "cancelling new game confirm caused a black screen")
+
+	main._show_guide()
+	await get_tree().process_frame
+	_check(main._modal_overlay != null, "guide modal did not open")
+	main._handle_back_request()
+	await get_tree().process_frame
+	_check(main._modal_overlay == null and main.active_overlay != null, "closing guide via back request did not keep title screen")
+	main._handle_back_request()
+	await get_tree().process_frame
+	_check(main.active_overlay != null, "back request on title screen caused a black screen")
+	GameState.clear_save()
 
 	main._begin_new_game()
 	await get_tree().process_frame
@@ -375,6 +396,67 @@ func _check_boss_routing() -> void:
 			exit_requires_victory = "draculaDefeated" in flags
 	_check(no_self_loop, "orig-66 still contains a self-loop exit")
 	_check(exit_requires_victory, "orig-66 exit is not gated by draculaDefeated")
+
+
+func _check_new_ux_and_original_fidelity() -> void:
+	# 1. Original William + 4 heroes opening cutscene + scripted twin Dracula battle + aftermath
+	var intro_cutscene: Dictionary = DataDB.story.get("cutscenes", {}).get("intro-gate", {})
+	var intro_lines: Array = intro_cutscene.get("lines", [])
+	_check(intro_lines.size() >= 15, "intro-gate should include the original William + 4 heroes opening cutscene")
+	_check(str(intro_cutscene.get("next_battle", {}).get("encounter", "")) == "prologue-dracula-twin", "intro-gate missing scripted twin Dracula battle")
+	var aftermath_cutscene: Dictionary = DataDB.story.get("cutscenes", {}).get("intro-gate-aftermath", {})
+	var aftermath_lines: Array = aftermath_cutscene.get("lines", [])
+	_check(aftermath_lines.size() >= 5, "intro-gate-aftermath missing Kong & Helen arrival lines")
+	var speakers := {}
+	for line in intro_lines:
+		if line is Dictionary:
+			speakers[str(line.get("speaker", ""))] = true
+	for line in aftermath_lines:
+		if line is Dictionary:
+			speakers[str(line.get("speaker", ""))] = true
+	for req_speaker in ["威廉", "辛普", "芭芭拉", "阿修罗", "魔王德古拉", "箜", "海伦"]:
+		_check(speakers.has(req_speaker), "opening flow missing speaker: " + req_speaker)
+
+	# 2. Restored free healing/save fairy at gate-bailey
+	var bailey_fairy := false
+	for raw_item in DataDB.room("gate-bailey").get("interactables", []):
+		if raw_item is Dictionary and str(raw_item.get("type", "")) == "heal_npc" and int(raw_item.get("cost", -1)) == 0:
+			bailey_fairy = true
+	_check(bailey_fairy, "gate-bailey should have the original free healing/save fairy")
+
+	# 3. Original per-map monster alignment
+	var outer_encs: Array = DataDB.room("orig-5").get("encounters", [])
+	_check("orig-entry-outer-a" in outer_encs, "orig-5 encounters not aligned with original map 5")
+	var tower_encs: Array = DataDB.room("orig-32").get("encounters", [])
+	_check("orig-tower-a" in tower_encs, "orig-32 encounters not aligned with original fire tower")
+
+	# 4. Out-of-battle consumable item usage
+	GameState.new_game()
+	GameState.party["kong"]["hp"] = 10
+	var potions_before := GameState.item_count("potion")
+	var use_res := GameState.use_item_on_hero("potion", "kong")
+	_check(bool(use_res.get("ok", false)), "out-of-battle potion usage failed")
+	_check(int(GameState.party["kong"]["hp"]) > 10, "potion did not restore Kong HP")
+	_check(GameState.item_count("potion") == potions_before - 1, "potion count did not decrement")
+
+	# 5. Original level-up full HP/MP restore
+	GameState.party["kong"]["hp"] = 1
+	GameState.party["kong"]["mp"] = 0
+	var level_ups := GameState.add_experience(GameState.xp_for_next_level(int(GameState.party["kong"]["level"])))
+	_check(not level_ups.is_empty(), "expected Kong to level up")
+	var stats := GameState.effective_hero_stats("kong")
+	_check(int(GameState.party["kong"]["hp"]) == int(stats["hp"]), "level up did not fully restore HP")
+	_check(int(GameState.party["kong"]["mp"]) == int(stats["mp"]), "level up did not fully restore MP")
+
+	# 6. Battle starts with AUTO OFF and cycles OFF -> 1x -> 2x -> OFF
+	GameState.settings["auto_battle"] = true
+	var battle_script: Script = load("res://scripts/battle/battle.gd")
+	var test_battle: Node = battle_script.new()
+	test_battle.setup("orig-hall1-a", {"pacing": 1.0})
+	test_battle.call("_load_encounter")
+	_check(not bool(test_battle.auto_battle) and int(test_battle.auto_speed_mode) == 0, "battle must default to AUTO OFF")
+	test_battle.free()
+	GameState.new_game()
 
 
 func _check(condition: bool, message: String) -> void:

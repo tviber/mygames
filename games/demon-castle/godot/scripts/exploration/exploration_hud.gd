@@ -59,6 +59,8 @@ func refresh_world_hud(room: Dictionary) -> void:
 	if room.is_empty():
 		return
 	_room_label.text = str(room.get("name", "未命名房间"))
+	if _area_panel != null:
+		_area_panel.reset_size()
 
 
 func show_room_banner(room: Dictionary) -> void:
@@ -100,15 +102,15 @@ func show_toast(message: String, tone: String = "gold", duration: float = 2.4) -
 
 func set_context(text_value: String) -> void:
 	_context_label.text = text_value
-	_context_panel.visible = not text_value.is_empty() and not _message_open
+	var has_context := not text_value.is_empty()
+	_context_panel.visible = has_context and not _message_open
 
 
 func set_controls_enabled(value: bool) -> void:
 	_controls_enabled = value
-	_interact_button.disabled = not value
-	_menu_button.disabled = not value
-	_interact_button.modulate = Color(1, 1, 1, 1) if value else Color(1, 1, 1, 0.55)
-	_menu_button.modulate = Color(1, 1, 1, 1) if value else Color(1, 1, 1, 0.55)
+	if _menu_button != null:
+		_menu_button.disabled = not value
+		_menu_button.modulate = Color(1, 1, 1, 1) if value else Color(1, 1, 1, 0.55)
 	if not value:
 		set_context("")
 
@@ -155,7 +157,6 @@ func show_message(title_value: String, body_value: String, tone: String = "gold"
 	_context_panel.visible = false
 	var tween := create_tween()
 	tween.tween_property(_message_card, "modulate", Color(1, 1, 1, 1), 0.14)
-	_message_close.grab_focus()
 
 
 func close_message(emit_signal: bool = true) -> void:
@@ -223,26 +224,41 @@ func _build_top_left() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "AreaPanel"
 	_area_panel = panel
-	var area_panel_style := UIStyle.panel_style(
-		Color(UIStyle.BG, 0.62),
-		Color.TRANSPARENT,
-		14,
-		false
-	)
+	var area_panel_style := StyleBoxFlat.new()
+	area_panel_style.bg_color = Color(0.06, 0.05, 0.09, 0.78)
+	area_panel_style.border_color = Color(UIStyle.GOLD, 0.36)
+	area_panel_style.border_width_left = 3
+	area_panel_style.border_width_top = 1
+	area_panel_style.border_width_right = 1
+	area_panel_style.border_width_bottom = 1
+	area_panel_style.corner_radius_top_left = 4
+	area_panel_style.corner_radius_bottom_left = 4
+	area_panel_style.corner_radius_top_right = 12
+	area_panel_style.corner_radius_bottom_right = 12
+	area_panel_style.corner_detail = 12
+	area_panel_style.anti_aliasing = true
+	area_panel_style.shadow_color = Color(0, 0, 0, 0.36)
+	area_panel_style.shadow_size = 10
+	area_panel_style.shadow_offset = Vector2(0, 3)
 	area_panel_style.content_margin_left = 10.0
-	area_panel_style.content_margin_top = 4.0
-	area_panel_style.content_margin_right = 10.0
-	area_panel_style.content_margin_bottom = 4.0
+	area_panel_style.content_margin_top = 5.0
+	area_panel_style.content_margin_right = 14.0
+	area_panel_style.content_margin_bottom = 5.0
 	panel.add_theme_stylebox_override("panel", area_panel_style)
 	_root.add_child(panel)
 
 	var content := HBoxContainer.new()
-	content.add_theme_constant_override("separation", 2)
+	content.add_theme_constant_override("separation", 7)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(content)
 
-	_room_label = UIStyle.make_heading("探索", 18, UIStyle.TEXT)
-	_room_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_room_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var emblem := UIStyle.make_icon("sparkles", 14, UIStyle.GOLD)
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	content.add_child(emblem)
+
+	_room_label = UIStyle.make_heading("探索", 17, UIStyle.TEXT)
+	_room_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.65))
+	_room_label.add_theme_constant_override("shadow_offset_y", 1)
 	content.add_child(_room_label)
 
 
@@ -275,67 +291,51 @@ func _build_virtual_stick() -> void:
 	_stick_thumb = thumb
 
 
+func _make_hud_action_style(fill: Color, border: Color, radius: int = 12) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.border_width_left = 3
+	style.set_corner_radius_all(radius)
+	style.corner_radius_top_left = 5
+	style.corner_radius_bottom_left = 5
+	style.corner_detail = 12
+	style.anti_aliasing = true
+	style.shadow_color = Color(0, 0, 0, 0.42)
+	style.shadow_size = 10
+	style.shadow_offset = Vector2(0, 3)
+	style.content_margin_left = 14.0
+	style.content_margin_right = 14.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	return style
+
+
+func _apply_interact_button_style(highlighted: bool) -> void:
+	if _interact_button == null:
+		return
+	var normal_fill := Color(0.14, 0.10, 0.08, 0.90) if highlighted else Color(0.06, 0.05, 0.09, 0.82)
+	var normal_border := Color(UIStyle.GOLD_BRIGHT, 0.85) if highlighted else Color(UIStyle.GOLD, 0.36)
+	_interact_button.add_theme_stylebox_override("normal", _make_hud_action_style(normal_fill, normal_border, 12))
+	_interact_button.add_theme_stylebox_override("hover", _make_hud_action_style(Color(0.16, 0.12, 0.10, 0.92), Color(UIStyle.GOLD_BRIGHT, 0.9), 12))
+	_interact_button.add_theme_stylebox_override("pressed", _make_hud_action_style(Color(0.22, 0.16, 0.10, 0.95), UIStyle.GOLD_BRIGHT, 12))
+	_interact_button.add_theme_stylebox_override("disabled", _make_hud_action_style(Color(0.05, 0.04, 0.07, 0.50), Color(UIStyle.GOLD, 0.14), 12))
+	_interact_button.add_theme_color_override("font_color", UIStyle.GOLD_BRIGHT if highlighted else UIStyle.TEXT)
+
+
 func _build_touch_controls() -> void:
-
-	_interact_button = Button.new()
-	_interact_button.name = "InteractButton"
-	_interact_button.text = "互动"
-	_interact_button.anchor_left = 1.0
-	_interact_button.anchor_top = 1.0
-	_interact_button.anchor_right = 1.0
-	_interact_button.anchor_bottom = 1.0
-	_interact_button.offset_left = -112.0
-	_interact_button.offset_top = -112.0
-	_interact_button.offset_right = -16.0
-	_interact_button.offset_bottom = -16.0
-	_interact_button.focus_mode = Control.FOCUS_NONE
-	_interact_button.add_theme_font_size_override("font_size", 19)
-	UIStyle.apply_button_icon(_interact_button, "hand", 30)
-	_interact_button.add_theme_stylebox_override("normal", UIStyle.round_touch_style())
-	_interact_button.add_theme_stylebox_override("hover", UIStyle.round_touch_style())
-	_interact_button.add_theme_stylebox_override("pressed", UIStyle.button_style(
-		Color(0.874, 0.741, 0.510, 0.22),
-		Color.TRANSPARENT,
-		38
-	))
-	_interact_button.add_theme_stylebox_override("disabled", UIStyle.round_touch_style())
-	_interact_button.pressed.connect(_on_interact_pressed)
-	_root.add_child(_interact_button)
-
 	_menu_button = Button.new()
 	_menu_button.name = "MenuButton"
 	_menu_button.text = "菜单"
-	_menu_button.anchor_left = 1.0
-	_menu_button.anchor_top = 1.0
-	_menu_button.anchor_right = 1.0
-	_menu_button.anchor_bottom = 1.0
-	_menu_button.offset_left = -146.0
-	_menu_button.offset_top = -170.0
-	_menu_button.offset_right = -16.0
-	_menu_button.offset_bottom = -122.0
 	_menu_button.focus_mode = Control.FOCUS_NONE
-	_menu_button.add_theme_font_size_override("font_size", 19)
+	_menu_button.add_theme_font_size_override("font_size", 18)
+	_menu_button.add_theme_constant_override("h_separation", 8)
 	UIStyle.apply_button_icon(_menu_button, "settings", 18)
-	_menu_button.add_theme_stylebox_override("normal", UIStyle.touch_style(
-		Color(UIStyle.BG, 0.68),
-		Color.TRANSPARENT,
-		16
-	))
-	_menu_button.add_theme_stylebox_override("hover", UIStyle.touch_style(
-		Color(1, 1, 1, 0.09),
-		Color.TRANSPARENT,
-		16
-	))
-	_menu_button.add_theme_stylebox_override("pressed", UIStyle.button_style(
-		Color(0.874, 0.741, 0.510, 0.18),
-		Color.TRANSPARENT,
-		16
-	))
-	_menu_button.add_theme_stylebox_override("disabled", UIStyle.touch_style(
-		Color(1, 1, 1, 0.025),
-		Color.TRANSPARENT,
-		16
-	))
+	_menu_button.add_theme_stylebox_override("normal", _make_hud_action_style(Color(0.06, 0.05, 0.09, 0.80), Color(UIStyle.GOLD, 0.34), 12))
+	_menu_button.add_theme_stylebox_override("hover", _make_hud_action_style(Color(0.11, 0.09, 0.14, 0.88), Color(UIStyle.GOLD, 0.65), 12))
+	_menu_button.add_theme_stylebox_override("pressed", _make_hud_action_style(Color(0.18, 0.14, 0.10, 0.92), UIStyle.GOLD_BRIGHT, 12))
+	_menu_button.add_theme_stylebox_override("disabled", _make_hud_action_style(Color(0.05, 0.04, 0.07, 0.45), Color(UIStyle.GOLD, 0.12), 12))
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_root.add_child(_menu_button)
 
@@ -438,6 +438,7 @@ func _build_overlay_layer() -> void:
 	_message_dim.color = UIStyle.SCRIM
 	_message_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_message_dim.visible = false
+	_message_dim.gui_input.connect(_on_message_dim_input)
 	overlay_host.add_child(_message_dim)
 
 	_message_card = PanelContainer.new()
@@ -476,9 +477,11 @@ func _build_overlay_layer() -> void:
 	body_scroll.add_child(_message_body)
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.add_theme_constant_override("separation", 10)
 	content.add_child(footer)
 	_message_close = Button.new()
 	_message_close.text = "关闭"
+	_message_close.focus_mode = Control.FOCUS_NONE
 	_message_close.custom_minimum_size = Vector2(130, 44)
 	UIStyle.apply_button_icon(_message_close, "close", 18)
 	_message_close.pressed.connect(_on_message_close_pressed)
@@ -527,21 +530,24 @@ func _apply_responsive_layout() -> void:
 		UILayout.apply_design_canvas(overlay_host, self)
 	var compact := UILayout.is_compact(self)
 	var design := _root.size
-	var outer := 8.0 if compact else 14.0
-	_place_control(_area_panel, Rect2(outer, outer, 148.0 if compact else 176.0, 34.0 if compact else 36.0))
+	var outer := 10.0 if compact else 16.0
+	_area_panel.anchor_left = 0.0
+	_area_panel.anchor_top = 0.0
+	_area_panel.anchor_right = 0.0
+	_area_panel.anchor_bottom = 0.0
+	_area_panel.position = Vector2(outer, outer)
+	_area_panel.reset_size()
 
 	if compact:
-		_place_control(_interact_button, Rect2(design.x - 104.0, design.y - 108.0, 88.0, 88.0))
-		_place_control(_menu_button, Rect2(design.x - 152.0, design.y - 166.0, 138.0, 44.0))
-		var context_width := minf(500.0, design.x - 440.0)
+		_place_control(_menu_button, Rect2(design.x - 134.0, design.y - 60.0, 120.0, 46.0))
+		var context_width := minf(500.0, design.x - 320.0)
 		_place_control(_context_panel, Rect2((design.x - context_width) * 0.5, design.y - 58.0, context_width, 46.0))
 		_place_control(_banner_panel, Rect2((design.x - 280.0) * 0.5, 150.0, 280.0, 40.0))
 		_place_control(_toast_panel, Rect2((design.x - 400.0) * 0.5, 278.0, 400.0, 46.0))
 		var message_width := minf(700.0, design.x - 24.0)
 		_place_control(_message_card, Rect2((design.x - message_width) * 0.5, design.y - 292.0, message_width, 280.0))
 	else:
-		_place_control(_interact_button, Rect2(design.x - 112.0, design.y - 112.0, 96.0, 96.0))
-		_place_control(_menu_button, Rect2(design.x - 160.0, design.y - 166.0, 138.0, 44.0))
+		_place_control(_menu_button, Rect2(design.x - 144.0, design.y - 64.0, 126.0, 46.0))
 		_place_control(_context_panel, Rect2((design.x - 560.0) * 0.5, design.y - 104.0, 560.0, 46.0))
 		_place_control(_banner_panel, Rect2((design.x - 420.0) * 0.5, 86.0, 420.0, 58.0))
 		_place_control(_toast_panel, Rect2((design.x - 520.0) * 0.5, 250.0, 520.0, 50.0))
@@ -630,6 +636,15 @@ func _on_menu_pressed() -> void:
 
 func _on_message_close_pressed() -> void:
 	close_message(true)
+
+
+func _on_message_dim_input(event: InputEvent) -> void:
+	if not _message_open:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		close_message(true)
+	elif event is InputEventScreenTouch and event.pressed and event.index == 0:
+		close_message(true)
 
 
 func _hide_banner() -> void:

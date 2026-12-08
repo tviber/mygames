@@ -20,27 +20,6 @@ env:
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
 
 jobs:
-  web:
-    name: Web build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: games/demon-castle
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: games/demon-castle/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: demon-castle-web
-          path: games/demon-castle/dist
-          if-no-files-found: error
-
   desktop-and-android:
     name: Desktop and Android
     runs-on: ubuntu-latest

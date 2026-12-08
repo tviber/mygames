@@ -14,6 +14,10 @@ var battle_layer: CanvasLayer
 var world: Node
 var battle_scene: Node
 var active_overlay: Control
+var _modal_overlay: Control
+var overlay_kind := ""
+var _modal_kind := ""
+var _modal_confirm_callback: Callable
 var cutscene_lines: Array = []
 var cutscene_index := 0
 var cutscene_effects: Array = []
@@ -21,8 +25,17 @@ var cutscene_flag := ""
 var cutscene_done: Callable
 var intro_index := 0
 var pending_boss_event: Dictionary = {}
+var pending_scripted_battle: Dictionary = {}
 var cutscene_title := ""
 var cutscene_subtitle := ""
+var cutscene_stage_default: Dictionary = {}
+var cutscene_next_battle: Dictionary = {}
+var _cutscene_stage_signature := ""
+var _cutscene_stage_map: Sprite2D
+var _cutscene_stage_actors: Node2D
+var _cutscene_stage_world: Node2D
+var _cutscene_stage_label: Label
+var _cutscene_stage_panel: PanelContainer
 var ending_index := 0
 
 
@@ -33,13 +46,25 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if active_overlay != null:
-			_close_overlay()
+		_handle_back_request()
+
+
+func _handle_back_request() -> void:
+	if _modal_overlay != null:
+		_close_modal()
+		return
+	if active_overlay != null:
+		return
+	if battle_scene != null:
+		return
+	if world != null and is_instance_valid(world) and world.has_method("handle_back_request"):
+		world.handle_back_request()
 
 
 func _show_title() -> void:
 	_clear_world()
 	_clear_overlay()
+	overlay_kind = "title"
 	AudioManager.play_theme("title")
 	var base := _new_screen()
 	var compact := UILayout.is_compact(self)
@@ -149,6 +174,10 @@ func _show_title() -> void:
 	note.add_theme_font_size_override("font_size", 15)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(note)
+	if has_save:
+		continue_button.grab_focus()
+	else:
+		new_button.grab_focus()
 	_fade_in(base)
 
 
@@ -179,6 +208,7 @@ func _continue_game() -> void:
 
 func _show_intro_slide() -> void:
 	_clear_overlay()
+	overlay_kind = "intro"
 	AudioManager.play_theme("intro")
 	var slides: Array = DataDB.story.get("introSlides", [])
 	if intro_index >= slides.size():
@@ -235,11 +265,20 @@ func _show_intro_slide() -> void:
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(text)
 	var footer := HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.add_theme_constant_override("separation", 10)
 	column.add_child(footer)
+	var spacer_intro := Control.new()
+	spacer_intro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(spacer_intro)
+	if intro_index < slides.size() - 1:
+		var skip_button := _make_button("跳过", Callable(self, "_skip_intro"), 17)
+		skip_button.custom_minimum_size = Vector2(96, 44)
+		skip_button.focus_mode = Control.FOCUS_NONE
+		footer.add_child(skip_button)
 	var next_text := "进入恶魔城" if intro_index >= slides.size() - 1 else "继续"
 	var next_button := _make_button(next_text, Callable(self, "_next_intro_slide"), 18)
 	next_button.custom_minimum_size = Vector2(150, 44)
+	next_button.focus_mode = Control.FOCUS_NONE
 	footer.add_child(next_button)
 	var counter := _label("%d / %d" % [intro_index + 1, slides.size()], 16 if compact else 17, UIStyle.TEXT_MUTED)
 	if compact:
@@ -261,7 +300,27 @@ func _show_intro_slide() -> void:
 		counter.position = Vector2(886.0, 620.0)
 		counter.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 		screen.add_child(counter)
+	screen.gui_input.connect(_on_intro_gui_input)
 	_fade_in(screen)
+
+
+func _on_intro_gui_input(event: InputEvent) -> void:
+	var advance := false
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		advance = mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT
+	elif event is InputEventScreenTouch:
+		var touch_event := event as InputEventScreenTouch
+		advance = touch_event.pressed and touch_event.index == 0
+	if advance:
+		var overlay := active_overlay
+		if overlay != null:
+			overlay.accept_event()
+		_next_intro_slide()
+
+
+func _skip_intro() -> void:
+	_start_world()
 
 
 func _next_intro_slide() -> void:
@@ -362,12 +421,14 @@ func _chapter_for_area(area_id: String) -> int:
 
 func _on_encounter_requested(encounter_id: String) -> void:
 	if not DataDB.encounters.has(encounter_id):
+		_reload_world()
 		return
 	_start_battle(encounter_id, {"boss": false})
 
 
 func _on_boss_requested(event_data: Dictionary) -> void:
 	if event_data.is_empty():
+		_reload_world()
 		return
 	var flag := str(event_data.get("flag", ""))
 	if not flag.is_empty() and GameState.flags.get(flag, false):
@@ -383,17 +444,21 @@ func _on_boss_requested(event_data: Dictionary) -> void:
 
 func _start_pending_boss_battle() -> void:
 	var encounter_id := str(pending_boss_event.get("encounter", ""))
-	if encounter_id.is_empty():
+	if encounter_id.is_empty() or not DataDB.encounters.has(encounter_id):
 		pending_boss_event = {}
+		_reload_world()
 		return
 	_start_battle(encounter_id, {"boss": true, "event": pending_boss_event})
 
 
 func _start_battle(encounter_id: String, options: Dictionary = {}) -> void:
+	if battle_scene != null and is_instance_valid(battle_scene):
+		return
 	AudioManager.play_sfx("encounter")
 	AudioManager.play_theme("boss" if bool(options.get("boss", false)) else "battle")
 	if not ResourceLoader.exists("res://scenes/battle.tscn"):
 		_show_missing_scene("战斗场景尚未就绪")
+		_reload_world()
 		return
 	if world != null and world.has_method("set_world_paused"):
 		world.set_world_paused(true)
@@ -417,6 +482,14 @@ func _on_battle_finished(result: Dictionary) -> void:
 	if battle_scene != null:
 		battle_scene.queue_free()
 		battle_scene = null
+	if not pending_scripted_battle.is_empty():
+		var after_id := str(pending_scripted_battle.get("after_cutscene", ""))
+		pending_scripted_battle = {}
+		if not after_id.is_empty() and DataDB.story.get("cutscenes", {}).has(after_id):
+			_play_cutscene(after_id, Callable(self, "_reload_world"))
+		else:
+			_reload_world()
+		return
 	if defeat:
 		pending_boss_event = {}
 		AudioManager.play_sfx("defeat")
@@ -455,6 +528,7 @@ func _after_boss_cutscene(_event_id: String) -> void:
 
 func _show_game_over() -> void:
 	_clear_overlay()
+	overlay_kind = "game_over"
 	AudioManager.play_theme("sorrow")
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
@@ -533,6 +607,9 @@ func _play_cutscene(cutscene_id: String, on_done: Callable = Callable()) -> void
 	cutscene_flag = str(scene.get("flag", ""))
 	cutscene_title = str(scene.get("title", ""))
 	cutscene_subtitle = str(scene.get("subtitle", ""))
+	cutscene_stage_default = scene.get("stage", {}) if scene.get("stage") is Dictionary else {}
+	cutscene_next_battle = scene.get("next_battle", {}) if scene.get("next_battle") is Dictionary else {}
+	_cutscene_stage_signature = ""
 	cutscene_done = on_done
 	GameState.event_seen[cutscene_id] = true
 	_build_cutscene_overlay(scene)
@@ -541,68 +618,139 @@ func _play_cutscene(cutscene_id: String, on_done: Callable = Callable()) -> void
 
 func _build_cutscene_overlay(scene: Dictionary) -> void:
 	_clear_overlay()
+	overlay_kind = "cutscene"
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
-	var bg := TextureRect.new()
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var art := "res://assets/ui/key-art.png"
-	if not ResourceLoader.exists(art):
-		art = DataDB.battle_background("gate")
-	if ResourceLoader.exists(art):
-		bg.texture = load(art)
-	else:
-		bg.modulate = Color(0.12, 0.09, 0.14, 1.0)
-	screen.add_child(bg)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.012, 0.03, 0.58)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.add_child(dim)
+
+	var backdrop_fill := ColorRect.new()
+	backdrop_fill.color = Color(0.04, 0.03, 0.06, 1.0)
+	backdrop_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(backdrop_fill)
+
+	var stage_clip := Control.new()
+	stage_clip.name = "CutsceneStageClip"
+	stage_clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage_clip.clip_contents = true
+	stage_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(stage_clip)
+
+	_cutscene_stage_world = Node2D.new()
+	_cutscene_stage_world.name = "CutsceneWorld"
+	stage_clip.add_child(_cutscene_stage_world)
+
+	_cutscene_stage_map = Sprite2D.new()
+	_cutscene_stage_map.name = "StageMap"
+	_cutscene_stage_map.centered = false
+	_cutscene_stage_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cutscene_stage_world.add_child(_cutscene_stage_map)
+
+	_cutscene_stage_actors = Node2D.new()
+	_cutscene_stage_actors.name = "StageActors"
+	_cutscene_stage_actors.z_index = 4
+	_cutscene_stage_world.add_child(_cutscene_stage_actors)
+
+	var bottom_grad := Gradient.new()
+	bottom_grad.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	bottom_grad.colors = PackedColorArray([
+		Color(0.03, 0.02, 0.05, 0.0),
+		Color(0.03, 0.02, 0.05, 0.14),
+		Color(0.03, 0.02, 0.05, 0.72),
+	])
+	var bottom_tex := GradientTexture2D.new()
+	bottom_tex.gradient = bottom_grad
+	bottom_tex.width = 64
+	bottom_tex.height = 256
+	bottom_tex.fill = GradientTexture2D.FILL_LINEAR
+	bottom_tex.fill_from = Vector2(0.5, 0.0)
+	bottom_tex.fill_to = Vector2(0.5, 1.0)
+	var vignette := TextureRect.new()
+	vignette.texture = bottom_tex
+	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(vignette)
+
+	_cutscene_stage_panel = PanelContainer.new()
+	_cutscene_stage_panel.name = "StageLabelPanel"
+	_cutscene_stage_panel.position = Vector2(12.0 if compact else 18.0, 12.0 if compact else 16.0)
+	_cutscene_stage_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_style := StyleBoxFlat.new()
+	badge_style.bg_color = Color(0.06, 0.05, 0.09, 0.80)
+	badge_style.border_color = Color(UIStyle.GOLD, 0.38)
+	badge_style.border_width_left = 3
+	badge_style.border_width_top = 1
+	badge_style.border_width_right = 1
+	badge_style.border_width_bottom = 1
+	badge_style.corner_radius_top_left = 4
+	badge_style.corner_radius_bottom_left = 4
+	badge_style.corner_radius_top_right = 12
+	badge_style.corner_radius_bottom_right = 12
+	badge_style.content_margin_left = 10.0
+	badge_style.content_margin_top = 5.0
+	badge_style.content_margin_right = 14.0
+	badge_style.content_margin_bottom = 5.0
+	_cutscene_stage_panel.add_theme_stylebox_override("panel", badge_style)
+	screen.add_child(_cutscene_stage_panel)
+	var badge_row := HBoxContainer.new()
+	badge_row.add_theme_constant_override("separation", 7)
+	_cutscene_stage_panel.add_child(badge_row)
+	badge_row.add_child(UIStyle.make_icon("sparkles", 14, UIStyle.GOLD))
+	_cutscene_stage_label = UIStyle.make_heading(str(scene.get("title", "剧情")), 16 if compact else 17, UIStyle.TEXT)
+	badge_row.add_child(_cutscene_stage_label)
+
 	var box := PanelContainer.new()
 	box.name = "StoryCard"
 	if compact:
-		var box_height := minf(196.0, design.y - 24.0)
+		var box_height := minf(192.0, design.y - 24.0)
 		box.position = Vector2(12.0, design.y - box_height - 12.0)
 		box.size = Vector2(design.x - 24.0, box_height)
 	else:
-		box.position = Vector2((design.x - 1120.0) * 0.5, design.y - 218.0)
+		box.position = Vector2((design.x - 1120.0) * 0.5, design.y - 216.0)
 		box.size = Vector2(1120.0, 202.0)
-	box.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
+	var box_style := UIStyle.glass_panel_style(
 		18,
-		UIStyle.GLASS_ELEVATED,
+		Color(UIStyle.GLASS_ELEVATED, 0.90),
 		true
-	))
+	)
+	box_style.content_margin_left = 14.0 if compact else 20.0
+	box_style.content_margin_right = 14.0 if compact else 20.0
+	box_style.content_margin_top = 8.0 if compact else 10.0
+	box_style.content_margin_bottom = 8.0 if compact else 10.0
+	box.add_theme_stylebox_override("panel", box_style)
 	screen.add_child(box)
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 16 if compact else 28)
-	margin.add_theme_constant_override("margin_right", 16 if compact else 28)
-	margin.add_theme_constant_override("margin_top", 12 if compact else 18)
-	margin.add_theme_constant_override("margin_bottom", 12 if compact else 18)
-	box.add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14 if compact else 24)
-	margin.add_child(row)
+	row.add_theme_constant_override("separation", 14 if compact else 20)
+	box.add_child(row)
 	var portrait_frame := PanelContainer.new()
 	portrait_frame.name = "PortraitFrame"
-	portrait_frame.custom_minimum_size = Vector2(92 if compact else 116, 92 if compact else 116)
-	portrait_frame.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_PRIMARY,
-		18
-	))
+	portrait_frame.custom_minimum_size = Vector2(96 if compact else 118, 96 if compact else 118)
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var p_style := StyleBoxFlat.new()
+	p_style.bg_color = Color(0.08, 0.06, 0.11, 0.92)
+	p_style.border_color = Color(UIStyle.GOLD, 0.55)
+	p_style.set_border_width_all(2)
+	p_style.set_corner_radius_all(14)
+	p_style.anti_aliasing = true
+	p_style.content_margin_left = 4.0
+	p_style.content_margin_right = 4.0
+	p_style.content_margin_top = 4.0
+	p_style.content_margin_bottom = 4.0
+	portrait_frame.add_theme_stylebox_override("panel", p_style)
 	row.add_child(portrait_frame)
 	var portrait := TextureRect.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(92 if compact else 116, 92 if compact else 116)
+	portrait.custom_minimum_size = Vector2(92 if compact else 112, 92 if compact else 112)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_frame.add_child(portrait)
 	var text_column := VBoxContainer.new()
 	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_column.add_theme_constant_override("separation", 3 if compact else 4)
 	row.add_child(text_column)
-	var speaker := _label("", 22, WINE)
+	var speaker := _label("", 20 if compact else 21, WINE)
 	speaker.name = "Speaker"
 	text_column.add_child(speaker)
 	var body := RichTextLabel.new()
@@ -612,23 +760,33 @@ func _build_cutscene_overlay(scene: Dictionary) -> void:
 	body.scroll_active = true
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.custom_minimum_size = Vector2(0.0, 44.0)
-	body.add_theme_font_size_override("normal_font_size", 21)
-	body.add_theme_font_size_override("bold_font_size", 21)
+	body.custom_minimum_size = Vector2(0.0, 68.0)
+	body.add_theme_font_size_override("normal_font_size", 19 if compact else 20)
+	body.add_theme_font_size_override("bold_font_size", 19 if compact else 20)
+	body.add_theme_constant_override("line_separation", 2)
 	body.add_theme_color_override("default_color", INK)
 	text_column.add_child(body)
 	var footer := HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.add_theme_constant_override("separation", 10)
 	text_column.add_child(footer)
 	var hint := _label(
-		"点按继续" if compact else "点击 / Space 继续",
-		18,
+		"",
+		15,
 		UIStyle.TEXT_MUTED
 	)
+	hint.name = "Hint"
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer.add_child(hint)
-	var next := _make_button("继续", Callable(self, "_advance_cutscene"), 18)
-	next.custom_minimum_size = Vector2(110, 44)
+	var skip := _make_button("跳过", Callable(self, "_finish_cutscene").bind(true), 16)
+	skip.name = "SkipButton"
+	skip.custom_minimum_size = Vector2(84, 36)
+	skip.focus_mode = Control.FOCUS_NONE
+	footer.add_child(skip)
+	var next := _make_button("继续", Callable(self, "_advance_cutscene"), 17)
+	next.name = "NextButton"
+	next.custom_minimum_size = Vector2(104, 36)
+	next.focus_mode = Control.FOCUS_NONE
 	footer.add_child(next)
 	screen.gui_input.connect(_on_cutscene_gui_input)
 	_fade_in(screen)
@@ -638,13 +796,17 @@ func _render_cutscene_line() -> void:
 	if active_overlay == null:
 		return
 	if cutscene_index >= cutscene_lines.size():
-		_finish_cutscene()
+		_finish_cutscene(false)
 		return
 	var line: Dictionary = cutscene_lines[int(cutscene_index)]
+	_render_cutscene_stage(line)
 	var speaker_label := active_overlay.find_child("Speaker", true, false) as Label
 	var body := active_overlay.find_child("Body", true, false) as RichTextLabel
 	var portrait := active_overlay.find_child("Portrait", true, false) as TextureRect
 	var portrait_frame := active_overlay.find_child("PortraitFrame", true, false) as PanelContainer
+	var hint_label := active_overlay.find_child("Hint", true, false) as Label
+	var skip_button := active_overlay.find_child("SkipButton", true, false) as Button
+	var next_button := active_overlay.find_child("NextButton", true, false) as Button
 	if speaker_label != null:
 		speaker_label.text = str(line.get("speaker", ""))
 	if body != null:
@@ -654,10 +816,164 @@ func _render_cutscene_line() -> void:
 		portrait.modulate = Color(1, 1, 1, 0.95)
 	if portrait_frame != null:
 		portrait_frame.visible = portrait != null and portrait.texture != null
+	var is_last := cutscene_index >= cutscene_lines.size() - 1
+	if hint_label != null:
+		hint_label.text = "%d / %d" % [
+			cutscene_index + 1,
+			maxi(cutscene_lines.size(), 1),
+		]
+	if skip_button != null:
+		skip_button.visible = not is_last
+	if next_button != null:
+		next_button.text = "迎战" if (is_last and not cutscene_next_battle.is_empty()) else ("结束" if is_last else "继续")
+
+
+func _render_cutscene_stage(line: Dictionary) -> void:
+	if _cutscene_stage_world == null or _cutscene_stage_map == null or _cutscene_stage_actors == null:
+		return
+	var stage_val: Variant = line.get("stage", cutscene_stage_default)
+	var stage: Dictionary = stage_val if (stage_val is Dictionary and not (stage_val as Dictionary).is_empty()) else cutscene_stage_default
+	var room_id := str(stage.get("room", GameState.current_room))
+	var room_data: Dictionary = DataDB.room(room_id)
+	if room_data.is_empty():
+		room_id = "gate-bailey"
+		room_data = DataDB.room(room_id)
+	var stage_label := str(stage.get("label", room_data.get("name", cutscene_title)))
+	if _cutscene_stage_label != null:
+		_cutscene_stage_label.text = stage_label
+		if _cutscene_stage_panel != null:
+			_cutscene_stage_panel.reset_size()
+	var bg_path := str(room_data.get("background", ""))
+	if not bg_path.is_empty() and ResourceLoader.exists(bg_path):
+		_cutscene_stage_map.texture = load(bg_path)
+	var tile_size := maxi(int(room_data.get("tile_size", 64)), 1)
+	var map_w := float(maxi(int(room_data.get("width", 1)), 1) * tile_size)
+	var map_h := float(maxi(int(room_data.get("height", 1)), 1) * tile_size)
+	var design := UILayout.design_size(self)
+	var focus_arr: Variant = stage.get("focus", room_data.get("spawn_tile", [10, 10]))
+	var fx := 10.0
+	var fy := 10.0
+	if focus_arr is Array and (focus_arr as Array).size() >= 2:
+		fx = float((focus_arr as Array)[0])
+		fy = float((focus_arr as Array)[1])
+	var focus_px := Vector2((fx + 0.5) * float(tile_size), (fy + 0.5) * float(tile_size))
+	var zoom := maxf(design.x / maxf(map_w, 1.0), design.y / maxf(map_h, 1.0))
+	zoom = clampf(maxf(zoom, 1.08), 1.08, 1.45)
+	_cutscene_stage_world.scale = Vector2(zoom, zoom)
+	var target_screen := Vector2(design.x * 0.5, design.y * 0.40)
+	var desired_pos := target_screen - focus_px * zoom
+	desired_pos.x = clampf(desired_pos.x, minf(0.0, design.x - map_w * zoom), 0.0)
+	desired_pos.y = clampf(desired_pos.y, minf(0.0, design.y - map_h * zoom), 0.0)
+	_cutscene_stage_world.position = desired_pos
+
+	var sig := room_id + "|" + str(stage.get("actors", []))
+	var stage_changed := sig != _cutscene_stage_signature
+	_cutscene_stage_signature = sig
+	var speaker_id := _speaker_actor_id(line)
+	for child in _cutscene_stage_actors.get_children():
+		child.queue_free()
+	var actors_val: Variant = stage.get("actors", [])
+	if not (actors_val is Array):
+		return
+	for raw_actor in (actors_val as Array):
+		if not (raw_actor is Dictionary):
+			continue
+		var actor: Dictionary = raw_actor
+		var actor_id := str(actor.get("id", ""))
+		var kind := str(actor.get("kind", "hero"))
+		var tile_arr: Variant = actor.get("tile", [fx, fy])
+		var tx := fx
+		var ty := fy
+		if tile_arr is Array and (tile_arr as Array).size() >= 2:
+			tx = float((tile_arr as Array)[0])
+			ty = float((tile_arr as Array)[1])
+		var pos := Vector2((tx + 0.5) * float(tile_size), (ty + 0.5) * float(tile_size))
+		var is_speaking := not speaker_id.is_empty() and actor_id == speaker_id
+		var holder := Node2D.new()
+		holder.position = pos
+		_cutscene_stage_actors.add_child(holder)
+		if is_speaking:
+			var ring := _make_stage_ellipse(28.0 if kind == "enemy" else 24.0, 10.0, Color(0.95, 0.80, 0.45, 0.45))
+			ring.position = Vector2(0.0, 18.0)
+			holder.add_child(ring)
+		var shadow := _make_stage_ellipse(24.0 if kind == "enemy" else 20.0, 8.0, Color(0.0, 0.0, 0.0, 0.44))
+		shadow.position = Vector2(0.0, 18.0)
+		holder.add_child(shadow)
+		if kind == "enemy":
+			var aura := _make_stage_ellipse(30.0, 11.0, Color(0.75, 0.14, 0.22, 0.36))
+			aura.position = Vector2(0.0, 18.0)
+			holder.add_child(aura)
+			var art_path := DataDB.enemy_art(actor_id)
+			if ResourceLoader.exists(art_path):
+				var sp := Sprite2D.new()
+				var tex: Texture2D = load(art_path)
+				sp.texture = tex
+				var h := float(maxi(tex.get_height(), 1))
+				var sf := clampf(96.0 / h, 0.14, 1.4)
+				sp.scale = Vector2(sf, sf)
+				sp.position = Vector2(0.0, -28.0 + (-4.0 if is_speaking else 0.0))
+				holder.add_child(sp)
+		else:
+			var walk_path := "res://assets/characters/walk/%s.png" % actor_id
+			if ResourceLoader.exists(walk_path):
+				var sp := Sprite2D.new()
+				sp.texture = load(walk_path)
+				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				sp.hframes = 3
+				sp.vframes = 4
+				var row_idx := _walk_row_index(str(actor.get("dir", "down")))
+				sp.frame = row_idx * 3 + 1
+				sp.offset = Vector2(0.0, -60.0 + float(tile_size) * 0.5 + (-4.0 if is_speaking else 0.0))
+				holder.add_child(sp)
+	if stage_changed:
+		_cutscene_stage_world.modulate.a = 0.2
+		var tw := create_tween()
+		tw.tween_property(_cutscene_stage_world, "modulate:a", 1.0, 0.24)
+
+
+func _make_stage_ellipse(rx: float, ry: float, fill: Color) -> Polygon2D:
+	var poly := Polygon2D.new()
+	poly.color = fill
+	var pts := PackedVector2Array()
+	for i in range(24):
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	poly.polygon = pts
+	return poly
+
+
+func _walk_row_index(dir: String) -> int:
+	match dir.to_lower():
+		"up":
+			return 0
+		"left":
+			return 1
+		"right":
+			return 3
+		_:
+			return 2
+
+
+func _speaker_actor_id(line: Dictionary) -> String:
+	var pid := str(line.get("portrait", ""))
+	if not pid.is_empty():
+		return pid
+	match str(line.get("speaker", "")):
+		"箜": return "kong"
+		"海伦": return "helen"
+		"威廉": return "william"
+		"辛普": return "simpe"
+		"芭芭拉": return "barbara"
+		"阿修罗": return "asura"
+		"幽灵使徒": return "boss-bone-sentinel"
+		"冰魔使徒": return "boss-ice-apostle"
+		"炎魔使徒": return "boss-fire-apostle"
+		"魔王德古拉": return "boss-dracula"
+		_: return ""
 
 
 func _portrait_for(line: Dictionary) -> Texture2D:
-	var portrait_id := str(line.get("portrait", ""))
+	var portrait_id := _speaker_actor_id(line)
 	if portrait_id.is_empty():
 		return null
 	var path := "res://assets/characters/%s/portrait.png" % portrait_id
@@ -670,9 +986,18 @@ func _portrait_for(line: Dictionary) -> Texture2D:
 
 
 func _on_cutscene_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	var advance := false
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		advance = mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT
+	elif event is InputEventScreenTouch:
+		var touch_event := event as InputEventScreenTouch
+		advance = touch_event.pressed and touch_event.index == 0
+	if advance:
+		var overlay := active_overlay
+		if overlay != null:
+			overlay.accept_event()
 		_advance_cutscene()
-		active_overlay.accept_event()
 
 
 func _advance_cutscene() -> void:
@@ -680,14 +1005,36 @@ func _advance_cutscene() -> void:
 	_render_cutscene_line()
 
 
-func _finish_cutscene() -> void:
-	if not cutscene_effects.is_empty():
-		GameState.apply_story_effects(cutscene_effects)
-	if not cutscene_flag.is_empty():
-		GameState.flags[cutscene_flag] = true
-	GameState.save_game()
+func _finish_cutscene(skipped: bool = true) -> void:
+	var effects := cutscene_effects.duplicate(true)
+	var flag := cutscene_flag
 	var callback := cutscene_done
+	var next_battle := cutscene_next_battle.duplicate(true)
+	cutscene_lines = []
+	cutscene_index = 0
+	cutscene_effects = []
+	cutscene_flag = ""
+	cutscene_stage_default = {}
+	cutscene_next_battle = {}
+	_cutscene_stage_signature = ""
+	_cutscene_stage_map = null
+	_cutscene_stage_actors = null
+	_cutscene_stage_world = null
+	_cutscene_stage_label = null
+	_cutscene_stage_panel = null
+	cutscene_done = Callable()
+	if not effects.is_empty():
+		GameState.apply_story_effects(effects)
+	if not flag.is_empty():
+		GameState.flags[flag] = true
+	GameState.save_game()
 	_clear_overlay()
+	if not skipped and not next_battle.is_empty():
+		var enc_id := str(next_battle.get("encounter", ""))
+		if not enc_id.is_empty() and DataDB.encounters.has(enc_id):
+			pending_scripted_battle = next_battle
+			_start_battle(enc_id, next_battle)
+			return
 	if callback.is_valid():
 		callback.call()
 	else:
@@ -709,6 +1056,7 @@ func _show_ending() -> void:
 
 func _build_ending_screen() -> void:
 	_clear_overlay()
+	overlay_kind = "ending"
 	var screen := _new_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
@@ -794,8 +1142,9 @@ func _return_to_title() -> void:
 
 
 func _show_guide() -> void:
-	_clear_overlay()
-	var screen := _new_screen()
+	_close_modal()
+	_modal_kind = "guide"
+	var screen := _new_modal_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
 	screen.add_child(UIStyle.make_scrim(0.62))
@@ -846,9 +1195,9 @@ func _show_guide() -> void:
 	text.text = (
 		"[b][color=#dfbd82]探索[/color][/b]\n"
 		+ (
-			"触屏：方向键移动，互动键调查，菜单键打开队伍。\n\n"
+			"触屏：按住屏幕任意位置滑动摇杆连续移动，互动键调查，菜单键打开队伍。\n\n"
 			if compact
-			else "WASD / 方向键移动。E / Space 调查或互动。M 打开队伍。\n\n"
+			else "按住 WASD / 方向键连续移动，或按住鼠标拖动摇杆。E / Space 调查或互动，M 打开/关闭队伍菜单。\n\n"
 		)
 		+ "[b][color=#dfbd82]战斗[/color][/b]\n"
 		+ "回合制，最多 3 名出战成员。选择攻击、技能、道具、防御或撤退。\n"
@@ -866,16 +1215,19 @@ func _show_guide() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
-	var close := _make_button("返回", Callable(self, "_close_overlay"), 18)
+	var close := _make_button("返回", Callable(self, "_close_modal"), 18)
 	close.custom_minimum_size = Vector2(130, 44)
 	UIStyle.apply_button_icon(close, "back", 18)
 	buttons.add_child(close)
+	close.grab_focus()
 	_fade_in(screen)
 
 
 func _show_confirm(title_text: String, message: String, confirm_text: String, on_confirm: Callable) -> void:
-	_clear_overlay()
-	var screen := _new_screen()
+	_close_modal()
+	_modal_kind = "confirm"
+	_modal_confirm_callback = on_confirm
+	var screen := _new_modal_screen()
 	var compact := UILayout.is_compact(self)
 	var design := screen.size
 	screen.add_child(UIStyle.make_scrim(0.62))
@@ -923,7 +1275,7 @@ func _show_confirm(title_text: String, message: String, confirm_text: String, on
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
-	var cancel := _make_button("取消", Callable(self, "_close_overlay"), 17)
+	var cancel := _make_button("取消", Callable(self, "_close_modal"), 17)
 	cancel.custom_minimum_size = Vector2(110, 44)
 	UIStyle.apply_button_icon(cancel, "close", 18)
 	buttons.add_child(cancel)
@@ -931,11 +1283,12 @@ func _show_confirm(title_text: String, message: String, confirm_text: String, on
 	confirm.custom_minimum_size = Vector2(180, 44)
 	UIStyle.apply_button_icon(confirm, "check", 18)
 	buttons.add_child(confirm)
+	cancel.grab_focus()
 	_fade_in(screen)
 
 
 func _confirm_and_close(callback: Callable) -> void:
-	_close_overlay()
+	_close_modal()
 	if callback.is_valid():
 		callback.call()
 
@@ -944,21 +1297,68 @@ func _show_missing_scene(message: String) -> void:
 	_show_toast(message + "。请稍后重试。", 4.0)
 
 
+func _close_modal() -> void:
+	if _modal_overlay != null and is_instance_valid(_modal_overlay):
+		_modal_overlay.queue_free()
+	_modal_overlay = null
+	_modal_kind = ""
+	_modal_confirm_callback = Callable()
+	if active_overlay == null and world != null and world.has_method("set_world_paused"):
+		world.set_world_paused(false)
+	elif active_overlay == null and world == null and battle_scene == null:
+		_show_title()
+
+
 func _clear_overlay() -> void:
-	if active_overlay != null:
+	if _modal_overlay != null and is_instance_valid(_modal_overlay):
+		_modal_overlay.queue_free()
+	_modal_overlay = null
+	_modal_kind = ""
+	_modal_confirm_callback = Callable()
+	if active_overlay != null and is_instance_valid(active_overlay):
 		active_overlay.queue_free()
-		active_overlay = null
+	active_overlay = null
+	overlay_kind = ""
 	if ui_layer != null:
 		for child in ui_layer.get_children():
 			child.queue_free()
 
 
 func _close_overlay() -> void:
-	if active_overlay != null:
+	if _modal_overlay != null:
+		_close_modal()
+		return
+	if active_overlay != null and is_instance_valid(active_overlay):
 		active_overlay.queue_free()
-		active_overlay = null
+	active_overlay = null
+	overlay_kind = ""
 	if world != null and world.has_method("set_world_paused"):
 		world.set_world_paused(false)
+	elif world == null and battle_scene == null:
+		_show_title()
+
+
+func _new_modal_screen() -> Control:
+	if world != null and world.has_method("set_world_paused"):
+		world.set_world_paused(true)
+	var screen := Control.new()
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	if ui_layer == null:
+		ui_layer = CanvasLayer.new()
+		ui_layer.layer = 50
+		add_child(ui_layer)
+	else:
+		ui_layer.layer = 50
+	ui_layer.add_child(screen)
+	_modal_overlay = screen
+	var canvas := Control.new()
+	canvas.name = "ModalCanvas"
+	canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	UILayout.apply_design_canvas(canvas, self)
+	screen.add_child(canvas)
+	screen.resized.connect(_resize_design_canvas.bind(canvas))
+	return canvas
 
 
 func _new_screen() -> Control:
@@ -1086,11 +1486,27 @@ func _fade_in(control: Control) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _modal_overlay != null:
+		if event.is_action_pressed("cancel"):
+			_close_modal()
+			get_viewport().set_input_as_handled()
+		elif _modal_kind == "guide" and (event.is_action_pressed("confirm") or event.is_action_pressed("interact")):
+			_close_modal()
+			get_viewport().set_input_as_handled()
+		return
 	if active_overlay == null:
 		return
 	if event.is_action_pressed("confirm") or event.is_action_pressed("interact"):
-		if cutscene_lines.size() > 0 and cutscene_index < cutscene_lines.size():
+		if overlay_kind == "cutscene" and cutscene_lines.size() > 0 and cutscene_index < cutscene_lines.size():
 			_advance_cutscene()
 			get_viewport().set_input_as_handled()
+		elif overlay_kind == "intro":
+			_next_intro_slide()
+			get_viewport().set_input_as_handled()
+		elif overlay_kind == "ending":
+			_return_to_title()
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("cancel"):
+		if overlay_kind == "ending":
+			_return_to_title()
 		get_viewport().set_input_as_handled()

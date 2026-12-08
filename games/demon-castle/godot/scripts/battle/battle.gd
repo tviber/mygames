@@ -35,12 +35,15 @@ var encounter: Dictionary = {}
 var options: Dictionary = {}
 var area_id := "gate"
 var is_boss_encounter := false
+var is_scripted_battle := false
+var is_scripted_defeat := false
 var allies: Array[Dictionary] = []
 var enemies: Array[Dictionary] = []
 var turn_order: Array[String] = []
 var active_uid := ""
 var round_number := 0
 var auto_battle := false
+var auto_speed_mode := 0 # 0=OFF, 1=AUTO 1x, 2=AUTO 2x
 var phase := "idle"
 var finished := false
 var result_emitted := false
@@ -48,6 +51,7 @@ var result_data: Dictionary = {}
 
 var _configured := false
 var _started := false
+var _base_pacing := 1.0
 var _pacing := 1.0
 var _compact := false
 var _waiting_for_command := false
@@ -118,7 +122,8 @@ func setup(next_encounter_id: String, setup_options: Dictionary = {}) -> void:
 	_configured = true
 	encounter_id = next_encounter_id
 	options = setup_options.duplicate(true)
-	_pacing = clampf(float(options.get("pacing", 1.0)), 0.05, 4.0)
+	_base_pacing = clampf(float(options.get("pacing", 1.0)), 0.05, 4.0)
+	_pacing = _base_pacing
 	if is_node_ready():
 		_begin_battle()
 
@@ -150,7 +155,11 @@ func _load_encounter() -> void:
 		area_id = "gate"
 	if options.has("area"):
 		area_id = str(options["area"])
-	auto_battle = bool(options.get("auto_battle", GameState.settings.get("auto_battle", false)))
+	auto_battle = bool(options.get("auto_battle", false))
+	auto_speed_mode = 1 if auto_battle else 0
+	_pacing = _base_pacing * (0.5 if auto_speed_mode == 2 else 1.0)
+	is_scripted_defeat = bool(options.get("scripted_defeat", false))
+	is_scripted_battle = is_scripted_defeat or options.has("party_override")
 
 
 func _setup_theme() -> void:
@@ -315,58 +324,12 @@ func _build_command_panel() -> void:
 	_command_notice = _make_label("", 14, MUTED)
 	_command_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_command_notice.max_lines_visible = 2
+	_command_notice.visible = false
 	command_root.add_child(_command_notice)
 
 
 func _build_party_cards() -> void:
 	_party_cards.clear()
-	for index in range(allies.size()):
-		var ally := allies[index]
-		var uid := str(ally.get("uid", ""))
-		var card := _make_panel("PartyCard%d" % index, Color.TRANSPARENT, Color.TRANSPARENT, 12, 4.0, false)
-		card.mouse_filter = Control.MOUSE_FILTER_STOP
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		_ui_layer.add_child(card)
-		card.gui_input.connect(_on_party_card_input.bind(uid))
-
-		var card_box := VBoxContainer.new()
-		card_box.add_theme_constant_override("separation", 2)
-		card.add_child(card_box)
-		var top_row := HBoxContainer.new()
-		top_row.add_theme_constant_override("separation", 4)
-		card_box.add_child(top_row)
-		var name_label := _make_label(str(ally.get("name", "同伴")), 18, INK)
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top_row.add_child(name_label)
-		var level_label := _make_label("Lv.%d" % int(ally.get("level", 1)), 14, HONEY)
-		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		level_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top_row.add_child(level_label)
-
-		var hp_row := _make_stat_row("HP", ROSE)
-		card_box.add_child(hp_row["row"])
-		var mp_row := _make_stat_row("MP", SKY)
-		card_box.add_child(mp_row["row"])
-		var status_label := _make_label("", 14, ROSE_DARK)
-		status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_box.add_child(status_label)
-
-		_party_cards.append({
-			"panel": card,
-			"name": name_label,
-			"level": level_label,
-			"hp": hp_row["bar"] as ProgressBar,
-			"hp_text": hp_row["value"] as Label,
-			"hp_tag": hp_row["tag"] as Label,
-			"mp": mp_row["bar"] as ProgressBar,
-			"mp_text": mp_row["value"] as Label,
-			"mp_tag": mp_row["tag"] as Label,
-			"status": status_label,
-			"uid": uid,
-		})
 
 
 func _make_stat_row(prefix: String, color: Color) -> Dictionary:
@@ -485,22 +448,41 @@ func _build_result_overlay() -> void:
 func _build_combatants() -> void:
 	allies.clear()
 	enemies.clear()
-	var party_ids: Array = GameState.active_party.slice(0, 3)
-	if party_ids.is_empty():
-		party_ids = GameState.party.keys().slice(0, 3)
-	for raw_id in party_ids:
-		var hero_id := str(raw_id)
-		if not GameState.party.has(hero_id):
-			continue
-		var hero: Dictionary = GameState.party[hero_id]
+	var override_value: Variant = options.get("party_override", [])
+	var override_entries: Array = override_value if override_value is Array else []
+	var party_entries: Array = []
+	if not override_entries.is_empty():
+		for raw_entry in override_entries.slice(0, 3):
+			if raw_entry is Dictionary:
+				var entry: Dictionary = raw_entry
+				var hid := str(entry.get("id", ""))
+				if DataDB.characters.has(hid):
+					party_entries.append({"id": hid, "level": int(entry.get("level", 20)), "override": true})
+			else:
+				var hid := str(raw_entry)
+				if DataDB.characters.has(hid):
+					party_entries.append({"id": hid, "level": 20, "override": true})
+	else:
+		var party_ids: Array = GameState.active_party.slice(0, 3)
+		if party_ids.is_empty():
+			party_ids = GameState.party.keys().slice(0, 3)
+		for raw_id in party_ids:
+			var hid := str(raw_id)
+			if GameState.party.has(hid):
+				party_entries.append({"id": hid, "override": false})
+	for entry_dict in party_entries:
+		var hero_id := str(entry_dict.get("id", ""))
+		var is_override := bool(entry_dict.get("override", false))
+		var hero: Dictionary = GameState.new_hero_state(hero_id, int(entry_dict.get("level", 20))) if is_override else GameState.party[hero_id]
 		var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
-		var stats: Dictionary = GameState.effective_hero_stats(hero_id)
+		var stats: Dictionary = GameState.effective_hero_stats_for(hero_id, hero) if is_override else GameState.effective_hero_stats(hero_id)
 		var max_hp := maxi(1, int(stats.get("hp", 1)))
 		var max_mp := maxi(0, int(stats.get("mp", 0)))
 		var hp := clampi(int(hero.get("hp", max_hp)), 0, max_hp)
 		var mp := clampi(int(hero.get("mp", max_mp)), 0, max_mp)
-		hero["hp"] = hp
-		hero["mp"] = mp
+		if not is_override:
+			hero["hp"] = hp
+			hero["mp"] = mp
 		allies.append({
 			"kind": "ally",
 			"uid": "ally-" + hero_id,
@@ -658,13 +640,41 @@ func _button_style(fill: Color, _border: Color, radius: int) -> StyleBoxFlat:
 	return UIStyle.button_style(fill, Color.TRANSPARENT, radius)
 
 
+func _set_notice(text_value: String) -> void:
+	if _command_notice == null:
+		return
+	_command_notice.text = text_value
+	_command_notice.visible = not text_value.is_empty()
+
+
 func _update_auto_button() -> void:
 	if _auto_button == null:
 		return
-	_auto_button.text = "AUTO  ON" if auto_battle else "AUTO  OFF"
-	_auto_button.add_theme_color_override("font_color", UIStyle.GOLD if auto_battle else MUTED)
+	var label_text := "AUTO  OFF"
+	var font_col := MUTED
+	var fill_col := Color(0.06, 0.05, 0.09, 0.78)
+	var border_col := Color(UIStyle.GOLD, 0.28)
+	if auto_speed_mode == 1:
+		label_text = "AUTO  1x"
+		font_col = UIStyle.GOLD
+		fill_col = Color(0.14, 0.11, 0.08, 0.88)
+		border_col = Color(UIStyle.GOLD, 0.65)
+	elif auto_speed_mode == 2:
+		label_text = "AUTO  2x"
+		font_col = UIStyle.GOLD_BRIGHT
+		fill_col = Color(0.20, 0.14, 0.08, 0.92)
+		border_col = UIStyle.GOLD_BRIGHT
+	_auto_button.text = label_text
+	_auto_button.add_theme_color_override("font_color", font_col)
 	_auto_button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT if auto_battle else UIStyle.TEXT)
 	_auto_button.add_theme_font_size_override("font_size", _physical_font_size(14, 14))
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill_col
+	style.border_color = border_col
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	style.anti_aliasing = true
+	_auto_button.add_theme_stylebox_override("normal", style)
 
 
 func _layout_ui() -> void:
@@ -705,22 +715,7 @@ func _layout_ui() -> void:
 		_turn_row.add_theme_constant_override("separation", roundi(_px(4.0, 5.0)))
 		_log_panel.position = Vector2(margin, 92.0) * scale
 		_log_panel.size = Vector2(240.0, 84.0) * scale
-		var command_width := 260.0
-		var command_height := 210.0
-		var command_y := design_size.y - margin - command_height
-		_command_panel.position = Vector2(margin, command_y) * scale
-		_command_panel.size = Vector2(command_width, command_height) * scale
-		var card_height := 118.0
-		var card_y := design_size.y - margin - card_height
-		var card_x := margin + command_width + 10.0
-		var card_total_width := design_size.x - card_x - margin
-		var gap := 6.0
-		var card_count := maxi(1, _party_cards.size())
-		var card_width := (card_total_width - gap * float(card_count - 1)) / float(card_count)
-		for index in range(_party_cards.size()):
-			var card: PanelContainer = _party_cards[index]["panel"]
-			card.position = Vector2(card_x + float(index) * (card_width + gap), card_y) * scale
-			card.size = Vector2(card_width, card_height) * scale
+		_layout_command_panel()
 	else:
 		_encounter_panel.position = Vector2(margin, 12.0)
 		_encounter_panel.size = Vector2(330.0, 60.0)
@@ -732,19 +727,7 @@ func _layout_ui() -> void:
 		_turn_row.add_theme_constant_override("separation", 5)
 		_log_panel.position = Vector2(margin, 92.0)
 		_log_panel.size = Vector2(300.0, 92.0)
-		_command_panel.position = Vector2(margin, view_size.y - 214.0)
-		_command_panel.size = Vector2(370.0, 196.0)
-		var card_height := 116.0
-		var card_y := view_size.y - 130.0
-		var card_x := 402.0
-		var card_total_width := view_size.x - card_x - margin
-		var gap := 12.0
-		var card_count := maxi(1, _party_cards.size())
-		var card_width := (card_total_width - gap * float(card_count - 1)) / float(card_count)
-		for index in range(_party_cards.size()):
-			var card: PanelContainer = _party_cards[index]["panel"]
-			card.position = Vector2(card_x + float(index) * (card_width + gap), card_y)
-			card.size = Vector2(card_width, card_height)
+		_layout_command_panel()
 
 	_intro_panel.custom_minimum_size = Vector2(minf(760.0, design_size.x - 24.0) * scale, minf(180.0, design_size.y - 24.0) * scale) if _compact else Vector2(620.0, 170.0)
 	_result_panel.custom_minimum_size = Vector2(minf(792.0, design_size.x - 24.0) * scale, minf(352.0, design_size.y - 24.0) * scale) if _compact else Vector2(760.0, 470.0)
@@ -1027,7 +1010,7 @@ func _run_battle() -> void:
 					break
 				await _perform_ally_command(unit, command)
 			else:
-				_command_notice.text = "%s 正在行动…" % str(unit.get("name", "敌人"))
+				_set_notice("")
 				_refresh_command_menu()
 				await _delay(0.42)
 				await _perform_enemy_turn(unit)
@@ -1123,7 +1106,7 @@ func _wait_for_command() -> Dictionary:
 	_target_index = 0
 	_clear_target_highlights()
 	_waiting_for_command = true
-	_command_notice.text = "选择指令。"
+	_set_notice("")
 	_refresh_ui()
 	_refresh_command_menu()
 	if auto_battle:
@@ -1141,7 +1124,6 @@ func _submit_command(command: Dictionary) -> void:
 		return
 	var command_type := str(command.get("type", ""))
 	if auto_battle and command_type != "attack":
-		_command_notice.text = "自动战斗只会执行普通攻击。"
 		return
 	if command_type == "attack" or command_type == "skill" or command_type == "item":
 		var target_uid := str(command.get("target_uid", ""))
@@ -1160,22 +1142,22 @@ func _submit_command(command: Dictionary) -> void:
 func _toggle_auto_battle() -> void:
 	if finished or _result_overlay.visible:
 		return
-	auto_battle = not auto_battle
-	GameState.settings["auto_battle"] = auto_battle
+	auto_speed_mode = (auto_speed_mode + 1) % 3
+	auto_battle = auto_speed_mode > 0
+	_pacing = _base_pacing * (0.5 if auto_speed_mode == 2 else 1.0)
 	_auto_token += 1
+	_set_notice("")
 	if auto_battle:
 		_cancel_target_mode(false)
 		_command_mode = "root"
-		_command_notice.text = "自动攻击 ON：每名同伴只会普通攻击。"
-		_log("自动攻击开启。", "system")
+		_log("自动战斗（%s）" % ("2倍速" if auto_speed_mode == 2 else "1倍速"), "system")
 		_update_auto_button()
 		_refresh_ui()
 		if _waiting_for_command:
 			_refresh_command_menu()
 			_queue_auto_attack()
 	else:
-		_command_notice.text = "自动攻击 OFF。"
-		_log("自动攻击关闭。", "normal")
+		_log("自动战斗关闭", "normal")
 		_update_auto_button()
 		_refresh_ui()
 		if _waiting_for_command:
@@ -1191,9 +1173,8 @@ func _queue_auto_attack() -> void:
 	if actor.is_empty():
 		return
 	_command_mode = "root"
-	_command_notice.text = "%s 正在自动选择攻击…" % str(actor.get("name", "同伴"))
 	_refresh_command_menu()
-	await _delay(0.72)
+	await _delay(0.55)
 	if token != _auto_token or not auto_battle or not _waiting_for_command or finished:
 		return
 	actor = _active_ally()
@@ -1201,7 +1182,6 @@ func _queue_auto_attack() -> void:
 	if actor.is_empty() or living_enemies.is_empty():
 		return
 	var target := living_enemies[0]
-	_log("%s 自动执行普通攻击。" % str(actor.get("name", "同伴")), "system")
 	_submit_command({"type": "attack", "target_uid": str(target.get("uid", ""))})
 
 
@@ -1215,7 +1195,7 @@ func _on_skills_pressed() -> void:
 	if not _command_allowed():
 		return
 	_command_mode = "skills"
-	_command_notice.text = "选择技能。"
+	_set_notice("")
 	_refresh_command_menu()
 
 
@@ -1223,7 +1203,7 @@ func _on_items_pressed() -> void:
 	if not _command_allowed():
 		return
 	_command_mode = "items"
-	_command_notice.text = "选择道具。"
+	_set_notice("")
 	_refresh_command_menu()
 
 
@@ -1254,7 +1234,7 @@ func _choose_skill(skill_id: String) -> void:
 		return
 	var cost := int(skill.get("mp", 0))
 	if int(actor.get("mp", 0)) < cost:
-		_command_notice.text = "MP 不足。"
+		_set_notice("MP 不足。")
 		return
 	var target_type := str(skill.get("target", "enemy"))
 	if target_type == "all-enemies" or target_type == "all-allies" or target_type == "self":
@@ -1268,7 +1248,7 @@ func _choose_item(item_id: String) -> void:
 		return
 	var item: Dictionary = DataDB.items.get(item_id, {})
 	if item.is_empty() or GameState.item_count(item_id) <= 0:
-		_command_notice.text = "道具数量不足。"
+		_set_notice("道具数量不足。")
 		return
 	var use: Dictionary = item.get("use", {})
 	if use.is_empty():
@@ -1277,7 +1257,15 @@ func _choose_item(item_id: String) -> void:
 	if target_type == "all-allies":
 		_submit_command({"type": "item", "item_id": item_id})
 		return
-	_begin_target_mode({"type": "item", "item_id": item_id}, "ally")
+	_pending_action = {"type": "item", "item_id": item_id, "target_type": "ally"}
+	_target_candidates = _valid_targets_for_action(_pending_action)
+	if _target_candidates.is_empty():
+		_set_notice("没有可使用的同伴。")
+		_pending_action.clear()
+		return
+	_command_mode = "item_target"
+	_set_notice("")
+	_refresh_command_menu()
 
 
 func _begin_target_mode(action: Dictionary, explicit_target_type: String = "") -> void:
@@ -1290,14 +1278,14 @@ func _begin_target_mode(action: Dictionary, explicit_target_type: String = "") -
 	_pending_action["target_type"] = target_type
 	_target_candidates = _valid_targets_for_action(_pending_action)
 	if _target_candidates.is_empty():
-		_command_notice.text = "没有可选目标。"
+		_set_notice("没有可选目标。")
 		_command_mode = "root"
 		_pending_action.clear()
 		_refresh_command_menu()
 		return
 	_target_index = 0
 	_command_mode = "target"
-	_command_notice.text = "选择目标：← → 切换，Enter 确认。"
+	_set_notice("")
 	_refresh_target_highlights()
 	_refresh_command_menu()
 
@@ -1351,7 +1339,7 @@ func _cancel_target_mode(return_to_root: bool = true) -> void:
 	_clear_target_highlights()
 	if return_to_root:
 		_command_mode = "root"
-		_command_notice.text = ""
+		_set_notice("")
 		_refresh_command_menu()
 
 
@@ -1405,19 +1393,50 @@ func _return_to_root() -> void:
 		return
 	_cancel_target_mode(false)
 	_command_mode = "root"
-	_command_notice.text = ""
+	_set_notice("")
 	_refresh_command_menu()
+
+
+func _layout_command_panel() -> void:
+	if _command_panel == null:
+		return
+	var view_size := size
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		return
+	var scale := _ui_scale if _compact else 1.0
+	var design_size := view_size / scale
+	var expanded := _command_mode in ["skills", "items", "item_target"]
+	if expanded:
+		var panel_w := minf(700.0, design_size.x - 28.0) if _compact else minf(760.0, view_size.x - 48.0)
+		var panel_h := minf(310.0, design_size.y - 84.0) if _compact else minf(390.0, view_size.y - 140.0)
+		var px := ((design_size.x - panel_w) * 0.5) * scale if _compact else (view_size.x - panel_w) * 0.5
+		var py := ((design_size.y - panel_h) * 0.54) * scale if _compact else (view_size.y - panel_h) * 0.56
+		_command_panel.position = Vector2(px, py)
+		_command_panel.size = Vector2(panel_w, panel_h) * (scale if _compact else 1.0)
+		_command_panel.configure(Color(0.06, 0.05, 0.09, 0.94), Color(UIStyle.GOLD, 0.42), roundi(_px(16.0, 18.0)), _px(12.0, 16.0), true)
+	else:
+		var bar_w := minf(640.0, design_size.x - 24.0) if _compact else minf(680.0, view_size.x - 40.0)
+		var bar_h := 92.0 if _compact else 102.0
+		var margin_b := 10.0 if _compact else 16.0
+		var px := ((design_size.x - bar_w) * 0.5) * scale if _compact else (view_size.x - bar_w) * 0.5
+		var py := (design_size.y - margin_b - bar_h) * scale if _compact else (view_size.y - margin_b - bar_h)
+		_command_panel.position = Vector2(px, py)
+		_command_panel.size = Vector2(bar_w, bar_h) * (scale if _compact else 1.0)
+		_command_panel.configure(Color(0.06, 0.05, 0.09, 0.86), Color(UIStyle.GOLD, 0.34), roundi(_px(14.0, 16.0)), _px(8.0, 10.0), true)
 
 
 func _refresh_command_menu() -> void:
 	if _command_box == null:
 		return
+	_layout_command_panel()
 	_clear_children(_command_box)
 	match _command_mode:
 		"skills":
 			_build_skill_menu()
 		"items":
 			_build_item_menu()
+		"item_target":
+			_build_item_target_menu()
 		"target":
 			_build_target_menu()
 		_:
@@ -1425,12 +1444,12 @@ func _refresh_command_menu() -> void:
 
 
 func _build_root_menu() -> void:
-	_command_title.text = "行动"
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 5)
-	grid.add_theme_constant_override("v_separation", 5)
-	_command_box.add_child(grid)
+	var actor := _active_ally()
+	var actor_name := str(actor.get("name", "行动"))
+	_command_title.text = "%s · 行动" % actor_name if not actor.is_empty() else "行动"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_command_box.add_child(row)
 	var disabled := auto_battle or not _waiting_for_command
 	var defs := [
 		["攻击", "sword", ROSE, _on_attack_pressed],
@@ -1445,23 +1464,16 @@ func _build_root_menu() -> void:
 		var callback: Callable = definition[3]
 		button.pressed.connect(callback)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(button)
-	if not _compact:
-		var hint := _make_label("选择行动后，再选择目标", 15, MUTED)
-		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_command_box.add_child(hint)
-	if auto_battle and _waiting_for_command:
-		_command_notice.text = "自动攻击只会执行普通攻击。"
+		row.add_child(button)
 
 
 func _make_command_button(text: String, icon_name: String, color: Color, disabled: bool) -> Button:
 	var button := _make_button(text, color)
 	button.disabled = disabled
 	button.custom_minimum_size = Vector2(0.0, _px(44.0, 48.0))
-	button.add_theme_font_size_override("font_size", _font_size(20, 18))
-	button.add_theme_constant_override("h_separation", 4 if _compact else 7)
-	UIStyle.apply_button_icon(button, icon_name, 16 if _compact else 19)
+	button.add_theme_font_size_override("font_size", _font_size(19, 17))
+	button.add_theme_constant_override("h_separation", 5 if _compact else 7)
+	UIStyle.apply_button_icon(button, icon_name, 16 if _compact else 18)
 	if _compact:
 		button.add_theme_stylebox_override("normal", _command_button_style(UIStyle.ROW_PRIMARY))
 		button.add_theme_stylebox_override("hover", _command_button_style(Color(1, 1, 1, 0.09)))
@@ -1472,7 +1484,7 @@ func _make_command_button(text: String, icon_name: String, color: Color, disable
 
 
 func _command_button_style(fill: Color) -> StyleBoxFlat:
-	var style := UIStyle.button_style(fill, Color.TRANSPARENT, 14)
+	var style := UIStyle.button_style(fill, Color.TRANSPARENT, 12)
 	style.content_margin_left = 8.0
 	style.content_margin_top = 5.0
 	style.content_margin_right = 8.0
@@ -1481,47 +1493,70 @@ func _command_button_style(fill: Color) -> StyleBoxFlat:
 
 
 func _build_skill_menu() -> void:
-	_command_title.text = "技能"
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 5)
-	_command_box.add_child(header)
-	var back := _make_button("返回", HONEY)
-	back.custom_minimum_size = Vector2(_px(92.0, 92.0), _px(44.0, 44.0))
-	back.add_theme_font_size_override("font_size", _font_size(20, 18))
-	UIStyle.apply_button_icon(back, "back", 18)
-	back.pressed.connect(_return_to_root)
-	header.add_child(back)
 	var actor := _active_ally()
-	var mp_label := _make_label("MP %d/%d" % [int(actor.get("mp", 0)), int(actor.get("max_mp", 0))], _font_size(19, 17), SKY)
+	_command_title.text = "%s · 技能" % str(actor.get("name", "同伴"))
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	_command_box.add_child(header)
+	var mp_label := _make_label("MP  %d / %d" % [int(actor.get("mp", 0)), int(actor.get("max_mp", 0))], _font_size(17, 16), SKY_LIGHT)
 	mp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	mp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(mp_label)
+	var back := _make_button("返回", HONEY)
+	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
+	back.add_theme_font_size_override("font_size", _font_size(17, 16))
+	UIStyle.apply_button_icon(back, "back", 16)
+	back.pressed.connect(_return_to_root)
+	header.add_child(back)
+	_command_box.add_child(HSeparator.new())
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UIStyle.apply_scroll_theme(scroll)
 	_command_box.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(grid)
 	var skills := _skills_for(actor)
 	if skills.is_empty():
-		list.add_child(_make_label("还没有可用技能。", _font_size(18, 17), MUTED))
+		grid.add_child(_make_label("还没有可用技能。", _font_size(17, 16), MUTED))
 		return
 	for skill in skills:
 		var cost := int(skill.get("mp", 0))
-		var button := _make_button("%s  MP %d" % [str(skill.get("name", "技能")), cost], SKY)
-		button.custom_minimum_size = Vector2(0.0, _px(46.0, 44.0))
-		button.add_theme_font_size_override("font_size", _font_size(20, 18))
-		UIStyle.apply_button_icon(button, "scroll", 18)
-		button.disabled = int(actor.get("mp", 0)) < cost
-		button.tooltip_text = str(skill.get("description", ""))
+		var can_cast := int(actor.get("mp", 0)) >= cost
 		var skill_id := str(skill.get("id", ""))
-		button.pressed.connect(_choose_skill.bind(skill_id))
-		button.pressed.connect(UIStyle.haptic_tap)
-		list.add_child(button)
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		grid.add_child(card)
+		var card_row := HBoxContainer.new()
+		card_row.add_theme_constant_override("separation", 8)
+		card.add_child(card_row)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 2)
+		card_row.add_child(info)
+		var title_row := HBoxContainer.new()
+		title_row.add_theme_constant_override("separation", 6)
+		info.add_child(title_row)
+		var name_lbl := _make_label(str(skill.get("name", "技能")), _font_size(17, 16), INK if can_cast else MUTED)
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_row.add_child(name_lbl)
+		title_row.add_child(_make_label("MP %d" % cost, _font_size(15, 14), SKY_LIGHT if can_cast else ROSE_DARK))
+		var desc := _make_label(str(skill.get("description", "")), _font_size(14, 13), MUTED)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(desc)
+		var cast_btn := _make_button("施放", SKY)
+		cast_btn.disabled = not can_cast
+		cast_btn.custom_minimum_size = Vector2(_px(72.0, 82.0), _px(40.0, 42.0))
+		cast_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
+		cast_btn.pressed.connect(_choose_skill.bind(skill_id))
+		cast_btn.pressed.connect(UIStyle.haptic_tap)
+		card_row.add_child(cast_btn)
 
 
 func _skills_for(actor: Dictionary) -> Array[Dictionary]:
@@ -1544,27 +1579,28 @@ func _skills_for(actor: Dictionary) -> Array[Dictionary]:
 func _build_item_menu() -> void:
 	_command_title.text = "道具"
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 5)
+	header.add_theme_constant_override("separation", 10)
 	_command_box.add_child(header)
-	var back := _make_button("返回 ESC", HONEY)
-	back.text = "返回"
-	back.custom_minimum_size = Vector2(_px(92.0, 92.0), _px(44.0, 44.0))
-	back.add_theme_font_size_override("font_size", _font_size(20, 18))
-	UIStyle.apply_button_icon(back, "back", 18)
-	back.pressed.connect(_return_to_root)
-	header.add_child(back)
-	var gold_label := _make_label("金币 %d" % GameState.gold, _font_size(19, 17), HONEY)
+	var gold_label := _make_label("金币  %d G" % GameState.gold, _font_size(17, 16), HONEY)
 	gold_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gold_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header.add_child(gold_label)
+	var back := _make_button("返回", HONEY)
+	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
+	back.add_theme_font_size_override("font_size", _font_size(17, 16))
+	UIStyle.apply_button_icon(back, "back", 16)
+	back.pressed.connect(_return_to_root)
+	header.add_child(back)
+	_command_box.add_child(HSeparator.new())
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UIStyle.apply_scroll_theme(scroll)
 	_command_box.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 3)
+	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
 	var any := false
 	for item_id_variant in GameState.inventory.keys():
@@ -1576,23 +1612,107 @@ func _build_item_menu() -> void:
 		if item.is_empty() or not item.has("use") or str(item.get("category", "")) != "consumable":
 			continue
 		any = true
+		var row_panel := PanelContainer.new()
+		row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		list.add_child(row_panel)
 		var item_row := HBoxContainer.new()
-		item_row.add_theme_constant_override("separation", 5)
-		item_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		list.add_child(item_row)
-		var item_icon := UIStyle.make_item_icon(item_id, 24, LEAF)
+		item_row.add_theme_constant_override("separation", 10)
+		row_panel.add_child(item_row)
+		var item_icon := UIStyle.make_item_icon(item_id, 28, LEAF_LIGHT)
 		item_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		item_row.add_child(item_icon)
-		var button := _make_button("%s  ×%d" % [str(item.get("name", item_id)), count], LEAF)
-		button.custom_minimum_size = Vector2(0.0, _px(46.0, 44.0))
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", _font_size(20, 18))
-		button.tooltip_text = str(item.get("description", ""))
-		button.pressed.connect(_choose_item.bind(item_id))
-		button.pressed.connect(UIStyle.haptic_tap)
-		item_row.add_child(button)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 2)
+		item_row.add_child(info)
+		info.add_child(_make_label("%s  ×%d" % [str(item.get("name", item_id)), count], _font_size(17, 16), INK))
+		var desc := _make_label(str(item.get("description", "")), _font_size(14, 13), MUTED)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_child(desc)
+		var use_btn := _make_button("使用", LEAF)
+		use_btn.custom_minimum_size = Vector2(_px(78.0, 88.0), _px(40.0, 42.0))
+		use_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
+		use_btn.pressed.connect(_choose_item.bind(item_id))
+		use_btn.pressed.connect(UIStyle.haptic_tap)
+		item_row.add_child(use_btn)
 	if not any:
-		list.add_child(_make_label("没有可用道具。", _font_size(18, 17), MUTED))
+		list.add_child(_make_label("没有可用道具。", _font_size(17, 16), MUTED))
+
+
+func _build_item_target_menu() -> void:
+	var item_id := str(_pending_action.get("item_id", ""))
+	var item: Dictionary = DataDB.items.get(item_id, {})
+	_command_title.text = "道具  ›  使用 %s" % str(item.get("name", item_id))
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	_command_box.add_child(header)
+	var desc_lbl := _make_label(str(item.get("description", "")), _font_size(15, 14), MUTED)
+	desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(desc_lbl)
+	var back := _make_button("返回", HONEY)
+	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
+	back.add_theme_font_size_override("font_size", _font_size(17, 16))
+	UIStyle.apply_button_icon(back, "back", 16)
+	back.pressed.connect(func() -> void:
+		_pending_action.clear()
+		_command_mode = "items"
+		_refresh_command_menu()
+	)
+	header.add_child(back)
+	_command_box.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	UIStyle.apply_scroll_theme(scroll)
+	_command_box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	for ally in allies:
+		var uid := str(ally.get("uid", ""))
+		var can_target := _target_candidates.has(uid)
+		var hero_id := str(ally.get("id", ""))
+		var hp := int(ally.get("hp", 0))
+		var max_hp := maxi(1, int(ally.get("max_hp", 1)))
+		var mp := int(ally.get("mp", 0))
+		var max_mp := maxi(1, int(ally.get("max_mp", 1)))
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		list.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		card.add_child(row)
+		var portrait_path := "res://assets/characters/%s/portrait.png" % hero_id
+		if ResourceLoader.exists(portrait_path):
+			var tex := TextureRect.new()
+			tex.texture = load(portrait_path)
+			tex.custom_minimum_size = Vector2(46, 46)
+			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(tex)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 3)
+		row.add_child(info)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 8)
+		info.add_child(top)
+		top.add_child(_make_label("%s  Lv.%d" % [str(ally.get("name", hero_id)), int(ally.get("level", 1))], _font_size(17, 16), INK if can_target else MUTED))
+		if hp <= 0:
+			top.add_child(_make_label("倒下", _font_size(14, 13), ROSE_DARK))
+		info.add_child(_make_label("HP %d/%d    MP %d/%d" % [hp, max_hp, mp, max_mp], _font_size(14, 13), MUTED))
+		var apply_btn := _make_button("使用", LEAF)
+		apply_btn.disabled = not can_target
+		apply_btn.custom_minimum_size = Vector2(_px(78.0, 88.0), _px(40.0, 42.0))
+		apply_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
+		apply_btn.pressed.connect(func() -> void:
+			_submit_command({"type": "item", "item_id": item_id, "target_uid": uid})
+		)
+		apply_btn.pressed.connect(UIStyle.haptic_tap)
+		row.add_child(apply_btn)
 
 
 func _build_target_menu() -> void:
@@ -2287,7 +2407,7 @@ func _handle_unit_death(unit: Dictionary) -> void:
 
 
 func _sync_unit_to_state(unit: Dictionary) -> void:
-	if str(unit.get("kind", "")) != "ally":
+	if is_scripted_battle or str(unit.get("kind", "")) != "ally":
 		return
 	var hero_id := str(unit.get("id", ""))
 	if not GameState.party.has(hero_id):
@@ -2336,6 +2456,22 @@ func _complete_victory() -> void:
 		}
 		GameState.apply_loot(loot)
 		levels = GameState.add_experience(int(rewards.get("xp", 0)))
+		if not levels.is_empty():
+			for ally in allies:
+				var ally_id := str(ally.get("id", ""))
+				if not GameState.party.has(ally_id):
+					continue
+				var hero: Dictionary = GameState.party[ally_id]
+				var stats := GameState.effective_hero_stats(ally_id)
+				ally["level"] = int(hero.get("level", ally.get("level", 1)))
+				ally["max_hp"] = maxi(1, int(stats.get("hp", ally.get("max_hp", 1))))
+				ally["max_mp"] = maxi(0, int(stats.get("mp", ally.get("max_mp", 0))))
+				ally["hp"] = int(hero.get("hp", ally["max_hp"]))
+				ally["mp"] = int(hero.get("mp", ally["max_mp"]))
+				var view: Control = ally.get("view", null)
+				if view != null and int(ally["hp"]) > 0:
+					view.restore_from_defeat()
+			_refresh_ui()
 	rewards["levels"] = levels
 	rewards["applied"] = apply_rewards
 	_reward_result = rewards
@@ -2354,7 +2490,7 @@ func _complete_victory() -> void:
 		var info: Dictionary = level_up
 		var hero_id := str(info.get("hero", ""))
 		var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
-		_log("%s 升到了 Lv.%d！" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))], "good")
+		_log("%s 升到了 Lv.%d！（HP/MP 已补满）" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))], "good")
 	for ally in allies:
 		if int(ally.get("hp", 0)) > 0:
 			var view: Control = ally.get("view", null)
@@ -2378,10 +2514,11 @@ func _complete_defeat(reason: String = "") -> void:
 	_sync_allies_to_state()
 	if not reason.is_empty():
 		_log(reason, "bad")
-	_log("圣血源的火光暂时熄灭了……", "bad")
+	_log("压倒性的黑暗吞没了战场……" if is_scripted_defeat else "圣血源的火光暂时熄灭了……", "bad")
 	result_data = {
 		"victory": false,
 		"defeat": true,
+		"scripted_defeat": is_scripted_defeat,
 		"fled": false,
 		"encounter_id": encounter_id,
 		"rewards": _empty_rewards(),
@@ -2390,7 +2527,7 @@ func _complete_defeat(reason: String = "") -> void:
 		"message": reason,
 	}
 	await _delay(0.55)
-	await _present_result("defeat")
+	await _present_result("scripted_defeat" if is_scripted_defeat else "defeat")
 
 
 func _complete_flee() -> void:
@@ -2456,23 +2593,16 @@ func _present_result(kind: String) -> void:
 			title = "战斗胜利"
 			fill = Color(UIStyle.BG, 0.92)
 			border = HONEY
-			var applied := bool(rewards.get("applied", false))
-			body += "[center][color=#dfbd82]%s[/color][/center]\n" % ("奖励已结算" if applied else "奖励尚未结算")
 			body += "[center][b]经验 +%d   金币 +%d[/b][/center]\n" % [int(rewards.get("xp", 0)), int(rewards.get("gold", 0))]
 			var levels: Array = rewards.get("levels", [])
-			if levels.is_empty():
-				body += "[center][color=#b9a68c]没有同伴升级。[/color][/center]\n"
-			else:
-				for raw_level in levels:
-					var info: Dictionary = raw_level
-					var hero_id := str(info.get("hero", ""))
-					var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
-					body += "[center][color=#91aa86]%s 升到了 Lv.%d！[/color][/center]\n" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))]
+			for raw_level in levels:
+				var info: Dictionary = raw_level
+				var hero_id := str(info.get("hero", ""))
+				var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
+				body += "[center][color=#91aa86]%s 升到了 Lv.%d！（HP/MP 已补满）[/color][/center]\n" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))]
 			var drops: Dictionary = rewards.get("items", {})
 			var equipment: Array = rewards.get("equipment", [])
-			if drops.is_empty() and equipment.is_empty():
-				body += "[center][color=#b9a68c]没有额外掉落。[/color][/center]"
-			else:
+			if not drops.is_empty() or not equipment.is_empty():
 				var drop_parts: Array[String] = []
 				for item_id_variant in drops.keys():
 					var item_id := str(item_id_variant)
@@ -2483,6 +2613,13 @@ func _present_result(kind: String) -> void:
 					var equipment_def: Dictionary = DataDB.equipment.get(equipment_id, {})
 					drop_parts.append(str(equipment_def.get("name", equipment_id)))
 				body += "[center][color=#9fb8c8]掉落：%s[/color][/center]" % "、".join(drop_parts)
+		"scripted_defeat":
+			kicker = "序章"
+			title = "黑夜吞噬"
+			fill = Color(0.20, 0.06, 0.11, 0.92)
+			border = ROSE
+			body += "[center][color=#d18391]双生魔王德古拉的黑暗魔力压倒了三名圣血源战士。[/color][/center]\n"
+			body += "[center]威廉、辛普与芭芭拉的气息渐渐沉入恶魔城深处……[/center]"
 		"defeat":
 			kicker = "败北"
 			title = "战斗败北"

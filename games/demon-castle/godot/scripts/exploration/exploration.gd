@@ -39,8 +39,15 @@ var _room_sprite: Sprite2D
 var _fallback_map: ColorRect
 var _marker_layer: Node2D
 var _boss_marker: Node2D
-var _boss_marker_panel: Panel
+var _boss_sprite: Sprite2D
+var _boss_aura: Polygon2D
 var _boss_marker_base_position := Vector2.ZERO
+var _animated_props: Array[Dictionary] = []
+var _roam_layer: Node2D
+var _roam_monsters: Array[Dictionary] = []
+var _roam_grace_timer := 0.0
+var _last_triggered_roam_id := -1
+var _next_roam_id := 1
 var _player: Node2D
 var _player_sprite: Sprite2D
 var _player_fallback: Label
@@ -99,6 +106,17 @@ func setup(room_id: String, tile: Vector2i, direction: String) -> void:
 	_activate_room(chosen_room_id, chosen_tile, chosen_direction, true, true, true)
 
 
+func handle_back_request() -> void:
+	if _hud != null and _hud.is_message_open():
+		_hud.close_message(true)
+		return
+	if _overlay_open:
+		if _active_overlay != null and is_instance_valid(_active_overlay) and _active_overlay.has_method("handle_back"):
+			_active_overlay.call("handle_back")
+		else:
+			_close_overlay()
+
+
 func set_world_paused(value: bool) -> void:
 	_paused = value
 	if value:
@@ -139,7 +157,9 @@ func refresh_room() -> void:
 	var room_data: Dictionary = DataDB.room(target_room_id)
 	if not _is_tile_walkable_in(room_data, target_tile):
 		target_tile = _default_spawn_for_room(room_data)
-	_rebuild_room(target_room_id, target_tile, target_direction)
+	var same_room := target_room_id == current_room_id
+	_roam_grace_timer = 2.2
+	_rebuild_room(target_room_id, target_tile, target_direction, same_room)
 	_refresh_control_state()
 	_update_context_prompt()
 
@@ -158,11 +178,23 @@ func _process(delta: float) -> void:
 		var index := int(_walk_clock / WALK_FRAME_TIME) % sequence.size()
 		_set_walk_column(int(sequence[index]))
 	if _boss_marker != null and _boss_marker.visible:
-		var bob := sin(_clock * 3.2) * 3.0
-		_boss_marker.position = _boss_marker_base_position + Vector2(0, bob)
-		if _boss_marker_panel != null:
-			var pulse := 1.0 + sin(_clock * 4.0) * 0.025
-			_boss_marker_panel.scale = Vector2(pulse, pulse)
+		var bob := sin(_clock * 2.6) * 2.6
+		if _boss_sprite != null:
+			_boss_sprite.position = Vector2(0.0, -24.0 + bob)
+		if _boss_aura != null:
+			var pulse := 1.0 + sin(_clock * 3.4) * 0.08
+			_boss_aura.scale = Vector2(pulse, pulse)
+			_boss_aura.modulate.a = 0.55 + sin(_clock * 3.4) * 0.18
+	for prop in _animated_props:
+		var node: Node2D = prop.get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var base_y: float = float(prop.get("base_y", 0.0))
+		var amp: float = float(prop.get("amp", 3.0))
+		var speed: float = float(prop.get("speed", 3.0))
+		var phase: float = float(prop.get("phase", 0.0))
+		node.position.y = base_y + sin(_clock * speed + phase) * amp
+	_update_roam_monsters(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -179,6 +211,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _overlay_open:
 		if event.is_action_pressed("cancel"):
+			handle_back_request()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("menu"):
 			_close_overlay()
 			get_viewport().set_input_as_handled()
 		return
@@ -298,6 +333,17 @@ func _try_tap_to_move(screen_position: Vector2) -> void:
 		floori(world_position.x / float(tile_size)),
 		floori(world_position.y / float(tile_size))
 	)
+	var tapped_interaction := _find_interaction_near_tile(target_tile)
+	if not tapped_interaction.is_empty():
+		var obj_tile: Vector2i = tapped_interaction.get("tile", target_tile)
+		var dist := absi(obj_tile.x - player_tile.x) + absi(obj_tile.y - player_tile.y)
+		if dist <= 2:
+			_execute_interaction(tapped_interaction)
+			return
+		var approach_dir := _direction_from_delta(Vector2(obj_tile - player_tile))
+		if _is_tile_walkable_in(room, player_tile + _direction_vector(approach_dir)):
+			_try_step(approach_dir)
+		return
 	var delta := target_tile - player_tile
 	if delta == Vector2i.ZERO:
 		_try_interact()
@@ -330,26 +376,27 @@ func _build_world() -> void:
 	_marker_layer.z_index = 4
 	add_child(_marker_layer)
 
+	_roam_layer = Node2D.new()
+	_roam_layer.name = "RoamMonsters"
+	_roam_layer.z_index = 5
+	add_child(_roam_layer)
+
 	_boss_marker = Node2D.new()
 	_boss_marker.name = "BossMarker"
 	_boss_marker.visible = false
+	_boss_marker.z_index = 5
 	_marker_layer.add_child(_boss_marker)
-	_boss_marker_panel = Panel.new()
-	_boss_marker_panel.position = Vector2(-55, -116)
-	_boss_marker_panel.size = Vector2(110, 54)
-	_boss_marker_panel.pivot_offset = Vector2(55, 27)
-	_boss_marker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boss_marker_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-		Color(0.25, 0.06, 0.10, 0.88),
-		Color.TRANSPARENT,
-		16,
-		false
-	))
-	_boss_marker.add_child(_boss_marker_panel)
-	var boss_icon := UIStyle.make_icon("crown", 34, UIStyle.BLOOD_SOFT)
-	boss_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	boss_icon.custom_minimum_size = Vector2(110, 54)
-	_boss_marker_panel.add_child(boss_icon)
+	_boss_aura = _make_ellipse(30.0, 12.0, Color(0.75, 0.14, 0.22, 0.42))
+	_boss_aura.position = Vector2(0.0, 18.0)
+	_boss_marker.add_child(_boss_aura)
+	var boss_shadow := _make_ellipse(24.0, 9.0, Color(0.0, 0.0, 0.0, 0.52))
+	boss_shadow.position = Vector2(0.0, 18.0)
+	_boss_marker.add_child(boss_shadow)
+	_boss_sprite = Sprite2D.new()
+	_boss_sprite.name = "BossSprite"
+	_boss_sprite.centered = true
+	_boss_sprite.position = Vector2(0.0, -24.0)
+	_boss_marker.add_child(_boss_sprite)
 
 	_player = Node2D.new()
 	_player.name = "Player"
@@ -401,7 +448,6 @@ func _build_world() -> void:
 	_hud.menu_pressed.connect(_open_menu)
 	_hud.message_closed.connect(_on_message_closed)
 	_hud.virtual_stick_cancelled.connect(_cancel_virtual_stick)
-	_boss_marker_panel.theme = _hud.get_ui_theme()
 
 
 func _ensure_initial_room() -> void:
@@ -486,7 +532,7 @@ func _emit_on_enter_cutscene_if_needed() -> void:
 	cutscene_requested.emit(cutscene_id)
 
 
-func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String) -> void:
+func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String, preserve_roamers: bool = false) -> void:
 	var room_data: Dictionary = DataDB.room(room_id)
 	if room_data.is_empty():
 		return
@@ -517,6 +563,10 @@ func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String) ->
 	_room_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	_rebuild_markers()
+	if preserve_roamers:
+		_remove_triggered_roam_monster()
+	else:
+		_spawn_roam_monsters()
 	_update_player_texture()
 	_player.position = _tile_center(player_tile)
 	_walk_row = _walk_row_for_direction(player_direction)
@@ -541,7 +591,31 @@ func _configure_camera(map_width: int, map_height: int) -> void:
 	_camera.reset_smoothing()
 
 
+func _make_ellipse(rx: float, ry: float, fill: Color) -> Polygon2D:
+	var poly := Polygon2D.new()
+	poly.color = fill
+	var pts := PackedVector2Array()
+	for i in range(24):
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
+	poly.polygon = pts
+	return poly
+
+
+func _make_diamond(radius: float, fill: Color) -> Polygon2D:
+	var poly := Polygon2D.new()
+	poly.color = fill
+	poly.polygon = PackedVector2Array([
+		Vector2(0.0, -radius),
+		Vector2(radius * 0.72, 0.0),
+		Vector2(0.0, radius),
+		Vector2(-radius * 0.72, 0.0),
+	])
+	return poly
+
+
 func _rebuild_markers() -> void:
+	_animated_props.clear()
 	for child in _marker_layer.get_children():
 		if child == _boss_marker:
 			continue
@@ -549,7 +623,8 @@ func _rebuild_markers() -> void:
 	var interactables_value: Variant = room.get("interactables", [])
 	if interactables_value is Array:
 		var interactables: Array = interactables_value
-		for raw_interactable in interactables:
+		for idx in range(interactables.size()):
+			var raw_interactable: Variant = interactables[idx]
 			if not (raw_interactable is Dictionary):
 				continue
 			var interactable: Dictionary = raw_interactable
@@ -564,50 +639,117 @@ func _rebuild_markers() -> void:
 			var marker_tile := _tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
 			if marker_tile.x < 0:
 				continue
-			var badge_icon := "scroll"
-			var badge_color := UIStyle.GOLD
-			match type_value:
-				"shop":
-					badge_icon = "store"
-					badge_color = UIStyle.SAGE_SOFT
-				"prayer":
-					badge_icon = "moon"
-					badge_color = UIStyle.STEEL_SOFT
-				"heal_npc":
-					badge_icon = "heart"
-					badge_color = UIStyle.SAGE_SOFT
-				"maze_switch":
-					var switch_flag := str(interactable.get("flag", ""))
-					var triggered := not switch_flag.is_empty() and bool(GameState.flags.get(switch_flag, false))
-					badge_icon = "sparkles"
-					badge_color = UIStyle.TEXT_MUTED if triggered else UIStyle.GOLD_BRIGHT
-				_:
-					badge_icon = "scroll"
-					badge_color = UIStyle.GOLD
-			_add_world_badge(marker_tile, badge_icon, badge_color)
+			_add_world_prop(marker_tile, type_value, interactable, float(idx) * 1.1)
 	_update_boss_marker()
 
 
-func _add_world_badge(tile: Vector2i, icon_name: String, icon_color: Color) -> void:
-	var badge_node := Node2D.new()
-	badge_node.position = _tile_center(tile)
-	_marker_layer.add_child(badge_node)
-	var panel := Panel.new()
-	panel.position = Vector2(-33, -96)
-	panel.size = Vector2(66, 58)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.theme = _hud.get_ui_theme()
-	panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-		Color(UIStyle.BG, 0.82),
-		Color.TRANSPARENT,
-		16,
-		false
-	))
-	badge_node.add_child(panel)
-	var icon := UIStyle.make_icon(icon_name, 30, icon_color)
-	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	icon.custom_minimum_size = panel.size
-	panel.add_child(icon)
+func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase: float) -> void:
+	var prop_root := Node2D.new()
+	prop_root.position = _tile_center(tile)
+	_marker_layer.add_child(prop_root)
+	match type_value:
+		"heal_npc":
+			var aura := _make_ellipse(28.0, 11.0, Color(0.55, 0.96, 0.78, 0.42))
+			aura.position = Vector2(0.0, 18.0)
+			prop_root.add_child(aura)
+			var shadow := _make_ellipse(18.0, 7.0, Color(0.0, 0.0, 0.0, 0.44))
+			shadow.position = Vector2(0.0, 18.0)
+			prop_root.add_child(shadow)
+			var sprite_key := str(data.get("sprite", "fairy_heal"))
+			var sprite_path := "res://assets/characters/npc/%s.png" % sprite_key
+			if not ResourceLoader.exists(sprite_path):
+				sprite_path = "res://assets/characters/npc/fairy_heal.png"
+			if ResourceLoader.exists(sprite_path):
+				var fairy := Sprite2D.new()
+				fairy.texture = load(sprite_path)
+				fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				fairy.region_enabled = true
+				fairy.region_rect = Rect2(0, 0, 12, 30)
+				fairy.scale = Vector2(3.4, 3.4)
+				fairy.position = Vector2(0.0, -24.0)
+				prop_root.add_child(fairy)
+				_animated_props.append({"node": fairy, "base_y": -24.0, "amp": 5.0, "speed": 3.6, "phase": phase})
+			else:
+				var orb := _make_diamond(18.0, UIStyle.SAGE_SOFT)
+				orb.position = Vector2(0.0, -16.0)
+				prop_root.add_child(orb)
+				_animated_props.append({"node": orb, "base_y": -16.0, "amp": 4.0, "speed": 3.4, "phase": phase})
+		"prayer":
+			var halo := _make_ellipse(30.0, 12.0, Color(0.54, 0.78, 0.96, 0.42))
+			halo.position = Vector2(0.0, 18.0)
+			prop_root.add_child(halo)
+			var shadow := _make_ellipse(20.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
+			shadow.position = Vector2(0.0, 18.0)
+			prop_root.add_child(shadow)
+			var orb_path := "res://assets/characters/npc/holy_orb.png"
+			if ResourceLoader.exists(orb_path):
+				var orb_sprite := Sprite2D.new()
+				orb_sprite.texture = load(orb_path)
+				orb_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				orb_sprite.region_enabled = true
+				orb_sprite.region_rect = Rect2(0, 0, 30, 30)
+				orb_sprite.scale = Vector2(2.4, 2.4)
+				orb_sprite.position = Vector2(0.0, -14.0)
+				prop_root.add_child(orb_sprite)
+				_animated_props.append({"node": orb_sprite, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
+			else:
+				var crystal := _make_diamond(20.0, UIStyle.STEEL_SOFT)
+				crystal.position = Vector2(0.0, -14.0)
+				prop_root.add_child(crystal)
+				_animated_props.append({"node": crystal, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
+		"shop":
+			var glow := _make_ellipse(26.0, 10.0, Color(0.92, 0.76, 0.42, 0.36))
+			glow.position = Vector2(0.0, 17.0)
+			prop_root.add_child(glow)
+			var lantern := Node2D.new()
+			lantern.position = Vector2(0.0, -14.0)
+			prop_root.add_child(lantern)
+			lantern.add_child(_make_diamond(16.0, Color(0.95, 0.78, 0.38, 0.92)))
+			lantern.add_child(_make_diamond(9.0, Color(1.0, 0.96, 0.80, 0.98)))
+			_animated_props.append({"node": lantern, "base_y": -14.0, "amp": 3.0, "speed": 2.4, "phase": phase})
+		"maze_switch":
+			var switch_flag := str(data.get("flag", ""))
+			var triggered := not switch_flag.is_empty() and bool(GameState.flags.get(switch_flag, false))
+			var ring_color := Color(0.55, 0.58, 0.65, 0.45) if triggered else Color(0.90, 0.70, 0.32, 0.58)
+			var outer_ring := _make_ellipse(24.0, 12.0, ring_color)
+			outer_ring.position = Vector2(0.0, 8.0)
+			prop_root.add_child(outer_ring)
+			var core := _make_diamond(11.0, UIStyle.TEXT_MUTED if triggered else UIStyle.GOLD_BRIGHT)
+			core.position = Vector2(0.0, -4.0)
+			prop_root.add_child(core)
+			if not triggered:
+				_animated_props.append({"node": core, "base_y": -4.0, "amp": 2.5, "speed": 3.2, "phase": phase})
+		_:
+			var chest_glow := _make_ellipse(28.0, 11.0, Color(0.98, 0.82, 0.36, 0.38))
+			chest_glow.position = Vector2(0.0, 16.0)
+			prop_root.add_child(chest_glow)
+			var chest_shadow := _make_ellipse(24.0, 8.0, Color(0.0, 0.0, 0.0, 0.48))
+			chest_shadow.position = Vector2(0.0, 16.0)
+			prop_root.add_child(chest_shadow)
+			var chest := Node2D.new()
+			chest.position = Vector2(0.0, -4.0)
+			prop_root.add_child(chest)
+			var frame := Polygon2D.new()
+			frame.color = Color(0.16, 0.10, 0.06, 1.0)
+			frame.polygon = PackedVector2Array([Vector2(-24, -18), Vector2(24, -18), Vector2(24, 18), Vector2(-24, 18)])
+			chest.add_child(frame)
+			var base := Polygon2D.new()
+			base.color = Color(0.56, 0.31, 0.14, 1.0)
+			base.polygon = PackedVector2Array([Vector2(-21, -2), Vector2(21, -2), Vector2(21, 15), Vector2(-21, 15)])
+			chest.add_child(base)
+			var lid := Polygon2D.new()
+			lid.color = Color(0.74, 0.44, 0.20, 1.0)
+			lid.polygon = PackedVector2Array([Vector2(-21, -15), Vector2(21, -15), Vector2(21, -3), Vector2(-21, -3)])
+			chest.add_child(lid)
+			var band := Polygon2D.new()
+			band.color = Color(0.95, 0.78, 0.34, 1.0)
+			band.polygon = PackedVector2Array([Vector2(-21, -5), Vector2(21, -5), Vector2(21, -1), Vector2(-21, -1)])
+			chest.add_child(band)
+			var clasp := Polygon2D.new()
+			clasp.color = Color(1.0, 0.90, 0.48, 1.0)
+			clasp.polygon = PackedVector2Array([Vector2(-5, -8), Vector2(5, -8), Vector2(5, 4), Vector2(-5, 4)])
+			chest.add_child(clasp)
+			_animated_props.append({"node": chest, "base_y": -4.0, "amp": 2.0, "speed": 2.8, "phase": phase})
 
 
 func _update_boss_marker() -> void:
@@ -627,6 +769,20 @@ func _update_boss_marker() -> void:
 	if event_tile.x < 0:
 		_boss_marker.visible = false
 		return
+	var encounter_id := str(event_data.get("encounter", ""))
+	var encounter_def: Dictionary = DataDB.encounters.get(encounter_id, {})
+	var boss_enemy_id := ""
+	var enemies_list: Variant = encounter_def.get("enemies", [])
+	if enemies_list is Array and not (enemies_list as Array).is_empty():
+		boss_enemy_id = str((enemies_list as Array)[0])
+	var art_path := DataDB.enemy_art(boss_enemy_id) if not boss_enemy_id.is_empty() else "res://assets/enemies/boss-bone-sentinel.png"
+	if ResourceLoader.exists(art_path):
+		var tex: Texture2D = load(art_path)
+		if tex != null:
+			_boss_sprite.texture = tex
+			var h := float(maxi(tex.get_height(), 1))
+			var scale_factor := clampf(88.0 / h, 0.14, 1.4)
+			_boss_sprite.scale = Vector2(scale_factor, scale_factor)
 	_boss_marker_base_position = _tile_center(event_tile)
 	_boss_marker.position = _boss_marker_base_position
 	_boss_marker.visible = true
@@ -777,6 +933,18 @@ func _finish_step(target: Vector2i, direction: String) -> void:
 	_set_walk_column(1)
 
 
+func _exit_matches_tile(exit_data: Dictionary, tile: Vector2i) -> bool:
+	var exit_tile := _tile_from_array(exit_data.get("tile", []), Vector2i(-1, -1))
+	if exit_tile == tile:
+		return true
+	var tiles_val: Variant = exit_data.get("tiles", [])
+	if tiles_val is Array:
+		for raw_t in (tiles_val as Array):
+			if _tile_from_array(raw_t, Vector2i(-1, -1)) == tile:
+				return true
+	return false
+
+
 func _handle_exit_at(tile: Vector2i) -> bool:
 	var exits_value: Variant = room.get("exits", [])
 	if not (exits_value is Array):
@@ -787,8 +955,7 @@ func _handle_exit_at(tile: Vector2i) -> bool:
 		if not (raw_exit is Dictionary):
 			continue
 		var exit_data: Dictionary = raw_exit
-		var exit_tile := _tile_from_array(exit_data.get("tile", []), Vector2i(-1, -1))
-		if exit_tile == tile:
+		if _exit_matches_tile(exit_data, tile):
 			matching.append(exit_data)
 	if matching.is_empty():
 		return false
@@ -828,27 +995,22 @@ func _handle_exit_at(tile: Vector2i) -> bool:
 
 
 func _try_random_encounter() -> void:
+	# Normal gameplay uses visible roaming monsters (明雷); keep meter>=999 hook for smoke_test compatibility.
+	if _encounter_locked or _transitioning or bool(room.get("safe", false)):
+		return
+	if int(GameState.encounter_meter) < 999:
+		return
+	_trigger_room_encounter(-1)
+
+
+func _trigger_room_encounter(roam_id: int) -> void:
 	if _encounter_locked or _transitioning:
 		return
-	if bool(room.get("safe", false)):
-		return
 	var encounters_value: Variant = room.get("encounters", [])
-	if not (encounters_value is Array):
+	if not (encounters_value is Array) or (encounters_value as Array).is_empty():
 		return
 	var encounters: Array = encounters_value
-	var danger := maxf(float(room.get("danger", 0.0)), 0.0)
-	if danger <= 0.0 and encounters.is_empty():
-		return
-	GameState.encounter_meter = maxi(int(GameState.encounter_meter) + 1, 1)
-	var chance := minf(
-		ENCOUNTER_CHANCE_CAP,
-		danger * 0.24 + float(GameState.encounter_meter) * 0.043
-	)
-	_hud.refresh_world_hud(room)
-	if encounters.is_empty():
-		return
-	if randf() >= chance:
-		return
+	_last_triggered_roam_id = roam_id
 	GameState.encounter_meter = 0
 	_cancel_virtual_stick()
 	_encounter_locked = true
@@ -865,6 +1027,194 @@ func _try_random_encounter() -> void:
 	)
 
 
+func _clear_roam_monsters() -> void:
+	for m in _roam_monsters:
+		var n: Node2D = m.get("node")
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_roam_monsters.clear()
+	_last_triggered_roam_id = -1
+
+
+func _remove_triggered_roam_monster() -> void:
+	if _last_triggered_roam_id < 0:
+		return
+	for i in range(_roam_monsters.size() - 1, -1, -1):
+		if int(_roam_monsters[i].get("id", -1)) == _last_triggered_roam_id:
+			var n: Node2D = _roam_monsters[i].get("node")
+			if n != null and is_instance_valid(n):
+				n.queue_free()
+			_roam_monsters.remove_at(i)
+			break
+	_last_triggered_roam_id = -1
+
+
+func _load_roam_texture() -> Texture2D:
+	var roam_art := "res://assets/enemies/roam_monster.png"
+	if ResourceLoader.exists(roam_art):
+		var loaded: Resource = load(roam_art)
+		if loaded is Texture2D:
+			return loaded as Texture2D
+	var abs_path := ProjectSettings.globalize_path(roam_art)
+	if FileAccess.file_exists(abs_path):
+		var img := Image.load_from_file(abs_path)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return null
+
+
+func _collect_reachable_tiles(origin: Vector2i) -> Array[Vector2i]:
+	var visited: Dictionary = {}
+	var result: Array[Vector2i] = []
+	if not _is_tile_walkable_in(room, origin):
+		return result
+	var queue: Array[Vector2i] = [origin]
+	visited[origin] = true
+	var head := 0
+	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		result.append(cur)
+		for d in dirs:
+			var nxt := cur + d
+			if visited.has(nxt):
+				continue
+			if _is_tile_walkable_in(room, nxt):
+				visited[nxt] = true
+				queue.append(nxt)
+	return result
+
+
+func _spawn_roam_monsters() -> void:
+	_clear_roam_monsters()
+	if _roam_layer == null or bool(room.get("safe", false)):
+		return
+	var encounters_val: Variant = room.get("encounters", [])
+	if not (encounters_val is Array) or (encounters_val as Array).is_empty():
+		return
+	var blocked: Dictionary = {}
+	for ex in room.get("exits", []):
+		if ex is Dictionary:
+			blocked[_tile_from_array(ex.get("tile", []), Vector2i(-1, -1))] = true
+			var tiles_val: Variant = ex.get("tiles", [])
+			if tiles_val is Array:
+				for rt in (tiles_val as Array):
+					blocked[_tile_from_array(rt, Vector2i(-1, -1))] = true
+	for it in room.get("interactables", []):
+		if it is Dictionary:
+			blocked[_tile_from_array(it.get("tile", []), Vector2i(-1, -1))] = true
+	if _boss_event_active():
+		blocked[_tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))] = true
+	var reachable := _collect_reachable_tiles(player_tile)
+	var candidates: Array[Vector2i] = []
+	for t in reachable:
+		if blocked.has(t):
+			continue
+		if absi(t.x - player_tile.x) + absi(t.y - player_tile.y) < 3:
+			continue
+		candidates.append(t)
+	if candidates.is_empty():
+		return
+	var cap := clampi(candidates.size() / 36 + 1, 2, 4)
+	candidates.shuffle()
+	var tex := _load_roam_texture()
+	var chosen: Array[Vector2i] = []
+	for t in candidates:
+		if chosen.size() >= cap:
+			break
+		var too_close := false
+		for other in chosen:
+			if absi(t.x - other.x) + absi(t.y - other.y) < 4:
+				too_close = true
+				break
+		if too_close:
+			continue
+		chosen.append(t)
+		var holder := Node2D.new()
+		holder.position = _tile_center(t)
+		_roam_layer.add_child(holder)
+		var mist := _make_ellipse(22.0, 9.0, Color(0.52, 0.22, 0.72, 0.42))
+		mist.position = Vector2(0.0, 16.0)
+		holder.add_child(mist)
+		var shadow := _make_ellipse(16.0, 6.0, Color(0.0, 0.0, 0.0, 0.48))
+		shadow.position = Vector2(0.0, 16.0)
+		holder.add_child(shadow)
+		var sprite := Sprite2D.new()
+		if tex != null:
+			sprite.texture = tex
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var h := float(maxi(tex.get_height(), 1))
+			var sf := clampf(68.0 / h, 0.08, 1.3)
+			sprite.scale = Vector2(sf, sf)
+			sprite.position = Vector2(0.0, -12.0)
+		holder.add_child(sprite)
+		var rid := _next_roam_id
+		_next_roam_id += 1
+		_roam_monsters.append({
+			"id": rid,
+			"node": holder,
+			"sprite": sprite,
+			"tile": t,
+			"home": t,
+			"moving": false,
+			"cooldown": randf_range(0.8, 2.2),
+			"phase": randf_range(0.0, TAU),
+		})
+
+
+func _update_roam_monsters(delta: float) -> void:
+	if _roam_grace_timer > 0.0:
+		_roam_grace_timer = maxf(0.0, _roam_grace_timer - delta)
+	if _roam_monsters.is_empty():
+		return
+	var active_world: bool = not _paused and not _transitioning and not _overlay_open and not _encounter_locked and (_hud == null or not bool(_hud.is_message_open()))
+	for m in _roam_monsters:
+		var holder: Node2D = m.get("node")
+		var sprite: Sprite2D = m.get("sprite")
+		if holder == null or not is_instance_valid(holder):
+			continue
+		if sprite != null:
+			sprite.position.y = -10.0 + sin(_clock * 3.0 + float(m.get("phase", 0.0))) * 3.2
+		if not active_world:
+			continue
+		if _roam_grace_timer <= 0.0 and _player != null:
+			if holder.position.distance_to(_player.position) <= float(tile_size) * 0.72:
+				_trigger_room_encounter(int(m.get("id", -1)))
+				return
+		if bool(m.get("moving", false)):
+			continue
+		m["cooldown"] = float(m.get("cooldown", 1.5)) - delta
+		if float(m["cooldown"]) > 0.0:
+			continue
+		m["cooldown"] = randf_range(1.4, 2.4)
+		var cur: Vector2i = m["tile"]
+		var home: Vector2i = m["home"]
+		var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+		dirs.shuffle()
+		for d in dirs:
+			var nxt := cur + d
+			if absi(nxt.x - home.x) + absi(nxt.y - home.y) > 4:
+				continue
+			if not _is_tile_walkable_in(room, nxt):
+				continue
+			if _is_exit_tile(nxt):
+				continue
+			m["moving"] = true
+			m["tile"] = nxt
+			var tw := create_tween()
+			tw.tween_property(holder, "position", _tile_center(nxt), 0.42).set_trans(Tween.TRANS_SINE)
+			tw.tween_callback(func() -> void: m["moving"] = false)
+			break
+
+
+func _is_exit_tile(tile: Vector2i) -> bool:
+	for ex in room.get("exits", []):
+		if ex is Dictionary and _exit_matches_tile(ex, tile):
+			return true
+	return false
+
+
 func _try_interact() -> void:
 	if not _can_accept_world_input():
 		return
@@ -872,6 +1222,10 @@ func _try_interact() -> void:
 	if interaction.is_empty():
 		_hud.show_toast("附近没有可以互动的东西。", "sky", 1.4)
 		return
+	_execute_interaction(interaction)
+
+
+func _execute_interaction(interaction: Dictionary) -> void:
 	var type_value := str(interaction.get("type", ""))
 	match type_value:
 		"boss":
@@ -888,6 +1242,40 @@ func _try_interact() -> void:
 			_interact_maze_switch(interaction)
 		_:
 			_hud.show_toast("这里没有反应。", "sky", 1.2)
+
+
+func _find_interaction_near_tile(tile: Vector2i) -> Dictionary:
+	var check_tiles := [
+		tile,
+		tile + Vector2i.UP,
+		tile + Vector2i.DOWN,
+		tile + Vector2i.LEFT,
+		tile + Vector2i.RIGHT,
+	]
+	if _boss_event_active():
+		var event_tile := _tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))
+		if check_tiles.has(event_tile):
+			var event_value: Variant = room.get("event", {})
+			if event_value is Dictionary:
+				return {"type": "boss", "event": event_value, "tile": event_tile}
+	var interactables_value: Variant = room.get("interactables", [])
+	if interactables_value is Array:
+		for raw_interactable in (interactables_value as Array):
+			if not (raw_interactable is Dictionary):
+				continue
+			var interactable: Dictionary = raw_interactable
+			var it_tile := _tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
+			if not check_tiles.has(it_tile):
+				continue
+			var type_value := str(interactable.get("type", ""))
+			if type_value == "search":
+				var s_val: Variant = interactable.get("search", room.get("search", {}))
+				if s_val is Dictionary:
+					var sid := str((s_val as Dictionary).get("id", ""))
+					if not sid.is_empty() and bool(GameState.flags.get("searched_" + sid, false)):
+						continue
+			return {"type": type_value, "data": interactable, "tile": it_tile}
+	return {}
 
 
 func _find_nearby_interaction() -> Dictionary:
@@ -974,17 +1362,27 @@ func _interact_search(interaction: Dictionary) -> void:
 
 func _interact_heal_npc(interaction: Dictionary) -> void:
 	var data := _dictionary_value(interaction.get("data", {}))
-	var label := str(data.get("label", "巡礼修女"))
-	var cost := maxi(int(data.get("cost", 60)), 0)
-	if GameState.gold < cost:
-		_hud.show_toast("金币不足，%s需要 %d G 才能为全队疗伤。" % [label, cost], "rose", 2.2)
+	var label := str(data.get("label", "治愈小精灵"))
+	var cost := maxi(int(data.get("cost", 0)), 0)
+	var can_save := bool(data.get("can_save", true))
+	if cost > 0 and GameState.gold < cost:
+		if can_save:
+			GameState.save_game()
+			_hud.show_toast("已保存进度。但金币不足，%s恢复全队需要 %d G。" % [label, cost], "rose", 2.4)
+		else:
+			_hud.show_toast("金币不足，%s需要 %d G 才能为全队疗伤。" % [label, cost], "rose", 2.2)
 		return
-	GameState.gold -= cost
+	if cost > 0:
+		GameState.gold -= cost
 	GameState.rest_party()
-	GameState.save_game()
+	if can_save:
+		GameState.save_game()
 	AudioManager.play_sfx("confirm")
 	_hud.refresh_world_hud(room)
-	_hud.show_toast("%s已为全队恢复全部 HP 与 MP（-%d G）。" % [label, cost], "leaf", 2.4)
+	if cost == 0:
+		_hud.show_toast("%s为你恢复了全队 HP/MP%s。" % [label, "并保存了进度" if can_save else ""], "leaf", 2.4)
+	else:
+		_hud.show_toast("%s已为全队恢复全部 HP/MP（-%d G）%s。" % [label, cost, "并保存了进度" if can_save else ""], "leaf", 2.4)
 
 
 func _interact_maze_switch(interaction: Dictionary) -> void:
@@ -1159,7 +1557,12 @@ func _update_context_prompt() -> void:
 			_hud.set_context("互动：祈祷、休息与传送")
 		"heal_npc":
 			var heal_data := _dictionary_value(interaction.get("data", {}))
-			_hud.set_context("互动：%s（%d G 全队恢复）" % [str(heal_data.get("label", "疗伤")), int(heal_data.get("cost", 60))])
+			var heal_cost := maxi(int(heal_data.get("cost", 0)), 0)
+			var heal_name := str(heal_data.get("label", "治愈小精灵"))
+			if heal_cost == 0:
+				_hud.set_context("互动：%s（免费恢复并存档）" % heal_name)
+			else:
+				_hud.set_context("互动：%s（%d G 恢复并存档）" % [heal_name, heal_cost])
 		"maze_switch":
 			var switch_data := _dictionary_value(interaction.get("data", {}))
 			_hud.set_context("互动：启动  " + str(switch_data.get("label", "血月共鸣机关")))
@@ -1238,6 +1641,27 @@ func _default_spawn_for_room(room_data: Dictionary) -> Vector2i:
 	return Vector2i.ZERO
 
 
+func _is_tile_blocked_by_prop(room_data: Dictionary, tile: Vector2i) -> bool:
+	var interactables_val: Variant = room_data.get("interactables", [])
+	if interactables_val is Array:
+		for raw_it in (interactables_val as Array):
+			if not (raw_it is Dictionary):
+				continue
+			var it: Dictionary = raw_it
+			var it_tile := _tile_from_array(it.get("tile", []), Vector2i(-1, -1))
+			if it_tile != tile:
+				continue
+			var it_type := str(it.get("type", ""))
+			if it_type == "heal_npc" or it_type == "prayer" or it_type == "shop":
+				return true
+			if it_type == "search":
+				var s_val: Variant = it.get("search", room_data.get("search", {}))
+				var sid := str((s_val as Dictionary).get("id", "")) if s_val is Dictionary else ""
+				if sid.is_empty() or not bool(GameState.flags.get("searched_" + sid, false)):
+					return true
+	return false
+
+
 func _is_tile_walkable_in(room_data: Dictionary, tile: Vector2i) -> bool:
 	var width := maxi(int(room_data.get("width", 0)), 0)
 	var height := maxi(int(room_data.get("height", 0)), 0)
@@ -1253,7 +1677,11 @@ func _is_tile_walkable_in(room_data: Dictionary, tile: Vector2i) -> bool:
 	var row := str(row_value)
 	if tile.x >= row.length():
 		return false
-	return row.substr(tile.x, 1) != "1"
+	if row.substr(tile.x, 1) == "1":
+		return false
+	if _is_tile_blocked_by_prop(room_data, tile):
+		return false
+	return true
 
 
 func _tile_center(tile: Vector2i) -> Vector2:

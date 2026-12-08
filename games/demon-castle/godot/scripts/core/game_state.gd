@@ -183,6 +183,8 @@ func add_experience(amount: int) -> Array:
 			guard += 1
 		if int(hero.get("level", 1)) >= MAX_LEVEL:
 			hero["xp"] = 0
+	if not level_ups.is_empty():
+		state_changed.emit()
 	return level_ups
 
 
@@ -313,6 +315,94 @@ func spend_item(item_id: String) -> bool:
 		inventory[item_id] = count - 1
 	state_changed.emit()
 	return true
+
+
+func use_item_on_hero(item_id: String, character_id: String) -> Dictionary:
+	if item_count(item_id) < 1:
+		return {"ok": false, "message": "道具数量不足。"}
+	if not party.has(character_id):
+		return {"ok": false, "message": "找不到目标同伴。"}
+	var item: Dictionary = DataDB.items.get(item_id, {})
+	var use: Dictionary = item.get("use", {})
+	if item.is_empty() or use.is_empty():
+		return {"ok": false, "message": "该道具无法在这里直接使用。"}
+	var hero: Dictionary = party[character_id]
+	var hero_name := str(DataDB.characters.get(character_id, {}).get("name", character_id))
+	var stats := effective_hero_stats_for(character_id, hero)
+	var max_hp := maxi(1, int(stats.get("hp", 1)))
+	var max_mp := maxi(0, int(stats.get("mp", 0)))
+	var hp := int(hero.get("hp", max_hp))
+	var mp := int(hero.get("mp", max_mp))
+	var kind := str(use.get("kind", "heal"))
+	match kind:
+		"heal":
+			if hp <= 0:
+				return {"ok": false, "message": "%s 已倒下，请先使用复活道具。" % hero_name}
+			if hp >= max_hp:
+				return {"ok": false, "message": "%s 的生命值已满。" % hero_name}
+			var next_hp := mini(max_hp, hp + int(use.get("power", 0)))
+			hero["hp"] = next_hp
+			spend_item(item_id)
+			return {"ok": true, "message": "%s 恢复了 %d 点生命。" % [hero_name, next_hp - hp]}
+		"mana":
+			if hp <= 0:
+				return {"ok": false, "message": "%s 已倒下，无法恢复魔力。" % hero_name}
+			if mp >= max_mp:
+				return {"ok": false, "message": "%s 的魔力值已满。" % hero_name}
+			var next_mp := mini(max_mp, mp + int(use.get("power", 0)))
+			hero["mp"] = next_mp
+			spend_item(item_id)
+			return {"ok": true, "message": "%s 恢复了 %d 点魔力。" % [hero_name, next_mp - mp]}
+		"revive":
+			if hp > 0:
+				return {"ok": false, "message": "%s 并未倒下，无需复活。" % hero_name}
+			var ratio := clampf(float(use.get("power", 0.45)), 0.1, 1.0)
+			var revived_hp := maxi(1, roundi(float(max_hp) * ratio))
+			hero["hp"] = revived_hp
+			spend_item(item_id)
+			return {"ok": true, "message": "%s 在圣光中苏醒（HP %d）。" % [hero_name, revived_hp]}
+		"cure":
+			if hp <= 0:
+				return {"ok": false, "message": "%s 已倒下，请先使用复活道具。" % hero_name}
+			var power := int(use.get("power", 0))
+			if power > 0 and hp < max_hp:
+				var healed_hp := mini(max_hp, hp + power)
+				hero["hp"] = healed_hp
+				spend_item(item_id)
+				return {"ok": true, "message": "%s 恢复了 %d 点生命并净化了状态。" % [hero_name, healed_hp - hp]}
+			return {"ok": false, "message": "%s 当前状态良好，无需使用。" % hero_name}
+		_:
+			return {"ok": false, "message": "该道具无法在这里直接使用。"}
+
+
+func toggle_active_member(character_id: String) -> Dictionary:
+	if not party.has(character_id):
+		return {"ok": false, "message": "找不到该同伴。"}
+	var hero_name := str(DataDB.characters.get(character_id, {}).get("name", character_id))
+	if active_party.has(character_id):
+		if active_party.size() <= 1:
+			return {"ok": false, "message": "出战队伍至少需要 1 名成员。"}
+		active_party.erase(character_id)
+		state_changed.emit()
+		return {"ok": true, "message": "%s 已转为待命。" % hero_name}
+	if active_party.size() >= 3:
+		return {"ok": false, "message": "出战队伍最多 3 人，请先将一名成员设为待命。"}
+	active_party.append(character_id)
+	state_changed.emit()
+	return {"ok": true, "message": "%s 已加入出战队列。" % hero_name}
+
+
+func set_party_leader(character_id: String) -> Dictionary:
+	if not party.has(character_id):
+		return {"ok": false, "message": "找不到该同伴。"}
+	var hero_name := str(DataDB.characters.get(character_id, {}).get("name", character_id))
+	if active_party.has(character_id):
+		active_party.erase(character_id)
+	elif active_party.size() >= 3:
+		active_party.pop_back()
+	active_party.push_front(character_id)
+	state_changed.emit()
+	return {"ok": true, "message": "已将 %s 设为领队。" % hero_name}
 
 
 func equip_item(character_id: String, equipment_id: String) -> Dictionary:

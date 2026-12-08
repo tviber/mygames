@@ -47,6 +47,7 @@ var _has_art := false
 var _plate: PanelContainer = null
 var _plate_name: Label = null
 var _plate_hp: ProgressBar = null
+var _plate_mp: ProgressBar = null
 var _plate_status: Label = null
 var _hit_material: ShaderMaterial = null
 var _hit_flash_tween: Tween = null
@@ -130,9 +131,16 @@ func update_status(hp: int, max_hp: int, mp: int = 0, max_mp: int = 0, statuses:
 	if _plate_hp != null:
 		_plate_hp.max_value = maxi(1, max_hp)
 		_plate_hp.value = clampi(hp, 0, maxi(1, max_hp))
+	if _plate_mp != null:
+		_plate_mp.visible = kind == "ally" and max_mp > 0
+		_plate_mp.max_value = maxi(1, max_mp)
+		_plate_mp.value = clampi(mp, 0, maxi(1, max_mp))
 	if _plate_name != null:
 		var boss_tag := "强敌 " if is_boss else ""
-		_plate_name.text = "%sLv.%d %s" % [boss_tag, level, display_name]
+		if kind == "ally":
+			_plate_name.text = "Lv.%d %s  %d/%d" % [level, display_name, hp, maxi(1, max_hp)]
+		else:
+			_plate_name.text = "%sLv.%d %s" % [boss_tag, level, display_name]
 	if _plate_status != null:
 		var status_parts: Array[String] = []
 		for id in statuses.keys():
@@ -421,6 +429,22 @@ func _build_plate() -> void:
 	_plate_hp.add_theme_stylebox_override("fill", hp_fill)
 	body.add_child(_plate_hp)
 
+	_plate_mp = ProgressBar.new()
+	_plate_mp.show_percentage = false
+	_plate_mp.max_value = 1.0
+	_plate_mp.value = 1.0
+	_plate_mp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate_mp.visible = kind == "ally"
+	var mp_bg := StyleBoxFlat.new()
+	mp_bg.bg_color = Color(1, 1, 1, 0.08)
+	mp_bg.set_corner_radius_all(3)
+	var mp_fill := StyleBoxFlat.new()
+	mp_fill.bg_color = SKY
+	mp_fill.set_corner_radius_all(3)
+	_plate_mp.add_theme_stylebox_override("background", mp_bg)
+	_plate_mp.add_theme_stylebox_override("fill", mp_fill)
+	body.add_child(_plate_mp)
+
 	_plate_status = Label.new()
 	_plate_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_plate_status.add_theme_color_override("font_color", UIStyle.BLOOD_SOFT)
@@ -441,7 +465,9 @@ func _apply_plate_fonts() -> void:
 	if is_boss:
 		name_size += 2
 	_plate_name.add_theme_font_size_override("font_size", name_size)
-	_plate_hp.custom_minimum_size = Vector2(0.0, 5.0 * _ui_scale if _compact else 5.0)
+	_plate_hp.custom_minimum_size = Vector2(0.0, 6.0 * _ui_scale if _compact else 6.0)
+	if _plate_mp != null:
+		_plate_mp.custom_minimum_size = Vector2(0.0, 4.0 * _ui_scale if _compact else 4.0)
 	var status_size := roundi(15.0 * _ui_scale) if _compact else 14
 	_plate_status.add_theme_font_size_override("font_size", maxi(14, status_size))
 
@@ -468,11 +494,11 @@ func _update_content_positions() -> void:
 func _plate_height() -> float:
 	if not _show_plate:
 		return 0.0
-	var base_height := 52.0 if is_boss else 47.0
+	var base_height := 52.0 if is_boss else (54.0 if kind == "ally" else 47.0)
 	if display_name.length() >= 6:
-		base_height = 62.0 if is_boss else 56.0
+		base_height = 62.0 if is_boss else 58.0
 	elif display_name.length() >= 4:
-		base_height = 58.0 if is_boss else 52.0
+		base_height = 58.0 if is_boss else 55.0
 	if _compact:
 		return base_height * _ui_scale
 	return base_height

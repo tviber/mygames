@@ -152,5 +152,425 @@
       3
     ],
     "fps": 8
+  },
+  "orig-outpost-demon": {
+    "sheet": "res://assets/enemies/animations/orig-outpost-demon.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-short-hound": {
+    "sheet": "res://assets/enemies/animations/orig-short-hound.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-ghost-mask": {
+    "sheet": "res://assets/enemies/animations/orig-ghost-mask.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-hunting-imp": {
+    "sheet": "res://assets/enemies/animations/orig-hunting-imp.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-bone-vulture": {
+    "sheet": "res://assets/enemies/animations/orig-bone-vulture.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-water-bean": {
+    "sheet": "res://assets/enemies/animations/orig-water-bean.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-prison-nymph": {
+    "sheet": "res://assets/enemies/animations/orig-prison-nymph.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-half-naga": {
+    "sheet": "res://assets/enemies/animations/orig-half-naga.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-ice-spirit": {
+    "sheet": "res://assets/enemies/animations/orig-ice-spirit.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-marionette": {
+    "sheet": "res://assets/enemies/animations/orig-marionette.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-silver-scorpion": {
+    "sheet": "res://assets/enemies/animations/orig-silver-scorpion.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-demon-maid": {
+    "sheet": "res://assets/enemies/animations/orig-demon-maid.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-sanctum-blade": {
+    "sheet": "res://assets/enemies/animations/orig-sanctum-blade.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-minotaur": {
+    "sheet": "res://assets/enemies/animations/orig-minotaur.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-heavy-samurai": {
+    "sheet": "res://assets/enemies/animations/orig-heavy-samurai.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-brawler-beast": {
+    "sheet": "res://assets/enemies/animations/orig-brawler-beast.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-treasure-thief": {
+    "sheet": "res://assets/enemies/animations/orig-treasure-thief.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-dancing-coffin": {
+    "sheet": "res://assets/enemies/animations/orig-dancing-coffin.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-bone-archer": {
+    "sheet": "res://assets/enemies/animations/orig-bone-archer.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-nether-guide": {
+    "sheet": "res://assets/enemies/animations/orig-nether-guide.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-fire-medusa": {
+    "sheet": "res://assets/enemies/animations/orig-fire-medusa.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-giant-warrior": {
+    "sheet": "res://assets/enemies/animations/orig-giant-warrior.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-deathwing-beast": {
+    "sheet": "res://assets/enemies/animations/orig-deathwing-beast.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-moon-chanter": {
+    "sheet": "res://assets/enemies/animations/orig-moon-chanter.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-thunder-hawk": {
+    "sheet": "res://assets/enemies/animations/orig-thunder-hawk.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-proud-catgirl": {
+    "sheet": "res://assets/enemies/animations/orig-proud-catgirl.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-demon-pixie": {
+    "sheet": "res://assets/enemies/animations/orig-demon-pixie.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-beast-king": {
+    "sheet": "res://assets/enemies/animations/orig-beast-king.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-night-angel": {
+    "sheet": "res://assets/enemies/animations/orig-night-angel.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
+  },
+  "orig-magic-witch": {
+    "sheet": "res://assets/enemies/animations/orig-magic-witch.png",
+    "frame_width": 256,
+    "frame_height": 256,
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      2,
+      3
+    ],
+    "fps": 6
   }
 }

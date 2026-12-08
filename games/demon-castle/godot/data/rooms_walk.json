@@ -56,6 +56,28 @@
           "spawn_tile": [
             13,
             6
+          ],
+          "tiles": [
+            [
+              12,
+              4
+            ],
+            [
+              13,
+              4
+            ],
+            [
+              14,
+              4
+            ],
+            [
+              15,
+              4
+            ],
+            [
+              13,
+              5
+            ]
           ]
         }
       ],
@@ -319,6 +341,28 @@
           "spawn_tile": [
             11,
             35
+          ],
+          "tiles": [
+            [
+              11,
+              36
+            ],
+            [
+              9,
+              37
+            ],
+            [
+              10,
+              37
+            ],
+            [
+              11,
+              37
+            ],
+            [
+              12,
+              37
+            ]
           ]
         },
         {
@@ -330,7 +374,7 @@
               "boneSentinelDefeated"
             ]
           },
-          "lockedMessage": "雨幕中的骸骨守将挡住了前厅入口。",
+          "lockedMessage": "城堡正门紧闭，必须先击败门前的幽灵使徒取得铁门钥匙。",
           "tile": [
             10,
             9
@@ -338,6 +382,40 @@
           "spawn_tile": [
             10,
             10
+          ],
+          "tiles": [
+            [
+              9,
+              8
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              11,
+              8
+            ],
+            [
+              12,
+              8
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              10,
+              9
+            ],
+            [
+              11,
+              9
+            ],
+            [
+              12,
+              9
+            ]
           ]
         }
       ],
@@ -648,10 +726,24 @@
         "0000000010000100000000",
         "0000000010000100000000"
       ],
-      "interactables": [],
+      "interactables": [
+        {
+          "type": "heal_npc",
+          "tile": [
+            12,
+            18
+          ],
+          "label": "治愈小精灵",
+          "cost": 0,
+          "can_save": true,
+          "can_teleport_hut": false,
+          "sprite": "fairy_heal",
+          "source": "original_services"
+        }
+      ],
       "event_tile": [
-        14,
-        23
+        10,
+        10
       ]
     },
     "orig-3": {
@@ -731,14 +823,28 @@
           ],
           "arrival_tile": [
             1,
-            4
+            6
           ],
           "target_tile": [
             1,
             6
           ],
           "target_scene": 41,
-          "door_group_id": "orig-3:door:39,5"
+          "door_group_id": "orig-3:door:39,5",
+          "tiles": [
+            [
+              39,
+              5
+            ],
+            [
+              39,
+              7
+            ],
+            [
+              39,
+              8
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -999,6 +1105,20 @@
           "spawn_tile": [
             20,
             36
+          ],
+          "tiles": [
+            [
+              19,
+              37
+            ],
+            [
+              20,
+              37
+            ],
+            [
+              21,
+              37
+            ]
           ]
         },
         {
@@ -1014,7 +1134,7 @@
             35
           ],
           "arrival_tile": [
-            5,
+            2,
             1
           ],
           "target_tile": [
@@ -1022,7 +1142,25 @@
             1
           ],
           "target_scene": 44,
-          "door_group_id": "throne-hall:door:20,36"
+          "door_group_id": "throne-hall:door:20,36",
+          "tiles": [
+            [
+              20,
+              36
+            ],
+            [
+              19,
+              37
+            ],
+            [
+              20,
+              37
+            ],
+            [
+              21,
+              37
+            ]
+          ]
         },
         {
           "room": "orig-52",
@@ -1037,7 +1175,7 @@
             7
           ],
           "arrival_tile": [
-            9,
+            12,
             2
           ],
           "target_tile": [
@@ -1251,7 +1389,10 @@
       "bg": "/assets/backdrops/bg-throne.webp",
       "description": "黑曜石王座依旧悬浮在破碎月窗前，但王座上已经没有人。真正的德古拉大殿在最终迷宫的尽头等待着。",
       "danger": 0,
-      "encounters": [],
+      "encounters": [
+        "orig-armor-a",
+        "orig-armor-b"
+      ],
       "world_map": {
         "x": 76,
         "y": 42,
@@ -1377,8 +1518,8 @@
       "component_count": 3,
       "largest_component_tiles": 419,
       "spawn_tile": [
-        23,
-        11
+        30,
+        14
       ],
       "spawn_repair": null,
       "safe": false,
@@ -1391,11 +1532,11 @@
           "direction": "east",
           "tile": [
             46,
-            17
+            14
           ],
           "spawn_tile": [
             45,
-            17
+            14
           ],
           "arrival_tile": [
             1,
@@ -1406,22 +1547,40 @@
             20
           ],
           "target_scene": 7,
-          "door_group_id": "orig-5:door:46,17"
+          "door_group_id": "orig-5:door:46,17",
+          "tiles": [
+            [
+              46,
+              14
+            ],
+            [
+              46,
+              15
+            ],
+            [
+              47,
+              14
+            ],
+            [
+              47,
+              15
+            ]
+          ]
         },
         {
           "room": "orig-6",
           "label": "前往塔楼过道",
           "direction": "west",
           "tile": [
-            0,
+            3,
             1
           ],
           "spawn_tile": [
-            0,
+            3,
             2
           ],
           "arrival_tile": [
-            15,
+            18,
             36
           ],
           "target_tile": [
@@ -1429,7 +1588,33 @@
             36
           ],
           "target_scene": 6,
-          "door_group_id": "orig-5:door:0,1"
+          "door_group_id": "orig-5:door:0,1",
+          "tiles": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -1636,9 +1821,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-entry-outer-a",
+        "orig-entry-outer-b"
       ],
       "world_map": null,
       "map": {
@@ -1650,28 +1834,28 @@
       "background": "res://assets/maps/fullroom/orig-5.webp",
       "tile_size": 64,
       "solid": [
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001000000000000000000000000000000000000000000",
-        "010001111111111111111111111111111000000000000000",
-        "010000000000000000000000000000001000000000000000",
-        "010000000000000000000000000000001000000000000000",
-        "011111111111111111111111111110001000000000000000",
-        "000000000000000000000000000010001000000000000000",
-        "000000000000000000000000000010001000000000000000",
-        "000000000000000000000000000010001111111111111111",
-        "000000000000000000000000000010000000000000000000",
-        "000000000000000000000000000010000000000000000000",
-        "000000000000000000000000000011111111111111111111",
-        "000000000000000000000000000000000000000000000000",
-        "000000000000000000000000000000000000000000000000",
-        "000000000000000000000000000000000000000000000000",
-        "000000000000000000000000000000000000000000000000",
-        "000000000000000000000000000000000000000000000000"
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110001111111111111111111111111111111111111111111",
+        "110000000000000000000000000000001111111111111111",
+        "110000000000000000000000000000001111111111111111",
+        "111111111111111111111111111110001111111111111111",
+        "111111111111111111111111111110001111111111111111",
+        "111111111111111111111111111110001111111111111111",
+        "111111111111111111111111111110001111111111111111",
+        "111111111111111111111111111110000000000000000000",
+        "111111111111111111111111111110000000000000000000",
+        "111111111111111111111111111111111111111111111111",
+        "111111111111111111111111111111111111111111111111",
+        "111111111111111111111111111111111111111111111111",
+        "111111111111111111111111111111111111111111111111",
+        "111111111111111111111111111111111111111111111111",
+        "111111111111111111111111111111111111111111111111"
       ],
       "interactables": [],
       "event_tile": null
@@ -1729,7 +1913,7 @@
             35
           ],
           "arrival_tile": [
-            0,
+            3,
             1
           ],
           "target_tile": [
@@ -1752,8 +1936,8 @@
             7
           ],
           "arrival_tile": [
-            5,
-            17
+            8,
+            16
           ],
           "target_tile": [
             8,
@@ -1980,9 +2164,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-entry-outer-a",
+        "orig-entry-outer-b"
       ],
       "world_map": null,
       "map": {
@@ -2088,6 +2271,24 @@
           "spawn_tile": [
             17,
             23
+          ],
+          "tiles": [
+            [
+              17,
+              24
+            ],
+            [
+              16,
+              25
+            ],
+            [
+              17,
+              25
+            ],
+            [
+              18,
+              25
+            ]
           ]
         },
         {
@@ -2101,25 +2302,51 @@
           "spawn_tile": [
             17,
             24
+          ],
+          "tiles": [
+            [
+              16,
+              25
+            ],
+            [
+              17,
+              25
+            ],
+            [
+              18,
+              25
+            ]
           ]
         },
         {
           "room": "clock-stairs",
           "label": "登上灰烬钟楼",
           "direction": "up",
-          "requires": {
-            "flags": [
-              "sigilIce"
-            ]
-          },
-          "lockedMessage": "螺旋梯被霜之圣印的共鸣封锁。先救出芭芭拉。",
           "tile": [
             28,
-            9
+            8
           ],
           "spawn_tile": [
             27,
             9
+          ],
+          "tiles": [
+            [
+              28,
+              7
+            ],
+            [
+              28,
+              8
+            ],
+            [
+              28,
+              9
+            ]
+          ],
+          "arrival_tile": [
+            6,
+            38
           ]
         },
         {
@@ -2140,6 +2367,16 @@
           "spawn_tile": [
             33,
             19
+          ],
+          "tiles": [
+            [
+              34,
+              19
+            ],
+            [
+              34,
+              20
+            ]
           ]
         },
         {
@@ -2156,14 +2393,28 @@
           ],
           "arrival_tile": [
             1,
-            5
+            8
           ],
           "target_tile": [
             1,
             8
           ],
           "target_scene": 20,
-          "door_group_id": "gate-hall:door:33,19"
+          "door_group_id": "gate-hall:door:33,19",
+          "tiles": [
+            [
+              33,
+              19
+            ],
+            [
+              34,
+              19
+            ],
+            [
+              34,
+              20
+            ]
+          ]
         },
         {
           "room": "orig-65",
@@ -2179,7 +2430,7 @@
           ],
           "arrival_tile": [
             16,
-            10
+            7
           ],
           "target_tile": [
             16,
@@ -2193,7 +2444,17 @@
               "sigilFire"
             ]
           },
-          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。"
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
+          "tiles": [
+            [
+              34,
+              19
+            ],
+            [
+              34,
+              20
+            ]
+          ]
         },
         {
           "room": "orig-5",
@@ -2208,15 +2469,91 @@
             19
           ],
           "arrival_tile": [
-            46,
-            17
+            45,
+            14
           ],
           "target_tile": [
             46,
             14
           ],
           "target_scene": 5,
-          "door_group_id": "gate-hall:door:1,20"
+          "door_group_id": "gate-hall:door:1,20",
+          "tiles": [
+            [
+              0,
+              19
+            ],
+            [
+              0,
+              20
+            ],
+            [
+              1,
+              20
+            ]
+          ]
+        },
+        {
+          "room": "clock-gears",
+          "label": "前往巨心齿轮室",
+          "direction": "north",
+          "tile": [
+            6,
+            8
+          ],
+          "tiles": [
+            [
+              6,
+              7
+            ],
+            [
+              6,
+              8
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "spawn_tile": [
+            6,
+            9
+          ],
+          "arrival_tile": [
+            7,
+            39
+          ]
+        },
+        {
+          "room": "gallery-rest",
+          "label": "登上二楼守烛室",
+          "direction": "north",
+          "tile": [
+            17,
+            1
+          ],
+          "tiles": [
+            [
+              16,
+              1
+            ],
+            [
+              17,
+              1
+            ],
+            [
+              18,
+              1
+            ]
+          ],
+          "spawn_tile": [
+            17,
+            2
+          ],
+          "arrival_tile": [
+            16,
+            22
+          ]
         }
       ],
       "transitions": [
@@ -2936,6 +3273,19 @@
               "gold": 120
             }
           }
+        },
+        {
+          "type": "heal_npc",
+          "tile": [
+            19,
+            11
+          ],
+          "label": "前厅小精灵",
+          "cost": 20,
+          "can_save": true,
+          "can_teleport_hut": false,
+          "sprite": "fairy_heal",
+          "source": "original_services"
         }
       ],
       "event_tile": null
@@ -2991,6 +3341,20 @@
           "spawn_tile": [
             6,
             39
+          ],
+          "tiles": [
+            [
+              6,
+              40
+            ],
+            [
+              7,
+              40
+            ],
+            [
+              8,
+              40
+            ]
           ]
         },
         {
@@ -3019,8 +3383,8 @@
             27
           ],
           "arrival_tile": [
-            13,
-            14
+            11,
+            13
           ],
           "target_tile": [
             11,
@@ -3719,9 +4083,8 @@
         }
       },
       "encounters": [
-        "clock-ember",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "world_map": {
         "x": 37,
@@ -3866,6 +4229,24 @@
           "spawn_tile": [
             6,
             38
+          ],
+          "tiles": [
+            [
+              6,
+              39
+            ],
+            [
+              5,
+              40
+            ],
+            [
+              6,
+              40
+            ],
+            [
+              7,
+              40
+            ]
           ]
         },
         {
@@ -4192,9 +4573,8 @@
       "description": "螺旋楼梯围绕巨大的主发条向上延伸。热灰像雪一样落下，踩上去却没有声音。",
       "danger": 0.42,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clocktower-flames"
+        "orig-hall2-a",
+        "orig-hall2-b"
       ],
       "world_map": {
         "x": 18,
@@ -4319,6 +4699,24 @@
           "spawn_tile": [
             22,
             13
+          ],
+          "tiles": [
+            [
+              23,
+              13
+            ],
+            [
+              25,
+              13
+            ],
+            [
+              26,
+              13
+            ],
+            [
+              27,
+              13
+            ]
           ]
         },
         {
@@ -4347,7 +4745,7 @@
             5
           ],
           "arrival_tile": [
-            9,
+            6,
             20
           ],
           "target_tile": [
@@ -4994,9 +5392,8 @@
         }
       },
       "encounters": [
-        "clock-mixed",
-        "clock-ember",
-        "clocktower-flames"
+        "orig-hall1-bone-a",
+        "orig-hall1-bone-b"
       ],
       "world_map": {
         "x": 58,
@@ -5140,8 +5537,8 @@
             3
           ],
           "arrival_tile": [
-            13,
-            14
+            11,
+            13
           ],
           "target_tile": [
             11,
@@ -5186,7 +5583,7 @@
             5
           ],
           "arrival_tile": [
-            2,
+            5,
             13
           ],
           "target_tile": [
@@ -6022,7 +6419,8 @@
       "description": "辛普曾被锁在这里的铜炉下。如今炉火已经熄灭，只剩铁链与焦黑的脚印，证明那场战斗确实发生过。",
       "danger": 0,
       "encounters": [
-        "clocktower-flames"
+        "orig-hall1-bone-a",
+        "orig-hall1-bone-b"
       ],
       "world_map": {
         "x": 72,
@@ -7000,6 +7398,20 @@
           "spawn_tile": [
             1,
             7
+          ],
+          "tiles": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              9
+            ]
           ]
         }
       ],
@@ -7312,9 +7724,8 @@
         }
       },
       "encounters": [
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-hall2-a",
+        "orig-hall2-b"
       ],
       "world_map": {
         "x": 82,
@@ -7680,15 +8091,29 @@
             8
           ],
           "arrival_tile": [
-            0,
-            14
+            1,
+            12
           ],
           "target_tile": [
             1,
             12
           ],
           "target_scene": 19,
-          "door_group_id": "orig-18:door:22,8"
+          "door_group_id": "orig-18:door:22,8",
+          "tiles": [
+            [
+              22,
+              8
+            ],
+            [
+              23,
+              8
+            ],
+            [
+              23,
+              9
+            ]
+          ]
         },
         {
           "room": "catacomb-vault",
@@ -7711,7 +8136,25 @@
             1
           ],
           "target_scene": 101,
-          "door_group_id": "orig-18:door:9,18"
+          "door_group_id": "orig-18:door:9,18",
+          "tiles": [
+            [
+              9,
+              18
+            ],
+            [
+              8,
+              19
+            ],
+            [
+              9,
+              19
+            ],
+            [
+              10,
+              19
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -8004,7 +8447,21 @@
             8
           ],
           "target_scene": 18,
-          "door_group_id": "catacomb-sanctum:door:0,14"
+          "door_group_id": "catacomb-sanctum:door:0,14",
+          "tiles": [
+            [
+              0,
+              11
+            ],
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              14
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -8235,8 +8692,8 @@
             1
           ],
           "arrival_tile": [
-            9,
-            25
+            7,
+            24
           ],
           "target_tile": [
             7,
@@ -8473,9 +8930,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "world_map": null,
       "map": {
@@ -8563,7 +9019,21 @@
             23
           ],
           "target_scene": 39,
-          "door_group_id": "orig-21:door:4,5"
+          "door_group_id": "orig-21:door:4,5",
+          "tiles": [
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              7,
+              5
+            ]
+          ]
         },
         {
           "room": "orig-20",
@@ -8578,7 +9048,7 @@
             25
           ],
           "arrival_tile": [
-            15,
+            17,
             1
           ],
           "target_tile": [
@@ -8586,7 +9056,21 @@
             1
           ],
           "target_scene": 20,
-          "door_group_id": "orig-21:door:9,25"
+          "door_group_id": "orig-21:door:9,25",
+          "tiles": [
+            [
+              6,
+              25
+            ],
+            [
+              7,
+              25
+            ],
+            [
+              9,
+              25
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -8793,9 +9277,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "world_map": null,
       "map": {
@@ -9573,8 +10056,8 @@
       "component_count": 3,
       "largest_component_tiles": 395,
       "spawn_tile": [
-        13,
-        12
+        16,
+        16
       ],
       "spawn_repair": null,
       "safe": true,
@@ -9586,12 +10069,18 @@
           "label": "返回旧影长廊",
           "direction": "south",
           "tile": [
-            13,
+            15,
             23
           ],
           "spawn_tile": [
             12,
-            23
+            21
+          ],
+          "tiles": [
+            [
+              15,
+              23
+            ]
           ]
         },
         {
@@ -9600,10 +10089,10 @@
           "direction": "east",
           "tile": [
             3,
-            11
+            13
           ],
           "spawn_tile": [
-            3,
+            5,
             10
           ]
         },
@@ -9612,15 +10101,15 @@
           "label": "前往二层中廊",
           "direction": "north",
           "tile": [
-            14,
+            16,
             5
           ],
           "spawn_tile": [
-            14,
+            16,
             4
           ],
           "arrival_tile": [
-            9,
+            12,
             31
           ],
           "target_tile": [
@@ -9629,6 +10118,37 @@
           ],
           "target_scene": 42,
           "door_group_id": "gallery-rest:door:14,5"
+        },
+        {
+          "room": "gate-hall",
+          "label": "下楼返回失落前厅",
+          "direction": "south",
+          "tile": [
+            16,
+            23
+          ],
+          "tiles": [
+            [
+              15,
+              23
+            ],
+            [
+              16,
+              23
+            ],
+            [
+              17,
+              23
+            ]
+          ],
+          "spawn_tile": [
+            16,
+            22
+          ],
+          "arrival_tile": [
+            17,
+            2
+          ]
         }
       ],
       "transitions": [
@@ -9952,36 +10472,36 @@
       "background": "res://assets/maps/fullroom/gallery-rest.webp",
       "tile_size": 64,
       "solid": [
-        "0000000000000000000000000000000",
-        "0000000000000000000000000000000",
-        "0000000000000000000000000000000",
-        "0000000000000000100000000000000",
-        "0000000000000001010000000000000",
-        "0000000000000001010000000000000",
-        "0000000000011111011111000000000",
-        "0000000000100010001000100000000",
-        "0000000000100000000000100010000",
-        "0000010000100000000000100101000",
-        "0000101000011100000111000101000",
-        "0000101000000100000100001111000",
-        "0011101110000010001000010000100",
-        "0100000001000010001000010000010",
-        "0100000001000010001000001000100",
-        "0100000001000010001000001000100",
-        "0100000001000010001000001000100",
-        "0100000001111110001111111000100",
-        "0100000000000000000000001000100",
-        "0100000000000000000000000000010",
-        "0011111110000000000000000000010",
-        "0000000010000010001000000000010",
-        "0000000001111110001111111111100",
-        "0000000000000010001000000000000"
+        "1111111111111111111111111111111",
+        "1111111111111111111111111111111",
+        "1111111111111111111111111111111",
+        "1111111111111111111111111111111",
+        "1111111111111111011111111111111",
+        "1111111111111111011111111111111",
+        "1111111111111111011111111111111",
+        "1111111111100010001000111111111",
+        "1111111111100000000000111111111",
+        "1111111111100000000000111111111",
+        "1111101111111100000111111111111",
+        "1111101111111100000111111111111",
+        "1111101111111110001111110000111",
+        "1100000001111110001111110000011",
+        "1100000001111110001111111000111",
+        "1100000001111110001111111000111",
+        "1100000001111110001111111000111",
+        "1100000001111110001111111000111",
+        "1100000000000000000000001000111",
+        "1100000000000000000000000000011",
+        "1111111110000000000000000000011",
+        "1111111110000010001000000000011",
+        "1111111111111110001111111111111",
+        "1111111111111110001111111111111"
       ],
       "interactables": [
         {
           "type": "prayer",
           "tile": [
-            23,
+            21,
             9
           ],
           "label": "祈祷与传送"
@@ -10040,6 +10560,20 @@
           "spawn_tile": [
             14,
             30
+          ],
+          "tiles": [
+            [
+              14,
+              31
+            ],
+            [
+              13,
+              32
+            ],
+            [
+              14,
+              32
+            ]
           ]
         },
         {
@@ -11447,9 +11981,8 @@
         }
       },
       "encounters": [
-        "library-void",
-        "library-abyss",
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "world_map": {
         "x": 35,
@@ -11521,6 +12054,19 @@
               }
             }
           }
+        },
+        {
+          "type": "heal_npc",
+          "tile": [
+            13,
+            9
+          ],
+          "label": "水牢小精灵",
+          "cost": 40,
+          "can_save": true,
+          "can_teleport_hut": false,
+          "sprite": "fairy_guide",
+          "source": "original_services"
         }
       ],
       "event_tile": null
@@ -11795,9 +12341,8 @@
         }
       },
       "encounters": [
-        "library-void",
-        "library-abyss",
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "world_map": {
         "x": 22,
@@ -12152,7 +12697,8 @@
         }
       },
       "encounters": [
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "world_map": {
         "x": 58,
@@ -12203,8 +12749,8 @@
       ],
       "interactables": [],
       "event_tile": [
-        17,
-        15
+        13,
+        14
       ]
     },
     "library-seal": {
@@ -12294,8 +12840,8 @@
             30
           ],
           "arrival_tile": [
-            3,
-            9
+            4,
+            8
           ],
           "target_tile": [
             4,
@@ -12581,7 +13127,8 @@
       "description": "书库最深处的石级通向一座水牢。寒冰封住了囚笼，也封住了王座的心跳。三道圣印就在这里等待重鸣。",
       "danger": 0,
       "encounters": [
-        "library-construct"
+        "orig-water-a",
+        "orig-water-b"
       ],
       "onEnter": "throne-seal",
       "onEnterFlag": "throneSealSeen",
@@ -12673,14 +13220,17 @@
             16,
             14
           ],
-          "label": "封印室修女",
-          "cost": 60,
+          "label": "水牢小精灵",
+          "cost": 50,
+          "can_save": true,
+          "can_teleport_hut": true,
+          "sprite": "fairy_heal",
           "source": "original_services"
         }
       ],
       "event_tile": [
         17,
-        19
+        12
       ]
     },
     "orig-32": {
@@ -12737,7 +13287,7 @@
           ],
           "arrival_tile": [
             8,
-            3
+            6
           ],
           "target_tile": [
             8,
@@ -12760,7 +13310,7 @@
           ],
           "arrival_tile": [
             24,
-            0
+            3
           ],
           "target_tile": [
             24,
@@ -12782,15 +13332,33 @@
             17
           ],
           "arrival_tile": [
-            4,
-            8
+            6,
+            9
           ],
           "target_tile": [
             6,
             9
           ],
           "target_scene": 6,
-          "door_group_id": "orig-32:door:5,17"
+          "door_group_id": "orig-32:door:5,17",
+          "tiles": [
+            [
+              5,
+              17
+            ],
+            [
+              7,
+              17
+            ],
+            [
+              8,
+              17
+            ],
+            [
+              9,
+              17
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -13202,10 +13770,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -13243,8 +13809,11 @@
             9,
             5
           ],
-          "label": "钟楼疗愈师",
-          "cost": 80,
+          "label": "塔楼小精灵",
+          "cost": 150,
+          "can_save": true,
+          "can_teleport_hut": true,
+          "sprite": "fairy_heal",
           "source": "original_services"
         }
       ],
@@ -13304,7 +13873,7 @@
           ],
           "arrival_tile": [
             3,
-            2
+            5
           ],
           "target_tile": [
             3,
@@ -13327,7 +13896,7 @@
           ],
           "arrival_tile": [
             22,
-            1
+            4
           ],
           "target_tile": [
             22,
@@ -13350,7 +13919,7 @@
           ],
           "arrival_tile": [
             5,
-            20
+            18
           ],
           "target_tile": [
             5,
@@ -13889,10 +14458,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -13984,7 +14551,7 @@
           ],
           "arrival_tile": [
             10,
-            1
+            3
           ],
           "target_tile": [
             10,
@@ -14007,7 +14574,7 @@
           ],
           "arrival_tile": [
             3,
-            12
+            15
           ],
           "target_tile": [
             3,
@@ -14030,7 +14597,7 @@
           ],
           "arrival_tile": [
             4,
-            10
+            7
           ],
           "target_tile": [
             4,
@@ -14549,10 +15116,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -14648,7 +15213,7 @@
           ],
           "arrival_tile": [
             10,
-            2
+            5
           ],
           "target_tile": [
             10,
@@ -14671,7 +15236,7 @@
           ],
           "arrival_tile": [
             24,
-            15
+            17
           ],
           "target_tile": [
             24,
@@ -15002,10 +15567,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -15097,7 +15660,7 @@
           ],
           "arrival_tile": [
             2,
-            2
+            4
           ],
           "target_tile": [
             2,
@@ -15120,7 +15683,7 @@
           ],
           "arrival_tile": [
             26,
-            5
+            8
           ],
           "target_tile": [
             26,
@@ -15555,10 +16118,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -15653,7 +16214,7 @@
           ],
           "arrival_tile": [
             3,
-            24
+            27
           ],
           "target_tile": [
             3,
@@ -15676,7 +16237,7 @@
           ],
           "arrival_tile": [
             3,
-            17
+            20
           ],
           "target_tile": [
             3,
@@ -15903,10 +16464,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "clock-ember",
-        "clock-guard",
-        "clock-mixed",
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -15986,8 +16545,8 @@
             31
           ],
           "arrival_tile": [
-            3,
-            9
+            4,
+            8
           ],
           "target_tile": [
             4,
@@ -16010,7 +16569,7 @@
           ],
           "arrival_tile": [
             19,
-            2
+            5
           ],
           "target_tile": [
             19,
@@ -16235,7 +16794,8 @@
         }
       },
       "encounters": [
-        "clocktower-flames"
+        "orig-tower-a",
+        "orig-tower-b"
       ],
       "world_map": null,
       "map": {
@@ -16282,8 +16842,8 @@
       ],
       "interactables": [],
       "event_tile": [
-        12,
-        21
+        6,
+        15
       ]
     },
     "orig-39": {
@@ -16340,15 +16900,33 @@
             22
           ],
           "arrival_tile": [
-            4,
-            5
+            6,
+            6
           ],
           "target_tile": [
             6,
             6
           ],
           "target_scene": 21,
-          "door_group_id": "orig-39:door:8,23"
+          "door_group_id": "orig-39:door:8,23",
+          "tiles": [
+            [
+              8,
+              23
+            ],
+            [
+              7,
+              24
+            ],
+            [
+              8,
+              24
+            ],
+            [
+              9,
+              24
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -16590,15 +17168,33 @@
             28
           ],
           "arrival_tile": [
-            25,
-            5
+            27,
+            7
           ],
           "target_tile": [
             27,
             7
           ],
           "target_scene": 11,
-          "door_group_id": "orig-40:door:13,29"
+          "door_group_id": "orig-40:door:13,29",
+          "tiles": [
+            [
+              13,
+              29
+            ],
+            [
+              12,
+              30
+            ],
+            [
+              13,
+              30
+            ],
+            [
+              14,
+              30
+            ]
+          ]
         },
         {
           "room": "orig-41",
@@ -16613,7 +17209,7 @@
             9
           ],
           "arrival_tile": [
-            16,
+            14,
             16
           ],
           "target_tile": [
@@ -17053,7 +17649,7 @@
           ],
           "arrival_tile": [
             22,
-            6
+            8
           ],
           "target_tile": [
             22,
@@ -17361,8 +17957,8 @@
             10
           ],
           "arrival_tile": [
-            13,
-            14
+            11,
+            13
           ],
           "target_tile": [
             11,
@@ -17385,7 +17981,7 @@
           ],
           "arrival_tile": [
             15,
-            7
+            9
           ],
           "target_tile": [
             15,
@@ -17414,7 +18010,7 @@
           ],
           "arrival_tile": [
             1,
-            15
+            13
           ],
           "target_tile": [
             1,
@@ -17436,7 +18032,7 @@
             25
           ],
           "arrival_tile": [
-            5,
+            3,
             4
           ],
           "target_tile": [
@@ -17459,8 +18055,8 @@
             23
           ],
           "arrival_tile": [
-            0,
-            16
+            1,
+            14
           ],
           "target_tile": [
             1,
@@ -17482,8 +18078,8 @@
             31
           ],
           "arrival_tile": [
-            14,
-            5
+            16,
+            7
           ],
           "target_tile": [
             16,
@@ -17505,7 +18101,7 @@
             10
           ],
           "arrival_tile": [
-            21,
+            18,
             18
           ],
           "target_tile": [
@@ -17528,8 +18124,8 @@
             15
           ],
           "arrival_tile": [
-            19,
-            11
+            18,
+            13
           ],
           "target_tile": [
             18,
@@ -17551,8 +18147,8 @@
             23
           ],
           "arrival_tile": [
-            18,
-            13
+            17,
+            15
           ],
           "target_tile": [
             17,
@@ -18507,9 +19103,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "world_map": null,
       "map": {
@@ -18612,7 +19207,7 @@
           ],
           "arrival_tile": [
             12,
-            3
+            6
           ],
           "target_tile": [
             12,
@@ -18634,7 +19229,7 @@
             4
           ],
           "arrival_tile": [
-            26,
+            28,
             26
           ],
           "target_tile": [
@@ -18862,9 +19457,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "world_map": null,
       "map": {
@@ -18967,7 +19561,7 @@
             3
           ],
           "arrival_tile": [
-            9,
+            11,
             4
           ],
           "target_tile": [
@@ -18991,7 +19585,7 @@
           ],
           "arrival_tile": [
             1,
-            4
+            6
           ],
           "target_tile": [
             1,
@@ -19309,9 +19903,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "world_map": null,
       "map": {
@@ -19396,7 +19989,7 @@
           ],
           "arrival_tile": [
             17,
-            15
+            17
           ],
           "target_tile": [
             17,
@@ -19610,7 +20203,7 @@
           ],
           "arrival_tile": [
             4,
-            10
+            7
           ],
           "target_tile": [
             4,
@@ -19834,14 +20427,28 @@
           ],
           "arrival_tile": [
             17,
-            24
+            26
           ],
           "target_tile": [
             17,
             26
           ],
           "target_scene": 42,
-          "door_group_id": "orig-47:door:0,16"
+          "door_group_id": "orig-47:door:0,16",
+          "tiles": [
+            [
+              0,
+              13
+            ],
+            [
+              0,
+              14
+            ],
+            [
+              0,
+              16
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -20048,14 +20655,28 @@
           ],
           "arrival_tile": [
             7,
-            24
+            26
           ],
           "target_tile": [
             7,
             26
           ],
           "target_scene": 42,
-          "door_group_id": "orig-48:door:18,13"
+          "door_group_id": "orig-48:door:18,13",
+          "tiles": [
+            [
+              18,
+              13
+            ],
+            [
+              18,
+              15
+            ],
+            [
+              18,
+              16
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -20263,7 +20884,7 @@
           ],
           "arrival_tile": [
             12,
-            5
+            9
           ],
           "target_tile": [
             12,
@@ -20493,7 +21114,21 @@
             27
           ],
           "target_scene": 8,
-          "door_group_id": "orig-50:door:13,14"
+          "door_group_id": "orig-50:door:13,14",
+          "tiles": [
+            [
+              10,
+              14
+            ],
+            [
+              11,
+              14
+            ],
+            [
+              13,
+              14
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -20975,8 +21610,8 @@
             14
           ],
           "arrival_tile": [
-            11,
-            16
+            12,
+            13
           ],
           "target_tile": [
             12,
@@ -21005,8 +21640,8 @@
             13
           ],
           "arrival_tile": [
-            38,
-            6
+            36,
+            7
           ],
           "target_tile": [
             36,
@@ -21333,7 +21968,7 @@
           ],
           "arrival_tile": [
             7,
-            7
+            9
           ],
           "target_tile": [
             7,
@@ -21570,11 +22205,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "world_map": null,
       "map": {
@@ -21669,7 +22301,7 @@
           ],
           "arrival_tile": [
             8,
-            3
+            6
           ],
           "target_tile": [
             8,
@@ -21692,7 +22324,7 @@
           ],
           "arrival_tile": [
             12,
-            22
+            18
           ],
           "target_tile": [
             12,
@@ -21714,7 +22346,7 @@
             24
           ],
           "arrival_tile": [
-            12,
+            15,
             28
           ],
           "target_tile": [
@@ -21722,7 +22354,21 @@
             28
           ],
           "target_scene": 54,
-          "door_group_id": "orig-53:door:13,25"
+          "door_group_id": "orig-53:door:13,25",
+          "tiles": [
+            [
+              13,
+              25
+            ],
+            [
+              12,
+              26
+            ],
+            [
+              13,
+              26
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -22004,11 +22650,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "world_map": null,
       "map": {
@@ -22055,8 +22698,11 @@
             14,
             13
           ],
-          "label": "王座前修女",
-          "cost": 120,
+          "label": "墓穴小精灵",
+          "cost": 300,
+          "can_save": true,
+          "can_teleport_hut": true,
+          "sprite": "fairy_heal",
           "source": "original_services"
         }
       ],
@@ -22340,11 +22986,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "world_map": null,
       "map": {
@@ -22445,14 +23088,32 @@
           ],
           "arrival_tile": [
             15,
-            1
+            5
           ],
           "target_tile": [
             15,
             5
           ],
           "target_scene": 54,
-          "door_group_id": "orig-55:door:12,23"
+          "door_group_id": "orig-55:door:12,23",
+          "tiles": [
+            [
+              12,
+              23
+            ],
+            [
+              11,
+              24
+            ],
+            [
+              12,
+              24
+            ],
+            [
+              13,
+              24
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -22583,8 +23244,8 @@
         }
       },
       "encounters": [
-        "catacomb-bats",
-        "catacomb-frost"
+        "orig-tomb-a",
+        "orig-tomb-b"
       ],
       "world_map": null,
       "map": {
@@ -22643,8 +23304,8 @@
         }
       ],
       "event_tile": [
-        17,
-        15
+        12,
+        14
       ]
     },
     "throne-antechamber": {
@@ -25669,10 +26330,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -25825,7 +26484,7 @@
           ],
           "arrival_tile": [
             31,
-            15
+            17
           ],
           "target_tile": [
             31,
@@ -27167,10 +27826,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -27283,7 +27940,7 @@
           ],
           "arrival_tile": [
             17,
-            14
+            12
           ],
           "target_tile": [
             17,
@@ -27565,10 +28222,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -27834,10 +28489,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -28227,10 +28880,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "maze-phantoms",
-        "throne-void",
-        "library-void",
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -28352,8 +29003,8 @@
             28
           ],
           "arrival_tile": [
-            14,
-            4
+            16,
+            5
           ],
           "target_tile": [
             16,
@@ -28626,7 +29277,8 @@
         }
       },
       "encounters": [
-        "maze-reapers"
+        "orig-maze-a",
+        "orig-maze-b"
       ],
       "world_map": null,
       "map": {
@@ -28674,8 +29326,8 @@
       ],
       "interactables": [],
       "event_tile": [
-        18,
-        20
+        13,
+        12
       ]
     },
     "orig-70": {
@@ -28732,7 +29384,7 @@
           ],
           "arrival_tile": [
             26,
-            14
+            16
           ],
           "target_tile": [
             26,
@@ -28755,7 +29407,7 @@
           ],
           "arrival_tile": [
             21,
-            2
+            5
           ],
           "target_tile": [
             21,
@@ -28982,10 +29634,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-armor-a",
+        "orig-armor-b"
       ],
       "world_map": null,
       "map": {
@@ -29011,7 +29661,21 @@
         "00111111111111111",
         "00000000000000000"
       ],
-      "interactables": [],
+      "interactables": [
+        {
+          "type": "heal_npc",
+          "tile": [
+            10,
+            5
+          ],
+          "label": "时之小精灵",
+          "cost": 400,
+          "can_save": true,
+          "can_teleport_hut": true,
+          "sprite": "fairy_heal",
+          "source": "original_services"
+        }
+      ],
       "event_tile": null
     },
     "orig-71": {
@@ -29067,8 +29731,8 @@
             2
           ],
           "arrival_tile": [
-            5,
-            5
+            7,
+            6
           ],
           "target_tile": [
             7,
@@ -29091,7 +29755,7 @@
           ],
           "arrival_tile": [
             12,
-            19
+            14
           ],
           "target_tile": [
             12,
@@ -29318,10 +29982,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-sky-a",
+        "orig-sky-b"
       ],
       "world_map": null,
       "map": {
@@ -29413,7 +30075,7 @@
           ],
           "arrival_tile": [
             3,
-            14
+            17
           ],
           "target_tile": [
             3,
@@ -29436,7 +30098,7 @@
           ],
           "arrival_tile": [
             12,
-            19
+            14
           ],
           "target_tile": [
             12,
@@ -29458,7 +30120,7 @@
             17
           ],
           "arrival_tile": [
-            4,
+            7,
             24
           ],
           "target_tile": [
@@ -30125,10 +30787,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-sky-a",
+        "orig-sky-b"
       ],
       "world_map": null,
       "map": {
@@ -30220,7 +30880,7 @@
             0
           ],
           "arrival_tile": [
-            4,
+            7,
             24
           ],
           "target_tile": [
@@ -30244,7 +30904,7 @@
           ],
           "arrival_tile": [
             4,
-            6
+            9
           ],
           "target_tile": [
             4,
@@ -30471,10 +31131,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-abyss-a",
+        "orig-abyss-b"
       ],
       "world_map": null,
       "map": {
@@ -30567,7 +31225,7 @@
           ],
           "arrival_tile": [
             16,
-            0
+            4
           ],
           "target_tile": [
             16,
@@ -30878,10 +31536,8 @@
         }
       },
       "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
+        "orig-abyss-a",
+        "orig-abyss-b"
       ],
       "world_map": null,
       "map": {

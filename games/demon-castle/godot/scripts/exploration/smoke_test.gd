@@ -137,7 +137,8 @@ func _ready() -> void:
 	if locked_exit_handled or _exploration.current_room_id != "gate-bailey":
 		_fail("Locked exit unexpectedly transitioned")
 		return
-	_exploration.setup("gate-bailey", Vector2i(14, 22), "down")
+	var bailey_event: Array = DataDB.room("gate-bailey").get("event_tile", [10, 10])
+	_exploration.setup("gate-bailey", Vector2i(int(bailey_event[0]), int(bailey_event[1]) + 1), "up")
 	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().create_timer(0.35).timeout

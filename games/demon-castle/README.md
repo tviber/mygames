@@ -51,23 +51,6 @@ GitHub Actions（`.github/workflows/demon-castle.yml`）会构建并上传：
 - `demon-castle-android-debug`：arm64 debug APK
 - `demon-castle-windows-x86_64`：Windows x86_64 可执行目录
 - `demon-castle-macos-universal`：macOS universal `.zip`
-- `demon-castle-web`：Vite 静态站点
 
 本机导出需要 Godot 4.7.2 export templates、JDK 17 与 Android
 SDK/build-tools；Android 工具链与签名步骤见 `godot/docs/ANDROID.md`。
-
-## 浏览器预览版（Vue 3，冻结为 26 房精选演示）
-
-浏览器版定位为**冻结的 26 房精选主线 Web 预览 Demo**（完整 78 房原版复刻以 Godot 4.7.2 为唯一主线，Web 版仅同步关键数值与缺陷修复，不再扩建新房间）：
-
-- 使用 **Vue 3 + Vite + Tailwind CSS 4 + Reka UI** 构建；
-- `src/game/` 保留 26 房精选主线的状态机、战斗引擎、房间与剧情数据；
-- `src/ui/` 负责页面与 Overlay，`store.ts` 通过不可变快照向 Vue 发布状态；
-- `src/styles/` 与 `src/ui/components/ui/` 提供统一的玻璃拟态样式与基础组件。
-
-```powershell
-cd games/demon-castle
-npm install
-npm run dev
-npm run build
-```

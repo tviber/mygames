@@ -4,28 +4,41 @@ signal closed
 
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")
-const SLOTS := ["weapon", "armor", "relic"]
+
+const LAYER_MAIN := "main"
+const LAYER_ITEMS := "items"
+const LAYER_ITEM_TARGET := "item_target"
+const LAYER_EQUIPMENT := "equipment"
+const LAYER_STATUS := "status"
+const LAYER_FORMATION := "formation"
+const LAYER_SYSTEM := "system"
+
 const SLOT_NAMES := {
 	"weapon": "武器",
 	"armor": "防具",
 	"relic": "饰品",
 }
-const STAT_NAMES := {
+
+const STAT_LABELS := {
 	"hp": "生命",
 	"mp": "魔力",
 	"atk": "攻击",
 	"def": "防御",
-	"mag": "魔法",
+	"mag": "魔攻",
 	"spd": "速度",
 	"luck": "幸运",
 }
 
 var _selected_id := ""
-var _hero_list: VBoxContainer
-var _detail_content: VBoxContainer
-var _location_label: Label
-var _gold_label: Label
-var _feedback: Label
+var _layer := LAYER_MAIN
+var _pending_item_id := ""
+
+var _breadcrumb_label: Label
+var _header_meta: Label
+var _nav_buttons: Dictionary = {}
+var _content_box: VBoxContainer
+var _feedback_label: Label
+var _back_button: Button
 
 
 func _ready() -> void:
@@ -37,10 +50,12 @@ func _ready() -> void:
 
 func open_menu() -> void:
 	visible = true
-	_feedback.text = ""
-	if _selected_id.is_empty() or not GameState.party.has(_selected_id):
-		var heroes: Array = GameState.party_heroes()
-		_selected_id = str(heroes[0]) if not heroes.is_empty() else ""
+	_layer = LAYER_MAIN
+	_pending_item_id = ""
+	var heroes := GameState.party_heroes()
+	if not heroes.is_empty() and not heroes.has(_selected_id):
+		_selected_id = str(heroes[0])
+	_set_feedback("", true)
 	_refresh()
 	move_to_front()
 
@@ -52,18 +67,37 @@ func close_menu() -> void:
 	closed.emit()
 
 
+func handle_back() -> bool:
+	if not visible:
+		return false
+	if _layer == LAYER_ITEM_TARGET:
+		_pending_item_id = ""
+		_layer = LAYER_ITEMS
+		_set_feedback("", true)
+		_refresh()
+		return true
+	if _layer != LAYER_MAIN:
+		_layer = LAYER_MAIN
+		_set_feedback("", true)
+		_refresh()
+		return true
+	close_menu()
+	return true
+
+
 func _build_interface() -> void:
-	add_child(UIStyle.make_scrim(0.62))
 	var compact := UILayout.is_compact(self)
 	var design := UILayout.design_size(self)
+	add_child(UIStyle.make_scrim(0.66))
+
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(
-		minf(1120.0, design.x - 24.0) if compact else minf(1120.0, design.x - 48.0),
-		minf(620.0, design.y - 24.0) if compact else minf(672.0, design.y - 48.0)
+		minf(1040.0, design.x - 24.0) if compact else minf(1060.0, design.x - 64.0),
+		minf(640.0, design.y - 24.0) if compact else minf(620.0, design.y - 72.0)
 	)
 	panel.add_theme_stylebox_override("panel", UIStyle.glass_panel_style(
 		18,
@@ -71,409 +105,784 @@ func _build_interface() -> void:
 		true
 	))
 	center.add_child(panel)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 7)
-	panel.add_child(content)
 
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 10)
+	panel.add_child(root)
+
+	# Top bar: breadcrumb + gold/location meta
 	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	content.add_child(header)
-	var title := UIStyle.make_heading("队伍", 32, UIStyle.TEXT)
-	header.add_child(title)
-	_location_label = UIStyle.make_label("", 16, UIStyle.TEXT_MUTED)
-	_location_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_location_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_location_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	header.add_child(_location_label)
-	var gold_row := HBoxContainer.new()
-	gold_row.add_theme_constant_override("separation", 5)
-	header.add_child(gold_row)
-	gold_row.add_child(UIStyle.make_icon("coins", 20, UIStyle.GOLD))
-	_gold_label = UIStyle.make_label("0 G", 18, UIStyle.GOLD)
-	gold_row.add_child(_gold_label)
+	header.add_theme_constant_override("separation", 10)
+	root.add_child(header)
+	header.add_child(UIStyle.make_icon("crown", 22, UIStyle.GOLD))
+	_breadcrumb_label = UIStyle.make_heading("主菜单", 26, UIStyle.TEXT)
+	_breadcrumb_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_breadcrumb_label)
+	_header_meta = UIStyle.make_label("", 16, UIStyle.GOLD)
+	_header_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_header_meta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(_header_meta)
 
-	var rule := HSeparator.new()
-	content.add_child(rule)
+	root.add_child(HSeparator.new())
 
-	_feedback = UIStyle.make_label("", 16, UIStyle.SAGE)
-	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_feedback.visible = false
-	content.add_child(_feedback)
-
+	# Middle split: Left JRPG command sidebar + Right detail workspace
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 10)
-	content.add_child(body)
+	body.add_theme_constant_override("separation", 14)
+	root.add_child(body)
 
-	var roster_panel := PanelContainer.new()
-	roster_panel.custom_minimum_size = Vector2(214 if compact else 248, 0)
-	roster_panel.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_SOFT,
-		16
+	var sidebar_panel := PanelContainer.new()
+	sidebar_panel.custom_minimum_size = Vector2(168.0 if compact else 192.0, 0.0)
+	sidebar_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
+		Color(0.05, 0.04, 0.08, 0.56),
+		Color(UIStyle.GOLD, 0.16),
+		14,
+		false
 	))
-	body.add_child(roster_panel)
-	var roster_content := VBoxContainer.new()
-	roster_panel.add_child(roster_content)
-	roster_content.add_child(UIStyle.make_label("成员", 16, UIStyle.TEXT_MUTED))
-	var roster_scroll := ScrollContainer.new()
-	roster_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	roster_scroll.clip_contents = true
-	UIStyle.apply_scroll_theme(roster_scroll)
-	roster_content.add_child(roster_scroll)
-	_hero_list = VBoxContainer.new()
-	_hero_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hero_list.add_theme_constant_override("separation", 6)
-	roster_scroll.add_child(_hero_list)
+	body.add_child(sidebar_panel)
 
-	var detail_panel := PanelContainer.new()
-	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_panel.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_SOFT,
-		16
-	))
-	body.add_child(detail_panel)
-	var detail_wrap := Control.new()
-	detail_panel.add_child(detail_wrap)
-	var detail_scroll := ScrollContainer.new()
-	detail_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	detail_scroll.clip_contents = true
-	UIStyle.apply_scroll_theme(detail_scroll)
-	detail_wrap.add_child(detail_scroll)
-	detail_wrap.add_child(UIStyle.make_scroll_fade())
-	_detail_content = VBoxContainer.new()
-	_detail_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_content.add_theme_constant_override("separation", 7)
-	detail_scroll.add_child(_detail_content)
+	var sidebar := VBoxContainer.new()
+	sidebar.add_theme_constant_override("separation", 6)
+	sidebar_panel.add_child(sidebar)
 
-	var footer_rule := HSeparator.new()
-	content.add_child(footer_rule)
+	var nav_defs := [
+		[LAYER_MAIN, "队伍总览", "crown"],
+		[LAYER_ITEMS, "道具", "flask"],
+		[LAYER_EQUIPMENT, "装备", "sword"],
+		[LAYER_STATUS, "状态技能", "scroll"],
+		[LAYER_FORMATION, "编队", "shield"],
+		[LAYER_SYSTEM, "系统", "settings"],
+	]
+	for entry in nav_defs:
+		var key := str(entry[0])
+		var button := Button.new()
+		button.text = str(entry[1])
+		button.custom_minimum_size = Vector2(0, 46)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 19)
+		UIStyle.apply_button_icon(button, str(entry[2]), 18)
+		button.pressed.connect(_select_layer.bind(key))
+		sidebar.add_child(button)
+		_nav_buttons[key] = button
+
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sidebar.add_child(spacer)
+
+	var quick_save := Button.new()
+	quick_save.text = "快速保存"
+	quick_save.custom_minimum_size = Vector2(0, 44)
+	quick_save.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	quick_save.focus_mode = Control.FOCUS_NONE
+	quick_save.add_theme_font_size_override("font_size", 17)
+	UIStyle.apply_button_icon(quick_save, "save", 16)
+	quick_save.pressed.connect(_save_game)
+	sidebar.add_child(quick_save)
+
+	# Right workspace scroll
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.clip_contents = true
+	UIStyle.apply_scroll_theme(scroll)
+	body.add_child(scroll)
+
+	_content_box = VBoxContainer.new()
+	_content_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content_box.add_theme_constant_override("separation", 10)
+	scroll.add_child(_content_box)
+
+	root.add_child(HSeparator.new())
+
+	# Footer: feedback + contextual Back/Close button
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 12)
-	content.add_child(footer)
-	var footer_hint := UIStyle.make_label(
-		"上下滑动 · 点按关闭" if compact else "上下滚动 · ESC 关闭",
-		16,
-		UIStyle.TEXT_MUTED
-	)
-	footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	footer.add_child(footer_hint)
-	var close_button := Button.new()
-	close_button.text = "关闭"
-	close_button.custom_minimum_size = Vector2(110 if compact else 126, 44)
-	close_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	UIStyle.apply_button_icon(close_button, "close", 18)
-	close_button.pressed.connect(close_menu)
-	footer.add_child(close_button)
+	footer.add_theme_constant_override("separation", 10)
+	root.add_child(footer)
+	_feedback_label = UIStyle.make_label("", 16, UIStyle.SAGE_SOFT)
+	_feedback_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_feedback_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.add_child(_feedback_label)
+
+	_back_button = Button.new()
+	_back_button.text = "返回探索"
+	_back_button.custom_minimum_size = Vector2(150, 44)
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.add_theme_font_size_override("font_size", 18)
+	UIStyle.apply_button_icon(_back_button, "back", 18)
+	_back_button.pressed.connect(_on_back_pressed)
+	footer.add_child(_back_button)
+
+
+func _select_layer(next_layer: String) -> void:
+	UIStyle.haptic_tap()
+	AudioManager.play_sfx("confirm")
+	_pending_item_id = ""
+	_layer = next_layer
+	_set_feedback("", true)
+	_refresh()
+
+
+func _on_back_pressed() -> void:
+	UIStyle.haptic_tap()
+	AudioManager.play_sfx("cancel")
+	handle_back()
 
 
 func _refresh() -> void:
-	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
-	if _location_label != null:
-		var room: Dictionary = DataDB.room(GameState.current_room)
-		var area_id := str(room.get("area", ""))
-		var area_name := str(DataDB.areas.get(area_id, {}).get("name", area_id))
-		var room_name := str(room.get("name", GameState.current_room))
-		var danger_str := UIStyle.danger_text(float(room.get("danger", 0.0)), bool(room.get("safe", false)))
-		_location_label.text = "第 %d 章 · %s / %s · %s · 已探索 %d/%d" % [
-			maxi(GameState.chapter, 1),
-			area_name,
-			room_name,
-			danger_str,
-			GameState.visited.size(),
-			DataDB.rooms.size(),
-		]
-	_feedback.visible = not _feedback.text.is_empty()
-	_refresh_roster()
-	_refresh_detail()
-
-
-func _refresh_roster() -> void:
-	UIStyle.clear_children(_hero_list)
-	var heroes: Array = GameState.party_heroes()
-	var compact := UILayout.is_compact(self)
-	if heroes.is_empty():
-		_hero_list.add_child(UIStyle.make_label("尚无可用成员", 16, UIStyle.TEXT_MUTED))
+	if _content_box == null:
 		return
-	for raw_id in heroes:
+	var heroes := GameState.party_heroes()
+	if not heroes.is_empty() and not heroes.has(_selected_id):
+		_selected_id = str(heroes[0])
+	var current_room_data := DataDB.room(GameState.current_room)
+	var room_name := str(current_room_data.get("name", GameState.current_room))
+	_header_meta.text = "%s  ·  金币 %d G  ·  探索 %d 室" % [
+		room_name,
+		GameState.gold,
+		GameState.visited.size(),
+	]
+	_update_nav_styles()
+	_update_breadcrumb_and_back()
+	UIStyle.clear_children(_content_box)
+	match _layer:
+		LAYER_ITEMS:
+			_build_items_view()
+		LAYER_ITEM_TARGET:
+			_build_item_target_view()
+		LAYER_EQUIPMENT:
+			_build_equipment_view()
+		LAYER_STATUS:
+			_build_status_view()
+		LAYER_FORMATION:
+			_build_formation_view()
+		LAYER_SYSTEM:
+			_build_system_view()
+		_:
+			_build_main_overview()
+
+
+func _update_nav_styles() -> void:
+	var active_nav := LAYER_ITEMS if _layer == LAYER_ITEM_TARGET else _layer
+	for key in _nav_buttons.keys():
+		var button: Button = _nav_buttons[key]
+		var selected := str(key) == active_nav
+		var fill := Color(0.874, 0.741, 0.510, 0.18) if selected else Color(1, 1, 1, 0.03)
+		var border := Color(UIStyle.GOLD, 0.45) if selected else Color.TRANSPARENT
+		button.add_theme_stylebox_override("normal", UIStyle.button_style(fill, border, 12))
+		button.add_theme_color_override("font_color", UIStyle.GOLD_BRIGHT if selected else UIStyle.TEXT)
+
+
+func _update_breadcrumb_and_back() -> void:
+	match _layer:
+		LAYER_MAIN:
+			_breadcrumb_label.text = "队伍总览"
+			_back_button.text = "返回探索"
+		LAYER_ITEMS:
+			_breadcrumb_label.text = "主菜单  ›  道具"
+			_back_button.text = "返回主菜单"
+		LAYER_ITEM_TARGET:
+			var item_name := str(DataDB.items.get(_pending_item_id, {}).get("name", "道具"))
+			_breadcrumb_label.text = "主菜单  ›  道具  ›  使用 %s" % item_name
+			_back_button.text = "返回道具栏"
+		LAYER_EQUIPMENT:
+			_breadcrumb_label.text = "主菜单  ›  装备"
+			_back_button.text = "返回主菜单"
+		LAYER_STATUS:
+			_breadcrumb_label.text = "主菜单  ›  状态与技能"
+			_back_button.text = "返回主菜单"
+		LAYER_FORMATION:
+			_breadcrumb_label.text = "主菜单  ›  编队"
+			_back_button.text = "返回主菜单"
+		LAYER_SYSTEM:
+			_breadcrumb_label.text = "主菜单  ›  系统"
+			_back_button.text = "返回主菜单"
+
+
+func _build_main_overview() -> void:
+	var intro := UIStyle.make_label("出战队列（最多 3 人参战，点击角色可查看详细状态）", 15, UIStyle.TEXT_MUTED)
+	_content_box.add_child(intro)
+	var active := GameState.active_heroes()
+	for raw_id in active:
 		var hero_id := str(raw_id)
-		var hero_state: Dictionary = GameState.party.get(hero_id, {})
-		var character: Dictionary = DataDB.characters.get(hero_id, {})
-		var button := Button.new()
-		if compact:
-			button.text = "%s  Lv.%d" % [
-				str(character.get("name", hero_id)),
-				int(hero_state.get("level", 1)),
-			]
-			button.custom_minimum_size = Vector2(0, 44)
-		else:
-			button.text = "%s\nLv.%d  %s" % [
-				str(character.get("name", hero_id)),
-				int(hero_state.get("level", 1)),
-				str(character.get("role", "")),
-			]
-			button.custom_minimum_size = Vector2(0, 50)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_size_override("font_size", 22)
-		button.add_theme_stylebox_override("normal", UIStyle.button_style(
-			UIStyle.ROW_SOFT,
-			Color.TRANSPARENT,
-			14
+		_content_box.add_child(_make_hero_card(hero_id, true, func() -> void:
+			_selected_id = hero_id
+			_select_layer(LAYER_STATUS)
 		))
-		button.add_theme_stylebox_override("hover", UIStyle.button_style(
-			Color(1, 1, 1, 0.08),
-			Color.TRANSPARENT,
-			14
-		))
-		if hero_id == _selected_id:
-			button.add_theme_stylebox_override("normal", UIStyle.button_style(
-				UIStyle.ROW_SELECTED,
-				Color.TRANSPARENT,
-				14
+	var standby: Array = []
+	for raw_id in GameState.party_heroes():
+		var hero_id := str(raw_id)
+		if not active.has(hero_id):
+			standby.append(hero_id)
+	if not standby.is_empty():
+		_content_box.add_child(UIStyle.make_label("待命同伴", 15, UIStyle.TEXT_MUTED))
+		for raw_id in standby:
+			var hero_id := str(raw_id)
+			_content_box.add_child(_make_hero_card(hero_id, false, func() -> void:
+				_selected_id = hero_id
+				_select_layer(LAYER_STATUS)
 			))
-			button.add_theme_color_override("font_color", UIStyle.GOLD_BRIGHT)
-		button.pressed.connect(_select_character.bind(hero_id))
-		_hero_list.add_child(button)
 
 
-func _refresh_detail() -> void:
-	UIStyle.clear_children(_detail_content)
-	if _selected_id.is_empty() or not GameState.party.has(_selected_id):
-		_detail_content.add_child(UIStyle.make_label("选择一名成员查看详情。", 17, UIStyle.TEXT_MUTED))
+func _build_items_view() -> void:
+	var consumables: Array = []
+	var key_items: Array = []
+	for raw_id in GameState.inventory.keys():
+		var item_id := str(raw_id)
+		var count := GameState.item_count(item_id)
+		if count <= 0:
+			continue
+		var item: Dictionary = DataDB.items.get(item_id, {})
+		if item.is_empty():
+			continue
+		if str(item.get("category", "")) == "consumable" and item.has("use"):
+			consumables.append(item_id)
+		else:
+			key_items.append(item_id)
+
+	_content_box.add_child(UIStyle.make_label("消耗品（点击道具后选择使用对象）", 15, UIStyle.GOLD))
+	if consumables.is_empty():
+		_content_box.add_child(UIStyle.make_label("背包中暂无可用消耗品。", 16, UIStyle.TEXT_MUTED))
+	else:
+		for item_id in consumables:
+			var item: Dictionary = DataDB.items[item_id]
+			var count := GameState.item_count(item_id)
+			var row_panel := PanelContainer.new()
+			row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+			_content_box.add_child(row_panel)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 12)
+			row_panel.add_child(row)
+			var icon := UIStyle.make_item_icon(item_id, 28, UIStyle.SAGE_SOFT)
+			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(icon)
+			var info := VBoxContainer.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.add_theme_constant_override("separation", 2)
+			row.add_child(info)
+			info.add_child(UIStyle.make_label("%s  ×%d" % [str(item.get("name", item_id)), count], 18, UIStyle.TEXT))
+			var desc := UIStyle.make_label(str(item.get("description", "")), 14, UIStyle.TEXT_MUTED)
+			desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(desc)
+			var use_btn := Button.new()
+			use_btn.text = "使用"
+			use_btn.custom_minimum_size = Vector2(96, 42)
+			use_btn.focus_mode = Control.FOCUS_NONE
+			use_btn.add_theme_font_size_override("font_size", 17)
+			use_btn.pressed.connect(_begin_item_target.bind(item_id))
+			row.add_child(use_btn)
+
+	if not key_items.is_empty():
+		_content_box.add_child(UIStyle.make_label("重要物品与圣印", 15, UIStyle.STEEL_SOFT))
+		for item_id in key_items:
+			var item: Dictionary = DataDB.items[item_id]
+			var count := GameState.item_count(item_id)
+			var row_panel := PanelContainer.new()
+			row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+			_content_box.add_child(row_panel)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 12)
+			row_panel.add_child(row)
+			row.add_child(UIStyle.make_item_icon(item_id, 26, UIStyle.GOLD))
+			var info := VBoxContainer.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(info)
+			info.add_child(UIStyle.make_label("%s  ×%d" % [str(item.get("name", item_id)), count], 17, UIStyle.TEXT))
+			var desc := UIStyle.make_label(str(item.get("description", "")), 14, UIStyle.TEXT_MUTED)
+			desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(desc)
+
+
+func _begin_item_target(item_id: String) -> void:
+	UIStyle.haptic_tap()
+	AudioManager.play_sfx("confirm")
+	_pending_item_id = item_id
+	_layer = LAYER_ITEM_TARGET
+	_set_feedback("请选择要使用「%s」的同伴。" % str(DataDB.items.get(item_id, {}).get("name", item_id)), true)
+	_refresh()
+
+
+func _build_item_target_view() -> void:
+	var item: Dictionary = DataDB.items.get(_pending_item_id, {})
+	var count := GameState.item_count(_pending_item_id)
+	if item.is_empty() or count <= 0:
+		_layer = LAYER_ITEMS
+		_refresh()
 		return
-	var hero_state: Dictionary = GameState.party.get(_selected_id, {})
-	var character: Dictionary = DataDB.characters.get(_selected_id, {})
-	var stats: Dictionary = GameState.effective_hero_stats(_selected_id)
-	var name_value := str(character.get("name", _selected_id))
-	var role_value := str(character.get("role", ""))
-	var level := int(hero_state.get("level", 1))
-
-	var title_row := HBoxContainer.new()
-	_detail_content.add_child(title_row)
-	var hero_title := UIStyle.make_heading("%s  ·  %s" % [name_value, role_value], 24, UIStyle.TEXT)
-	hero_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(hero_title)
-	title_row.add_child(UIStyle.make_label("Lv.%d" % level, 18, UIStyle.GOLD))
-
-	var stat_panel := PanelContainer.new()
-	stat_panel.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_SOFT,
-		14
+	var banner := PanelContainer.new()
+	banner.add_theme_stylebox_override("panel", UIStyle.panel_style(
+		Color(0.874, 0.741, 0.510, 0.12),
+		Color(UIStyle.GOLD, 0.35),
+		12,
+		false
 	))
-	_detail_content.add_child(stat_panel)
-	var stat_content := VBoxContainer.new()
-	stat_panel.add_child(stat_content)
-	var hp := int(hero_state.get("hp", 0))
-	var mp := int(hero_state.get("mp", 0))
-	var max_hp := int(stats.get("hp", 1))
-	var max_mp := int(stats.get("mp", 1))
-	var vitals := HBoxContainer.new()
-	stat_content.add_child(vitals)
-	vitals.add_child(UIStyle.make_label("HP  %d / %d" % [hp, max_hp], 17, UIStyle.BLOOD_SOFT))
-	vitals.add_child(UIStyle.make_label("MP  %d / %d" % [mp, max_mp], 17, UIStyle.STEEL))
-	var xp := int(hero_state.get("xp", 0))
-	var next_xp := GameState.xp_for_next_level(level)
-	var xp_text := "经验  满级" if level >= GameState.MAX_LEVEL else "经验  %d / %d" % [xp, next_xp]
-	var xp_label := UIStyle.make_label(xp_text, 16, UIStyle.TEXT_MUTED)
-	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	xp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vitals.add_child(xp_label)
-	var stat_grid := GridContainer.new()
-	stat_grid.columns = 4
-	stat_content.add_child(stat_grid)
-	for key in ["atk", "def", "mag", "spd", "luck"]:
-		var stat_label := UIStyle.make_label(
-			"%s  %d" % [str(STAT_NAMES.get(key, key)), int(stats.get(key, 0))],
-			16,
-			UIStyle.TEXT
-		)
-		stat_grid.add_child(stat_label)
-
-	var equipment: Dictionary = hero_state.get("equipment", {})
-	for slot in SLOTS:
-		_add_equipment_section(slot, equipment)
-
-	var inventory_panel := PanelContainer.new()
-	inventory_panel.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_SOFT,
-		14
-	))
-	_detail_content.add_child(inventory_panel)
-	var inventory_content := VBoxContainer.new()
-	inventory_panel.add_child(inventory_content)
-	inventory_content.add_child(UIStyle.make_label("持有物品", 17, UIStyle.SAGE))
-	var inventory_grid := GridContainer.new()
-	inventory_grid.columns = 3
-	inventory_content.add_child(inventory_grid)
-	var item_count := 0
-	for raw_item_id in DataDB.items.keys():
-		var item_id := str(raw_item_id)
-		var count := int(GameState.inventory.get(item_id, 0))
-		if count <= 0:
-			continue
-		var item_def: Dictionary = DataDB.items.get(item_id, {})
-		var item_label := UIStyle.make_label(
-			"%s ×%d" % [str(item_def.get("name", item_id)), count],
-			16,
-			UIStyle.TEXT
-		)
-		item_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		item_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var item_line := HBoxContainer.new()
-		item_line.add_theme_constant_override("separation", 6)
-		item_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		item_line.add_child(UIStyle.make_item_icon(item_id, 24, UIStyle.TEXT))
-		item_line.add_child(item_label)
-		inventory_grid.add_child(item_line)
-		item_count += 1
-	if item_count == 0:
-		inventory_grid.add_child(UIStyle.make_label("无", 16, UIStyle.TEXT_MUTED))
-
-	var bag_grid := GridContainer.new()
-	bag_grid.columns = 3
-	inventory_content.add_child(bag_grid)
-	var bag_count := 0
-	for raw_equipment_id in GameState.equipment_bag.keys():
-		var equipment_id := str(raw_equipment_id)
-		var count := int(GameState.equipment_bag.get(equipment_id, 0))
-		if count <= 0:
-			continue
-		var equipment_def: Dictionary = DataDB.equipment.get(equipment_id, {})
-		var equipment_label := UIStyle.make_label(
-			"%s ×%d" % [str(equipment_def.get("name", equipment_id)), count],
-			16,
-			UIStyle.TEXT_MUTED
-		)
-		equipment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		equipment_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var equipment_line := HBoxContainer.new()
-		equipment_line.add_theme_constant_override("separation", 6)
-		equipment_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		equipment_line.add_child(UIStyle.make_item_icon(equipment_id, 24, UIStyle.TEXT_MUTED))
-		equipment_line.add_child(equipment_label)
-		bag_grid.add_child(equipment_line)
-		bag_count += 1
-	if bag_count == 0:
-		bag_grid.add_child(UIStyle.make_label("装备背包为空", 16, UIStyle.TEXT_MUTED))
-	var scroll_safe := Control.new()
-	scroll_safe.custom_minimum_size = Vector2(
-		0.0,
-		0.0 if UILayout.is_compact(self) else 10.0
-	)
-	_detail_content.add_child(scroll_safe)
-
-
-func _add_equipment_section(slot: String, equipment: Dictionary) -> void:
-	var section := PanelContainer.new()
-	section.add_theme_stylebox_override("panel", UIStyle.row_style(
-		false,
-		UIStyle.ROW_SOFT,
-		14
-	))
-	_detail_content.add_child(section)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 3)
-	section.add_child(content)
-
-	var current_id := str(equipment.get(slot, ""))
-	var current_def: Dictionary = DataDB.equipment.get(current_id, {})
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 8)
-	content.add_child(header)
-	var slot_label := UIStyle.make_label(str(SLOT_NAMES.get(slot, slot)), 17, UIStyle.GOLD)
-	slot_label.custom_minimum_size = Vector2(58, 0)
-	header.add_child(slot_label)
-	header.add_child(UIStyle.make_item_icon(current_id, 24, UIStyle.TEXT_MUTED))
-	var current_label := UIStyle.make_label(
-		"当前：%s" % str(current_def.get("name", "无")),
+	_content_box.add_child(banner)
+	var banner_row := HBoxContainer.new()
+	banner_row.add_theme_constant_override("separation", 10)
+	banner.add_child(banner_row)
+	banner_row.add_child(UIStyle.make_item_icon(_pending_item_id, 26, UIStyle.GOLD_BRIGHT))
+	banner_row.add_child(UIStyle.make_label(
+		"%s（剩余 ×%d）  —  %s" % [
+			str(item.get("name", _pending_item_id)),
+			count,
+			str(item.get("description", "")),
+		],
 		16,
 		UIStyle.TEXT
-	)
-	current_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	current_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	current_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	current_label.tooltip_text = current_label.text
-	header.add_child(current_label)
+	))
 
-	var available_ids: Array[String] = []
-	for raw_equipment_id in DataDB.equipment.keys():
-		var equipment_id := str(raw_equipment_id)
-		var piece: Dictionary = DataDB.equipment.get(equipment_id, {})
-		if str(piece.get("slot", "")) != slot:
-			continue
-		if equipment_id == current_id:
-			continue
-		if int(GameState.equipment_bag.get(equipment_id, 0)) <= 0:
-			continue
-		available_ids.append(equipment_id)
-	if available_ids.is_empty():
-		header.add_child(UIStyle.make_label("无替换", 16, UIStyle.TEXT_MUTED))
-		return
-	var alternatives := GridContainer.new()
-	alternatives.columns = 2
-	alternatives.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_child(alternatives)
-	for equipment_id in available_ids:
-		var piece: Dictionary = DataDB.equipment.get(equipment_id, {})
-		var alternative_row := HBoxContainer.new()
-		alternative_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		alternative_row.add_theme_constant_override("separation", 5)
-		alternatives.add_child(alternative_row)
-		alternative_row.add_child(UIStyle.make_item_icon(equipment_id, 22, UIStyle.TEXT_MUTED))
-		var button := Button.new()
-		button.text = "%s  %s" % [
-			str(piece.get("name", equipment_id)),
-			_bonus_text(piece.get("bonus", {})),
-		]
-		button.tooltip_text = button.text
-		button.custom_minimum_size = Vector2(0, 44)
-		button.add_theme_font_size_override("font_size", 22)
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_stylebox_override("normal", UIStyle.button_style(
-			UIStyle.ROW_PRIMARY,
-			Color.TRANSPARENT,
-			14
-		))
-		button.add_theme_stylebox_override("hover", UIStyle.button_style(
-			Color(1, 1, 1, 0.09),
-			Color.TRANSPARENT,
-			14
-		))
-		button.pressed.connect(_equip.bind(equipment_id))
-		alternative_row.add_child(button)
+	_content_box.add_child(UIStyle.make_label("点击下方同伴立即使用：", 15, UIStyle.TEXT_MUTED))
+	for raw_id in GameState.party_heroes():
+		var hero_id := str(raw_id)
+		var is_active := GameState.active_party.has(hero_id)
+		_content_box.add_child(_make_hero_card(hero_id, is_active, func() -> void:
+			_apply_item_to_hero(hero_id)
+		, "使用"))
 
 
-func _bonus_text(bonus_value: Variant) -> String:
-	if not bonus_value is Dictionary:
-		return ""
-	var bonus: Dictionary = bonus_value
-	var parts: Array[String] = []
-	for key in ["hp", "mp", "atk", "def", "mag", "spd", "luck"]:
-		if bonus.has(key):
-			parts.append("%s+%d" % [str(STAT_NAMES.get(key, key)), int(bonus[key])])
-	return " ".join(parts)
-
-
-func _select_character(hero_id: String) -> void:
-	_selected_id = hero_id
-	_feedback.text = ""
+func _apply_item_to_hero(hero_id: String) -> void:
+	UIStyle.haptic_tap()
+	var result := GameState.use_item_on_hero(_pending_item_id, hero_id)
+	var ok := bool(result.get("ok", false))
+	AudioManager.play_sfx("confirm" if ok else "cancel")
+	_set_feedback(str(result.get("message", "")), ok)
+	if GameState.item_count(_pending_item_id) <= 0:
+		_pending_item_id = ""
+		_layer = LAYER_ITEMS
 	_refresh()
+
+
+func _build_equipment_view() -> void:
+	_content_box.add_child(_make_hero_selector_bar())
+	if _selected_id.is_empty() or not GameState.party.has(_selected_id):
+		return
+	var hero: Dictionary = GameState.party[_selected_id]
+	var equipped: Dictionary = hero.get("equipment", {})
+	var cur_stats := GameState.effective_hero_stats(_selected_id)
+
+	_content_box.add_child(UIStyle.make_label("当前装备", 15, UIStyle.GOLD))
+	var slots_row := HBoxContainer.new()
+	slots_row.add_theme_constant_override("separation", 8)
+	_content_box.add_child(slots_row)
+	for slot in ["weapon", "armor", "relic"]:
+		var eq_id := str(equipped.get(slot, ""))
+		var piece: Dictionary = DataDB.equipment.get(eq_id, {})
+		var slot_card := PanelContainer.new()
+		slot_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		slots_row.add_child(slot_card)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 2)
+		slot_card.add_child(box)
+		box.add_child(UIStyle.make_label(str(SLOT_NAMES.get(slot, slot)), 13, UIStyle.GOLD))
+		box.add_child(UIStyle.make_label(
+			str(piece.get("name", "未装备")),
+			17,
+			UIStyle.TEXT if not piece.is_empty() else UIStyle.TEXT_MUTED
+		))
+		if not piece.is_empty():
+			box.add_child(UIStyle.make_label(_bonus_summary(piece.get("bonus", {})), 13, UIStyle.TEXT_MUTED))
+
+	_content_box.add_child(UIStyle.make_label("背包中的可更换装备（显示换装后的属性变化）", 15, UIStyle.GOLD))
+	var any := false
+	for raw_eq_id in GameState.equipment_bag.keys():
+		var eq_id := str(raw_eq_id)
+		var count := int(GameState.equipment_bag.get(eq_id, 0))
+		if count <= 0:
+			continue
+		var piece: Dictionary = DataDB.equipment.get(eq_id, {})
+		if piece.is_empty():
+			continue
+		var allowed_heroes: Variant = piece.get("heroes", [])
+		if allowed_heroes is Array and not allowed_heroes.is_empty() and not allowed_heroes.has(_selected_id):
+			continue
+		any = true
+		var row_panel := PanelContainer.new()
+		row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		_content_box.add_child(row_panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row_panel.add_child(row)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 2)
+		row.add_child(info)
+		var slot_label := str(SLOT_NAMES.get(str(piece.get("slot", "")), "装备"))
+		info.add_child(UIStyle.make_label(
+			"[%s] %s  ×%d" % [slot_label, str(piece.get("name", eq_id)), count],
+			17,
+			UIStyle.TEXT
+		))
+		var diff_text := _stat_diff_preview(_selected_id, eq_id, cur_stats)
+		var diff_label := UIStyle.make_label(
+			diff_text if not diff_text.is_empty() else _bonus_summary(piece.get("bonus", {})),
+			14,
+			UIStyle.SAGE_SOFT if "+" in diff_text else UIStyle.TEXT_MUTED
+		)
+		info.add_child(diff_label)
+		var equip_btn := Button.new()
+		equip_btn.text = "装备"
+		equip_btn.custom_minimum_size = Vector2(92, 42)
+		equip_btn.focus_mode = Control.FOCUS_NONE
+		equip_btn.add_theme_font_size_override("font_size", 17)
+		equip_btn.pressed.connect(_equip.bind(eq_id))
+		row.add_child(equip_btn)
+
+	if not any:
+		_content_box.add_child(UIStyle.make_label("当前没有适合该角色更换的装备。", 16, UIStyle.TEXT_MUTED))
 
 
 func _equip(equipment_id: String) -> void:
 	if _selected_id.is_empty():
 		return
-	var result: Dictionary = GameState.equip_item(_selected_id, equipment_id)
-	_feedback.text = str(result.get("message", ""))
-	_feedback.add_theme_color_override(
-		"font_color",
-		UIStyle.SAGE if bool(result.get("ok", false)) else UIStyle.BLOOD_SOFT
-	)
+	var result := GameState.equip_item(_selected_id, equipment_id)
+	var ok := bool(result.get("ok", false))
+	AudioManager.play_sfx("confirm" if ok else "cancel")
+	_set_feedback(str(result.get("message", "")), ok)
 	_refresh()
+
+
+func _build_status_view() -> void:
+	_content_box.add_child(_make_hero_selector_bar())
+	if _selected_id.is_empty() or not GameState.party.has(_selected_id):
+		return
+	var hero: Dictionary = GameState.party[_selected_id]
+	var def: Dictionary = DataDB.characters.get(_selected_id, {})
+	var stats := GameState.effective_hero_stats(_selected_id)
+	var level := int(hero.get("level", 1))
+	var xp := int(hero.get("xp", 0))
+	var next_xp := GameState.xp_for_next_level(level)
+
+	_content_box.add_child(_make_hero_card(_selected_id, GameState.active_party.has(_selected_id), Callable()))
+
+	var stat_panel := PanelContainer.new()
+	stat_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+	_content_box.add_child(stat_panel)
+	var stat_grid := GridContainer.new()
+	stat_grid.columns = 4
+	stat_grid.add_theme_constant_override("h_separation", 18)
+	stat_grid.add_theme_constant_override("v_separation", 8)
+	stat_panel.add_child(stat_grid)
+	for key in ["atk", "def", "mag", "spd", "luck"]:
+		stat_grid.add_child(UIStyle.make_label(
+			"%s  %d" % [str(STAT_LABELS.get(key, key)), int(stats.get(key, 0))],
+			16,
+			UIStyle.TEXT
+		))
+	stat_grid.add_child(UIStyle.make_label(
+		"升级经验  %d / %d" % [xp, next_xp] if level < GameState.MAX_LEVEL else "已达最高等级",
+		16,
+		UIStyle.GOLD
+	))
+
+	_content_box.add_child(UIStyle.make_label("已习得技能", 15, UIStyle.GOLD))
+	var unlocks: Array = def.get("unlocks", [])
+	var skill_count := 0
+	for raw_unlock in unlocks:
+		if not (raw_unlock is Dictionary):
+			continue
+		var unlock: Dictionary = raw_unlock
+		var req_lv := int(unlock.get("level", 1))
+		var skill_id := str(unlock.get("skill", ""))
+		var skill: Dictionary = DataDB.skills.get(skill_id, {})
+		if skill.is_empty():
+			continue
+		var unlocked := level >= req_lv
+		if unlocked:
+			skill_count += 1
+		var s_panel := PanelContainer.new()
+		s_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
+		_content_box.add_child(s_panel)
+		var s_row := HBoxContainer.new()
+		s_row.add_theme_constant_override("separation", 10)
+		s_panel.add_child(s_row)
+		var title_text := str(skill.get("name", skill_id))
+		if not unlocked:
+			title_text += "（Lv.%d 习得）" % req_lv
+		var s_info := VBoxContainer.new()
+		s_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		s_row.add_child(s_info)
+		s_info.add_child(UIStyle.make_label(title_text, 17, UIStyle.TEXT if unlocked else UIStyle.TEXT_MUTED))
+		var desc := UIStyle.make_label(str(skill.get("description", "")), 14, UIStyle.TEXT_MUTED)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s_info.add_child(desc)
+		var mp_label := UIStyle.make_label("MP %d" % int(skill.get("mp", 0)), 15, UIStyle.STEEL_SOFT if unlocked else UIStyle.TEXT_DIM)
+		mp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		s_row.add_child(mp_label)
+	if skill_count == 0 and unlocks.is_empty():
+		_content_box.add_child(UIStyle.make_label("暂无技能数据。", 15, UIStyle.TEXT_MUTED))
+
+
+func _build_formation_view() -> void:
+	_content_box.add_child(UIStyle.make_label("调整出战成员（最多 3 人）与探索领队", 15, UIStyle.GOLD))
+	var heroes := GameState.party_heroes()
+	for raw_id in heroes:
+		var hero_id := str(raw_id)
+		var is_active := GameState.active_party.has(hero_id)
+		var is_leader := not GameState.active_party.is_empty() and str(GameState.active_party[0]) == hero_id
+		var row_panel := PanelContainer.new()
+		row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(is_leader, UIStyle.ROW_SOFT, 14))
+		_content_box.add_child(row_panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row_panel.add_child(row)
+		var def: Dictionary = DataDB.characters.get(hero_id, {})
+		var hero: Dictionary = GameState.party[hero_id]
+		var stats := GameState.effective_hero_stats(hero_id)
+		var badge := "领队" if is_leader else ("出战" if is_active else "待命")
+		var badge_color := UIStyle.GOLD_BRIGHT if is_leader else (UIStyle.SAGE_SOFT if is_active else UIStyle.TEXT_MUTED)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(UIStyle.make_label(
+			"%s  Lv.%d  [%s]" % [str(def.get("name", hero_id)), int(hero.get("level", 1)), badge],
+			18,
+			badge_color
+		))
+		info.add_child(UIStyle.make_label(
+			"HP %d/%d   MP %d/%d   %s" % [
+				int(hero.get("hp", 0)),
+				int(stats.get("hp", 1)),
+				int(hero.get("mp", 0)),
+				int(stats.get("mp", 0)),
+				str(def.get("title", "")),
+			],
+			14,
+			UIStyle.TEXT_MUTED
+		))
+		if not is_leader:
+			var leader_btn := Button.new()
+			leader_btn.text = "设为领队"
+			leader_btn.custom_minimum_size = Vector2(104, 42)
+			leader_btn.focus_mode = Control.FOCUS_NONE
+			leader_btn.add_theme_font_size_override("font_size", 16)
+			leader_btn.pressed.connect(_set_leader.bind(hero_id))
+			row.add_child(leader_btn)
+		var toggle_btn := Button.new()
+		toggle_btn.text = "设为待命" if is_active else "加入出战"
+		toggle_btn.custom_minimum_size = Vector2(104, 42)
+		toggle_btn.focus_mode = Control.FOCUS_NONE
+		toggle_btn.add_theme_font_size_override("font_size", 16)
+		toggle_btn.pressed.connect(_toggle_member.bind(hero_id))
+		row.add_child(toggle_btn)
+
+
+func _build_system_view() -> void:
+	_content_box.add_child(UIStyle.make_label("存档与音频设置", 15, UIStyle.GOLD))
+	var save_btn := Button.new()
+	save_btn.text = "立即保存进度"
+	save_btn.custom_minimum_size = Vector2(0, 48)
+	save_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	save_btn.focus_mode = Control.FOCUS_NONE
+	save_btn.add_theme_font_size_override("font_size", 18)
+	UIStyle.apply_button_icon(save_btn, "save", 18)
+	save_btn.pressed.connect(_save_game)
+	_content_box.add_child(save_btn)
+
+	var music_on := bool(GameState.settings.get("music", true))
+	var music_btn := Button.new()
+	music_btn.text = "背景音乐：%s" % ("开启" if music_on else "关闭")
+	music_btn.custom_minimum_size = Vector2(0, 48)
+	music_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	music_btn.focus_mode = Control.FOCUS_NONE
+	music_btn.add_theme_font_size_override("font_size", 18)
+	music_btn.pressed.connect(func() -> void:
+		GameState.settings["music"] = not bool(GameState.settings.get("music", true))
+		AudioManager.set_music_enabled(bool(GameState.settings["music"]))
+		GameState.save_game()
+		_set_feedback("背景音乐已%s。" % ("开启" if bool(GameState.settings["music"]) else "关闭"), true)
+		_refresh()
+	)
+	_content_box.add_child(music_btn)
+
+	var sfx_on := bool(GameState.settings.get("sfx", true))
+	var sfx_btn := Button.new()
+	sfx_btn.text = "音效：%s" % ("开启" if sfx_on else "关闭")
+	sfx_btn.custom_minimum_size = Vector2(0, 48)
+	sfx_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sfx_btn.focus_mode = Control.FOCUS_NONE
+	sfx_btn.add_theme_font_size_override("font_size", 18)
+	sfx_btn.pressed.connect(func() -> void:
+		GameState.settings["sfx"] = not bool(GameState.settings.get("sfx", true))
+		AudioManager.set_sfx_enabled(bool(GameState.settings["sfx"]))
+		GameState.save_game()
+		_set_feedback("音效已%s。" % ("开启" if bool(GameState.settings["sfx"]) else "关闭"), true)
+		_refresh()
+	)
+	_content_box.add_child(sfx_btn)
+
+	var tips := UIStyle.make_label(
+		"操作提示：方向键 / WASD 或触屏滑动移动 · 空格 / E / 回车互动 · M / Esc 打开或逐层返回菜单 · 升级自动恢复全部 HP/MP。",
+		15,
+		UIStyle.TEXT_MUTED
+	)
+	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content_box.add_child(tips)
+
+
+func _make_hero_selector_bar() -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	for raw_id in GameState.party_heroes():
+		var hero_id := str(raw_id)
+		var def: Dictionary = DataDB.characters.get(hero_id, {})
+		var btn := Button.new()
+		btn.text = str(def.get("name", hero_id))
+		btn.custom_minimum_size = Vector2(96, 40)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_size_override("font_size", 17)
+		var selected := hero_id == _selected_id
+		btn.add_theme_stylebox_override("normal", UIStyle.button_style(
+			Color(0.874, 0.741, 0.510, 0.22) if selected else UIStyle.ROW_SOFT,
+			Color(UIStyle.GOLD, 0.45) if selected else Color.TRANSPARENT,
+			12
+		))
+		btn.add_theme_color_override("font_color", UIStyle.GOLD_BRIGHT if selected else UIStyle.TEXT)
+		btn.pressed.connect(func() -> void:
+			_selected_id = hero_id
+			_refresh()
+		)
+		bar.add_child(btn)
+	return bar
+
+
+func _make_hero_card(hero_id: String, is_active: bool, on_click: Callable, action_text: String = "") -> PanelContainer:
+	var hero: Dictionary = GameState.party.get(hero_id, {})
+	var def: Dictionary = DataDB.characters.get(hero_id, {})
+	var stats := GameState.effective_hero_stats(hero_id)
+	var hp := int(hero.get("hp", 0))
+	var max_hp := maxi(1, int(stats.get("hp", 1)))
+	var mp := int(hero.get("mp", 0))
+	var max_mp := maxi(0, int(stats.get("mp", 0)))
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+
+	var portrait_path := "res://assets/characters/%s/portrait.png" % hero_id
+	if ResourceLoader.exists(portrait_path):
+		var tex := TextureRect.new()
+		tex.texture = load(portrait_path)
+		tex.custom_minimum_size = Vector2(56, 56)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(tex)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 4)
+	row.add_child(info)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	info.add_child(top)
+	var status_tag := "倒下" if hp <= 0 else ("出战" if is_active else "待命")
+	top.add_child(UIStyle.make_heading(str(def.get("name", hero_id)), 19, UIStyle.TEXT))
+	top.add_child(UIStyle.make_label("Lv.%d" % int(hero.get("level", 1)), 15, UIStyle.GOLD))
+	top.add_child(UIStyle.make_label(
+		status_tag,
+		14,
+		UIStyle.BLOOD_SOFT if hp <= 0 else (UIStyle.SAGE_SOFT if is_active else UIStyle.TEXT_MUTED)
+	))
+
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 16)
+	info.add_child(bars)
+	bars.add_child(_make_bar_block("HP", hp, max_hp, UIStyle.BLOOD))
+	bars.add_child(_make_bar_block("MP", mp, maxi(1, max_mp), UIStyle.STEEL))
+
+	if on_click.is_valid():
+		var btn := Button.new()
+		btn.text = action_text if not action_text.is_empty() else "详情"
+		btn.custom_minimum_size = Vector2(88, 42)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_size_override("font_size", 17)
+		btn.pressed.connect(on_click)
+		row.add_child(btn)
+	return card
+
+
+func _make_bar_block(tag: String, value: int, maximum: int, color: Color) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 6)
+	row.add_child(UIStyle.make_label(tag, 13, color))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = float(maxi(1, maximum))
+	bar.value = float(clampi(value, 0, maxi(1, maximum)))
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.custom_minimum_size = Vector2(72, 7)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.08)
+	bg.set_corner_radius_all(4)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(4)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
+	row.add_child(UIStyle.make_label("%d/%d" % [value, maximum], 14, UIStyle.TEXT_MUTED))
+	return row
+
+
+func _stat_diff_preview(hero_id: String, equipment_id: String, current_stats: Dictionary) -> String:
+	var hero: Dictionary = GameState.party.get(hero_id, {}).duplicate(true)
+	var piece: Dictionary = DataDB.equipment.get(equipment_id, {})
+	if hero.is_empty() or piece.is_empty():
+		return ""
+	var slot := str(piece.get("slot", ""))
+	if slot.is_empty():
+		return ""
+	hero["equipment"][slot] = equipment_id
+	var next_stats := GameState.effective_hero_stats_for(hero_id, hero)
+	var parts: Array[String] = []
+	for stat in ["atk", "def", "mag", "spd", "hp", "mp"]:
+		var diff := int(next_stats.get(stat, 0)) - int(current_stats.get(stat, 0))
+		if diff != 0:
+			parts.append("%s %+d" % [str(STAT_LABELS.get(stat, stat)), diff])
+	return "  ".join(parts)
+
+
+func _bonus_summary(bonus: Dictionary) -> String:
+	var parts: Array[String] = []
+	for key in bonus.keys():
+		var k := str(key)
+		var val := int(bonus[key])
+		if val == 0:
+			continue
+		if STAT_LABELS.has(k):
+			parts.append("%s %+d" % [str(STAT_LABELS[k]), val])
+	return "  ".join(parts)
+
+
+func _toggle_member(hero_id: String) -> void:
+	var result := GameState.toggle_active_member(hero_id)
+	AudioManager.play_sfx("confirm" if bool(result.get("ok", false)) else "cancel")
+	_set_feedback(str(result.get("message", "")), bool(result.get("ok", false)))
+	_refresh()
+
+
+func _set_leader(hero_id: String) -> void:
+	var result := GameState.set_party_leader(hero_id)
+	AudioManager.play_sfx("confirm" if bool(result.get("ok", false)) else "cancel")
+	_set_feedback(str(result.get("message", "")), bool(result.get("ok", false)))
+	_refresh()
+
+
+func _save_game() -> void:
+	var ok := GameState.save_game()
+	AudioManager.play_sfx("confirm" if ok else "cancel")
+	_set_feedback("游戏进度已保存。" if ok else "保存失败。", ok)
+
+
+func _set_feedback(message: String, ok: bool) -> void:
+	if _feedback_label == null:
+		return
+	_feedback_label.text = message
+	_feedback_label.add_theme_color_override("font_color", UIStyle.SAGE_SOFT if ok else UIStyle.BLOOD_SOFT)
