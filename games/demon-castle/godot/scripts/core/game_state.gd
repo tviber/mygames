@@ -187,7 +187,8 @@ func add_experience(amount: int) -> Array:
 
 
 func xp_for_next_level(level: int) -> int:
-	return roundi(55.0 * pow(1.37, max(0, level - 1)))
+	var n := float(maxi(0, level - 1))
+	return roundi(45.0 + 18.0 * n + 10.0 * n * n + 0.35 * n * n * n)
 
 
 func rest_party() -> void:

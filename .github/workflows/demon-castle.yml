@@ -111,6 +111,19 @@ jobs:
           cd games/demon-castle
           "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot --import
 
+      - name: Validate game content
+        run: |
+          python3 games/demon-castle/scripts/validate_game_content.py --strict
+
+      - name: Run Godot headless smoke tests
+        run: |
+          cd games/demon-castle
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot res://tests/integration_smoke.tscn
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot res://tests/battle_feedback_smoke.tscn
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot res://tests/skill_fx_smoke.tscn
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot res://tests/skill_fx_integration.tscn
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot res://scenes/exploration/smoke_test.tscn
+
       - name: Export Android debug APK
         run: |
           cd games/demon-castle

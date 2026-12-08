@@ -14,6 +14,8 @@ const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
 const WALK_MANIFEST_PATH := "res://assets/characters/walk/walk_frames.json"
 const STEP_DURATION := 0.12
 const WALK_FRAME_TIME := 0.04
+const STICK_DEADZONE := 18.0
+const TAP_MAX_DRAG := 12.0
 const ENCOUNTER_CHANCE_CAP := 0.74
 const DIRECTION_ORDER := ["up", "left", "down", "right"]
 
@@ -55,9 +57,12 @@ var _encounter_emitted := false
 var _step_tween: Tween
 var _walk_clock := 0.0
 var _clock := 0.0
-var _touch_start := Vector2.ZERO
-var _touch_active := false
-var _touch_swiped := false
+var _stick_touch_index := -1
+var _stick_mouse_active := false
+var _stick_origin := Vector2.ZERO
+var _stick_direction := ""
+var _stick_moved := false
+var _continuous_step := false
 
 
 func _ready() -> void:
@@ -96,6 +101,8 @@ func setup(room_id: String, tile: Vector2i, direction: String) -> void:
 
 func set_world_paused(value: bool) -> void:
 	_paused = value
+	if value:
+		_cancel_virtual_stick()
 	if _step_tween != null and _step_tween.is_valid():
 		if value:
 			_step_tween.pause()
@@ -112,6 +119,7 @@ func set_world_paused(value: bool) -> void:
 func refresh_room() -> void:
 	if not _ready_complete:
 		return
+	_cancel_virtual_stick()
 	if _hud.is_message_open():
 		_hud.close_message(false)
 	if _active_overlay != null:
@@ -119,6 +127,7 @@ func refresh_room() -> void:
 	if _step_tween != null and _step_tween.is_valid():
 		_step_tween.kill()
 	_moving = false
+	_continuous_step = false
 	_transitioning = false
 	_encounter_locked = false
 	_encounter_emitted = false
@@ -137,6 +146,10 @@ func refresh_room() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _can_accept_world_input():
+		var held := _held_move_direction()
+		if not held.is_empty():
+			_try_step(held, true)
 	if _player != null and _camera != null:
 		_camera.position = _player.position
 	if _moving and _player_sprite != null:
@@ -180,55 +193,95 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("move_up"):
-		_try_step("up")
+		_try_step("up", true)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("move_down"):
-		_try_step("down")
+		_try_step("down", true)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("move_left"):
-		_try_step("left")
+		_try_step("left", true)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("move_right"):
-		_try_step("right")
+		_try_step("right", true)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenTouch:
 		var touch_event := event as InputEventScreenTouch
+		if touch_event.index != 0:
+			return
 		if touch_event.pressed:
-			_touch_start = touch_event.position
-			_touch_active = true
-			_touch_swiped = false
-		elif _touch_active:
-			_touch_active = false
-			var drag := touch_event.position - _touch_start
-			if drag.length() >= 34.0:
-				_touch_swiped = true
-				_try_step(_direction_from_delta(drag))
-			elif drag.length() <= 12.0:
+			_stick_touch_index = 0
+			_stick_mouse_active = false
+			_stick_origin = touch_event.position
+			_stick_direction = ""
+			_stick_moved = false
+			_hud.set_virtual_stick(_stick_origin, Vector2.ZERO, true)
+		elif _stick_touch_index == 0:
+			var was_moved := _stick_moved
+			var drag := touch_event.position - _stick_origin
+			_cancel_virtual_stick()
+			if not was_moved and drag.length() <= TAP_MAX_DRAG:
 				_try_tap_to_move(touch_event.position)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenDrag:
-		if _touch_active and not _touch_swiped:
-			var drag_event := event as InputEventScreenDrag
-			var drag := drag_event.position - _touch_start
-			if drag.length() >= 34.0:
-				_touch_swiped = true
-				_try_step(_direction_from_delta(drag))
-				get_viewport().set_input_as_handled()
+		var drag_event := event as InputEventScreenDrag
+		if drag_event.index != 0 or _stick_touch_index != 0:
+			return
+		var drag := drag_event.position - _stick_origin
+		_hud.set_virtual_stick(_stick_origin, drag, true)
+		if drag.length() >= STICK_DEADZONE:
+			_stick_moved = true
+			_stick_direction = _direction_from_delta(drag)
+		else:
+			_stick_direction = ""
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		var mouse_event := event as InputEventMouseButton
-		if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and _stick_touch_index < 0:
 			if mouse_event.pressed:
-				_touch_start = mouse_event.position
-				_touch_active = true
-				_touch_swiped = false
-			elif _touch_active:
-				_touch_active = false
-				var drag := mouse_event.position - _touch_start
-				if drag.length() >= 34.0:
-					_touch_swiped = true
-					_try_step(_direction_from_delta(drag))
-				elif drag.length() <= 8.0:
+				_stick_mouse_active = true
+				_stick_origin = mouse_event.position
+				_stick_direction = ""
+				_stick_moved = false
+				_hud.set_virtual_stick(_stick_origin, Vector2.ZERO, true)
+			elif _stick_mouse_active:
+				var was_moved := _stick_moved
+				var drag := mouse_event.position - _stick_origin
+				_cancel_virtual_stick()
+				if not was_moved and drag.length() <= 8.0:
 					_try_tap_to_move(mouse_event.position)
+	elif event is InputEventMouseMotion:
+		if _stick_mouse_active and _stick_touch_index < 0:
+			var motion_event := event as InputEventMouseMotion
+			var drag := motion_event.position - _stick_origin
+			_hud.set_virtual_stick(_stick_origin, drag, true)
+			if drag.length() >= STICK_DEADZONE:
+				_stick_moved = true
+				_stick_direction = _direction_from_delta(drag)
+			else:
+				_stick_direction = ""
+
+
+func _cancel_virtual_stick() -> void:
+	_stick_touch_index = -1
+	_stick_mouse_active = false
+	_stick_direction = ""
+	_stick_moved = false
+	if _hud != null:
+		_hud.set_virtual_stick(Vector2.ZERO, Vector2.ZERO, false)
+
+
+func _held_move_direction() -> String:
+	if not _stick_direction.is_empty():
+		return _stick_direction
+	if Input.is_action_pressed("move_up"):
+		return "up"
+	if Input.is_action_pressed("move_down"):
+		return "down"
+	if Input.is_action_pressed("move_left"):
+		return "left"
+	if Input.is_action_pressed("move_right"):
+		return "right"
+	return ""
 
 
 func _direction_from_delta(delta: Vector2) -> String:
@@ -255,8 +308,6 @@ func _try_tap_to_move(screen_position: Vector2) -> void:
 	var direction := _direction_from_delta(Vector2(delta))
 	if _is_tile_walkable_in(room, player_tile + _direction_vector(direction)):
 		_try_step(direction)
-	elif _find_nearby_interaction().is_empty() == false:
-		_try_interact()
 
 
 func _build_world() -> void:
@@ -349,6 +400,7 @@ func _build_world() -> void:
 	_hud.interact_pressed.connect(_try_interact)
 	_hud.menu_pressed.connect(_open_menu)
 	_hud.message_closed.connect(_on_message_closed)
+	_hud.virtual_stick_cancelled.connect(_cancel_virtual_stick)
 	_boss_marker_panel.theme = _hud.get_ui_theme()
 
 
@@ -371,6 +423,7 @@ func _activate_room(
 	autosave: bool,
 	trigger_on_enter: bool
 ) -> void:
+	_cancel_virtual_stick()
 	var room_data: Dictionary = DataDB.room(room_id)
 	if room_data.is_empty():
 		push_error("Cannot activate unknown room: " + room_id)
@@ -520,6 +573,14 @@ func _rebuild_markers() -> void:
 				"prayer":
 					badge_icon = "moon"
 					badge_color = UIStyle.STEEL_SOFT
+				"heal_npc":
+					badge_icon = "heart"
+					badge_color = UIStyle.SAGE_SOFT
+				"maze_switch":
+					var switch_flag := str(interactable.get("flag", ""))
+					var triggered := not switch_flag.is_empty() and bool(GameState.flags.get(switch_flag, false))
+					badge_icon = "sparkles"
+					badge_color = UIStyle.TEXT_MUTED if triggered else UIStyle.GOLD_BRIGHT
 				_:
 					badge_icon = "scroll"
 					badge_color = UIStyle.GOLD
@@ -661,25 +722,32 @@ func _set_walk_column(column: int) -> void:
 	_player_sprite.frame = _walk_row * 3 + clamped_column
 
 
-func _try_step(direction: String) -> void:
+func _try_step(direction: String, continuous: bool = false) -> void:
 	if not _can_accept_world_input():
 		return
 	var normalized := _normalize_direction(direction)
 	player_direction = normalized
 	GameState.player_direction = normalized
 	_walk_row = _walk_row_for_direction(normalized)
-	_set_walk_column(1)
 	var vector := _direction_vector(normalized)
 	var target := player_tile + vector
 	if not _is_tile_walkable_in(room, target):
+		_continuous_step = false
+		_set_walk_column(1)
 		_update_context_prompt()
 		return
+	var chaining := continuous and _continuous_step
 	_moving = true
-	_walk_clock = 0.0
-	_set_walk_column(0)
+	_continuous_step = continuous
+	if not chaining:
+		_walk_clock = 0.0
+		_set_walk_column(0)
 	_step_tween = create_tween()
-	_step_tween.set_trans(Tween.TRANS_SINE)
-	_step_tween.set_ease(Tween.EASE_IN_OUT)
+	if continuous:
+		_step_tween.set_trans(Tween.TRANS_LINEAR)
+	else:
+		_step_tween.set_trans(Tween.TRANS_SINE)
+		_step_tween.set_ease(Tween.EASE_IN_OUT)
 	_step_tween.tween_property(_player, "position", _tile_center(target), STEP_DURATION)
 	_step_tween.tween_callback(_finish_step.bind(target, normalized))
 
@@ -694,11 +762,19 @@ func _finish_step(target: Vector2i, direction: String) -> void:
 	GameState.player_direction = direction
 	GameState.steps_taken += 1
 	_player.position = _tile_center(target)
-	_set_walk_column(1)
 	_update_context_prompt()
 	if _handle_exit_at(target):
+		_continuous_step = false
+		_set_walk_column(1)
 		return
 	_try_random_encounter()
+	if _can_accept_world_input():
+		var next_dir := _held_move_direction()
+		if not next_dir.is_empty() and _is_tile_walkable_in(room, player_tile + _direction_vector(next_dir)):
+			_try_step(next_dir, true)
+			return
+	_continuous_step = false
+	_set_walk_column(1)
 
 
 func _handle_exit_at(tile: Vector2i) -> bool:
@@ -774,6 +850,7 @@ func _try_random_encounter() -> void:
 	if randf() >= chance:
 		return
 	GameState.encounter_meter = 0
+	_cancel_virtual_stick()
 	_encounter_locked = true
 	_encounter_emitted = false
 	_transitioning = true
@@ -805,6 +882,10 @@ func _try_interact() -> void:
 			_open_shop()
 		"prayer":
 			_open_prayer()
+		"heal_npc":
+			_interact_heal_npc(interaction)
+		"maze_switch":
+			_interact_maze_switch(interaction)
 		_:
 			_hud.show_toast("这里没有反应。", "sky", 1.2)
 
@@ -891,10 +972,44 @@ func _interact_search(interaction: Dictionary) -> void:
 	_hud.show_message(title_value, body, "gold")
 
 
+func _interact_heal_npc(interaction: Dictionary) -> void:
+	var data := _dictionary_value(interaction.get("data", {}))
+	var label := str(data.get("label", "巡礼修女"))
+	var cost := maxi(int(data.get("cost", 60)), 0)
+	if GameState.gold < cost:
+		_hud.show_toast("金币不足，%s需要 %d G 才能为全队疗伤。" % [label, cost], "rose", 2.2)
+		return
+	GameState.gold -= cost
+	GameState.rest_party()
+	GameState.save_game()
+	AudioManager.play_sfx("confirm")
+	_hud.refresh_world_hud(room)
+	_hud.show_toast("%s已为全队恢复全部 HP 与 MP（-%d G）。" % [label, cost], "leaf", 2.4)
+
+
+func _interact_maze_switch(interaction: Dictionary) -> void:
+	var data := _dictionary_value(interaction.get("data", {}))
+	var flag := str(data.get("flag", "mazeShiftUnlocked"))
+	var label := str(data.get("label", "血月共鸣机关"))
+	var message := str(data.get("message", "石壁轰然移位，隐藏捷径已经开启。"))
+	if bool(GameState.flags.get(flag, false)):
+		_hud.show_toast("%s已经启动，前方的捷径保持开启。" % label, "sky", 2.0)
+		return
+	GameState.flags[flag] = true
+	GameState.state_changed.emit()
+	GameState.save_game()
+	AudioManager.play_sfx("confirm")
+	_rebuild_markers()
+	_update_context_prompt()
+	_hud.set_controls_enabled(false)
+	_hud.show_message(label, message, "gold")
+
+
 func _trigger_boss(interaction: Dictionary) -> void:
 	var event_data := _dictionary_value(interaction.get("event", {}))
 	if event_data.is_empty():
 		return
+	_cancel_virtual_stick()
 	_transitioning = true
 	_hud.set_controls_enabled(false)
 	var payload := event_data.duplicate(true)
@@ -935,6 +1050,7 @@ func _open_prayer() -> void:
 
 
 func _open_overlay(overlay: Control) -> void:
+	_cancel_virtual_stick()
 	_overlay_open = true
 	_active_overlay = overlay
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1041,6 +1157,12 @@ func _update_context_prompt() -> void:
 			_hud.set_context("互动：进入旅行商店")
 		"prayer":
 			_hud.set_context("互动：祈祷、休息与传送")
+		"heal_npc":
+			var heal_data := _dictionary_value(interaction.get("data", {}))
+			_hud.set_context("互动：%s（%d G 全队恢复）" % [str(heal_data.get("label", "疗伤")), int(heal_data.get("cost", 60))])
+		"maze_switch":
+			var switch_data := _dictionary_value(interaction.get("data", {}))
+			_hud.set_context("互动：启动  " + str(switch_data.get("label", "血月共鸣机关")))
 		_:
 			_hud.set_context("互动")
 

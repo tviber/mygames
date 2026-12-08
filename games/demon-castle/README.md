@@ -10,9 +10,10 @@
 
 - 78 个原版地图房间已接入，66 个主流程可达，12 个原版不可达/变体房间保留为设计存档。
 - 78/78 房间使用全房间高清重绘背景，运行时不再依赖低清 tile atlas。
-- 6 名可操作角色、11 名敌人、28 组遭遇、5 名首领与完整结局。
-- 暗雷式地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷与存读档。
-- 11 只敌人均以原版 `fighters -> sprite` 正确编号重新生成 4 帧 GIF 动画，并拆成战斗帧表。
+- 6 名可操作角色、19 种敌人、36 组遭遇、5 名首领、付费治疗 NPC（场景 31/32/53）、最终迷宫捷径机关（`orig-61` → `orig-65`）、通关后时间之门试炼与完整结局。
+- 支持触屏任意位置按住唤出的浮动圆形虚拟摇杆与连续平滑移动，左上角精简地名提示，区域与探索进度统一收纳进菜单。
+- 暗雷式地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷与存读档；升级经验采用适配 1–99 级的多项式曲线。
+- 11 套基础敌人 4 帧战斗动画表由原版 `fighters -> sprite` 编号重绘生成，8 种新增中后期原版敌人通过 `sprite_id` 复用对应高清动画表。
 - 6 名角色的战斗动画、剧情立绘与移动端界面均已接入。
 - 桌面 1280×720 设计分辨率；手机 844×390 已完成 compact 布局与 20/22px 最小字号验证。
 
@@ -55,13 +56,14 @@ GitHub Actions（`.github/workflows/demon-castle.yml`）会构建并上传：
 本机导出需要 Godot 4.7.2 export templates、JDK 17 与 Android
 SDK/build-tools；Android 工具链与签名步骤见 `godot/docs/ANDROID.md`。
 
-## 浏览器版（Vue 3）
+## 浏览器预览版（Vue 3，冻结为 26 房精选演示）
 
-浏览器版使用 **Vue 3 + Vite + Tailwind CSS 4 + Reka UI** 构建现代化界面：
+浏览器版定位为**冻结的 26 房精选主线 Web 预览 Demo**（完整 78 房原版复刻以 Godot 4.7.2 为唯一主线，Web 版仅同步关键数值与缺陷修复，不再扩建新房间）：
 
-- `src/game/` 保留状态机、战斗引擎、房间与剧情数据；
+- 使用 **Vue 3 + Vite + Tailwind CSS 4 + Reka UI** 构建；
+- `src/game/` 保留 26 房精选主线的状态机、战斗引擎、房间与剧情数据；
 - `src/ui/` 负责页面与 Overlay，`store.ts` 通过不可变快照向 Vue 发布状态；
-- `src/styles/` 与 `src/ui/components/ui/` 提供统一的玻璃拟态样式，以及可复用的 Dialog、Button、ScrollArea 等基础组件。
+- `src/styles/` 与 `src/ui/components/ui/` 提供统一的玻璃拟态样式与基础组件。
 
 ```powershell
 cd games/demon-castle

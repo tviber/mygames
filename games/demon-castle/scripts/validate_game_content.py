@@ -294,8 +294,9 @@ def validate_references(
             if str(enemy_id) not in enemies:
                 report.error(f"{encounter_id}: unknown enemy {enemy_id!r}")
 
-    for enemy_id in enemies:
-        art = GODOT / "assets" / "enemies" / f"{enemy_id}.png"
+    for enemy_id, enemy_def in enemies.items():
+        sprite_id = str(enemy_def.get("sprite_id", enemy_id)) if isinstance(enemy_def, dict) else str(enemy_id)
+        art = GODOT / "assets" / "enemies" / f"{sprite_id}.png"
         if not art.exists():
             report.error(f"enemy {enemy_id}: missing art {art}")
 

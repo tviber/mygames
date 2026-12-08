@@ -309,7 +309,7 @@ func _build_visual(data: Dictionary) -> void:
 				_art_rect.texture = portrait_resource as Texture2D
 				_art_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				_art_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				_art_rect.flip_h = kind == "ally"
+				_art_rect.flip_h = false
 				_art_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				_art_rect.material = _create_hit_material()
 				add_child(_art_rect)
@@ -344,7 +344,7 @@ func _build_sprite_frames(manifest: Dictionary, sheet: Texture2D) -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = frames
 	_sprite.centered = true
-	_sprite.flip_h = kind == "ally"
+	_sprite.flip_h = false
 	_sprite.material = _create_hit_material()
 	if frames.has_animation("idle"):
 		_sprite.animation = "idle"

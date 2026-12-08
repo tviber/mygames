@@ -23,6 +23,7 @@ const STAT_NAMES := {
 var _selected_id := ""
 var _hero_list: VBoxContainer
 var _detail_content: VBoxContainer
+var _location_label: Label
 var _gold_label: Label
 var _feedback: Label
 
@@ -75,10 +76,15 @@ func _build_interface() -> void:
 	panel.add_child(content)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
 	content.add_child(header)
 	var title := UIStyle.make_heading("队伍", 32, UIStyle.TEXT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	_location_label = UIStyle.make_label("", 16, UIStyle.TEXT_MUTED)
+	_location_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_location_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_location_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	header.add_child(_location_label)
 	var gold_row := HBoxContainer.new()
 	gold_row.add_theme_constant_override("separation", 5)
 	header.add_child(gold_row)
@@ -167,6 +173,20 @@ func _build_interface() -> void:
 
 func _refresh() -> void:
 	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
+	if _location_label != null:
+		var room: Dictionary = DataDB.room(GameState.current_room)
+		var area_id := str(room.get("area", ""))
+		var area_name := str(DataDB.areas.get(area_id, {}).get("name", area_id))
+		var room_name := str(room.get("name", GameState.current_room))
+		var danger_str := UIStyle.danger_text(float(room.get("danger", 0.0)), bool(room.get("safe", false)))
+		_location_label.text = "第 %d 章 · %s / %s · %s · 已探索 %d/%d" % [
+			maxi(GameState.chapter, 1),
+			area_name,
+			room_name,
+			danger_str,
+			GameState.visited.size(),
+			DataDB.rooms.size(),
+		]
 	_feedback.visible = not _feedback.text.is_empty()
 	_refresh_roster()
 	_refresh_detail()
@@ -258,7 +278,8 @@ func _refresh_detail() -> void:
 	vitals.add_child(UIStyle.make_label("MP  %d / %d" % [mp, max_mp], 17, UIStyle.STEEL))
 	var xp := int(hero_state.get("xp", 0))
 	var next_xp := GameState.xp_for_next_level(level)
-	var xp_label := UIStyle.make_label("经验  %d / %d" % [xp, next_xp], 16, UIStyle.TEXT_MUTED)
+	var xp_text := "经验  满级" if level >= GameState.MAX_LEVEL else "经验  %d / %d" % [xp, next_xp]
+	var xp_label := UIStyle.make_label(xp_text, 16, UIStyle.TEXT_MUTED)
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	xp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vitals.add_child(xp_label)

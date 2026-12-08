@@ -15,17 +15,19 @@ original assets under `original/`.
 | Added original-route rooms | 52 |
 | Full-room HD backgrounds | 78 |
 | Characters | 6 |
-| Enemy definitions | 11 |
-| Encounters | 28 |
+| Enemy definitions | 19 (11 unique animated sheets + 8 `sprite_id` variants) |
+| Encounters | 36 |
 | Equipment | 31 |
-| Items | 9 |
+| Items | 8 |
 | Skills | 24 |
 | Cutscenes | 14 |
 | Intro slides | 4 |
 | Ending lines | 7 |
 | Prayer/safe rooms | 11 |
+| Paid heal NPCs | 3 (`library-seal`, `orig-32`, `orig-53`) |
+| Final-maze switch shortcuts | 1 (`orig-61` → `orig-65`, flag `mazeShiftUnlocked`) |
 | Music cues recovered and rendered | 17 |
-| Animated enemies | 11 (idle + attack, 4 frames each) |
+| Animated enemy sheets | 11 (idle + attack, 4 frames each; shared across all 19 enemies) |
 
 Original source inventory:
 
@@ -90,6 +92,9 @@ original fighter/item tables. The current runtime consumes a curated subset:
 - key boss events and cutscenes
 - room-specific original shop stocks and price overrides from `original_services.json`
 - original prayer rewards, one-time blessings and nested lottery tables
+- paid heal NPCs on source scenes 31 (`library-seal`), 32 (`orig-32`) and 53 (`orig-53`)
+- final-maze switch shortcut (`orig-61` → `orig-65` gated by `mazeShiftUnlocked`)
+- post-game Time Gate trial encounters (`orig-70`–`orig-74`)
 - prayer/safe hubs
 - treasure/search interactions on selected rooms
 - random-encounter pools per area
@@ -99,27 +104,20 @@ Not yet converted into reusable actions:
 - arbitrary NPC dialogue trees
 - every conditional door and one-time reward guard
 - equipment and collectible reward mappings needed to enable every original shop and lottery branch
-- paid heal NPCs on source scenes 31, 32 and 53
-- event-flag-driven final-maze variants
-- time-gate scene-state routing
+- full multi-state scene-variant switching for scenes 60–93 / 124
 - ending variants
 
 ## Enemy and character gap
 
-The original `fighter` directory has 54 PNGs. The current game has 11 enemy
-definitions, each with a redrawn 4-frame idle/attack sheet:
+The original `fighter` directory has 54 PNGs. The current game has 19 enemy
+definitions covering 36 encounters (11 base redrawn 4-frame idle/attack sheets
+plus 8 mid/late-game original archetypes reusing matching sheets via `sprite_id`):
 
-- `bone-knight`
-- `gargoyle`
-- `wraith`
-- `mirror-knight`
-- `ember-gargoyle`
-- `abyss-wraith`
-- five bosses
+- Base 11: `bone-knight`, `gargoyle`, `wraith`, `mirror-knight`, `ember-gargoyle`, `abyss-wraith`, and five bosses
+- Expanded 8: `blood-bat`, `frost-mage`, `flame-skeleton`, `blood-knight`, `crimson-gargoyle`, `alchemy-golem`, `shadow-reaper`, `time-guardian`
 
-At least 43 original fighter files still have no current enemy definition or
-stat/encounter mapping. The 11 current definitions cover the curated boss route
-and 28 encounters, but they do not reproduce the full original roster.
+Around 35 original fighter files still have no distinct enemy definition or
+unique silhouette art yet.
 
 Other source-art gaps:
 

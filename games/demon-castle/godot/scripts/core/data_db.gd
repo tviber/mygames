@@ -295,14 +295,16 @@ func character_battle_frames(character_id: String) -> Dictionary:
 
 
 func enemy_art(enemy_id: String) -> String:
-	var path := "res://assets/enemies/%s.png" % enemy_id
+	var sprite_id := str(enemies.get(enemy_id, {}).get("sprite_id", enemy_id))
+	var path := "res://assets/enemies/%s.png" % sprite_id
 	if ResourceLoader.exists(path):
 		return path
 	return "res://assets/enemies/bone-knight.png"
 
 
 func enemy_battle_frames(enemy_id: String) -> Dictionary:
-	return enemy_animations.get(enemy_id, {})
+	var sprite_id := str(enemies.get(enemy_id, {}).get("sprite_id", enemy_id))
+	return enemy_animations.get(sprite_id, {})
 
 
 func _ensure_input_actions() -> void:

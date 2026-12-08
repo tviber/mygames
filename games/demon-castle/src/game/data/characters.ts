@@ -838,5 +838,6 @@ export function heroStats(
 }
 
 export function xpForNextLevel(level: number): number {
-  return Math.round(55 * Math.pow(1.37, Math.max(0, level - 1)));
+  const n = Math.max(0, level - 1);
+  return Math.round(45 + 18 * n + 10 * n * n + 0.35 * n * n * n);
 }

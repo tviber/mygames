@@ -76,8 +76,11 @@ func _ready() -> void:
 	var shop = _exploration._active_overlay
 	var gold_before: int = GameState.gold
 	var potions_before := int(GameState.inventory.get("potion", 0))
+	var expected_price := DataDB.shop_price_for_room("library-atrium", "item", "potion")
+	if expected_price < 0:
+		expected_price = int(DataDB.items.get("potion", {}).get("price", 0))
 	shop.call("_buy_item", "potion")
-	if GameState.gold != gold_before - 30:
+	if GameState.gold != gold_before - expected_price:
 		_fail("Shop purchase did not deduct the item price")
 		return
 	if int(GameState.inventory.get("potion", 0)) != potions_before + 1:

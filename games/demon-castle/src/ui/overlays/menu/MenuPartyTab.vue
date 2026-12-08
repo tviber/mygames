@@ -18,6 +18,7 @@ import {
   xpForNextLevel,
 } from "@/game/data";
 import {
+  MAX_LEVEL,
   effectiveHeroStats,
   equipmentForSlot,
   partyHeroes,
@@ -42,10 +43,10 @@ const hero = computed(() => state.value.party[selected.value]!);
 const stats = computed(() => effectiveHeroStats(state.value, selected.value));
 const active = computed(() => state.value.activeParty.includes(selected.value));
 const nextXp = computed(() =>
-  hero.value.level >= 20 ? 0 : xpForNextLevel(hero.value.level)
+  hero.value.level >= MAX_LEVEL ? 0 : xpForNextLevel(hero.value.level)
 );
 const xpPct = computed(() =>
-  hero.value.level >= 20
+  hero.value.level >= MAX_LEVEL
     ? 100
     : Math.round((hero.value.xp / Math.max(1, nextXp.value)) * 100)
 );
@@ -191,7 +192,7 @@ function skillIcon(element: string) {
         <div class="level-strip">
           <div class="flex items-baseline justify-between gap-3">
             <strong>Lv.{{ hero.level }}</strong>
-            <span>{{ hero.xp }} / {{ hero.level >= 20 ? "满级" : nextXp }} XP</span>
+            <span>{{ hero.xp }} / {{ hero.level >= MAX_LEVEL ? "满级" : nextXp }} XP</span>
           </div>
           <Progress :value="xpPct" tone="xp" />
         </div>

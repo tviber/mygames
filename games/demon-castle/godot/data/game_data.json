@@ -769,7 +769,8 @@
       },
       "encounters": [
         "clock-ember",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "map": {
         "x": 37,
@@ -814,7 +815,8 @@
       ],
       "encounters": [
         "clock-ember",
-        "clock-guard"
+        "clock-guard",
+        "clocktower-flames"
       ],
       "map": {
         "x": 18,
@@ -901,7 +903,8 @@
       },
       "encounters": [
         "clock-mixed",
-        "clock-ember"
+        "clock-ember",
+        "clocktower-flames"
       ],
       "map": {
         "x": 58,
@@ -1044,7 +1047,9 @@
           "direction": "south"
         }
       ],
-      "encounters": [],
+      "encounters": [
+        "clocktower-flames"
+      ],
       "map": {
         "x": 72,
         "y": 74,
@@ -1091,7 +1096,9 @@
       ],
       "encounters": [
         "catacomb-bones",
-        "catacomb-wraith"
+        "catacomb-wraith",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "map": {
         "x": 16,
@@ -1141,7 +1148,9 @@
       "encounters": [
         "catacomb-bones",
         "catacomb-wraith",
-        "catacomb-depths"
+        "catacomb-depths",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "map": {
         "x": 38,
@@ -1202,7 +1211,9 @@
       },
       "encounters": [
         "catacomb-depths",
-        "catacomb-wraith"
+        "catacomb-wraith",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "map": {
         "x": 58,
@@ -1247,7 +1258,9 @@
         }
       },
       "encounters": [
-        "catacomb-depths"
+        "catacomb-depths",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "map": {
         "x": 82,
@@ -1424,7 +1437,10 @@
           "door_group_id": "catacomb-sanctum:door:0,14"
         }
       ],
-      "encounters": [],
+      "encounters": [
+        "catacomb-bats",
+        "catacomb-frost"
+      ],
       "map": {
         "x": 76,
         "y": 68,
@@ -1632,7 +1648,8 @@
         }
       ],
       "encounters": [
-        "gallery-mirrors"
+        "gallery-mirrors",
+        "gallery-blood-guard"
       ],
       "map": {
         "x": 13,
@@ -1690,7 +1707,8 @@
       },
       "encounters": [
         "gallery-mirrors",
-        "gallery-wraiths"
+        "gallery-wraiths",
+        "gallery-blood-guard"
       ],
       "map": {
         "x": 38,
@@ -1821,7 +1839,8 @@
       },
       "encounters": [
         "gallery-mirrors",
-        "gallery-wraiths"
+        "gallery-wraiths",
+        "gallery-blood-guard"
       ],
       "map": {
         "x": 82,
@@ -1870,7 +1889,9 @@
           "lockedMessage": "需要晨星圣印才能通过。"
         }
       ],
-      "encounters": [],
+      "encounters": [
+        "gallery-blood-guard"
+      ],
       "map": {
         "x": 91,
         "y": 77,
@@ -2015,7 +2036,8 @@
       },
       "encounters": [
         "library-void",
-        "library-abyss"
+        "library-abyss",
+        "library-construct"
       ],
       "map": {
         "x": 35,
@@ -2070,7 +2092,8 @@
       },
       "encounters": [
         "library-void",
-        "library-abyss"
+        "library-abyss",
+        "library-construct"
       ],
       "map": {
         "x": 22,
@@ -2113,7 +2136,9 @@
           "gold": 600
         }
       },
-      "encounters": [],
+      "encounters": [
+        "library-construct"
+      ],
       "map": {
         "x": 58,
         "y": 36,
@@ -2180,7 +2205,9 @@
           "door_group_id": "library-seal:door:4,31"
         }
       ],
-      "encounters": [],
+      "encounters": [
+        "library-construct"
+      ],
       "map": {
         "x": 78,
         "y": 18,
@@ -2300,7 +2327,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2400,7 +2428,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2500,7 +2529,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2577,7 +2607,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2654,7 +2685,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2731,7 +2763,8 @@
       "encounters": [
         "clock-ember",
         "clock-guard",
-        "clock-mixed"
+        "clock-mixed",
+        "clocktower-flames"
       ],
       "music": "clocktower",
       "spawn_tile": [
@@ -2805,7 +2838,9 @@
       "safe": false,
       "prayer": false,
       "shop": false,
-      "encounters": [],
+      "encounters": [
+        "clocktower-flames"
+      ],
       "music": "clocktower",
       "spawn_tile": [
         6,
@@ -3966,7 +4001,9 @@
       "encounters": [
         "catacomb-bones",
         "catacomb-wraith",
-        "catacomb-depths"
+        "catacomb-depths",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4066,7 +4103,9 @@
       "encounters": [
         "catacomb-bones",
         "catacomb-wraith",
-        "catacomb-depths"
+        "catacomb-depths",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4143,7 +4182,9 @@
       "encounters": [
         "catacomb-bones",
         "catacomb-wraith",
-        "catacomb-depths"
+        "catacomb-depths",
+        "catacomb-bats",
+        "catacomb-frost"
       ],
       "music": "catacomb",
       "spawn_tile": [
@@ -4194,7 +4235,10 @@
       "safe": false,
       "prayer": false,
       "shop": false,
-      "encounters": [],
+      "encounters": [
+        "catacomb-bats",
+        "catacomb-frost"
+      ],
       "music": "sorrow",
       "search": {
         "id": "william-tomb",
@@ -4441,7 +4485,8 @@
       "encounters": [
         "maze-phantoms",
         "throne-void",
-        "library-void"
+        "library-void",
+        "maze-reapers"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4541,7 +4586,8 @@
       "encounters": [
         "maze-phantoms",
         "throne-void",
-        "library-void"
+        "library-void",
+        "maze-reapers"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4618,7 +4664,8 @@
       "encounters": [
         "maze-phantoms",
         "throne-void",
-        "library-void"
+        "library-void",
+        "maze-reapers"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4672,7 +4719,8 @@
       "encounters": [
         "maze-phantoms",
         "throne-void",
-        "library-void"
+        "library-void",
+        "maze-reapers"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4755,7 +4803,8 @@
       "encounters": [
         "maze-phantoms",
         "throne-void",
-        "library-void"
+        "library-void",
+        "maze-reapers"
       ],
       "music": "final_maze",
       "spawn_tile": [
@@ -4834,7 +4883,9 @@
       "safe": false,
       "prayer": false,
       "shop": false,
-      "encounters": [],
+      "encounters": [
+        "maze-reapers"
+      ],
       "music": "dracula",
       "spawn_tile": [
         13,
@@ -4922,7 +4973,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "graveyard",
       "spawn_tile": [
@@ -4998,7 +5051,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5097,7 +5152,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5173,7 +5230,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "spawn_tile": [
@@ -5226,7 +5285,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "final_maze",
       "search": {
@@ -5491,7 +5552,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "unreachableByDesign": true,
@@ -5521,7 +5584,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "unreachableByDesign": true,
@@ -5551,7 +5616,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "unreachableByDesign": true,
@@ -5581,7 +5648,9 @@
       "shop": false,
       "encounters": [
         "timegate-echoes",
-        "throne-void"
+        "throne-void",
+        "timegate-vanguard",
+        "timegate-trial"
       ],
       "music": "time_gate",
       "unreachableByDesign": true,
@@ -7250,6 +7319,304 @@
           "element": "dark"
         }
       ]
+    },
+    "blood-bat": {
+      "id": "blood-bat",
+      "sprite_id": "wraith",
+      "name": "吸血蝙蝠",
+      "english": "BLOOD BAT",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-wraith.webp",
+      "level": 5,
+      "hp": 124,
+      "atk": 22,
+      "def": 11,
+      "mag": 14,
+      "spd": 18,
+      "luck": 6,
+      "xp": 46,
+      "gold": 34,
+      "description": "潜伏在地下墓穴与古堡穹顶的巨型吸血蝙蝠。",
+      "moves": [
+        {
+          "name": "吸血獠牙",
+          "kind": "drain",
+          "power": 1.0,
+          "weight": 5,
+          "element": "dark"
+        },
+        {
+          "name": "超音波",
+          "kind": "magic",
+          "power": 0.95,
+          "weight": 3,
+          "element": "dark",
+          "status": "weaken",
+          "statusChance": 0.2,
+          "statusTurns": 2
+        }
+      ]
+    },
+    "frost-mage": {
+      "id": "frost-mage",
+      "sprite_id": "abyss-wraith",
+      "name": "寒冰巫师",
+      "english": "FROST MAGE",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-wraith.webp",
+      "level": 8,
+      "hp": 195,
+      "atk": 20,
+      "def": 16,
+      "mag": 34,
+      "spd": 16,
+      "luck": 8,
+      "xp": 88,
+      "gold": 68,
+      "description": "操纵沉水墓穴寒气的亡灵法师。",
+      "moves": [
+        {
+          "name": "冰冻术",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 5,
+          "element": "ice",
+          "status": "chill",
+          "statusChance": 0.3,
+          "statusTurns": 2
+        },
+        {
+          "name": "极地冰峰",
+          "kind": "aoe",
+          "power": 0.82,
+          "weight": 2,
+          "element": "ice"
+        }
+      ]
+    },
+    "flame-skeleton": {
+      "id": "flame-skeleton",
+      "sprite_id": "bone-knight",
+      "name": "烈焰骷髅",
+      "english": "FLAME SKELETON",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 10,
+      "hp": 255,
+      "atk": 42,
+      "def": 22,
+      "mag": 24,
+      "spd": 17,
+      "luck": 6,
+      "xp": 120,
+      "gold": 92,
+      "description": "被钟楼炉火缠绕的焦黑骷髅战士。",
+      "moves": [
+        {
+          "name": "炎刃斩",
+          "kind": "physical",
+          "power": 1.15,
+          "weight": 5,
+          "element": "fire",
+          "status": "burn",
+          "statusChance": 0.25,
+          "statusTurns": 2
+        },
+        {
+          "name": "热灰冲击",
+          "kind": "aoe",
+          "power": 0.85,
+          "weight": 2,
+          "element": "fire"
+        }
+      ]
+    },
+    "blood-knight": {
+      "id": "blood-knight",
+      "sprite_id": "mirror-knight",
+      "name": "血甲骑士",
+      "english": "BLOOD KNIGHT",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 13,
+      "hp": 360,
+      "atk": 56,
+      "def": 34,
+      "mag": 20,
+      "spd": 20,
+      "luck": 9,
+      "xp": 175,
+      "gold": 140,
+      "description": "身披赤红重甲的恶魔城近卫骑士。",
+      "moves": [
+        {
+          "name": "重剑突刺",
+          "kind": "physical",
+          "power": 1.22,
+          "weight": 5,
+          "element": "physical"
+        },
+        {
+          "name": "铁壁架势",
+          "kind": "buff",
+          "power": 0,
+          "weight": 2,
+          "element": "physical",
+          "status": "shield",
+          "statusTurns": 2
+        }
+      ]
+    },
+    "crimson-gargoyle": {
+      "id": "crimson-gargoyle",
+      "sprite_id": "ember-gargoyle",
+      "name": "猩红石像鬼",
+      "english": "CRIMSON GARGOYLE",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-gargoyle.webp",
+      "level": 15,
+      "hp": 420,
+      "atk": 62,
+      "def": 38,
+      "mag": 36,
+      "spd": 22,
+      "luck": 10,
+      "xp": 220,
+      "gold": 175,
+      "description": "盘踞在画廊与书库高处的猩红翼魔。",
+      "moves": [
+        {
+          "name": "血翼俯冲",
+          "kind": "physical",
+          "power": 1.2,
+          "weight": 5,
+          "element": "fire"
+        },
+        {
+          "name": "石化凝视",
+          "kind": "magic",
+          "power": 1.05,
+          "weight": 3,
+          "element": "dark",
+          "status": "chill",
+          "statusChance": 0.28,
+          "statusTurns": 2
+        }
+      ]
+    },
+    "alchemy-golem": {
+      "id": "alchemy-golem",
+      "sprite_id": "gargoyle",
+      "name": "炼金魔像",
+      "english": "ALCHEMY GOLEM",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-gargoyle.webp",
+      "level": 17,
+      "hp": 540,
+      "atk": 70,
+      "def": 48,
+      "mag": 24,
+      "spd": 14,
+      "luck": 5,
+      "xp": 280,
+      "gold": 230,
+      "description": "以炼金术驱使的重型守卫魔像。",
+      "moves": [
+        {
+          "name": "重拳轰击",
+          "kind": "physical",
+          "power": 1.32,
+          "weight": 5,
+          "element": "physical"
+        },
+        {
+          "name": "大地震荡",
+          "kind": "aoe",
+          "power": 0.9,
+          "weight": 3,
+          "element": "physical"
+        }
+      ]
+    },
+    "shadow-reaper": {
+      "id": "shadow-reaper",
+      "sprite_id": "abyss-wraith",
+      "name": "暗影死神",
+      "english": "SHADOW REAPER",
+      "title": "",
+      "artwork": "/assets/cutouts/enemy-wraith.webp",
+      "level": 20,
+      "hp": 610,
+      "atk": 78,
+      "def": 42,
+      "mag": 68,
+      "spd": 28,
+      "luck": 14,
+      "xp": 390,
+      "gold": 320,
+      "description": "徘徊在无尽回廊深处的收割者。",
+      "moves": [
+        {
+          "name": "死神镰斩",
+          "kind": "physical",
+          "power": 1.3,
+          "weight": 5,
+          "element": "dark"
+        },
+        {
+          "name": "摄魂暗潮",
+          "kind": "drain",
+          "power": 1.15,
+          "weight": 3,
+          "element": "dark"
+        }
+      ]
+    },
+    "time-guardian": {
+      "id": "time-guardian",
+      "sprite_id": "boss-bone-sentinel",
+      "name": "时空守卫",
+      "english": "TIME GUARDIAN",
+      "title": "时之回廊守护者",
+      "artwork": "/assets/cutouts/enemy-bone-knight.webp",
+      "level": 26,
+      "hp": 960,
+      "atk": 96,
+      "def": 58,
+      "mag": 82,
+      "spd": 32,
+      "luck": 16,
+      "xp": 680,
+      "gold": 540,
+      "description": "镇守通关后时空回廊的古老骑士。",
+      "moves": [
+        {
+          "name": "时裂重斩",
+          "kind": "physical",
+          "power": 1.38,
+          "weight": 5,
+          "element": "arcane"
+        },
+        {
+          "name": "星渊冲击",
+          "kind": "aoe",
+          "power": 1.02,
+          "weight": 3,
+          "element": "dark",
+          "status": "chill",
+          "statusChance": 0.3,
+          "statusTurns": 2
+        },
+        {
+          "name": "时流加速",
+          "kind": "buff",
+          "power": 0,
+          "weight": 2,
+          "element": "arcane",
+          "status": "haste",
+          "statusTurns": 3
+        }
+      ]
     }
   },
   "encounters": {
@@ -7519,6 +7886,86 @@
         "mirror-knight",
         "ember-gargoyle"
       ]
+    },
+    "catacomb-bats": {
+      "id": "catacomb-bats",
+      "name": "吸血蝙蝠群",
+      "subtitle": "吸血蝙蝠从黑暗中俯冲而下。",
+      "enemies": [
+        "blood-bat",
+        "blood-bat"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "catacomb-frost": {
+      "id": "catacomb-frost",
+      "name": "寒冰巫师队",
+      "subtitle": "刺骨的寒流在墓穴中凝聚。",
+      "enemies": [
+        "frost-mage",
+        "blood-bat"
+      ],
+      "bg": "/assets/backdrops/bg-catacomb.webp"
+    },
+    "clocktower-flames": {
+      "id": "clocktower-flames",
+      "name": "烈焰骷髅队",
+      "subtitle": "焦黑的骸骨举起燃火长剑。",
+      "enemies": [
+        "flame-skeleton",
+        "flame-skeleton"
+      ],
+      "bg": "/assets/backdrops/bg-clocktower.webp"
+    },
+    "gallery-blood-guard": {
+      "id": "gallery-blood-guard",
+      "name": "血甲近卫",
+      "subtitle": "赤红重甲骑士封住了画廊。",
+      "enemies": [
+        "blood-knight",
+        "crimson-gargoyle"
+      ],
+      "bg": "/assets/backdrops/bg-gallery.webp"
+    },
+    "library-construct": {
+      "id": "library-construct",
+      "name": "书库守卫魔像",
+      "subtitle": "炼金魔像在书架之间苏醒。",
+      "enemies": [
+        "alchemy-golem",
+        "frost-mage"
+      ],
+      "bg": "/assets/backdrops/bg-library.webp"
+    },
+    "maze-reapers": {
+      "id": "maze-reapers",
+      "name": "无尽回廊死神",
+      "subtitle": "暗影死神挥舞镰刀逼近。",
+      "enemies": [
+        "shadow-reaper",
+        "blood-knight"
+      ],
+      "bg": "/assets/backdrops/bg-maze.webp"
+    },
+    "timegate-vanguard": {
+      "id": "timegate-vanguard",
+      "name": "时空守卫队",
+      "subtitle": "时之回廊的守卫阻挡在前。",
+      "enemies": [
+        "time-guardian",
+        "shadow-reaper"
+      ],
+      "bg": "/assets/backdrops/bg-timegate.webp"
+    },
+    "timegate-trial": {
+      "id": "timegate-trial",
+      "name": "双生时空守卫",
+      "subtitle": "两尊时空守卫同时拔剑。",
+      "enemies": [
+        "time-guardian",
+        "time-guardian"
+      ],
+      "bg": "/assets/backdrops/bg-timegate.webp"
     }
   },
   "story": {

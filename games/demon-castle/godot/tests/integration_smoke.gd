@@ -10,8 +10,9 @@ func _ready() -> void:
 	GameState.new_game()
 	_check(DataDB.rooms.size() == 78, "expected 78 walkable rooms")
 	_check(DataDB.characters.size() == 6, "expected 6 characters")
-	_check(DataDB.enemies.size() == 11, "expected 11 enemies")
-	_check(DataDB.encounters.size() == 28, "expected 28 encounters")
+	_check(DataDB.enemies.size() >= 19, "expected at least 19 enemies")
+	_check(DataDB.encounters.size() >= 36, "expected at least 36 encounters")
+	_check_xp_curve()
 	_check_original_services()
 	_check_art_manifest()
 	_check_boss_routing()
@@ -142,6 +143,17 @@ func _ready() -> void:
 		get_tree().quit(1)
 
 
+func _check_xp_curve() -> void:
+	var prev := 0
+	for lvl in range(1, GameState.MAX_LEVEL):
+		var req := GameState.xp_for_next_level(lvl)
+		_check(req > prev, "xp_for_next_level must strictly increase at level %d" % lvl)
+		prev = req
+	_check(GameState.xp_for_next_level(1) == 45, "level 1 xp curve mismatch")
+	_check(GameState.xp_for_next_level(50) < 100000, "level 50 xp requirement too high")
+	_check(GameState.xp_for_next_level(98) < 500000, "level 98 xp requirement too high")
+
+
 func _check_art_manifest() -> void:
 	for character_id in DataDB.character_order:
 		var frames: Dictionary = DataDB.character_battle_frames(str(character_id))
@@ -223,6 +235,17 @@ func _check_original_services() -> void:
 		DataDB.prayers_for_room("orig-51").size() == 6,
 		"orig-51 prayer definitions did not load"
 	)
+	for heal_room_id in ["library-seal", "orig-32", "orig-53"]:
+		var has_heal_npc := false
+		for raw_item in DataDB.room(heal_room_id).get("interactables", []):
+			if raw_item is Dictionary and str(raw_item.get("type", "")) == "heal_npc":
+				has_heal_npc = true
+		_check(has_heal_npc, heal_room_id + " is missing paid heal_npc interactable")
+	var has_maze_switch := false
+	for raw_item in DataDB.room("orig-61").get("interactables", []):
+		if raw_item is Dictionary and str(raw_item.get("type", "")) == "maze_switch":
+			has_maze_switch = true
+	_check(has_maze_switch, "orig-61 is missing maze_switch interactable")
 
 	var shop = SHOP_OVERLAY.new()
 	add_child(shop)
