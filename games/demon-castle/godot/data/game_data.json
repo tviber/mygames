@@ -209,7 +209,8 @@
       },
       "encounters": [
         "gate-patrol",
-        "gate-gargoyle"
+        "orig-hall1-a",
+        "orig-hall1-b"
       ],
       "map": {
         "x": 40,
@@ -292,7 +293,7 @@
       "shop": false,
       "encounters": [
         "graveyard-patrol",
-        "gate-gargoyle"
+        "orig-entry-outer-a"
       ],
       "music": "gate",
       "unreachableByDesign": true,
@@ -7613,6 +7614,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 24,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-short-hound": {
@@ -7632,6 +7650,23 @@
       "weak": "fire",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 16,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-ghost-mask": {
@@ -7651,6 +7686,23 @@
       "weak": "holy",
       "skills": [
         "enemy-drain"
+      ],
+      "xp": 32,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-hunting-imp": {
@@ -7670,6 +7722,23 @@
       "weak": "fire",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 20,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-bone-vulture": {
@@ -7689,6 +7758,23 @@
       "weak": "ice",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 32,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-water-bean": {
@@ -7708,6 +7794,23 @@
       "weak": "fire",
       "skills": [
         "enemy-frost"
+      ],
+      "xp": 24,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-prison-nymph": {
@@ -7727,6 +7830,23 @@
       "weak": "fire",
       "skills": [
         "enemy-frost"
+      ],
+      "xp": 32,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-half-naga": {
@@ -7747,6 +7867,23 @@
       "skills": [
         "enemy-claw",
         "enemy-frost"
+      ],
+      "xp": 36,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-ice-spirit": {
@@ -7766,6 +7903,23 @@
       "weak": "fire",
       "skills": [
         "enemy-frost"
+      ],
+      "xp": 80,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "暗影冲击",
+          "kind": "magic",
+          "power": 1.12,
+          "weight": 3,
+          "element": "ice"
+        }
       ]
     },
     "orig-marionette": {
@@ -7785,6 +7939,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 32,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-silver-scorpion": {
@@ -7804,6 +7975,23 @@
       "weak": "ice",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 36,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-demon-maid": {
@@ -7823,6 +8011,23 @@
       "weak": "holy",
       "skills": [
         "enemy-drain"
+      ],
+      "xp": 60,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-sanctum-blade": {
@@ -7842,6 +8047,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 80,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-minotaur": {
@@ -7862,6 +8084,23 @@
       "skills": [
         "enemy-claw",
         "enemy-flame"
+      ],
+      "xp": 60,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-heavy-samurai": {
@@ -7881,6 +8120,23 @@
       "weak": "fire",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 72,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-brawler-beast": {
@@ -7900,6 +8156,23 @@
       "weak": "ice",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 60,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-treasure-thief": {
@@ -7919,6 +8192,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 48,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-dancing-coffin": {
@@ -7939,6 +8229,23 @@
       "skills": [
         "enemy-claw",
         "enemy-drain"
+      ],
+      "xp": 64,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-bone-archer": {
@@ -7958,6 +8265,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 72,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-nether-guide": {
@@ -7977,6 +8301,23 @@
       "weak": "holy",
       "skills": [
         "enemy-drain"
+      ],
+      "xp": 120,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "暗影冲击",
+          "kind": "magic",
+          "power": 1.12,
+          "weight": 3,
+          "element": "dark"
+        }
       ]
     },
     "orig-fire-medusa": {
@@ -7997,6 +8338,23 @@
       "skills": [
         "enemy-flame",
         "enemy-drain"
+      ],
+      "xp": 220,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-giant-warrior": {
@@ -8016,6 +8374,23 @@
       "weak": "ice",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 260,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-deathwing-beast": {
@@ -8035,6 +8410,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 200,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-moon-chanter": {
@@ -8055,6 +8447,23 @@
       "skills": [
         "enemy-drain",
         "enemy-flame"
+      ],
+      "xp": 320,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-thunder-hawk": {
@@ -8074,6 +8483,23 @@
       "weak": "ice",
       "skills": [
         "enemy-flame"
+      ],
+      "xp": 140,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "暗影冲击",
+          "kind": "magic",
+          "power": 1.12,
+          "weight": 3,
+          "element": "fire"
+        }
       ]
     },
     "orig-proud-catgirl": {
@@ -8093,6 +8519,23 @@
       "weak": "holy",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 120,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "暗影冲击",
+          "kind": "magic",
+          "power": 1.12,
+          "weight": 3,
+          "element": "dark"
+        }
       ]
     },
     "orig-demon-pixie": {
@@ -8112,6 +8555,23 @@
       "weak": "holy",
       "skills": [
         "enemy-drain"
+      ],
+      "xp": 100,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "暗影冲击",
+          "kind": "magic",
+          "power": 1.12,
+          "weight": 3,
+          "element": "dark"
+        }
       ]
     },
     "orig-beast-king": {
@@ -8131,6 +8591,23 @@
       "weak": "ice",
       "skills": [
         "enemy-claw"
+      ],
+      "xp": 460,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-night-angel": {
@@ -8151,6 +8628,23 @@
       "skills": [
         "enemy-flame",
         "enemy-drain"
+      ],
+      "xp": 500,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "orig-magic-witch": {
@@ -8171,6 +8665,23 @@
       "skills": [
         "enemy-drain",
         "enemy-frost"
+      ],
+      "xp": 80,
+      "moves": [
+        {
+          "name": "扑击",
+          "kind": "physical",
+          "power": 1.0,
+          "weight": 6,
+          "element": "physical"
+        },
+        {
+          "name": "重击",
+          "kind": "physical",
+          "power": 1.18,
+          "weight": 2,
+          "element": "physical"
+        }
       ]
     },
     "prologue-dracula-a": {
@@ -8237,11 +8748,11 @@
   "encounters": {
     "gate-patrol": {
       "id": "gate-patrol",
-      "name": "骷髅兵",
-      "subtitle": "骷髅兵挡住了去路。",
+      "name": "恶犬与小妖",
+      "subtitle": "短尾恶犬与狩猎小妖挡住了去路。",
       "enemies": [
-        "bone-knight",
-        "bone-knight"
+        "orig-short-hound",
+        "orig-hunting-imp"
       ],
       "bg": "/assets/backdrops/bg-gate.webp"
     },

@@ -544,7 +544,7 @@ func _build_combatants() -> void:
 			"statuses": {},
 			"guarding": false,
 			"boss": bool(enemy_def.get("boss", false)),
-			"xp": int(enemy_def.get("xp", 0)),
+			"xp": int(enemy_def.get("xp", enemy_def.get("exp", 0))),
 			"gold": int(enemy_def.get("gold", 0)),
 			"moves": enemy_def.get("moves", []),
 			"definition": enemy_def,
@@ -2211,7 +2211,7 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 		return
 	var moves: Array = enemy.get("moves", [])
 	if moves.is_empty():
-		return
+		moves = [{"name": "攻击", "kind": "physical", "power": 1.0, "weight": 1, "element": "physical"}]
 	var move := _pick_enemy_move(enemy, moves)
 	var move_kind := str(move.get("kind", "physical"))
 	var element := str(move.get("element", "physical"))

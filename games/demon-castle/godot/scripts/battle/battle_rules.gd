@@ -79,9 +79,14 @@ static func calculate_damage(attacker: Dictionary, defender: Dictionary, power: 
 		return {"amount": 0, "critical": false, "missed": true}
 	var offense := effective_mag(attacker) if magic else effective_atk(attacker)
 	var defense := effective_def(defender)
-	var raw := offense * power * (1.02 if magic else 1.08) - defense * (0.32 if magic else 0.58)
-	raw = maxf(3.0, raw)
-	var variance := randf_range(0.92, 1.08)
+	# Original Java ME formula (a.class):
+	# Physical: ((ATK - DEF) * 12) / 10, min rand(1..3)
+	# Magic: (MAG * power * 1.2 - MDEF * 1.44), MDEF ~ 0.65-0.8 * DEF -> defense * 0.95
+	var raw := (offense * power * 1.2 - defense * 0.95) if magic else ((offense * power - defense) * 1.2)
+	var low_floor := raw < 1.0
+	if low_floor:
+		raw = float(randi_range(1, 3))
+	var variance := 1.0 if low_floor else randf_range(0.94, 1.06)
 	var luck := maxi(0, int(attacker.get("luck", 0)))
 	var critical_chance := clampf(
 		0.045 + float(luck) * 0.0035 + float(attacker.get("crit_bonus", 0)) / 100.0,
