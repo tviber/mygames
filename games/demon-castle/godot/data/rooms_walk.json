@@ -229,10 +229,8 @@
       "subtitle": "雨幕中的第一级石阶",
       "bg": "/assets/backdrops/bg-gate.webp",
       "description": "黑铁门在血月下投出巨兽般的影子。雨水沿着断桥裂缝落入深渊，风里带着海盐与铁锈的味道。",
-      "danger": 0.12,
-      "encounters": [
-        "gate-patrol"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "onEnter": "intro-gate",
       "onEnterFlag": "introGate",
       "world_map": {
@@ -369,12 +367,6 @@
           "room": "gate-hall",
           "label": "进入前厅",
           "direction": "north",
-          "requires": {
-            "flags": [
-              "boneSentinelDefeated"
-            ]
-          },
-          "lockedMessage": "城堡正门紧闭，必须先击败门前的幽灵使徒取得铁门钥匙。",
           "tile": [
             10,
             9
@@ -636,25 +628,8 @@
       "subtitle": "被誓言困住的守门人",
       "bg": "/assets/backdrops/bg-gate.webp",
       "description": "破碎的圣徒雕像环绕着外庭。雨水在石缝间汇聚成细流，门洞深处有什么东西正拖着铁剑靠近。",
-      "danger": 0.3,
-      "event": {
-        "id": "boneSentinel",
-        "flag": "boneSentinelDefeated",
-        "encounter": "boss-bone-sentinel",
-        "pre": "bone-sentinel-pre",
-        "post": "bone-sentinel-post",
-        "reward": {
-          "items": {
-            "bone-key": 1,
-            "potion": 1
-          },
-          "gold": 80
-        }
-      },
-      "encounters": [
-        "gate-patrol",
-        "gate-gargoyle"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": {
         "x": 40,
         "y": 52,
@@ -740,10 +715,6 @@
           "sprite": "fairy_heal",
           "source": "original_services"
         }
-      ],
-      "event_tile": [
-        10,
-        10
       ]
     },
     "orig-3": {
@@ -1017,11 +988,8 @@
       "subtitle": "第 1 章",
       "bg": null,
       "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。",
-      "danger": 0.14500000000000002,
-      "encounters": [
-        "graveyard-patrol",
-        "gate-gargoyle"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 20,
@@ -1390,8 +1358,8 @@
       "description": "黑曜石王座依旧悬浮在破碎月窗前，但王座上已经没有人。真正的德古拉大殿在最终迷宫的尽头等待着。",
       "danger": 0,
       "encounters": [
-        "orig-armor-a",
-        "orig-armor-b"
+        "orig-map-4-a",
+        "orig-map-4-b"
       ],
       "world_map": {
         "x": 76,
@@ -1821,8 +1789,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-entry-outer-a",
-        "orig-entry-outer-b"
+        "orig-map-5-a",
+        "orig-map-5-b"
       ],
       "world_map": null,
       "map": {
@@ -2164,8 +2132,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-entry-outer-a",
-        "orig-entry-outer-b"
+        "orig-map-6-a",
+        "orig-map-6-b"
       ],
       "world_map": null,
       "map": {
@@ -3170,7 +3138,10 @@
           "gold": 120
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-7-a",
+        "orig-map-7-b"
+      ],
       "world_map": {
         "x": 68,
         "y": 35,
@@ -4083,8 +4054,8 @@
         }
       },
       "encounters": [
-        "orig-hall1-a",
-        "orig-hall1-b"
+        "orig-map-8-a",
+        "orig-map-8-b"
       ],
       "world_map": {
         "x": 37,
@@ -4573,8 +4544,8 @@
       "description": "螺旋楼梯围绕巨大的主发条向上延伸。热灰像雪一样落下，踩上去却没有声音。",
       "danger": 0.42,
       "encounters": [
-        "orig-hall2-a",
-        "orig-hall2-b"
+        "orig-map-9-a",
+        "orig-map-9-b"
       ],
       "world_map": {
         "x": 18,
@@ -5392,8 +5363,8 @@
         }
       },
       "encounters": [
-        "orig-hall1-bone-a",
-        "orig-hall1-bone-b"
+        "orig-map-10-a",
+        "orig-map-10-b"
       ],
       "world_map": {
         "x": 58,
@@ -6096,7 +6067,10 @@
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
       "danger": 0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-11-a",
+        "orig-map-11-b"
+      ],
       "world_map": {
         "x": 44,
         "y": 62,
@@ -6419,8 +6393,8 @@
       "description": "辛普曾被锁在这里的铜炉下。如今炉火已经熄灭，只剩铁链与焦黑的脚印，证明那场战斗确实发生过。",
       "danger": 0,
       "encounters": [
-        "orig-hall1-bone-a",
-        "orig-hall1-bone-b"
+        "orig-map-12-a",
+        "orig-map-12-b"
       ],
       "world_map": {
         "x": 72,
@@ -6659,13 +6633,8 @@
       "subtitle": "水面没过脚踝",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "石阶被地下水淹去一半。墙上的烛火没有温度，蓝色的倒影在每一步之间轻轻摇晃。",
-      "danger": 0.38,
-      "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-bats",
-        "catacomb-frost"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": {
         "x": 16,
         "y": 18,
@@ -6964,7 +6933,7 @@
       "subtitle": "倒影里的第二座城",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "巨大的蓄水池在这里沉没。水面像一面黑色镜子，镜子底下隐约矗立着一座倒置的恶魔城。",
-      "danger": 0.44,
+      "danger": 0.0,
       "search": {
         "id": "cistern-alcove",
         "label": "打捞浸水壁龛",
@@ -6977,13 +6946,7 @@
           "gold": 60
         }
       },
-      "encounters": [
-        "catacomb-bones",
-        "catacomb-wraith",
-        "catacomb-depths",
-        "catacomb-bats",
-        "catacomb-frost"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 38,
         "y": 30,
@@ -7236,7 +7199,7 @@
       "subtitle": "所有名字都被刻在骨上",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "数不清的骸骨被排列成拱顶与花纹。每一根骨头上都刻着一个名字，最近的一根还湿着。",
-      "danger": 0.5,
+      "danger": 0.0,
       "search": {
         "id": "ossuary-reliquary",
         "label": "打开碎裂的圣骨匣",
@@ -7250,12 +7213,7 @@
           }
         }
       },
-      "encounters": [
-        "catacomb-depths",
-        "catacomb-wraith",
-        "catacomb-bats",
-        "catacomb-frost"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 58,
         "y": 20,
@@ -7724,8 +7682,8 @@
         }
       },
       "encounters": [
-        "orig-hall2-a",
-        "orig-hall2-b"
+        "orig-map-16-a",
+        "orig-map-16-b"
       ],
       "world_map": {
         "x": 82,
@@ -7951,7 +7909,7 @@
       "subtitle": "最后一盏没有熄灭的灯",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "圣堂的长椅漂在浅水中，祭坛上的白烛仍在燃烧。只要这盏灯还亮着，周围的亡者就无法靠近。",
-      "danger": 0,
+      "danger": 0.0,
       "search": {
         "id": "chapel-offering",
         "label": "查看祭坛供奉",
@@ -8333,12 +8291,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 11,
@@ -8562,11 +8516,8 @@
       "subtitle": "冰层消融后的回响",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "堂内的冰已经融化，只剩下湿漉漉的石阶与空荡的祭坛。芭芭拉已经不在这里，但冰水还留着她的祷词回声。",
-      "danger": 0,
-      "encounters": [
-        "catacomb-bats",
-        "catacomb-frost"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": {
         "x": 76,
         "y": 68,
@@ -8930,8 +8881,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-hall1-a",
-        "orig-hall1-b"
+        "orig-map-20-a",
+        "orig-map-20-b"
       ],
       "world_map": null,
       "map": {
@@ -9277,8 +9228,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-hall1-a",
-        "orig-hall1-b"
+        "orig-map-21-a",
+        "orig-map-21-b"
       ],
       "world_map": null,
       "map": {
@@ -9603,11 +9554,8 @@
       "subtitle": "第一面镜子没有影子",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "金色门框后是一条长得不合常理的走廊。最先映入眼帘的镜子干净极了，却映不出站在它面前的人。",
-      "danger": 0.28,
-      "encounters": [
-        "gallery-mirrors",
-        "gallery-blood-guard"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": {
         "x": 13,
         "y": 22,
@@ -9937,7 +9885,7 @@
       "subtitle": "所有过去同时转头",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "每一面镜子都播放着不同的记忆。有一面里，威廉正跪在烧毁的村庄前；另一面里，他从未站起来。",
-      "danger": 0.55,
+      "danger": 0.0,
       "search": {
         "id": "mirror-rose",
         "label": "拾起镜中掉落的蔷薇",
@@ -9951,11 +9899,7 @@
           ]
         }
       },
-      "encounters": [
-        "gallery-mirrors",
-        "gallery-wraiths",
-        "gallery-blood-guard"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 38,
         "y": 30,
@@ -10445,7 +10389,10 @@
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
       "danger": 0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-24-a",
+        "orig-map-24-b"
+      ],
       "world_map": {
         "x": 61,
         "y": 36,
@@ -10792,7 +10739,7 @@
       "subtitle": "最后一张肖像正在流黑血",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "历任圣血源守护者的肖像悬挂在高处。尽头那张画布被黑刺完全覆盖，只露出威廉的一只眼睛。",
-      "danger": 0.62,
+      "danger": 0.0,
       "search": {
         "id": "fallen-shield",
         "label": "查看烧焦的鸢盾",
@@ -10804,11 +10751,7 @@
           "gold": 260
         }
       },
-      "encounters": [
-        "gallery-mirrors",
-        "gallery-wraiths",
-        "gallery-blood-guard"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 82,
         "y": 54,
@@ -11075,10 +11018,8 @@
       "subtitle": "镜子退潮之后",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "镜面已经黯淡，威廉留下的黑刺碎成满地紫晶。最深处那面完好的镜子，映出的却是一口地下石棺。",
-      "danger": 0,
-      "encounters": [
-        "gallery-blood-guard"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": {
         "x": 91,
         "y": 77,
@@ -11483,7 +11424,10 @@
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
       "danger": 0.08,
-      "encounters": [],
+      "encounters": [
+        "orig-map-27-a",
+        "orig-map-27-b"
+      ],
       "world_map": {
         "x": 16,
         "y": 70,
@@ -11981,8 +11925,8 @@
         }
       },
       "encounters": [
-        "orig-water-a",
-        "orig-water-b"
+        "orig-map-28-a",
+        "orig-map-28-b"
       ],
       "world_map": {
         "x": 35,
@@ -12341,8 +12285,8 @@
         }
       },
       "encounters": [
-        "orig-water-a",
-        "orig-water-b"
+        "orig-map-29-a",
+        "orig-map-29-b"
       ],
       "world_map": {
         "x": 22,
@@ -12697,8 +12641,8 @@
         }
       },
       "encounters": [
-        "orig-water-a",
-        "orig-water-b"
+        "orig-map-30-a",
+        "orig-map-30-b"
       ],
       "world_map": {
         "x": 58,
@@ -13127,8 +13071,8 @@
       "description": "书库最深处的石级通向一座水牢。寒冰封住了囚笼，也封住了王座的心跳。三道圣印就在这里等待重鸣。",
       "danger": 0,
       "encounters": [
-        "orig-water-a",
-        "orig-water-b"
+        "orig-map-31-a",
+        "orig-map-31-b"
       ],
       "onEnter": "throne-seal",
       "onEnterFlag": "throneSealSeen",
@@ -13770,8 +13714,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-32-a",
+        "orig-map-32-b"
       ],
       "world_map": null,
       "map": {
@@ -14458,8 +14402,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-33-a",
+        "orig-map-33-b"
       ],
       "world_map": null,
       "map": {
@@ -15116,8 +15060,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-34-a",
+        "orig-map-34-b"
       ],
       "world_map": null,
       "map": {
@@ -15567,8 +15511,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-35-a",
+        "orig-map-35-b"
       ],
       "world_map": null,
       "map": {
@@ -16118,8 +16062,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-36-a",
+        "orig-map-36-b"
       ],
       "world_map": null,
       "map": {
@@ -16464,8 +16408,8 @@
       "description": "每一圈齿轮都在焚烧一个名字。",
       "danger": 0.23500000000000001,
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-37-a",
+        "orig-map-37-b"
       ],
       "world_map": null,
       "map": {
@@ -16794,8 +16738,8 @@
         }
       },
       "encounters": [
-        "orig-tower-a",
-        "orig-tower-b"
+        "orig-map-38-a",
+        "orig-map-38-b"
       ],
       "world_map": null,
       "map": {
@@ -17499,7 +17443,10 @@
           }
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-40-a",
+        "orig-map-40-b"
+      ],
       "world_map": null,
       "map": {
         "x": 13,
@@ -17862,7 +17809,10 @@
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-41-a",
+        "orig-map-41-b"
+      ],
       "world_map": null,
       "map": {
         "x": 10,
@@ -19103,8 +19053,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-armor-a",
-        "orig-armor-b"
+        "orig-map-42-a",
+        "orig-map-42-b"
       ],
       "world_map": null,
       "map": {
@@ -19457,8 +19407,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-armor-a",
-        "orig-armor-b"
+        "orig-map-43-a",
+        "orig-map-43-b"
       ],
       "world_map": null,
       "map": {
@@ -19903,8 +19853,8 @@
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
       "danger": 0.19,
       "encounters": [
-        "orig-armor-a",
-        "orig-armor-b"
+        "orig-map-44-a",
+        "orig-map-44-b"
       ],
       "world_map": null,
       "map": {
@@ -20110,12 +20060,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 11,
@@ -20324,12 +20270,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 12,
@@ -20562,12 +20504,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 12,
@@ -20790,12 +20728,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 6,
@@ -21005,12 +20939,8 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -22205,8 +22135,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "orig-tomb-a",
-        "orig-tomb-b"
+        "orig-map-52-a",
+        "orig-map-52-b"
       ],
       "world_map": null,
       "map": {
@@ -22650,8 +22580,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "orig-tomb-a",
-        "orig-tomb-b"
+        "orig-map-53-a",
+        "orig-map-53-b"
       ],
       "world_map": null,
       "map": {
@@ -22986,8 +22916,8 @@
       "description": "永冬封住了亡者的告解。",
       "danger": 0.37,
       "encounters": [
-        "orig-tomb-a",
-        "orig-tomb-b"
+        "orig-map-54-a",
+        "orig-map-54-b"
       ],
       "world_map": null,
       "map": {
@@ -23244,8 +23174,8 @@
         }
       },
       "encounters": [
-        "orig-tomb-a",
-        "orig-tomb-b"
+        "orig-map-55-a",
+        "orig-map-55-b"
       ],
       "world_map": null,
       "map": {
@@ -24877,7 +24807,10 @@
           }
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-60-a",
+        "orig-map-60-b"
+      ],
       "world_map": {
         "x": 22,
         "y": 62,
@@ -26330,8 +26263,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-61-a",
+        "orig-map-61-b"
       ],
       "world_map": null,
       "map": {
@@ -27826,8 +27759,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-62-a",
+        "orig-map-62-b"
       ],
       "world_map": null,
       "map": {
@@ -28222,8 +28155,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-63-a",
+        "orig-map-63-b"
       ],
       "world_map": null,
       "map": {
@@ -28489,8 +28422,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-64-a",
+        "orig-map-64-b"
       ],
       "world_map": null,
       "map": {
@@ -28880,8 +28813,8 @@
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
       "danger": 0.41500000000000004,
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-65-a",
+        "orig-map-65-b"
       ],
       "world_map": null,
       "map": {
@@ -29277,8 +29210,8 @@
         }
       },
       "encounters": [
-        "orig-maze-a",
-        "orig-maze-b"
+        "orig-map-66-a",
+        "orig-map-66-b"
       ],
       "world_map": null,
       "map": {
@@ -29634,8 +29567,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "orig-armor-a",
-        "orig-armor-b"
+        "orig-map-70-a",
+        "orig-map-70-b"
       ],
       "world_map": null,
       "map": {
@@ -29982,8 +29915,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "orig-sky-a",
-        "orig-sky-b"
+        "orig-map-71-a",
+        "orig-map-71-b"
       ],
       "world_map": null,
       "map": {
@@ -30787,8 +30720,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "orig-sky-a",
-        "orig-sky-b"
+        "orig-map-72-a",
+        "orig-map-72-b"
       ],
       "world_map": null,
       "map": {
@@ -31131,8 +31064,8 @@
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
       "encounters": [
-        "orig-abyss-a",
-        "orig-abyss-b"
+        "orig-map-73-a",
+        "orig-map-73-b"
       ],
       "world_map": null,
       "map": {
@@ -31536,8 +31469,8 @@
         }
       },
       "encounters": [
-        "orig-abyss-a",
-        "orig-abyss-b"
+        "orig-map-74-a",
+        "orig-map-74-b"
       ],
       "world_map": null,
       "map": {
@@ -31647,12 +31580,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -31726,12 +31655,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -31805,12 +31730,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -31884,12 +31805,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -31972,12 +31889,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32060,12 +31973,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32148,12 +32057,8 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.45999999999999996,
-      "encounters": [
-        "castle-watch",
-        "castle-mirrors",
-        "castle-ember"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32227,13 +32132,8 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
-      "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32307,13 +32207,8 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
-      "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32387,13 +32282,8 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
-      "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,
@@ -32467,13 +32357,8 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
-      "encounters": [
-        "timegate-echoes",
-        "throne-void",
-        "timegate-vanguard",
-        "timegate-trial"
-      ],
+      "danger": 0.0,
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 7,

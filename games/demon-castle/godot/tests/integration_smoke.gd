@@ -400,36 +400,43 @@ func _check_boss_routing() -> void:
 
 
 func _check_new_ux_and_original_fidelity() -> void:
-	# 1. Original William + 4 heroes opening cutscene + scripted twin Dracula battle + aftermath
-	var intro_cutscene: Dictionary = DataDB.story.get("cutscenes", {}).get("intro-gate", {})
-	var intro_lines: Array = intro_cutscene.get("lines", [])
-	_check(intro_lines.size() >= 15, "intro-gate should include the original William + 4 heroes opening cutscene")
-	_check(str(intro_cutscene.get("next_battle", {}).get("encounter", "")) == "prologue-dracula-twin", "intro-gate missing scripted twin Dracula battle")
-	var aftermath_cutscene: Dictionary = DataDB.story.get("cutscenes", {}).get("intro-gate-aftermath", {})
-	var aftermath_lines: Array = aftermath_cutscene.get("lines", [])
-	_check(aftermath_lines.size() >= 5, "intro-gate-aftermath missing Kong & Helen arrival lines")
+	# 1. Original William + Simpe + Barbara + Asura 4-part / 3-battle opening sequence + aftermath
+	var cutscenes: Dictionary = DataDB.story.get("cutscenes", {})
+	var intro_gate: Dictionary = cutscenes.get("intro-gate", {})
+	var intro_asura: Dictionary = cutscenes.get("intro-asura-guide", {})
+	var intro_split: Dictionary = cutscenes.get("intro-dracula-split", {})
+	var aftermath_cutscene: Dictionary = cutscenes.get("intro-gate-aftermath", {})
+	_check(str(intro_gate.get("next_battle", {}).get("encounter", "")) == "prologue-hall-mobs", "intro-gate should lead to prologue-hall-mobs")
+	_check(str(intro_asura.get("next_battle", {}).get("encounter", "")) == "prologue-dracula-solo", "intro-asura-guide should lead to prologue-dracula-solo")
+	_check(str(intro_split.get("next_battle", {}).get("encounter", "")) == "prologue-dracula-twin", "intro-dracula-split should lead to prologue-dracula-twin")
+	_check(aftermath_cutscene.get("lines", []).size() >= 5, "intro-gate-aftermath missing Kong & Helen arrival lines")
 	var speakers := {}
-	for line in intro_lines:
-		if line is Dictionary:
-			speakers[str(line.get("speaker", ""))] = true
-	for line in aftermath_lines:
-		if line is Dictionary:
-			speakers[str(line.get("speaker", ""))] = true
+	for cs in [intro_gate, intro_asura, intro_split, aftermath_cutscene]:
+		for line in cs.get("lines", []):
+			if line is Dictionary:
+				speakers[str(line.get("speaker", ""))] = true
 	for req_speaker in ["威廉", "辛普", "芭芭拉", "阿修罗", "魔王德古拉", "箜", "海伦"]:
 		_check(speakers.has(req_speaker), "opening flow missing speaker: " + req_speaker)
 
-	# 2. Restored free healing/save fairy at gate-bailey
+	# 2. Restored free healing/save fairy at gate-bailey, and NO boss/lock blocking gate-hall
+	var bailey: Dictionary = DataDB.room("gate-bailey")
 	var bailey_fairy := false
-	for raw_item in DataDB.room("gate-bailey").get("interactables", []):
+	for raw_item in bailey.get("interactables", []):
 		if raw_item is Dictionary and str(raw_item.get("type", "")) == "heal_npc" and int(raw_item.get("cost", -1)) == 0:
 			bailey_fairy = true
 	_check(bailey_fairy, "gate-bailey should have the original free healing/save fairy")
+	_check(bailey.get("event", {}).is_empty(), "gate-bailey should NOT have a blocking boss event")
+	for raw_exit in bailey.get("exits", []):
+		if raw_exit is Dictionary and str(raw_exit.get("room", "")) == "gate-hall":
+			_check(raw_exit.get("requires", {}).is_empty(), "gate-bailey -> gate-hall should NOT be locked")
 
-	# 3. Original per-map monster alignment
+	# 3. Original per-map monster alignment from scene-events.json
 	var outer_encs: Array = DataDB.room("orig-5").get("encounters", [])
-	_check("orig-entry-outer-a" in outer_encs, "orig-5 encounters not aligned with original map 5")
+	_check("orig-map-5-a" in outer_encs, "orig-5 encounters not aligned with original map 5")
 	var tower_encs: Array = DataDB.room("orig-32").get("encounters", [])
-	_check("orig-tower-a" in tower_encs, "orig-32 encounters not aligned with original fire tower")
+	_check("orig-map-32-a" in tower_encs, "orig-32 encounters not aligned with original fire tower")
+	_check(DataDB.room("gate-approach").get("encounters", []).is_empty(), "gate-approach (map 1) should be a safe zone")
+	_check(DataDB.room("gate-bailey").get("encounters", []).is_empty(), "gate-bailey (map 2) should be a safe zone")
 
 	# 4. Out-of-battle consumable item usage
 	GameState.new_game()

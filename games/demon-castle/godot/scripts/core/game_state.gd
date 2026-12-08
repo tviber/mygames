@@ -23,7 +23,7 @@ var event_seen: Dictionary = {}
 var encounter_meter := 0
 var steps_taken := 0
 var play_seconds := 0.0
-var settings := {"auto_battle": false, "music": true, "sfx": true}
+var settings := {"auto_battle": false, "music": true, "sfx": true, "music_volume": 0.72, "sfx_volume": 0.82}
 var created_at := 0
 var updated_at := 0
 var save_exists := false
@@ -62,7 +62,13 @@ func new_game() -> void:
 	encounter_meter = 0
 	steps_taken = 0
 	play_seconds = 0.0
-	settings = {"auto_battle": false, "music": true, "sfx": true}
+	settings = {
+		"auto_battle": false,
+		"music": bool(settings.get("music", true)),
+		"sfx": bool(settings.get("sfx", true)),
+		"music_volume": float(settings.get("music_volume", 0.72)),
+		"sfx_volume": float(settings.get("sfx_volume", 0.82)),
+	}
 	created_at = Time.get_unix_time_from_system()
 	updated_at = created_at
 	_apply_default_spawn()
@@ -197,11 +203,21 @@ func add_experience(amount: int) -> Array:
 			and guard < 50
 		):
 			hero["xp"] = int(hero.get("xp", 0)) - xp_for_next_level(int(hero.get("level", 1)), id)
-			hero["level"] = int(hero.get("level", 1)) + 1
+			var next_lv := int(hero.get("level", 1)) + 1
+			hero["level"] = next_lv
 			var stats := effective_hero_stats_for(id, hero)
 			hero["hp"] = int(stats["hp"])
 			hero["mp"] = int(stats["mp"])
-			level_ups.append({"hero": id, "level": int(hero["level"])})
+			var learned: Array[String] = []
+			var char_def: Dictionary = DataDB.characters.get(id, {})
+			for raw_unlock in char_def.get("unlocks", []):
+				if raw_unlock is Dictionary and int((raw_unlock as Dictionary).get("level", 0)) == next_lv:
+					var sid := str((raw_unlock as Dictionary).get("skill", ""))
+					var sdef: Dictionary = DataDB.skills.get(sid, {})
+					var sname := str(sdef.get("name", sid))
+					if not sname.is_empty():
+						learned.append(sname)
+			level_ups.append({"hero": id, "level": next_lv, "learned_skills": learned})
 			guard += 1
 		if int(hero.get("level", 1)) >= MAX_LEVEL:
 			hero["xp"] = 0
@@ -477,9 +493,9 @@ func equip_item(character_id: String, equipment_id: String) -> Dictionary:
 	return {"ok": true, "message": "装备已更换。"}
 
 
-func save_game() -> bool:
+func _build_save_payload() -> Dictionary:
 	updated_at = Time.get_unix_time_from_system()
-	var payload := {
+	return {
 		"version": SAVE_VERSION,
 		"current_room": current_room,
 		"player_tile": [player_tile.x, player_tile.y],
@@ -501,6 +517,51 @@ func save_game() -> bool:
 		"created_at": created_at,
 		"updated_at": updated_at
 	}
+
+
+func _apply_save_payload(parsed: Dictionary) -> bool:
+	if int(parsed.get("version", 0)) != SAVE_VERSION:
+		return false
+	if not parsed.has("party") or not (parsed["party"] is Dictionary) or not parsed["party"].has("kong"):
+		return false
+	current_room = str(parsed.get("current_room", "gate-approach"))
+	if not DataDB.rooms.has(current_room):
+		current_room = "gate-approach"
+	var tile: Array = parsed.get("player_tile", [-1, -1])
+	player_tile = Vector2i(int(tile[0]), int(tile[1])) if tile.size() >= 2 else Vector2i(-1, -1)
+	player_direction = str(parsed.get("player_direction", "down"))
+	last_sanctuary = str(parsed.get("last_sanctuary", "gate-approach"))
+	chapter = int(parsed.get("chapter", 1))
+	gold = int(parsed.get("gold", 0))
+	party = parsed.get("party", {}).duplicate(true)
+	active_party = parsed.get("active_party", ["kong", "helen"]).duplicate()
+	active_party = active_party.filter(func(id): return party.has(id)).slice(0, 3)
+	if active_party.is_empty():
+		active_party = ["kong"]
+	inventory = parsed.get("inventory", {}).duplicate(true)
+	equipment_bag = parsed.get("equipment_bag", {}).duplicate(true)
+	flags = parsed.get("flags", {}).duplicate(true)
+	visited = parsed.get("visited", {}).duplicate(true)
+	event_seen = parsed.get("event_seen", {}).duplicate(true)
+	encounter_meter = int(parsed.get("encounter_meter", 0))
+	steps_taken = int(parsed.get("steps_taken", 0))
+	play_seconds = float(parsed.get("play_seconds", 0.0))
+	var loaded_settings: Variant = parsed.get("settings", {})
+	settings = loaded_settings.duplicate(true) if loaded_settings is Dictionary else {}
+	settings["auto_battle"] = bool(settings.get("auto_battle", false))
+	settings["music"] = bool(settings.get("music", true))
+	settings["sfx"] = bool(settings.get("sfx", true))
+	settings["music_volume"] = clampf(float(settings.get("music_volume", 0.72)), 0.0, 1.0)
+	settings["sfx_volume"] = clampf(float(settings.get("sfx_volume", 0.82)), 0.0, 1.0)
+	created_at = int(parsed.get("created_at", 0))
+	updated_at = int(parsed.get("updated_at", 0))
+	save_exists = true
+	state_changed.emit()
+	return true
+
+
+func save_game() -> bool:
+	var payload := _build_save_payload()
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -516,39 +577,24 @@ func load_game() -> bool:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not parsed is Dictionary:
 		return false
-	if int(parsed.get("version", 0)) != SAVE_VERSION:
-		return false
-	if not parsed.has("party") or not parsed["party"].has("kong"):
-		return false
-	current_room = str(parsed.get("current_room", "gate-approach"))
-	if not DataDB.rooms.has(current_room):
-		current_room = "gate-approach"
-	var tile: Array = parsed.get("player_tile", [-1, -1])
-	player_tile = Vector2i(int(tile[0]), int(tile[1]))
-	player_direction = str(parsed.get("player_direction", "down"))
-	last_sanctuary = str(parsed.get("last_sanctuary", "gate-approach"))
-	chapter = int(parsed.get("chapter", 1))
-	gold = int(parsed.get("gold", 0))
-	party = parsed.get("party", {})
-	active_party = parsed.get("active_party", ["kong", "helen"])
-	active_party = active_party.filter(func(id): return party.has(id)).slice(0, 3)
-	if active_party.is_empty():
-		active_party = ["kong"]
-	inventory = parsed.get("inventory", {})
-	equipment_bag = parsed.get("equipment_bag", {})
-	flags = parsed.get("flags", {})
-	visited = parsed.get("visited", {})
-	event_seen = parsed.get("event_seen", {})
-	encounter_meter = int(parsed.get("encounter_meter", 0))
-	steps_taken = int(parsed.get("steps_taken", 0))
-	play_seconds = float(parsed.get("play_seconds", 0.0))
-	settings = parsed.get("settings", {"auto_battle": false, "music": true, "sfx": true})
-	settings["auto_battle"] = bool(settings.get("auto_battle", false))
-	created_at = int(parsed.get("created_at", 0))
-	updated_at = int(parsed.get("updated_at", 0))
-	save_exists = true
-	state_changed.emit()
-	return true
+	return _apply_save_payload(parsed)
+
+
+func export_save_json() -> String:
+	return JSON.stringify(_build_save_payload())
+
+
+func import_save_json(raw_json: String) -> Dictionary:
+	var text := raw_json.strip_edges()
+	if text.is_empty():
+		return {"ok": false, "message": "请先粘贴存档内容。"}
+	var parsed = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		return {"ok": false, "message": "存档格式无效，无法解析 JSON。"}
+	if not _apply_save_payload(parsed):
+		return {"ok": false, "message": "存档版本不匹配或缺少角色数据。"}
+	save_game()
+	return {"ok": true, "message": "存档已导入并立即生效！"}
 
 
 func has_save() -> bool:

@@ -12,8 +12,8 @@ const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
 const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
 
 const WALK_MANIFEST_PATH := "res://assets/characters/walk/walk_frames.json"
-const STEP_DURATION := 0.12
-const WALK_FRAME_TIME := 0.04
+const STEP_DURATION := 0.15
+const WALK_FRAME_TIME := 0.09
 const STICK_DEADZONE := 18.0
 const TAP_MAX_DRAG := 12.0
 const ENCOUNTER_CHANCE_CAP := 0.74
@@ -65,6 +65,7 @@ var _encounter_locked := false
 var _encounter_emitted := false
 var _step_tween: Tween
 var _walk_clock := 0.0
+var _step_parity := 0
 var _clock := 0.0
 var _stick_touch_index := -1
 var _stick_mouse_active := false
@@ -176,9 +177,9 @@ func _process(delta: float) -> void:
 		_camera.position = _player.position
 	if _moving and _player_sprite != null:
 		_walk_clock += delta
-		var sequence := [0, 1, 2, 1]
-		var index := int(_walk_clock / WALK_FRAME_TIME) % sequence.size()
-		_set_walk_column(int(sequence[index]))
+		# Natural JRPG stride: alternate left-step (col 0) and right-step (col 2) per tile, returning to neutral (col 1) at landing
+		var stride_col := 0 if (_step_parity % 2 == 0) else 2
+		_set_walk_column(stride_col if _walk_clock < STEP_DURATION * 0.68 else 1)
 	if _boss_marker != null and _boss_marker.visible:
 		var bob := sin(_clock * 2.6) * 2.6
 		if _boss_sprite != null:
@@ -923,12 +924,11 @@ func _try_step(direction: String, continuous: bool = false) -> void:
 		_set_walk_column(1)
 		_update_context_prompt()
 		return
-	var chaining := continuous and _continuous_step
 	_moving = true
 	_continuous_step = continuous
-	if not chaining:
-		_walk_clock = 0.0
-		_set_walk_column(0)
+	_step_parity = (_step_parity + 1) % 2
+	_walk_clock = 0.0
+	_set_walk_column(0 if (_step_parity % 2 == 0) else 2)
 	_step_tween = create_tween()
 	if continuous:
 		_step_tween.set_trans(Tween.TRANS_LINEAR)
@@ -1080,17 +1080,58 @@ func _remove_triggered_roam_monster() -> void:
 	_last_triggered_roam_id = -1
 
 
-func _load_roam_texture() -> Texture2D:
-	var roam_art := "res://assets/enemies/roam_monster.png"
-	if ResourceLoader.exists(roam_art):
-		var loaded: Resource = load(roam_art)
+func _room_encounter_level() -> int:
+	var encounters_val: Variant = room.get("encounters", [])
+	if not (encounters_val is Array) or (encounters_val as Array).is_empty():
+		return 1
+	var total := 0
+	var count := 0
+	for raw_enc_id in (encounters_val as Array):
+		var enc: Dictionary = DataDB.encounters.get(str(raw_enc_id), {})
+		for raw_eid in enc.get("enemies", []):
+			var edef: Dictionary = DataDB.enemies.get(str(raw_eid), {})
+			if not edef.is_empty():
+				total += maxi(1, int(edef.get("level", 1)))
+				count += 1
+	if count <= 0:
+		return 1
+	return roundi(float(total) / float(count))
+
+
+func _roam_tier_visuals(room_level: int) -> Dictionary:
+	# Distinct roaming monster appearance every 10 levels: Lv.1-9 / Lv.10-19 / Lv.20+
+	var tier := clampi(room_level / 10, 0, 2)
+	match tier:
+		0:
+			return {
+				"art": "res://assets/enemies/bone-knight.png",
+				"aura": Color(0.45, 0.58, 0.88, 0.42),
+				"height": 66.0,
+			}
+		1:
+			return {
+				"art": "res://assets/enemies/ember-gargoyle.png",
+				"aura": Color(0.92, 0.46, 0.18, 0.48),
+				"height": 70.0,
+			}
+		_:
+			return {
+				"art": "res://assets/enemies/gargoyle.png",
+				"aura": Color(0.86, 0.16, 0.28, 0.54),
+				"height": 76.0,
+			}
+
+
+func _load_roam_texture(art_path: String = "res://assets/enemies/roam_monster.png") -> Texture2D:
+	if ResourceLoader.exists(art_path):
+		var loaded: Resource = load(art_path)
 		if loaded is Texture2D:
 			return loaded as Texture2D
-	var abs_path := ProjectSettings.globalize_path(roam_art)
-	if FileAccess.file_exists(abs_path):
-		var img := Image.load_from_file(abs_path)
-		if img != null and not img.is_empty():
-			return ImageTexture.create_from_image(img)
+	var fallback := "res://assets/enemies/roam_monster.png"
+	if ResourceLoader.exists(fallback):
+		var loaded_fb: Resource = load(fallback)
+		if loaded_fb is Texture2D:
+			return loaded_fb as Texture2D
 	return null
 
 
@@ -1149,7 +1190,10 @@ func _spawn_roam_monsters() -> void:
 		return
 	var cap := clampi(candidates.size() / 36 + 1, 2, 4)
 	candidates.shuffle()
-	var tex := _load_roam_texture()
+	var tier_vis := _roam_tier_visuals(_room_encounter_level())
+	var tex := _load_roam_texture(str(tier_vis.get("art", "")))
+	var aura_color: Color = tier_vis.get("aura", Color(0.52, 0.22, 0.72, 0.42))
+	var target_h := float(tier_vis.get("height", 68.0))
 	var chosen: Array[Vector2i] = []
 	for t in candidates:
 		if chosen.size() >= cap:
@@ -1165,7 +1209,7 @@ func _spawn_roam_monsters() -> void:
 		var holder := Node2D.new()
 		holder.position = _tile_center(t)
 		_roam_layer.add_child(holder)
-		var mist := _make_ellipse(22.0, 9.0, Color(0.52, 0.22, 0.72, 0.42))
+		var mist := _make_ellipse(22.0, 9.0, aura_color)
 		mist.position = Vector2(0.0, 16.0)
 		holder.add_child(mist)
 		var shadow := _make_ellipse(16.0, 6.0, Color(0.0, 0.0, 0.0, 0.48))
@@ -1174,11 +1218,10 @@ func _spawn_roam_monsters() -> void:
 		var sprite := Sprite2D.new()
 		if tex != null:
 			sprite.texture = tex
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			var h := float(maxi(tex.get_height(), 1))
-			var sf := clampf(68.0 / h, 0.08, 1.3)
+			var sf := clampf(target_h / h, 0.05, 1.3)
 			sprite.scale = Vector2(sf, sf)
-			sprite.position = Vector2(0.0, -12.0)
+			sprite.position = Vector2(0.0, -14.0)
 		holder.add_child(sprite)
 		var rid := _next_roam_id
 		_next_roam_id += 1
@@ -1454,6 +1497,10 @@ func _open_menu() -> void:
 		return
 	var menu := PARTY_MENU.new()
 	menu.closed.connect(_on_overlay_closed)
+	menu.save_imported.connect(func() -> void:
+		_close_overlay()
+		refresh_room()
+	)
 	_open_overlay(menu)
 	menu.open_menu()
 

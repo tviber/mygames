@@ -2492,7 +2492,11 @@ func _complete_victory() -> void:
 		var info: Dictionary = level_up
 		var hero_id := str(info.get("hero", ""))
 		var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
-		_log("%s 升到了 Lv.%d！（HP/MP 已补满）" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))], "good")
+		var learned: Array = info.get("learned_skills", [])
+		var skill_suffix := ""
+		if not learned.is_empty():
+			skill_suffix = " 习得新技能：「%s」" % "」、「".join(learned)
+		_log("%s 升到了 Lv.%d！（HP/MP 已补满）%s" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1)), skill_suffix], "good")
 	for ally in allies:
 		if int(ally.get("hp", 0)) > 0:
 			var view: Control = ally.get("view", null)
@@ -2602,6 +2606,9 @@ func _present_result(kind: String) -> void:
 				var hero_id := str(info.get("hero", ""))
 				var hero_def: Dictionary = DataDB.characters.get(hero_id, {})
 				body += "[center][color=#91aa86]%s 升到了 Lv.%d！（HP/MP 已补满）[/color][/center]\n" % [str(hero_def.get("name", hero_id)), int(info.get("level", 1))]
+				var learned: Array = info.get("learned_skills", [])
+				if not learned.is_empty():
+					body += "[center][color=#dfbd82]习得新技能：%s[/color][/center]\n" % "、".join(learned)
 			var drops: Dictionary = rewards.get("items", {})
 			var equipment: Array = rewards.get("equipment", [])
 			if not drops.is_empty() or not equipment.is_empty():

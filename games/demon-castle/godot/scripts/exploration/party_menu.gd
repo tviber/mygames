@@ -1,6 +1,7 @@
 extends Control
 
 signal closed
+signal save_imported
 
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")
@@ -681,37 +682,89 @@ func _build_system_view() -> void:
 	save_btn.pressed.connect(_save_game)
 	_content_box.add_child(save_btn)
 
-	var music_on := bool(GameState.settings.get("music", true))
-	var music_btn := Button.new()
-	music_btn.text = "背景音乐：%s" % ("开启" if music_on else "关闭")
-	music_btn.custom_minimum_size = Vector2(0, 48)
-	music_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	music_btn.focus_mode = Control.FOCUS_NONE
-	music_btn.add_theme_font_size_override("font_size", 18)
-	music_btn.pressed.connect(func() -> void:
-		GameState.settings["music"] = not bool(GameState.settings.get("music", true))
-		AudioManager.set_music_enabled(bool(GameState.settings["music"]))
-		GameState.save_game()
-		_set_feedback("背景音乐已%s。" % ("开启" if bool(GameState.settings["music"]) else "关闭"), true)
-		_refresh()
-	)
-	_content_box.add_child(music_btn)
+	_content_box.add_child(_make_volume_control_row(
+		"背景音乐（BGM）",
+		AudioManager.get_music_volume(),
+		func(vol: float) -> void:
+			AudioManager.set_music_volume(vol)
+			GameState.save_game()
+			var pct := roundi(vol * 100.0)
+			_set_feedback("背景音乐音量：%s" % ("静音" if pct <= 0 else "%d%%" % pct), true)
+	))
 
-	var sfx_on := bool(GameState.settings.get("sfx", true))
-	var sfx_btn := Button.new()
-	sfx_btn.text = "音效：%s" % ("开启" if sfx_on else "关闭")
-	sfx_btn.custom_minimum_size = Vector2(0, 48)
-	sfx_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	sfx_btn.focus_mode = Control.FOCUS_NONE
-	sfx_btn.add_theme_font_size_override("font_size", 18)
-	sfx_btn.pressed.connect(func() -> void:
-		GameState.settings["sfx"] = not bool(GameState.settings.get("sfx", true))
-		AudioManager.set_sfx_enabled(bool(GameState.settings["sfx"]))
-		GameState.save_game()
-		_set_feedback("音效已%s。" % ("开启" if bool(GameState.settings["sfx"]) else "关闭"), true)
-		_refresh()
+	_content_box.add_child(_make_volume_control_row(
+		"音效（SFX）",
+		AudioManager.get_sfx_volume(),
+		func(vol: float) -> void:
+			AudioManager.set_sfx_volume(vol)
+			GameState.save_game()
+			if vol > 0.001:
+				AudioManager.play_sfx("cursor")
+			var pct := roundi(vol * 100.0)
+			_set_feedback("音效音量：%s" % ("静音" if pct <= 0 else "%d%%" % pct), true)
+	))
+
+	_content_box.add_child(UIStyle.make_label("存档导入 / 导出（JSON 文本）", 15, UIStyle.GOLD))
+	var transfer_card := PanelContainer.new()
+	transfer_card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+	_content_box.add_child(transfer_card)
+	var transfer_col := VBoxContainer.new()
+	transfer_col.add_theme_constant_override("separation", 8)
+	transfer_card.add_child(transfer_col)
+
+	var transfer_text := TextEdit.new()
+	transfer_text.name = "SaveTransferText"
+	transfer_text.placeholder_text = "点击「导出存档」生成 JSON 并复制到剪贴板，或在此粘贴存档 JSON 后点击「导入存档」…"
+	transfer_text.custom_minimum_size = Vector2(0, 96)
+	transfer_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	transfer_text.add_theme_font_size_override("font_size", 14)
+	transfer_col.add_child(transfer_text)
+
+	var transfer_btns := HBoxContainer.new()
+	transfer_btns.add_theme_constant_override("separation", 10)
+	transfer_col.add_child(transfer_btns)
+
+	var export_btn := Button.new()
+	export_btn.text = "导出存档（并复制）"
+	export_btn.custom_minimum_size = Vector2(180, 42)
+	export_btn.focus_mode = Control.FOCUS_NONE
+	export_btn.add_theme_font_size_override("font_size", 16)
+	export_btn.pressed.connect(func() -> void:
+		var exported := GameState.export_save_json()
+		transfer_text.text = exported
+		DisplayServer.clipboard_set(exported)
+		AudioManager.play_sfx("confirm")
+		_set_feedback("已导出存档并复制到剪贴板（%d 字符）。" % exported.length(), true)
 	)
-	_content_box.add_child(sfx_btn)
+	transfer_btns.add_child(export_btn)
+
+	var paste_btn := Button.new()
+	paste_btn.text = "粘贴剪贴板"
+	paste_btn.custom_minimum_size = Vector2(126, 42)
+	paste_btn.focus_mode = Control.FOCUS_NONE
+	paste_btn.add_theme_font_size_override("font_size", 16)
+	paste_btn.pressed.connect(func() -> void:
+		var clip := DisplayServer.clipboard_get()
+		transfer_text.text = clip
+		AudioManager.play_sfx("cursor")
+		_set_feedback("已从剪贴板粘贴内容。" if not clip.is_empty() else "剪贴板为空。", not clip.is_empty())
+	)
+	transfer_btns.add_child(paste_btn)
+
+	var import_btn := Button.new()
+	import_btn.text = "导入存档"
+	import_btn.custom_minimum_size = Vector2(126, 42)
+	import_btn.focus_mode = Control.FOCUS_NONE
+	import_btn.add_theme_font_size_override("font_size", 16)
+	import_btn.pressed.connect(func() -> void:
+		var res := GameState.import_save_json(transfer_text.text)
+		var ok := bool(res.get("ok", false))
+		AudioManager.play_sfx("confirm" if ok else "cancel")
+		_set_feedback(str(res.get("message", "")), ok)
+		if ok:
+			save_imported.emit()
+	)
+	transfer_btns.add_child(import_btn)
 
 	var tips := UIStyle.make_label(
 		"操作提示：方向键 / WASD 或触屏滑动移动 · 空格 / E / 回车互动 · M / Esc 打开或逐层返回菜单 · 升级自动恢复全部 HP/MP。",
@@ -720,6 +773,69 @@ func _build_system_view() -> void:
 	)
 	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content_box.add_child(tips)
+
+
+func _make_volume_control_row(title_text: String, initial_volume: float, on_changed: Callable) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 14))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	card.add_child(row)
+
+	var title_lbl := UIStyle.make_label(title_text, 17, UIStyle.TEXT)
+	title_lbl.custom_minimum_size = Vector2(150, 0)
+	title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(title_lbl)
+
+	var value_lbl := UIStyle.make_label("", 16, UIStyle.GOLD)
+	value_lbl.custom_minimum_size = Vector2(58, 0)
+	value_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 5.0
+	slider.value = roundf(clampf(initial_volume, 0.0, 1.0) * 100.0)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size = Vector2(140, 32)
+	slider.focus_mode = Control.FOCUS_NONE
+
+	var update_label := func(pct_val: float) -> void:
+		var pct := roundi(pct_val)
+		value_lbl.text = "静音" if pct <= 0 else "%d%%" % pct
+		value_lbl.add_theme_color_override("font_color", UIStyle.TEXT_MUTED if pct <= 0 else UIStyle.GOLD)
+	update_label.call(slider.value)
+
+	var minus_btn := Button.new()
+	minus_btn.text = "－"
+	minus_btn.custom_minimum_size = Vector2(44, 40)
+	minus_btn.focus_mode = Control.FOCUS_NONE
+	minus_btn.add_theme_font_size_override("font_size", 18)
+	minus_btn.pressed.connect(func() -> void:
+		slider.value = maxf(0.0, slider.value - 10.0)
+	)
+	row.add_child(minus_btn)
+	row.add_child(slider)
+
+	var plus_btn := Button.new()
+	plus_btn.text = "＋"
+	plus_btn.custom_minimum_size = Vector2(44, 40)
+	plus_btn.focus_mode = Control.FOCUS_NONE
+	plus_btn.add_theme_font_size_override("font_size", 18)
+	plus_btn.pressed.connect(func() -> void:
+		slider.value = minf(100.0, slider.value + 10.0)
+	)
+	row.add_child(plus_btn)
+	row.add_child(value_lbl)
+
+	slider.value_changed.connect(func(next_pct: float) -> void:
+		update_label.call(next_pct)
+		if on_changed.is_valid():
+			on_changed.call(clampf(next_pct / 100.0, 0.0, 1.0))
+	)
+	return card
 
 
 func _make_hero_selector_bar() -> HBoxContainer:

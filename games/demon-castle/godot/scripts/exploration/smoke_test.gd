@@ -29,7 +29,14 @@ func _ready() -> void:
 	if _exploration.player_tile != Vector2i(13, 12):
 		_fail("Grid step did not move exactly one tile")
 		return
-	gate_room["danger"] = 1.0
+	gate_room["danger"] = original_danger
+	# Test random encounters in orig-5 (original map 5, non-safe combat room)
+	var hall_room: Dictionary = DataDB.room("orig-5")
+	var hall_original_danger := float(hall_room.get("danger", 0.19))
+	_exploration.setup("orig-5", Vector2i(30, 14), "down")
+	await get_tree().create_timer(0.25).timeout
+	_exploration.set_world_paused(false)
+	hall_room["danger"] = 1.0
 	GameState.encounter_meter = 999
 	var encounter_attempts := 0
 	while _encounter_count == 0 and encounter_attempts < 12:
@@ -37,7 +44,7 @@ func _ready() -> void:
 		await get_tree().create_timer(0.19).timeout
 		encounter_attempts += 1
 	await get_tree().create_timer(0.45).timeout
-	gate_room["danger"] = original_danger
+	hall_room["danger"] = hall_original_danger
 	if _encounter_count != 1:
 		_fail("Random encounter did not emit exactly once")
 		return
@@ -131,27 +138,27 @@ func _ready() -> void:
 		_fail("set_world_paused(true) did not block movement")
 		return
 	_exploration.set_world_paused(false)
-	_exploration.setup("gate-bailey", Vector2i(10, 5), "up")
+	_exploration.setup("library-seal", Vector2i(19, 1), "up")
 	await get_tree().create_timer(0.25).timeout
-	var locked_exit_handled: bool = _exploration._handle_exit_at(Vector2i(10, 5))
-	if locked_exit_handled or _exploration.current_room_id != "gate-bailey":
+	var locked_exit_handled: bool = _exploration._handle_exit_at(Vector2i(19, 0))
+	if locked_exit_handled or _exploration.current_room_id != "library-seal":
 		_fail("Locked exit unexpectedly transitioned")
 		return
-	var bailey_event: Array = DataDB.room("gate-bailey").get("event_tile", [10, 10])
-	_exploration.setup("gate-bailey", Vector2i(int(bailey_event[0]), int(bailey_event[1]) + 1), "up")
+	var seal_event: Array = DataDB.room("library-seal").get("event_tile", [17, 12])
+	_exploration.setup("library-seal", Vector2i(int(seal_event[0]), int(seal_event[1]) + 1), "up")
 	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().create_timer(0.35).timeout
 	if not _boss_emitted:
 		_fail("Boss interaction did not emit boss_requested")
 		return
-	GameState.flags["boneSentinelDefeated"] = true
+	GameState.flags["iceApostleDefeated"] = true
 	_exploration.refresh_room()
 	await get_tree().process_frame
 	if _exploration._boss_marker.visible:
 		_fail("Boss marker stayed visible after its flag was set")
 		return
-	GameState.flags.erase("boneSentinelDefeated")
+	GameState.flags.erase("iceApostleDefeated")
 	_exploration.refresh_room()
 	await get_tree().process_frame
 	var outbound_exit: Dictionary = {}
@@ -188,9 +195,12 @@ func _ready() -> void:
 	if _cutscenes.is_empty():
 		_fail("Initial onEnter cutscene was not emitted once")
 		return
-	if _cutscenes.size() != 1:
-		_fail("onEnter cutscene repeated despite its flag")
-		return
+	var seen_cutscenes := {}
+	for cid in _cutscenes:
+		if seen_cutscenes.has(cid):
+			_fail("onEnter cutscene repeated despite its flag: " + cid)
+			return
+		seen_cutscenes[cid] = true
 	var room_checks := 0
 	for raw_room_id in DataDB.rooms_walk.keys():
 		var room_id := str(raw_room_id)
