@@ -64,6 +64,15 @@ static func effective_def(unit: Dictionary) -> float:
 	return value
 
 
+static func effective_mdef(unit: Dictionary) -> float:
+	var value := float(unit.get("mdef", unit.get("def", 0)))
+	if status_value(unit, "shield") > 0:
+		value *= 1.45
+	if bool(unit.get("guarding", false)):
+		value *= 1.55
+	return value
+
+
 static func effective_spd(unit: Dictionary) -> float:
 	var value := float(unit.get("spd", 0))
 	if status_value(unit, "haste") > 0:
@@ -78,11 +87,11 @@ static func calculate_damage(attacker: Dictionary, defender: Dictionary, power: 
 	if dodge_chance > 0.0 and randf() < dodge_chance:
 		return {"amount": 0, "critical": false, "missed": true}
 	var offense := effective_mag(attacker) if magic else effective_atk(attacker)
-	var defense := effective_def(defender)
-	# Original Java ME formula (a.class):
+	var defense := effective_mdef(defender) if magic else effective_def(defender)
+	# Exact original Java ME formula (a.class):
 	# Physical: ((ATK - DEF) * 12) / 10, min rand(1..3)
-	# Magic: (MAG * power * 1.2 - MDEF * 1.44), MDEF ~ 0.65-0.8 * DEF -> defense * 0.95
-	var raw := (offense * power * 1.2 - defense * 0.95) if magic else ((offense * power - defense) * 1.2)
+	# Magic: (MAG * power * 1.2 - MDEF * 1.44), min 1
+	var raw := (offense * power * 1.2 - defense * 1.44) if magic else ((offense * power - defense) * 1.2)
 	var low_floor := raw < 1.0
 	if low_floor:
 		raw = float(randi_range(1, 3))

@@ -171,7 +171,7 @@ func _check_xp_curve() -> void:
 		var req := GameState.xp_for_next_level(lvl)
 		_check(req > prev, "xp_for_next_level must strictly increase at level %d" % lvl)
 		prev = req
-	_check(GameState.xp_for_next_level(1) == 45, "level 1 xp curve mismatch")
+	_check(GameState.xp_for_next_level(1) == 55, "level 1 xp curve mismatch")
 	_check(GameState.xp_for_next_level(50) < 100000, "level 50 xp requirement too high")
 	_check(GameState.xp_for_next_level(98) < 500000, "level 98 xp requirement too high")
 

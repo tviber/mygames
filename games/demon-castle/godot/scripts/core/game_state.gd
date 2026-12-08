@@ -5,7 +5,7 @@ signal state_changed
 const SAVE_PATH := "user://blood_summon_save.json"
 const SAVE_VERSION := 2
 const MAX_LEVEL := 99
-const STAT_KEYS := ["hp", "mp", "atk", "def", "mag", "spd", "luck"]
+const STAT_KEYS := ["hp", "mp", "atk", "def", "mag", "mdef", "spd", "luck"]
 
 var current_room := "gate-approach"
 var player_tile := Vector2i(-1, -1)
@@ -93,11 +93,31 @@ func effective_hero_stats_for(character_id: String, hero: Dictionary) -> Diction
 	var def: Dictionary = DataDB.characters.get(character_id, {})
 	var base: Dictionary = def.get("base", {})
 	var growth: Dictionary = def.get("growth", {})
-	var level := int(hero.get("level", 1))
-	var offset: int = maxi(0, level - 1)
+	var start_level := maxi(1, int(def.get("startLevel", 1)))
+	var level := maxi(start_level, int(hero.get("level", start_level)))
 	var stats := {}
 	for stat in STAT_KEYS:
-		stats[stat] = roundi(float(base.get(stat, 0)) + float(growth.get(stat, 0)) * offset)
+		stats[stat] = int(base.get(stat, 0))
+	var level_table: Variant = def.get("levelTable", [])
+	if level_table is Array and not (level_table as Array).is_empty():
+		var rows: Array = level_table
+		var table_start := int(def.get("levelTableStart", start_level))
+		for lv in range(start_level + 1, level + 1):
+			var row_idx := clampi(lv - table_start, 0, rows.size() - 1)
+			var row: Array = rows[row_idx]
+			if row.size() >= 8:
+				stats["hp"] = int(stats["hp"]) + int(row[1])
+				stats["mp"] = int(stats["mp"]) + int(row[2])
+				stats["atk"] = int(stats["atk"]) + int(row[3])
+				stats["mag"] = int(stats["mag"]) + int(row[4])
+				stats["def"] = int(stats["def"]) + int(row[5])
+				stats["mdef"] = int(stats["mdef"]) + int(row[6])
+				stats["spd"] = int(stats["spd"]) + int(row[7])
+				stats["luck"] = int(stats["spd"])
+	else:
+		var offset: int = maxi(0, level - start_level)
+		for stat in STAT_KEYS:
+			stats[stat] = roundi(float(base.get(stat, 0)) + float(growth.get(stat, 0)) * offset)
 	var equipped: Dictionary = hero.get("equipment", {})
 	for slot in ["weapon", "armor", "relic"]:
 		var equipment_id: String = str(equipped.get(slot, ""))
@@ -107,6 +127,8 @@ func effective_hero_stats_for(character_id: String, hero: Dictionary) -> Diction
 			if str(stat).ends_with("_pct") or str(stat) in ["crit", "dodge", "flee"]:
 				continue
 			stats[stat] = int(stats.get(stat, 0)) + int(bonus[stat])
+		if slot == "armor" and not bonus.has("mdef") and bonus.has("mag"):
+			stats["mdef"] = int(stats.get("mdef", 0)) + int(bonus["mag"])
 	for stat in STAT_KEYS:
 		var pct_key := "%s_pct" % stat
 		for slot in ["weapon", "armor", "relic"]:
@@ -171,10 +193,10 @@ func add_experience(amount: int) -> Array:
 		var guard := 0
 		while (
 			int(hero.get("level", 1)) < MAX_LEVEL
-			and int(hero.get("xp", 0)) >= xp_for_next_level(int(hero.get("level", 1)))
+			and int(hero.get("xp", 0)) >= xp_for_next_level(int(hero.get("level", 1)), id)
 			and guard < 50
 		):
-			hero["xp"] = int(hero.get("xp", 0)) - xp_for_next_level(int(hero.get("level", 1)))
+			hero["xp"] = int(hero.get("xp", 0)) - xp_for_next_level(int(hero.get("level", 1)), id)
 			hero["level"] = int(hero.get("level", 1)) + 1
 			var stats := effective_hero_stats_for(id, hero)
 			hero["hp"] = int(stats["hp"])
@@ -188,7 +210,33 @@ func add_experience(amount: int) -> Array:
 	return level_ups
 
 
-func xp_for_next_level(level: int) -> int:
+func xp_for_next_level(level: int, character_id: String = "kong") -> int:
+	var def: Dictionary = DataDB.characters.get(character_id, {})
+	var start_level := maxi(1, int(def.get("startLevel", 1)))
+	var level_table: Variant = def.get("levelTable", [])
+	if level_table is Array and not (level_table as Array).is_empty():
+		var rows: Array = level_table
+		var table_start := int(def.get("levelTableStart", start_level))
+		var idx := level - table_start
+		if idx >= 0 and idx < rows.size():
+			var row: Array = rows[idx]
+			if row.size() >= 1:
+				var base_xp := maxi(1, int(row[0]))
+				# Original cfg.bin repeats 5800 for Lv.20..25; keep strictly increasing past plateau
+				if idx > 0:
+					var prev_row: Array = rows[idx - 1]
+					if prev_row.size() >= 1 and base_xp <= int(prev_row[0]):
+						var plateau_start := idx
+						while plateau_start > 0 and int((rows[plateau_start - 1] as Array)[0]) >= base_xp:
+							plateau_start -= 1
+						return base_xp + (idx - plateau_start) * 300
+				return base_xp
+		if idx >= rows.size():
+			var last_val := maxi(1, int((rows[rows.size() - 1] as Array)[0]))
+			var plateau_start := rows.size() - 1
+			while plateau_start > 0 and int((rows[plateau_start - 1] as Array)[0]) >= last_val:
+				plateau_start -= 1
+			return last_val + (idx - plateau_start) * 300
 	var n := float(maxi(0, level - 1))
 	return roundi(45.0 + 18.0 * n + 10.0 * n * n + 0.35 * n * n * n)
 

@@ -1673,6 +1673,14 @@ func _default_spawn_for_room(room_data: Dictionary) -> Vector2i:
 
 
 func _is_tile_blocked_by_prop(room_data: Dictionary, tile: Vector2i) -> bool:
+	var event_value: Variant = room_data.get("event", {})
+	if event_value is Dictionary and not (event_value as Dictionary).is_empty():
+		var event_data: Dictionary = event_value
+		var event_flag := str(event_data.get("flag", ""))
+		if event_flag.is_empty() or not bool(GameState.flags.get(event_flag, false)):
+			var event_tile := _tile_from_array(room_data.get("event_tile", []), Vector2i(-1, -1))
+			if event_tile == tile:
+				return true
 	var interactables_val: Variant = room_data.get("interactables", [])
 	if interactables_val is Array:
 		for raw_it in (interactables_val as Array):
