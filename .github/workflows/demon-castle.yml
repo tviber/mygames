@@ -14,8 +14,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: demon-castle-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
-  GAME_VERSION: 0.1.3
   GODOT_VERSION: 4.7.2
   GODOT_RELEASE: 4.7.2-stable
   GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
@@ -144,43 +147,141 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Publish release
+    name: Publish latest to CNB
     needs: desktop-and-android
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      CNB_REPO: ${{ vars.CNB_REPO || github.repository }}
+      CNB_BRANCH: ${{ vars.CNB_BRANCH || 'main' }}
+      CNB_API: https://api.cnb.cool
+      CNB_WEB: https://cnb.cool
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
 
-      - name: Package release assets
+      - name: Package latest assets
         run: |
           set -euo pipefail
           DIST="$PWD/dist"
           mkdir -p "$DIST"
           cp release-assets/demon-castle-android-debug/BloodSummonHD-debug.apk \
-            "$DIST/BloodSummonHD-v${GAME_VERSION}-android-debug.apk"
+            "$DIST/BloodSummonHD-latest-android-debug.apk"
           cp release-assets/demon-castle-macos-universal/BloodSummonHD.zip \
-            "$DIST/BloodSummonHD-v${GAME_VERSION}-macos-universal.zip"
-          cd release-assets/demon-castle-windows-x86_64
-          zip -qr "$DIST/BloodSummonHD-v${GAME_VERSION}-windows-x86_64.zip" .
+            "$DIST/BloodSummonHD-latest-macos-universal.zip"
+          (
+            cd release-assets/demon-castle-windows-x86_64
+            zip -qr "$DIST/BloodSummonHD-latest-windows-x86_64.zip" .
+          )
+          ls -lh "$DIST"
 
-      - name: Publish GitHub Release
+      - name: Publish latest to CNB
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="demon-castle-v${GAME_VERSION}-${GITHUB_SHA::7}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
-          else
-            gh release create "$TAG" dist/* \
-              --target "$GITHUB_SHA" \
-              --title "Demon Castle v${GAME_VERSION} (${GITHUB_SHA::7})" \
-              --generate-notes
+          : "${CNB_TOKEN:?Missing CNB_TOKEN secret; add it in GitHub repository secrets}"
+          : "${CNB_REPO:?Missing CNB_REPO; set the Actions variable or use the same repo path on CNB}"
+
+          REPO="${CNB_REPO#/}"; REPO="${REPO%/}"
+          API="${CNB_API%/}"; WEB="${CNB_WEB%/}"
+          TAG="latest"
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+
+          cnb() {
+            method="$1"; url="$2"; out="$3"; shift 3
+            curl -sS -X "$method" -o "$out" -w '%{http_code}' \
+              -H 'Accept: application/vnd.cnb.api+json' \
+              -H "Authorization: Bearer ${CNB_TOKEN}" "$@" "$url"
+          }
+
+          code="$(cnb GET "$API/$REPO/-/releases/tags/$TAG" "$WORK/release.json")"
+          if [ "$code" = "404" ]; then
+            jq -n \
+              --arg tag "$TAG" \
+              --arg branch "$CNB_BRANCH" \
+              '{
+                tag_name: $tag,
+                target_commitish: $branch,
+                name: "Demon Castle latest",
+                body: "由 GitHub Actions 自动构建并发布的最新版本；附件文件名固定，不带版本号。",
+                draft: false,
+                prerelease: false,
+                make_latest: "true"
+              }' > "$WORK/new-release.json"
+            code="$(cnb POST "$API/$REPO/-/releases" "$WORK/release.json" \
+              -H 'Content-Type: application/json' \
+              --data-binary @"$WORK/new-release.json")"
+            case "$code" in
+              200|201) echo "Created CNB release: $TAG" ;;
+              *) echo "Failed to create CNB release (HTTP $code)"; cat "$WORK/release.json"; exit 1 ;;
+            esac
+          elif [ "$code" != "200" ]; then
+            echo "Failed to query CNB release (HTTP $code)"; cat "$WORK/release.json"; exit 1
           fi
+
+          RELEASE_ID="$(jq -r '.id // empty' "$WORK/release.json")"
+          [ -n "$RELEASE_ID" ] || {
+            echo "CNB release response has no id"; cat "$WORK/release.json"; exit 1
+          }
+
+          upload() {
+            file="$1"; name="$2"
+            size="$(wc -c < "$file" | tr -d ' ')"
+            jq -n --arg name "$name" --argjson size "$size" \
+              '{asset_name: $name, size: $size, overwrite: true, ttl: 0}' \
+              > "$WORK/upload.json"
+            code="$(cnb POST "$API/$REPO/-/releases/$RELEASE_ID/asset-upload-url" \
+              "$WORK/upload-url.json" \
+              -H 'Content-Type: application/json' \
+              --data-binary @"$WORK/upload.json")"
+            case "$code" in
+              200|201) ;;
+              *) echo "Failed to get upload URL for $name (HTTP $code)"; cat "$WORK/upload-url.json"; return 1 ;;
+            esac
+
+            upload_url="$(jq -r '.upload_url // empty' "$WORK/upload-url.json")"
+            verify_url="$(jq -r '.verify_url // empty' "$WORK/upload-url.json")"
+            [ -n "$upload_url" ] && [ -n "$verify_url" ] || {
+              echo "Upload response for $name has no upload_url/verify_url"; cat "$WORK/upload-url.json"; return 1
+            }
+
+            echo "Uploading $name ($size bytes)..."
+            code="$(curl -sS -X PUT -o /dev/null -w '%{http_code}' --max-time 1800 \
+              -H 'Content-Type: application/octet-stream' \
+              --upload-file "$file" "$upload_url")"
+            case "$code" in
+              200|201|204) ;;
+              *) echo "Failed to upload $name (HTTP $code)"; return 1 ;;
+            esac
+
+            case "$verify_url" in /*) verify_url="$API$verify_url" ;; esac
+            case "$verify_url" in "$API"/*) ;; *)
+              echo "Refusing to send CNB token to unexpected verify_url: $verify_url"; return 1 ;;
+            esac
+            case "$verify_url" in
+              *\?*) verify_url="${verify_url}&ttl=0" ;;
+              *) verify_url="${verify_url}?ttl=0" ;;
+            esac
+            code="$(cnb POST "$verify_url" "$WORK/verify.json")"
+            case "$code" in
+              200|201|204) echo "Uploaded $name" ;;
+              *) echo "Failed to confirm upload for $name (HTTP $code)"; cat "$WORK/verify.json"; return 1 ;;
+            esac
+          }
+
+          for file in "$PWD"/dist/*; do
+            upload "$file" "$(basename "$file")" || exit 1
+          done
+
+          {
+            echo "### CNB latest"
+            for file in "$PWD"/dist/*; do
+              name="$(basename "$file")"
+              echo "- [$name]($WEB/$REPO/-/releases/download/$TAG/$name)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

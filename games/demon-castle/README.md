@@ -2,12 +2,14 @@
 
 基于 2006 年 Java ME 手机游戏《恶魔城RPG·血之召唤加强版》的非商业同人重制。
 当前主实现使用 **Godot 4.7.2**，目标平台为 Windows、macOS 与 Android。
+国内发布与下载：[CNB · tviber/mygames](https://cnb.cool/tviber/mygames)。
 
 本项目与原始权利人无关。原作设定、音乐、地图与角色版权归原权利人所有；
 重制代码、排版与新版美术仅用于学习与个人游玩。
 
 ## 当前状态
 
+- 当前版本：v0.1.4。
 - 78 个原版地图房间已接入，66 个主流程可达，12 个原版不可达/变体房间保留为设计存档。
 - 78/78 房间使用全房间高清重绘背景，运行时不再依赖低清 tile atlas。
 - 6 名可操作角色、19 种敌人、36 组遭遇、5 名首领、付费治疗 NPC（场景 31/32/53）、最终迷宫捷径机关（`orig-61` → `orig-65`）、通关后时间之门试炼与完整结局。
@@ -52,8 +54,36 @@ GitHub Actions（`.github/workflows/demon-castle.yml`）会构建并上传：
 - `demon-castle-windows-x86_64`：Windows x86_64 可执行目录
 - `demon-castle-macos-universal`：macOS universal `.zip`
 
-`main` 分支构建成功后，会自动创建 `demon-castle-v<版本>-<短 SHA>` GitHub
-Release，并附带打包后的 Android、Windows 和 macOS 产物。
+`main` 分支构建成功后，会把产物以固定文件名发布到腾讯 CNB 的 `latest`
+Release（不再创建带版本号的 GitHub Release）：
+
+- `BloodSummonHD-latest-android-debug.apk`
+- `BloodSummonHD-latest-windows-x86_64.zip`
+- `BloodSummonHD-latest-macos-universal.zip`
+
+CNB 仓库：<https://cnb.cool/tviber/mygames>
+
+国内直连下载：
+
+```text
+https://cnb.cool/tviber/mygames/-/releases/download/latest/BloodSummonHD-latest-windows-x86_64.zip
+https://cnb.cool/tviber/mygames/-/releases/download/latest/BloodSummonHD-latest-macos-universal.zip
+https://cnb.cool/tviber/mygames/-/releases/download/latest/BloodSummonHD-latest-android-debug.apk
+```
+
+### CNB 发布配置
+
+1. 在 [CNB](https://cnb.cool) 导入/镜像本仓库，确保 CNB 仓库路径与
+   `tviber/mygames` 一致；如果不同，在 GitHub 仓库的 Actions variables 中设置
+   `CNB_REPO`。
+2. 在 <https://cnb.cool/profile/token> 创建访问令牌，授予 `repo-release:rw`、
+   `repo-code:rw`、`repo-contents:rw`，授权范围包含该仓库。
+3. 在 GitHub 仓库的 Actions secrets 中添加 `CNB_TOKEN`。
+4. 可选：CNB 默认分支不是 `main` 时，设置 Actions variable `CNB_BRANCH`。
+
+流水线会创建或复用 tag 为 `latest` 的 Release，并覆盖同名附件；不要用会裁剪
+标签的 `git push --mirror` 方式同步到 CNB，否则 `latest` 标签可能被删除。
+CNB 仓库需要设为公开，未登录用户才能直接下载这些链接。
 
 本机导出需要 Godot 4.7.2 export templates、JDK 17 与 Android
 SDK/build-tools；Android 工具链与签名步骤见 `godot/docs/ANDROID.md`。
