@@ -360,6 +360,19 @@
             "revive-candle": 1
           }
         }
+      },
+      "event": {
+        "id": "demonCross",
+        "flag": "demonCrossDefeated",
+        "encounter": "event-demon-cross",
+        "pre": "event-demon-cross-pre",
+        "post": "event-demon-cross-post",
+        "reward": {
+          "gold": 400,
+          "items": {
+            "hi-potion": 1
+          }
+        }
       }
     },
     "orig-5": {
@@ -1233,7 +1246,20 @@
       "spawn_tile": [
         10,
         5
-      ]
+      ],
+      "event": {
+        "id": "maidAlice",
+        "flag": "aliceDefeated",
+        "encounter": "event-maid-alice",
+        "pre": "event-maid-alice-pre",
+        "post": "event-maid-alice-post",
+        "reward": {
+          "gold": 300,
+          "items": {
+            "hi-ether": 1
+          }
+        }
+      }
     },
     "catacomb-chapel": {
       "id": "catacomb-chapel",
@@ -2048,7 +2074,20 @@
       "spawn_tile": [
         10,
         10
-      ]
+      ],
+      "event": {
+        "id": "iceDemons",
+        "flag": "iceDemonsDefeated",
+        "encounter": "event-ice-demons",
+        "pre": "event-ice-demons-pre",
+        "post": "event-ice-demons-post",
+        "reward": {
+          "gold": 350,
+          "items": {
+            "hi-potion": 1
+          }
+        }
+      }
     },
     "library-observatory": {
       "id": "library-observatory",
@@ -2959,7 +2998,20 @@
       "spawn_tile": [
         13,
         15
-      ]
+      ],
+      "event": {
+        "id": "fireSpirits",
+        "flag": "fireSpiritsDefeated",
+        "encounter": "event-fire-spirits",
+        "pre": "event-fire-spirits-pre",
+        "post": "event-fire-spirits-post",
+        "reward": {
+          "gold": 380,
+          "items": {
+            "hi-ether": 1
+          }
+        }
+      }
     },
     "orig-41": {
       "id": "orig-41",
@@ -5203,7 +5255,21 @@
       "spawn_tile": [
         11,
         11
-      ]
+      ],
+      "event": {
+        "id": "timeGateGuardians",
+        "flag": "timeGateGuardiansDefeated",
+        "encounter": "event-time-gate-guardians",
+        "pre": "event-time-gate-pre",
+        "post": "event-time-gate-post",
+        "reward": {
+          "gold": 1500,
+          "items": {
+            "hi-potion": 2,
+            "hi-ether": 2
+          }
+        }
+      }
     },
     "orig-101": {
       "id": "orig-101",
@@ -9355,6 +9421,244 @@
           "element": "dark"
         }
       ]
+    },
+    "event-demon-cross": {
+      "id": "event-demon-cross",
+      "name": "恶魔十字",
+      "level": 1,
+      "hp": 1500,
+      "mp": 99,
+      "atk": 111,
+      "mag": 92,
+      "def": 107,
+      "mdef": 76,
+      "spd": 51,
+      "xp": 350,
+      "gold": 900,
+      "element": "dark",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "gargoyle",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-maid-alice": {
+      "id": "event-maid-alice",
+      "name": "侍女爱丽丝",
+      "level": 1,
+      "hp": 9999,
+      "mp": 99,
+      "atk": 190,
+      "mag": 155,
+      "def": 76,
+      "mdef": 99,
+      "spd": 165,
+      "xp": 999,
+      "gold": 2500,
+      "element": "dark",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "orig-demon-maid",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-ice-demon": {
+      "id": "event-ice-demon",
+      "name": "冰魔",
+      "level": 1,
+      "hp": 230,
+      "mp": 9,
+      "atk": 51,
+      "mag": 58,
+      "def": 62,
+      "mdef": 38,
+      "spd": 25,
+      "xp": 60,
+      "gold": 175,
+      "element": "ice",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "orig-ice-spirit",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-fire-spirit-a": {
+      "id": "event-fire-spirit-a",
+      "name": "炎灵",
+      "level": 1,
+      "hp": 600,
+      "mp": 99,
+      "atk": 85,
+      "mag": 88,
+      "def": 75,
+      "mdef": 45,
+      "spd": 20,
+      "xp": 100,
+      "gold": 300,
+      "element": "fire",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "ember-gargoyle",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-fire-spirit-b": {
+      "id": "event-fire-spirit-b",
+      "name": "炎灵",
+      "level": 1,
+      "hp": 600,
+      "mp": 99,
+      "atk": 85,
+      "mag": 88,
+      "def": 75,
+      "mdef": 45,
+      "spd": 20,
+      "xp": 100,
+      "gold": 300,
+      "element": "fire",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "ember-gargoyle",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-dark-duke": {
+      "id": "event-dark-duke",
+      "name": "黑暗公爵",
+      "level": 1,
+      "hp": 3500,
+      "mp": 99,
+      "atk": 166,
+      "mag": 98,
+      "def": 135,
+      "mdef": 85,
+      "spd": 85,
+      "xp": 1600,
+      "gold": 12000,
+      "element": "dark",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "boss-william",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
+    },
+    "event-dark-dragon-knight": {
+      "id": "event-dark-dragon-knight",
+      "name": "黑龙骑士",
+      "level": 1,
+      "hp": 6000,
+      "mp": 99,
+      "atk": 184,
+      "mag": 98,
+      "def": 150,
+      "mdef": 80,
+      "spd": 79,
+      "xp": 2000,
+      "gold": 18000,
+      "element": "dark",
+      "boss": true,
+      "skills": [],
+      "sprite_id": "boss-fire-apostle",
+      "moves": [
+        {
+          "name": "暗影斩击",
+          "kind": "physical",
+          "power": 1.1,
+          "weight": 6,
+          "element": "dark"
+        },
+        {
+          "name": "魔力冲击",
+          "kind": "magic",
+          "power": 1.15,
+          "weight": 4,
+          "element": "dark"
+        }
+      ]
     }
   },
   "encounters": {
@@ -10878,6 +11182,49 @@
       ],
       "bg": "/assets/backdrops/bg-throne.webp",
       "boss": true
+    },
+    "event-demon-cross": {
+      "id": "event-demon-cross",
+      "name": "恶魔十字",
+      "enemies": [
+        "event-demon-cross"
+      ],
+      "music": "boss"
+    },
+    "event-maid-alice": {
+      "id": "event-maid-alice",
+      "name": "侍女爱丽丝",
+      "enemies": [
+        "event-maid-alice"
+      ],
+      "music": "boss"
+    },
+    "event-ice-demons": {
+      "id": "event-ice-demons",
+      "name": "宝箱守卫·冰魔",
+      "enemies": [
+        "event-ice-demon",
+        "event-ice-demon"
+      ],
+      "music": "boss"
+    },
+    "event-fire-spirits": {
+      "id": "event-fire-spirits",
+      "name": "教堂炎灵",
+      "enemies": [
+        "event-fire-spirit-a",
+        "event-fire-spirit-b"
+      ],
+      "music": "boss"
+    },
+    "event-time-gate-guardians": {
+      "id": "event-time-gate-guardians",
+      "name": "时空之门守卫",
+      "enemies": [
+        "event-dark-duke",
+        "event-dark-dragon-knight"
+      ],
+      "music": "boss"
     }
   },
   "story": {
@@ -12675,7 +13022,8 @@
           },
           {
             "speaker": "旁白",
-            "text": "血雾骤然翻涌——德古拉施展了「德古拉分身术」！"
+            "text": "血雾骤然翻涌——德古拉施展了「德古拉分身术」！",
+            "fx": "dracula_split"
           },
           {
             "speaker": "威廉",
@@ -12708,6 +13056,141 @@
           "apply_rewards": false,
           "after_cutscene": "intro-gate-aftermath"
         }
+      },
+      "event-demon-cross-pre": {
+        "id": "event-demon-cross-pre",
+        "title": "后庭墓地·恶魔十字",
+        "lines": [
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "小心！墓碑阴影里浮现出一道诡异的十字暗影！"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "是恶魔十字——准备迎战！"
+          }
+        ]
+      },
+      "event-demon-cross-post": {
+        "id": "event-demon-cross-post",
+        "title": "恶魔十字伏诛",
+        "lines": [
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "邪气散去了，可以继续探索深处了。"
+          }
+        ]
+      },
+      "event-maid-alice-pre": {
+        "id": "event-maid-alice-pre",
+        "title": "侍女爱丽丝",
+        "lines": [
+          {
+            "speaker": "爱丽丝",
+            "portrait": "dracula",
+            "text": "我是魔王德古拉的侍女。你们不该踏入这里。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "不管是谁拦路，我们都要救出同伴！"
+          }
+        ]
+      },
+      "event-maid-alice-post": {
+        "id": "event-maid-alice-post",
+        "title": "爱丽丝退去",
+        "lines": [
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "连城内的侍女都被黑暗力量支配了……我们快走吧。"
+          }
+        ]
+      },
+      "event-ice-demons-pre": {
+        "id": "event-ice-demons-pre",
+        "title": "地下室三层·冰魔守卫",
+        "lines": [
+          {
+            "speaker": "冰魔",
+            "portrait": "dracula",
+            "text": "这里的宝箱由我们看守，不许靠近。"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "既然挡在前面，就一起解决掉！"
+          }
+        ]
+      },
+      "event-ice-demons-post": {
+        "id": "event-ice-demons-post",
+        "title": "冰魔击破",
+        "lines": [
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "看守宝箱的冰魔已经消灭了。"
+          }
+        ]
+      },
+      "event-fire-spirits-pre": {
+        "id": "event-fire-spirits-pre",
+        "title": "教堂·双炎灵",
+        "lines": [
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "教堂里的烛火突然暴涨……有两只炎灵扑过来了！"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "稳住阵脚，把它们击退！"
+          }
+        ]
+      },
+      "event-fire-spirits-post": {
+        "id": "event-fire-spirits-post",
+        "title": "教堂归于平静",
+        "lines": [
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "火焰平息了，教堂暂时安全。"
+          }
+        ]
+      },
+      "event-time-gate-pre": {
+        "id": "event-time-gate-pre",
+        "title": "时空之门·暗影守卫",
+        "lines": [
+          {
+            "speaker": "海伦",
+            "portrait": "helen",
+            "text": "时空之门前盘踞着极其强大的黑暗气息——黑暗公爵与黑龙骑士！"
+          },
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "拿出全部实力迎战吧！"
+          }
+        ]
+      },
+      "event-time-gate-post": {
+        "id": "event-time-gate-post",
+        "title": "时空之门守卫击破",
+        "lines": [
+          {
+            "speaker": "箜",
+            "portrait": "kong",
+            "text": "终于击破了时空之门的守卫！"
+          }
+        ]
       }
     },
     "endingLines": [

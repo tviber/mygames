@@ -361,11 +361,15 @@ func _check_boss_routing() -> void:
 			str(event_data.get("id", "")) == str(expected[room_id]),
 			"boss event %s is not on %s" % [expected[room_id], room_id]
 		)
-	for old_room in ["catacomb-sanctum", "clock-sanctum", "gallery-sanctum", "throne-hall"]:
+	for old_room in ["catacomb-sanctum", "clock-sanctum", "gallery-sanctum"]:
 		_check(
 			DataDB.room(old_room).get("event", {}).is_empty(),
 			"old boss room %s still triggers an event" % old_room
 		)
+	_check(
+		str(DataDB.room("throne-hall").get("event", {}).get("id", "")) == "demonCross",
+		"throne-hall (map 4) should host the original S4 demonCross event"
+	)
 	var final_door_ok := false
 	for exit_data in DataDB.room("library-seal").get("exits", []):
 		if str(exit_data.get("room", "")) != "throne-antechamber":

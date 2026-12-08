@@ -827,6 +827,8 @@ func _render_cutscene_line() -> void:
 		return
 	var line: Dictionary = cutscene_lines[int(cutscene_index)]
 	_render_cutscene_stage(line)
+	if str(line.get("fx", "")) == "dracula_split":
+		_play_dracula_split_fx()
 	var compact := UILayout.is_compact(self)
 	var speaker_label := active_overlay.find_child("Speaker", true, false) as Label
 	var body := active_overlay.find_child("Body", true, false) as RichTextLabel
@@ -986,6 +988,48 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 		_cutscene_stage_world.modulate.a = 0.2
 		var tw := create_tween()
 		tw.tween_property(_cutscene_stage_world, "modulate:a", 1.0, 0.24)
+
+
+func _play_dracula_split_fx() -> void:
+	if active_overlay == null or _cutscene_stage_actors == null or _cutscene_stage_world == null:
+		return
+	AudioManager.play_sfx("encounter")
+	# Crimson-violet flash across the stage
+	var flash := ColorRect.new()
+	flash.color = Color(0.86, 0.10, 0.24, 0.0)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	active_overlay.add_child(flash)
+	var flash_tw := create_tween()
+	flash_tw.tween_property(flash, "color:a", 0.58, 0.14)
+	flash_tw.tween_property(flash, "color:a", 0.0, 0.42)
+	flash_tw.tween_callback(flash.queue_free)
+
+	# Subtle camera shake on the stage world
+	var base_pos := _cutscene_stage_world.position
+	var shake_tw := create_tween()
+	for offset in [Vector2(-10, 5), Vector2(10, -5), Vector2(-7, -4), Vector2(7, 4), Vector2.ZERO]:
+		shake_tw.tween_property(_cutscene_stage_world, "position", base_pos + offset, 0.055)
+
+	# Split Dracula actor on stage from 1 into 2 sliding apart with crimson afterimages
+	var dracula_holder: Node2D = null
+	for child in _cutscene_stage_actors.get_children():
+		if child is Node2D and child.get_child_count() >= 3:
+			# First enemy actor in intro-dracula-split is boss-dracula
+			dracula_holder = child as Node2D
+			break
+	if dracula_holder == null:
+		return
+	var origin_pos := dracula_holder.position
+	var clone_right := dracula_holder.duplicate() as Node2D
+	if clone_right != null:
+		_cutscene_stage_actors.add_child(clone_right)
+		clone_right.position = origin_pos
+		clone_right.modulate = Color(1.4, 0.55, 0.72, 0.75)
+		var split_tw := create_tween().set_parallel(true)
+		split_tw.tween_property(dracula_holder, "position:x", origin_pos.x - 86.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		split_tw.tween_property(clone_right, "position:x", origin_pos.x + 86.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		split_tw.tween_property(clone_right, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.56)
 
 
 func _make_stage_ellipse(rx: float, ry: float, fill: Color) -> Polygon2D:

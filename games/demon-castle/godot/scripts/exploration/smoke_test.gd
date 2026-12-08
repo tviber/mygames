@@ -73,7 +73,18 @@ func _ready() -> void:
 		return
 	_exploration._close_overlay()
 	await get_tree().process_frame
-	_exploration.setup("library-atrium", Vector2i(8, 8), "down")
+	var atrium_shop_tile := Vector2i(7, 11)
+	for raw_it in DataDB.room("library-atrium").get("interactables", []):
+		if raw_it is Dictionary and str(raw_it.get("type", "")) == "shop":
+			var arr: Array = raw_it.get("tile", [7, 11])
+			atrium_shop_tile = Vector2i(int(arr[0]), int(arr[1]))
+			break
+	var shop_stand := atrium_shop_tile + Vector2i.RIGHT
+	for off in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+		if _exploration._is_tile_walkable_in(DataDB.room("library-atrium"), atrium_shop_tile + off):
+			shop_stand = atrium_shop_tile + off
+			break
+	_exploration.setup("library-atrium", shop_stand, "left")
 	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().process_frame
@@ -97,6 +108,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_exploration.setup("gate-hall", Vector2i(23, 8), "down")
 	await get_tree().create_timer(0.25).timeout
+	if _exploration._roam_monsters.size() < 2:
+		_fail("gate-hall (失落前厅) did not spawn roaming monsters")
+		return
 	_exploration._try_interact()
 	await get_tree().process_frame
 	if not _exploration._overlay_open:
@@ -138,14 +152,26 @@ func _ready() -> void:
 		_fail("set_world_paused(true) did not block movement")
 		return
 	_exploration.set_world_paused(false)
-	_exploration.setup("library-seal", Vector2i(19, 1), "up")
+	var seal_locked_tile := Vector2i(19, 5)
+	for raw_ex in DataDB.room("library-seal").get("exits", []):
+		if raw_ex is Dictionary and not raw_ex.get("requires", {}).is_empty():
+			var arr: Array = raw_ex.get("tile", [19, 5])
+			seal_locked_tile = Vector2i(int(arr[0]), int(arr[1]))
+			break
+	_exploration.setup("library-seal", seal_locked_tile + Vector2i.DOWN, "up")
 	await get_tree().create_timer(0.25).timeout
-	var locked_exit_handled: bool = _exploration._handle_exit_at(Vector2i(19, 0))
+	var locked_exit_handled: bool = _exploration._handle_exit_at(seal_locked_tile)
 	if locked_exit_handled or _exploration.current_room_id != "library-seal":
 		_fail("Locked exit unexpectedly transitioned")
 		return
-	var seal_event: Array = DataDB.room("library-seal").get("event_tile", [17, 12])
-	_exploration.setup("library-seal", Vector2i(int(seal_event[0]), int(seal_event[1]) + 1), "up")
+	var seal_event: Array = DataDB.room("library-seal").get("event_tile", [20, 15])
+	var seal_ev_tile := Vector2i(int(seal_event[0]), int(seal_event[1]))
+	var boss_stand := seal_ev_tile + Vector2i.DOWN
+	for off in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		if _exploration._is_tile_walkable_in(DataDB.room("library-seal"), seal_ev_tile + off):
+			boss_stand = seal_ev_tile + off
+			break
+	_exploration.setup("library-seal", boss_stand, "up")
 	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().create_timer(0.35).timeout

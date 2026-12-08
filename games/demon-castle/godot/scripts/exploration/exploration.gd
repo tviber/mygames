@@ -197,6 +197,12 @@ func _process(delta: float) -> void:
 		var speed: float = float(prop.get("speed", 3.0))
 		var phase: float = float(prop.get("phase", 0.0))
 		node.position.y = base_y + sin(_clock * speed + phase) * amp
+		var anim_frames: Variant = prop.get("anim_frames", null)
+		if anim_frames is Array and not (anim_frames as Array).is_empty() and node is Sprite2D:
+			var frames_arr: Array = anim_frames
+			var fps: float = float(prop.get("anim_fps", 4.0))
+			var idx := int(floor((_clock + phase) * fps)) % frames_arr.size()
+			(node as Sprite2D).region_rect = frames_arr[idx]
 	_update_roam_monsters(delta)
 
 
@@ -695,12 +701,22 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 				var fairy := Sprite2D.new()
 				fairy.texture = load(sprite_path)
 				fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				fairy.centered = true
 				fairy.region_enabled = true
-				fairy.region_rect = Rect2(0, 0, 12, 30)
-				fairy.scale = Vector2(3.4, 3.4)
-				fairy.position = Vector2(0.0, -24.0)
+				# fairy sheets are 36x120 (2 cols x 4 rows => 18x30 per frame; row 2 y=60 faces down/front)
+				fairy.region_rect = Rect2(0, 60, 18, 30)
+				fairy.scale = Vector2(2.8, 2.8)
+				fairy.position = Vector2(0.0, -22.0)
 				prop_root.add_child(fairy)
-				_animated_props.append({"node": fairy, "base_y": -24.0, "amp": 5.0, "speed": 3.6, "phase": phase})
+				_animated_props.append({
+					"node": fairy,
+					"base_y": -22.0,
+					"amp": 4.5,
+					"speed": 3.6,
+					"phase": phase,
+					"anim_frames": [Rect2(0, 60, 18, 30), Rect2(18, 60, 18, 30)],
+					"anim_fps": 4.5,
+				})
 			else:
 				var orb := _make_diamond(18.0, UIStyle.SAGE_SOFT)
 				orb.position = Vector2(0.0, -16.0)
@@ -710,20 +726,19 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 			var halo := _make_ellipse(30.0, 12.0, Color(0.54, 0.78, 0.96, 0.42))
 			halo.position = Vector2(0.0, 18.0)
 			prop_root.add_child(halo)
-			var shadow := _make_ellipse(20.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
+			var shadow := _make_ellipse(22.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
 			shadow.position = Vector2(0.0, 18.0)
 			prop_root.add_child(shadow)
-			var orb_path := "res://assets/characters/npc/holy_orb.png"
-			if ResourceLoader.exists(orb_path):
-				var orb_sprite := Sprite2D.new()
-				orb_sprite.texture = load(orb_path)
-				orb_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				orb_sprite.region_enabled = true
-				orb_sprite.region_rect = Rect2(0, 0, 30, 30)
-				orb_sprite.scale = Vector2(2.4, 2.4)
-				orb_sprite.position = Vector2(0.0, -14.0)
-				prop_root.add_child(orb_sprite)
-				_animated_props.append({"node": orb_sprite, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
+			var shrine_path := "res://assets/characters/npc/prayer_shrine.png"
+			if ResourceLoader.exists(shrine_path):
+				var shrine_sprite := Sprite2D.new()
+				shrine_sprite.texture = load(shrine_path)
+				shrine_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				shrine_sprite.centered = true
+				shrine_sprite.scale = Vector2(2.2, 2.2)
+				shrine_sprite.position = Vector2(0.0, -24.0)
+				prop_root.add_child(shrine_sprite)
+				_animated_props.append({"node": shrine_sprite, "base_y": -24.0, "amp": 2.5, "speed": 2.4, "phase": phase})
 			else:
 				var crystal := _make_diamond(20.0, UIStyle.STEEL_SOFT)
 				crystal.position = Vector2(0.0, -14.0)
@@ -1100,25 +1115,26 @@ func _room_encounter_level() -> int:
 
 func _roam_tier_visuals(room_level: int) -> Dictionary:
 	# Distinct roaming monster appearance every 10 levels: Lv.1-9 / Lv.10-19 / Lv.20+
+	# Sized just slightly smaller than Kong (120px tall)
 	var tier := clampi(room_level / 10, 0, 2)
 	match tier:
 		0:
 			return {
 				"art": "res://assets/enemies/bone-knight.png",
-				"aura": Color(0.45, 0.58, 0.88, 0.42),
-				"height": 66.0,
+				"aura": Color(0.45, 0.58, 0.88, 0.44),
+				"height": 98.0,
 			}
 		1:
 			return {
 				"art": "res://assets/enemies/ember-gargoyle.png",
-				"aura": Color(0.92, 0.46, 0.18, 0.48),
-				"height": 70.0,
+				"aura": Color(0.92, 0.46, 0.18, 0.50),
+				"height": 104.0,
 			}
 		_:
 			return {
 				"art": "res://assets/enemies/gargoyle.png",
-				"aura": Color(0.86, 0.16, 0.28, 0.54),
-				"height": 76.0,
+				"aura": Color(0.86, 0.16, 0.28, 0.56),
+				"height": 110.0,
 			}
 
 
@@ -1160,8 +1176,9 @@ func _collect_reachable_tiles(origin: Vector2i) -> Array[Vector2i]:
 
 func _spawn_roam_monsters() -> void:
 	_clear_roam_monsters()
-	if _roam_layer == null or bool(room.get("safe", false)):
+	if _roam_layer == null:
 		return
+	# Rely on original per-map encounters list (safe maps like map 1/2 already have encounters: [])
 	var encounters_val: Variant = room.get("encounters", [])
 	if not (encounters_val is Array) or (encounters_val as Array).is_empty():
 		return
@@ -1175,10 +1192,21 @@ func _spawn_roam_monsters() -> void:
 					blocked[_tile_from_array(rt, Vector2i(-1, -1))] = true
 	for it in room.get("interactables", []):
 		if it is Dictionary:
-			blocked[_tile_from_array(it.get("tile", []), Vector2i(-1, -1))] = true
+			var it_tile := _tile_from_array(it.get("tile", []), Vector2i(-1, -1))
+			blocked[it_tile] = true
+			var it_type := str(it.get("type", ""))
+			if it_type == "prayer" or it_type == "heal_npc" or it_type == "shop":
+				for dy in range(-2, 3):
+					for dx in range(-2, 3):
+						if absi(dx) + absi(dy) <= 2:
+							blocked[it_tile + Vector2i(dx, dy)] = true
 	if _boss_event_active():
 		blocked[_tile_from_array(room.get("event_tile", []), Vector2i(-1, -1))] = true
 	var reachable := _collect_reachable_tiles(player_tile)
+	if reachable.size() < 8:
+		var fallback_origin := _default_spawn_for_room(room)
+		if fallback_origin != player_tile:
+			reachable = _collect_reachable_tiles(fallback_origin)
 	var candidates: Array[Vector2i] = []
 	for t in reachable:
 		if blocked.has(t):
@@ -1209,19 +1237,19 @@ func _spawn_roam_monsters() -> void:
 		var holder := Node2D.new()
 		holder.position = _tile_center(t)
 		_roam_layer.add_child(holder)
-		var mist := _make_ellipse(22.0, 9.0, aura_color)
-		mist.position = Vector2(0.0, 16.0)
+		var mist := _make_ellipse(28.0, 11.0, aura_color)
+		mist.position = Vector2(0.0, 19.0)
 		holder.add_child(mist)
-		var shadow := _make_ellipse(16.0, 6.0, Color(0.0, 0.0, 0.0, 0.48))
-		shadow.position = Vector2(0.0, 16.0)
+		var shadow := _make_ellipse(22.0, 8.0, Color(0.0, 0.0, 0.0, 0.48))
+		shadow.position = Vector2(0.0, 19.0)
 		holder.add_child(shadow)
 		var sprite := Sprite2D.new()
 		if tex != null:
 			sprite.texture = tex
 			var h := float(maxi(tex.get_height(), 1))
-			var sf := clampf(target_h / h, 0.05, 1.3)
+			var sf := clampf(target_h / h, 0.05, 1.8)
 			sprite.scale = Vector2(sf, sf)
-			sprite.position = Vector2(0.0, -14.0)
+			sprite.position = Vector2(0.0, -24.0)
 		holder.add_child(sprite)
 		var rid := _next_roam_id
 		_next_roam_id += 1
@@ -1249,7 +1277,7 @@ func _update_roam_monsters(delta: float) -> void:
 		if holder == null or not is_instance_valid(holder):
 			continue
 		if sprite != null:
-			sprite.position.y = -10.0 + sin(_clock * 3.0 + float(m.get("phase", 0.0))) * 3.2
+			sprite.position.y = -24.0 + sin(_clock * 3.0 + float(m.get("phase", 0.0))) * 3.5
 		if not active_world:
 			continue
 		if _roam_grace_timer <= 0.0 and _player != null:
