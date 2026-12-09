@@ -1,0 +1,120 @@
+{
+  "guardians": [
+    {
+      "id": "kuuya",
+      "name": "龙牙",
+      "title": "幻兽龙系护卫兽",
+      "element": "炎",
+      "accent_color": "#ff7043",
+      "portrait": "res://assets/characters/guardian_kuuya.png",
+      "desc": "热血直率的幼龙骑士，擅长烈焰吐息与武器火属性增幅。",
+      "attack_spell": {
+        "name": "炎龙吐息",
+        "mp_cost": 14,
+        "power": 58,
+        "break_power": 12,
+        "desc": "向正前方喷射炽热炎柱，造成高额火伤与击飞。"
+      },
+      "support_spell": {
+        "name": "斗志燃魂",
+        "mp_cost": 12,
+        "heal_hp": 45,
+        "restore_dur": 12,
+        "atk_buff_s": 10.0,
+        "desc": "回复少量 HP 与武器耐久，并提升 10 秒攻击力。"
+      },
+      "night_dialogue": [
+        { "speaker": "龙牙", "portrait": "res://assets/characters/guardian_kuuya.png", "text": "今天在炉火前挥锤的样子，已经完全有独当一面锻造师的气势了！" },
+        { "speaker": "艾奇", "portrait": "res://assets/characters/hero.png", "text": "只要用心打磨，每一把武器都会回应锻造师的心意，越战越锋利。" },
+        { "speaker": "龙牙", "portrait": "res://assets/characters/guardian_kuuya.png", "text": "明天去迷宫深处也交给我吧！不管是魔剑还是石像鬼，全给它烧成灰！" }
+      ]
+    },
+    {
+      "id": "dinah",
+      "name": "莱奇",
+      "title": "鬼妖界护卫兽",
+      "element": "雷",
+      "accent_color": "#ffd54f",
+      "portrait": "res://assets/characters/guardian_dinah.png",
+      "desc": "豪爽重义的雷鬼战士，擅长天雷轰击与战中急速修刃。",
+      "attack_spell": {
+        "name": "鬼神落雷",
+        "mp_cost": 15,
+        "power": 62,
+        "break_power": 18,
+        "desc": "召唤天雷直劈敌人，附带高额武器破坏值。"
+      },
+      "support_spell": {
+        "name": "锻魂修刃",
+        "mp_cost": 12,
+        "heal_hp": 35,
+        "restore_dur": 26,
+        "atk_buff_s": 6.0,
+        "desc": "立即恢复 26 点当前武器耐久并回复少量生命。"
+      },
+      "night_dialogue": [
+        { "speaker": "莱奇", "portrait": "res://assets/characters/guardian_dinah.png", "text": "喂，别光顾着敲铁块啊，偶尔也让我试试新打出来的重斧和钻头嘛。" },
+        { "speaker": "艾奇", "portrait": "res://assets/characters/hero.png", "text": "要是武器在战场上快断了，还得靠你的修刃术救场呢。" },
+        { "speaker": "莱奇", "portrait": "res://assets/characters/guardian_dinah.png", "text": "哈哈，包在我身上！咱俩搭档，哥拉德的封印绝对稳如泰山。" }
+      ]
+    },
+    {
+      "id": "kilphis",
+      "name": "蒂娜",
+      "title": "幻想界护卫兽",
+      "element": "冰",
+      "accent_color": "#7e57c2",
+      "portrait": "res://assets/characters/guardian_kilphis.png",
+      "desc": "嘴硬心软的暗夜魔人，擅长冰枪齐射与吸血护膜。",
+      "attack_spell": {
+        "name": "极寒冰锥",
+        "mp_cost": 14,
+        "power": 56,
+        "break_power": 15,
+        "desc": "射出连发冰锥贯穿敌人，同时吸收部分生命。"
+      },
+      "support_spell": {
+        "name": "暗影愈合",
+        "mp_cost": 14,
+        "heal_hp": 95,
+        "restore_dur": 10,
+        "atk_buff_s": 6.0,
+        "desc": "以暗冰魔力大幅回复 95 点生命与 10 点武器耐久。"
+      },
+      "night_dialogue": [
+        { "speaker": "蒂娜", "portrait": "res://assets/characters/guardian_kilphis.png", "text": "把旧武器回炉重铸、留下最精粹的力量……哼，你这家伙倒是比看起来要细心嘛。" },
+        { "speaker": "艾奇", "portrait": "res://assets/characters/hero.png", "text": "每一块矿石和魔晶都来之不易，当然要发挥到极致。" },
+        { "speaker": "蒂娜", "portrait": "res://assets/characters/guardian_kilphis.png", "text": "……算了，既然你这么认真，我也稍微拿出点真本事陪你走到最后吧。" }
+      ]
+    },
+    {
+      "id": "rasho",
+      "name": "阿诺",
+      "title": "机界护卫兽",
+      "element": "光",
+      "accent_color": "#4dd0e1",
+      "portrait": "res://assets/characters/guardian_rasho.png",
+      "desc": "精密温柔的机界人偶，擅长圣光脉冲与全能应急修复。",
+      "attack_spell": {
+        "name": "机界光炮",
+        "mp_cost": 15,
+        "power": 55,
+        "break_power": 20,
+        "desc": "发射高能光束穿透敌阵，对机械与Boss武器破坏力出众。"
+      },
+      "support_spell": {
+        "name": "星光修复",
+        "mp_cost": 14,
+        "heal_hp": 115,
+        "restore_dur": 16,
+        "atk_buff_s": 5.0,
+        "desc": "回复 115 点 HP 与 16 点武器耐久，稳健续航。"
+      },
+      "night_dialogue": [
+        { "speaker": "阿诺", "portrait": "res://assets/characters/guardian_rasho.png", "text": "炉火温度稳定，刚打好的长弓和钻头状态都非常良好。" },
+        { "speaker": "艾奇", "portrait": "res://assets/characters/hero.png", "text": "有你在身边帮忙推演对策，就算遇上再棘手的强敌也能从容应对。" },
+        { "speaker": "阿诺", "portrait": "res://assets/characters/guardian_rasho.png", "text": "主人的平安是第一优先级。明天也请和我并肩作战。" }
+      ]
+    }
+  ]
+}

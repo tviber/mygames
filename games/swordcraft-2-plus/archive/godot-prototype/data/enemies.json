@@ -1,0 +1,337 @@
+{
+  "enemies": {
+    "slime_knight": {
+      "id": "slime_knight",
+      "name": "史莱姆骑士",
+      "is_boss": false,
+      "tier": 1,
+      "hp": 140,
+      "atk": 16,
+      "def": 6,
+      "speed": 125,
+      "weapon_name": "软泥短剑",
+      "weapon_dur": 30,
+      "attack_range": 74,
+      "attack_cooldown": 1.45,
+      "telegraph_s": 0.4,
+      "exp": 24,
+      "gold": 48,
+      "sprite": "res://assets/enemies/slime_knight.png",
+      "drops": [
+        {
+          "item": "sc3_ore_00",
+          "qty": 1,
+          "chance": 0.85
+        },
+        {
+          "item": "sc3_mat_34",
+          "qty": 1,
+          "chance": 0.55
+        }
+      ],
+      "break_drop_material": "sc3_ore_00",
+      "break_drop_qty": 2,
+      "break_secret_art": ""
+    },
+    "goblin_smith": {
+      "id": "goblin_smith",
+      "name": "哥布林锻兵",
+      "is_boss": false,
+      "tier": 1,
+      "hp": 185,
+      "atk": 22,
+      "def": 9,
+      "speed": 145,
+      "weapon_name": "粗糙铁锤",
+      "weapon_dur": 42,
+      "attack_range": 86,
+      "attack_cooldown": 1.35,
+      "telegraph_s": 0.42,
+      "exp": 36,
+      "gold": 68,
+      "sprite": "res://assets/enemies/goblin_smith.png",
+      "drops": [
+        {
+          "item": "sc3_ore_00",
+          "qty": 2,
+          "chance": 0.8
+        },
+        {
+          "item": "sc3_ore_01",
+          "qty": 1,
+          "chance": 0.6
+        },
+        {
+          "item": "sc3_mat_14",
+          "qty": 1,
+          "chance": 0.45
+        }
+      ],
+      "break_drop_material": "sc3_ore_01",
+      "break_drop_qty": 2,
+      "break_secret_art": ""
+    },
+    "shadow_wolf": {
+      "id": "shadow_wolf",
+      "name": "暗影魔狼",
+      "is_boss": false,
+      "tier": 2,
+      "hp": 260,
+      "atk": 30,
+      "def": 12,
+      "speed": 185,
+      "weapon_name": "疾影双爪",
+      "weapon_dur": 48,
+      "attack_range": 82,
+      "attack_cooldown": 1.15,
+      "telegraph_s": 0.34,
+      "exp": 58,
+      "gold": 105,
+      "sprite": "res://assets/enemies/shadow_wolf.png",
+      "drops": [
+        {
+          "item": "sc3_mat_34",
+          "qty": 2,
+          "chance": 0.8
+        },
+        {
+          "item": "sc3_mat_14",
+          "qty": 1,
+          "chance": 0.65
+        },
+        {
+          "item": "sc3_ore_08",
+          "qty": 1,
+          "chance": 0.45
+        }
+      ],
+      "break_drop_material": "sc3_ore_08",
+      "break_drop_qty": 1,
+      "break_secret_art": ""
+    },
+    "clock_sentinel": {
+      "id": "clock_sentinel",
+      "name": "发条哨兵",
+      "is_boss": false,
+      "tier": 2,
+      "hp": 340,
+      "atk": 36,
+      "def": 20,
+      "speed": 130,
+      "weapon_name": "齿轮长枪",
+      "weapon_dur": 64,
+      "attack_range": 108,
+      "attack_cooldown": 1.4,
+      "telegraph_s": 0.45,
+      "exp": 78,
+      "gold": 140,
+      "sprite": "res://assets/enemies/clock_sentinel.png",
+      "drops": [
+        {
+          "item": "sc3_mat_47",
+          "qty": 2,
+          "chance": 0.85
+        },
+        {
+          "item": "sc3_ore_18",
+          "qty": 1,
+          "chance": 0.55
+        },
+        {
+          "item": "sc3_mat_02",
+          "qty": 1,
+          "chance": 0.45
+        }
+      ],
+      "break_drop_material": "sc3_mat_47",
+      "break_drop_qty": 2,
+      "break_secret_art": ""
+    },
+    "flame_lizard": {
+      "id": "flame_lizard",
+      "name": "熔岩蜥蜴战士",
+      "is_boss": false,
+      "tier": 3,
+      "hp": 430,
+      "atk": 45,
+      "def": 24,
+      "speed": 155,
+      "weapon_name": "炎纹巨刃",
+      "weapon_dur": 76,
+      "attack_range": 100,
+      "attack_cooldown": 1.25,
+      "telegraph_s": 0.4,
+      "exp": 108,
+      "gold": 195,
+      "sprite": "res://assets/enemies/flame_lizard.png",
+      "drops": [
+        {
+          "item": "sc3_mat_06",
+          "qty": 2,
+          "chance": 0.8
+        },
+        {
+          "item": "sc3_ore_24",
+          "qty": 1,
+          "chance": 0.5
+        },
+        {
+          "item": "sc3_ore_30",
+          "qty": 1,
+          "chance": 0.4
+        }
+      ],
+      "break_drop_material": "sc3_ore_24",
+      "break_drop_qty": 2,
+      "break_secret_art": ""
+    },
+    "boss_vanguard_knight": {
+      "id": "boss_vanguard_knight",
+      "name": "遗迹守门骑士·巴尔克",
+      "is_boss": true,
+      "tier": 1,
+      "hp": 520,
+      "atk": 34,
+      "def": 16,
+      "speed": 155,
+      "weapon_name": "古铁守护重剑",
+      "weapon_dur": 60,
+      "attack_range": 108,
+      "attack_cooldown": 1.2,
+      "telegraph_s": 0.42,
+      "exp": 180,
+      "gold": 360,
+      "sprite": "res://assets/enemies/boss_vanguard_knight.png",
+      "drops": [
+        {
+          "item": "sc3_ore_08",
+          "qty": 3,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_mat_06",
+          "qty": 2,
+          "chance": 1.0
+        }
+      ],
+      "break_drop_material": "sc3_ore_08",
+      "break_drop_qty": 3,
+      "break_secret_art": "art_weapon_shatter"
+    },
+    "boss_iron_crusher": {
+      "id": "boss_iron_crusher",
+      "name": "狂战锻造师·加尔德",
+      "is_boss": true,
+      "tier": 2,
+      "hp": 860,
+      "atk": 48,
+      "def": 24,
+      "speed": 168,
+      "weapon_name": "雷鸣碎城魔斧",
+      "weapon_dur": 92,
+      "attack_range": 116,
+      "attack_cooldown": 1.15,
+      "telegraph_s": 0.4,
+      "exp": 340,
+      "gold": 680,
+      "sprite": "res://assets/enemies/boss_iron_crusher.png",
+      "drops": [
+        {
+          "item": "sc3_ore_18",
+          "qty": 2,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_ore_30",
+          "qty": 2,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_mat_02",
+          "qty": 2,
+          "chance": 1.0
+        }
+      ],
+      "break_drop_material": "sc3_ore_30",
+      "break_drop_qty": 2,
+      "break_secret_art": "art_weapon_shatter"
+    },
+    "boss_thunder_mech": {
+      "id": "boss_thunder_mech",
+      "name": "苍雷机偶·拉古纳",
+      "is_boss": true,
+      "tier": 3,
+      "hp": 1120,
+      "atk": 55,
+      "def": 30,
+      "speed": 172,
+      "weapon_name": "超电磁破甲钻",
+      "weapon_dur": 108,
+      "attack_range": 122,
+      "attack_cooldown": 1.12,
+      "telegraph_s": 0.38,
+      "exp": 480,
+      "gold": 960,
+      "sprite": "res://assets/enemies/boss_thunder_mech.png",
+      "drops": [
+        {
+          "item": "sc3_ore_35",
+          "qty": 2,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_mat_40",
+          "qty": 2,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_ore_30",
+          "qty": 2,
+          "chance": 1.0
+        }
+      ],
+      "break_drop_material": "sc3_ore_35",
+      "break_drop_qty": 2,
+      "break_secret_art": "art_weapon_shatter"
+    },
+    "boss_gourai_blade": {
+      "id": "boss_gourai_blade",
+      "name": "魔剑化身·格雷亚姆之影",
+      "is_boss": true,
+      "tier": 3,
+      "hp": 1350,
+      "atk": 62,
+      "def": 32,
+      "speed": 185,
+      "weapon_name": "灾厄魔剑·格雷亚姆",
+      "weapon_dur": 124,
+      "attack_range": 126,
+      "attack_cooldown": 1.05,
+      "telegraph_s": 0.36,
+      "exp": 650,
+      "gold": 1280,
+      "sprite": "res://assets/enemies/boss_gourai_blade.png",
+      "drops": [
+        {
+          "item": "sc3_ore_39",
+          "qty": 2,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_ore_30",
+          "qty": 3,
+          "chance": 1.0
+        },
+        {
+          "item": "sc3_mat_18",
+          "qty": 3,
+          "chance": 1.0
+        }
+      ],
+      "break_drop_material": "sc3_ore_39",
+      "break_drop_qty": 2,
+      "break_secret_art": "art_origin_cross",
+      "unlock_recipe": "sc3_w039"
+    }
+  }
+}

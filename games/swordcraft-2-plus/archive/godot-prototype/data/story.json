@@ -1,0 +1,250 @@
+{
+  "cutscenes": {
+    "opening_intro": {
+      "id": "opening_intro",
+      "room_id": "smithery",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [8, 10],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "master",
+          "name": "贝尔格师父",
+          "tile": [5, 6],
+          "sprite": "res://assets/sprites/master_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "贝尔格师父",
+          "side": "right",
+          "actor_id": "master",
+          "portrait": "res://assets/characters/npc_master.png",
+          "text": "哥拉德遗址底部的魔剑封印最近越来越不安稳了，村子外围也开始出现魔物的踪影。"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "师父，炉火已经生好了。我先检查一下趁手的武器，这就去村落和湖畔看看情况。"
+        },
+        {
+          "speaker": "贝尔格师父",
+          "side": "right",
+          "actor_id": "master",
+          "portrait": "res://assets/characters/npc_master.png",
+          "text": "嗯，切记不要勉强。打好准备再出发，有什么异常立刻回来告诉我。"
+        }
+      ]
+    },
+    "guardian_awakening": {
+      "id": "guardian_awakening",
+      "room_id": "ruins_b2",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [13, 13],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "igzeld",
+          "name": "伊格泽尔德",
+          "tile": [8, 8],
+          "sprite": "res://assets/sprites/boss_final_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "伊格泽尔德",
+          "side": "right",
+          "actor_id": "igzeld",
+          "portrait": "res://assets/characters/npc_igzeld.png",
+          "text": "魔剑格雷亚姆的封印已经出现裂痕……仅凭见习锻造师一人，根本挡不住即将苏醒的灾厄。"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "你是……？可我绝不能眼睁睁看着哥拉德被魔物吞没！"
+        },
+        {
+          "speaker": "伊格泽尔德",
+          "side": "right",
+          "actor_id": "igzeld",
+          "portrait": "res://assets/characters/npc_igzeld.png",
+          "text": "既然有这份觉悟，就向响界呼唤属于你的护卫兽吧。缔结誓约之后，它会在战场上为你托付力量。"
+        }
+      ]
+    },
+    "boss_b2_intro": {
+      "id": "boss_b2_intro",
+      "room_id": "ruins_b2",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [13, 13],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "boss",
+          "name": "巴尔克",
+          "tile": [8, 5],
+          "sprite": "res://assets/sprites/boss_b2_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "遗迹守门骑士·巴尔克",
+          "side": "right",
+          "actor_id": "boss",
+          "portrait": "res://assets/enemies/boss_vanguard_knight.png",
+          "text": "止步，年轻的锻造师！没有击碎我手中重剑的觉悟，休想踏入古遗迹深层！"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "正好让你见识一下我亲手锻造的武器！"
+        }
+      ]
+    },
+    "boss_b4_intro": {
+      "id": "boss_b4_intro",
+      "room_id": "ruins_b4",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [7, 29],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "boss",
+          "name": "加尔德",
+          "tile": [8, 12],
+          "sprite": "res://assets/sprites/boss_b4_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "狂战锻造师·加尔德",
+          "side": "right",
+          "actor_id": "boss",
+          "portrait": "res://assets/enemies/boss_iron_crusher.png",
+          "text": "哼，竟然能走到神殿大桥。让我看看你锻造的兵刃，能不能扛住这把碎城魔斧！"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "只要抓住你挥斧的空隙，我一定会粉碎你的武器！"
+        }
+      ]
+    },
+    "boss_h3_intro": {
+      "id": "boss_h3_intro",
+      "room_id": "ruins_hall_3",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [10, 13],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "boss",
+          "name": "拉古纳",
+          "tile": [10, 6],
+          "sprite": "res://assets/sprites/boss_thunder_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "苍雷机偶·拉古纳",
+          "side": "right",
+          "actor_id": "boss",
+          "portrait": "res://assets/enemies/boss_thunder_mech.png",
+          "text": "警告：发现入侵者接近封印核心，启动双翼试炼厅歼灭程序。"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "这副装甲硬得惊人……必须全力击破它的防线！"
+        }
+      ]
+    },
+    "boss_final_intro": {
+      "id": "boss_final_intro",
+      "room_id": "sealed_altar",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [7, 13],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        },
+        {
+          "id": "boss",
+          "name": "格雷亚姆之影",
+          "tile": [8, 7],
+          "sprite": "res://assets/sprites/boss_final_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "魔剑化身·格雷亚姆之影",
+          "side": "right",
+          "actor_id": "boss",
+          "portrait": "res://assets/enemies/boss_gourai_blade.png",
+          "text": "年轻的锻造师啊……你手中的兵刃，竟然蕴含着如此炽热的执念。来吧，以剑证道！"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "为了哥拉德与身旁的伙伴，我一定会彻底斩断魔剑的灾厄！"
+        }
+      ]
+    },
+    "ending_victory": {
+      "id": "ending_victory",
+      "room_id": "sealed_altar",
+      "actors": [
+        {
+          "id": "hero",
+          "name": "艾奇",
+          "tile": [7, 13],
+          "sprite": "res://assets/sprites/hero_walk.png"
+        }
+      ],
+      "lines": [
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "魔剑格雷亚姆的躁动终于平息了……哥拉德的天空又恢复了宁静。"
+        },
+        {
+          "speaker": "艾奇",
+          "side": "left",
+          "actor_id": "hero",
+          "portrait": "res://assets/characters/hero.png",
+          "text": "师父一定还在工房里等着我们呢。回去把这份胜利的消息告诉大家吧！"
+        }
+      ]
+    }
+  }
+}

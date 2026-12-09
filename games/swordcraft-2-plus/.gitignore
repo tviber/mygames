@@ -1,0 +1,17 @@
+original/
+analysis/
+.tools/
+build/
+local/
+__pycache__/
+*.py[cod]
+*.log
+Thumbs.db
+.DS_Store
+
+# Local builds and signing output
+*.apk
+*.aab
+*.exe
+*.dmg
+*.pck

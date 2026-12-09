@@ -1,0 +1,16 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="Font" path="res://assets/ui/fonts/sc_medium.tres" id="1_med"]
+[ext_resource type="Font" path="res://assets/ui/fonts/sc_semibold.tres" id="2_semi"]
+
+[resource]
+default_font = ExtResource("1_med")
+default_font_size = 20
+Button/fonts/font = ExtResource("2_semi")
+Button/font_sizes/font_size = 19
+Label/fonts/font = ExtResource("1_med")
+Label/font_sizes/font_size = 20
+RichTextLabel/fonts/normal_font = ExtResource("1_med")
+RichTextLabel/fonts/bold_font = ExtResource("2_semi")
+RichTextLabel/font_sizes/normal_font_size = 20
+RichTextLabel/font_sizes/bold_font_size = 20

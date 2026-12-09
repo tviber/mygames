@@ -1,0 +1,7 @@
+[gd_resource type="SystemFont" format=3]
+
+[resource]
+font_names = PackedStringArray("Hiragino Sans GB", "Heiti SC", "STHeiti", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", "sans-serif")
+font_weight = 600
+subpixel_positioning = 1
+multichannel_signed_distance_field = false

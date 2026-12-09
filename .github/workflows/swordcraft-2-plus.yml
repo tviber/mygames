@@ -1,0 +1,79 @@
+name: Swordcraft Story 2+ Verify
+
+on:
+  push:
+    paths:
+      - "games/swordcraft-2-plus/**"
+      - ".github/workflows/swordcraft-2-plus.yml"
+  pull_request:
+    paths:
+      - "games/swordcraft-2-plus/**"
+      - ".github/workflows/swordcraft-2-plus.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swordcraft-2-plus-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_RELEASE: 4.7.2-stable
+  GODOT_BIN: Godot_v4.7.2-stable_linux.x86_64
+
+jobs:
+  verify:
+    name: Headless verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure no ROM or save data is tracked
+        run: |
+          set -euo pipefail
+          if git ls-files games/swordcraft-2-plus | grep -iE '(^|/)(original/)|\.((gba|sav|zip|7z|rar))$'; then
+            echo "Tracked ROM, save or archive found; the project must never ship user game data." >&2
+            exit 1
+          fi
+
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 4 -o godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/${GODOT_BIN}.zip"
+          unzip -q godot.zip
+          chmod +x "${GODOT_BIN}"
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Import Godot resources
+        run: |
+          cd games/swordcraft-2-plus
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot --import
+
+      # The host needs the user's own ROM and the macOS ARM64 GDExtension, so
+      # these suites run the ROM-free subset and report the native part as skipped.
+      - name: Verify workshop runtime and UI
+        run: |
+          set -euo pipefail
+          cd games/swordcraft-2-plus
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --script res://tests/sc3_forge_runtime.gd | tee /tmp/sc3_forge_runtime.log
+          grep -q "SC3_FORGE_RUNTIME_PASS" /tmp/sc3_forge_runtime.log
+
+      - name: Verify items and accessories panel
+        run: |
+          set -euo pipefail
+          cd games/swordcraft-2-plus
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --script res://tests/sc3_collection_panel.gd | tee /tmp/sc3_collection_panel.log
+          grep -q "SC3_COLLECTION_PANEL_PASS" /tmp/sc3_collection_panel.log
+
+      - name: Verify skill queue
+        run: |
+          set -euo pipefail
+          cd games/swordcraft-2-plus
+          "$GITHUB_WORKSPACE/${GODOT_BIN}" --headless --path godot \
+            --script res://tests/sc3_skill_queue.gd | tee /tmp/sc3_skill_queue.log
+          grep -q "SC3_SKILL_QUEUE_PASS" /tmp/sc3_skill_queue.log

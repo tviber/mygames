@@ -1,0 +1,1181 @@
+{
+  "schema_version": 1,
+  "source_sc2_sha256": "eddcaaf0709ffe0228bbf9b74547fca83dac39bea8b68799ff3335912ca6746b",
+  "source_sc3_sha256": "faacf52d72af812774b7db0ef21b108b1a57b4f09ae74a0d0c8c1000ceb614b0",
+  "evidence_sha256": "ba9c564dab1ddbd203ff400cf7f21b50edea9c31fbf226677e2345d1a96d74b3",
+  "status": "companion preparation only; no skill activation or automatic acquisition",
+  "arts": [
+    {
+      "id": 0,
+      "name_diagnostic": "雷光弹",
+      "name_texture": "res://assets/sc3_skill_names/000.png",
+      "name_raw_hex": "978b8cf59265000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          100
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 1,
+      "name_diagnostic": "雷光暴",
+      "name_texture": "res://assets/sc3_skill_names/001.png",
+      "name_raw_hex": "978b8cf5965c000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          100,
+          100
+        ],
+        [
+          101
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 2,
+      "name_diagnostic": "雷光破",
+      "name_texture": "res://assets/sc3_skill_names/002.png",
+      "name_raw_hex": "978b8cf5946a000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 25,
+      "recipes": [
+        [
+          100,
+          100,
+          101
+        ],
+        [
+          101,
+          101
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 3,
+      "name_diagnostic": "國炎弹",
+      "name_texture": "res://assets/sc3_skill_names/003.png",
+      "name_raw_hex": "9aa0898a9265000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          104
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 4,
+      "name_diagnostic": "國炎暴",
+      "name_texture": "res://assets/sc3_skill_names/004.png",
+      "name_raw_hex": "9aa0898a965c000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          104,
+          104
+        ],
+        [
+          105
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 5,
+      "name_diagnostic": "國炎破",
+      "name_texture": "res://assets/sc3_skill_names/005.png",
+      "name_raw_hex": "9aa0898a946a000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 25,
+      "recipes": [
+        [
+          104,
+          104,
+          105
+        ],
+        [
+          105,
+          105
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 6,
+      "name_diagnostic": "流冰弹",
+      "name_texture": "res://assets/sc3_skill_names/006.png",
+      "name_raw_hex": "97ac95589265000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          108
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 7,
+      "name_diagnostic": "流冰暴",
+      "name_texture": "res://assets/sc3_skill_names/007.png",
+      "name_raw_hex": "97ac9558965c000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          108,
+          108
+        ],
+        [
+          109
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 8,
+      "name_diagnostic": "流冰破",
+      "name_texture": "res://assets/sc3_skill_names/008.png",
+      "name_raw_hex": "97ac9558946a000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 25,
+      "recipes": [
+        [
+          108,
+          108,
+          109
+        ],
+        [
+          109,
+          109
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 9,
+      "name_diagnostic": "真空弹",
+      "name_texture": "res://assets/sc3_skill_names/009.png",
+      "name_raw_hex": "905e8bf39265000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          112
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 10,
+      "name_diagnostic": "风之伤",
+      "name_texture": "res://assets/sc3_skill_names/010.png",
+      "name_raw_hex": "959798758f9d000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          112,
+          112
+        ],
+        [
+          113
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 11,
+      "name_diagnostic": "爆流破",
+      "name_texture": "res://assets/sc3_skill_names/011.png",
+      "name_raw_hex": "949a97ac946a000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 25,
+      "recipes": [
+        [
+          112,
+          112,
+          113
+        ],
+        [
+          113,
+          113
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 12,
+      "name_diagnostic": "圣光弹",
+      "name_texture": "res://assets/sc3_skill_names/012.png",
+      "name_raw_hex": "90b98cf59265000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 4,
+      "recipes": [
+        [
+          116
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 13,
+      "name_diagnostic": "圣光暴",
+      "name_texture": "res://assets/sc3_skill_names/013.png",
+      "name_raw_hex": "90b98cf5965c000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 12,
+      "recipes": [
+        [
+          116,
+          116
+        ],
+        [
+          117
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 14,
+      "name_diagnostic": "圣光破",
+      "name_texture": "res://assets/sc3_skill_names/014.png",
+      "name_raw_hex": "90b98cf5946a000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 27,
+      "recipes": [
+        [
+          116,
+          116,
+          117
+        ],
+        [
+          117,
+          117
+        ]
+      ],
+      "effect_kind": "elemental_projectile",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 15,
+      "name_diagnostic": "二连击",
+      "name_texture": "res://assets/sc3_skill_names/015.png",
+      "name_raw_hex": "93f1984199f2000000000000000000000000",
+      "weapon_mask": 7,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear"
+      ],
+      "dur_cost": 5,
+      "recipes": [
+        [
+          120
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 0,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 16,
+      "name_diagnostic": "三连击",
+      "name_texture": "res://assets/sc3_skill_names/016.png",
+      "name_raw_hex": "8e4f984199f2000000000000000000000000",
+      "weapon_mask": 7,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          120,
+          120
+        ],
+        [
+          121
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 1,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 17,
+      "name_diagnostic": "四连击",
+      "name_texture": "res://assets/sc3_skill_names/017.png",
+      "name_raw_hex": "8e6c984199f2000000000000000000000000",
+      "weapon_mask": 7,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          120,
+          120,
+          120
+        ],
+        [
+          120,
+          121
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 2,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 18,
+      "name_diagnostic": "五连击",
+      "name_texture": "res://assets/sc3_skill_names/018.png",
+      "name_raw_hex": "8cdc984199f2000000000000000000000000",
+      "weapon_mask": 7,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear"
+      ],
+      "dur_cost": 20,
+      "recipes": [
+        [
+          121,
+          121,
+          138
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 3,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 19,
+      "name_diagnostic": "三连移动击",
+      "name_texture": "res://assets/sc3_skill_names/019.png",
+      "name_raw_hex": "8e4f984188da93ae99f20000000000000000",
+      "weapon_mask": 24,
+      "weapons": [
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          120,
+          120
+        ],
+        [
+          120,
+          121
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 4,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 20,
+      "name_diagnostic": "五连移动击",
+      "name_texture": "res://assets/sc3_skill_names/020.png",
+      "name_raw_hex": "8cdc984188da93ae99f20000000000000000",
+      "weapon_mask": 24,
+      "weapons": [
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 20,
+      "recipes": [
+        [
+          121,
+          121,
+          138
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 5,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 21,
+      "name_diagnostic": "真空斩",
+      "name_texture": "res://assets/sc3_skill_names/021.png",
+      "name_raw_hex": "905e8bf38e61000000000000000000000000",
+      "weapon_mask": 1,
+      "weapons": [
+        "sword"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          122,
+          136
+        ],
+        [
+          125
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 22,
+      "name_diagnostic": "震动波",
+      "name_texture": "res://assets/sc3_skill_names/022.png",
+      "name_raw_hex": "906b93ae9467000000000000000000000000",
+      "weapon_mask": 2,
+      "weapons": [
+        "axe"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          122,
+          134
+        ],
+        [
+          126
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 23,
+      "name_diagnostic": "急速旋转",
+      "name_texture": "res://assets/sc3_skill_names/023.png",
+      "name_raw_hex": "8b7d91ac90f9935d00000000000000000000",
+      "weapon_mask": 4,
+      "weapons": [
+        "spear"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          122,
+          136
+        ],
+        [
+          125
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 24,
+      "name_diagnostic": "投愆",
+      "name_texture": "res://assets/sc3_skill_names/024.png",
+      "name_raw_hex": "938a9cb20000000000000000000000000000",
+      "weapon_mask": 8,
+      "weapons": [
+        "knuckle"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          122,
+          134
+        ],
+        [
+          126
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 25,
+      "name_diagnostic": "百裂拳",
+      "name_texture": "res://assets/sc3_skill_names/025.png",
+      "name_raw_hex": "955397f48c9d000000000000000000000000",
+      "weapon_mask": 8,
+      "weapons": [
+        "knuckle"
+      ],
+      "dur_cost": 20,
+      "recipes": [
+        [
+          122,
+          136
+        ],
+        [
+          125
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 17,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 26,
+      "name_diagnostic": "大旋风",
+      "name_texture": "res://assets/sc3_skill_names/026.png",
+      "name_raw_hex": "91e590f99597000000000000000000000000",
+      "weapon_mask": 16,
+      "weapons": [
+        "drill"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          147
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 27,
+      "name_diagnostic": "全力射击",
+      "name_texture": "res://assets/sc3_skill_names/027.png",
+      "name_raw_hex": "915397cd8ecb99f200000000000000000000",
+      "weapon_mask": 32,
+      "weapons": [
+        "bow"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          122,
+          134
+        ],
+        [
+          126
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 28,
+      "name_diagnostic": "连矢",
+      "name_texture": "res://assets/sc3_skill_names/028.png",
+      "name_raw_hex": "984196ee0000000000000000000000000000",
+      "weapon_mask": 32,
+      "weapons": [
+        "bow"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          122,
+          125,
+          138
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 29,
+      "name_diagnostic": "箭雨",
+      "name_texture": "res://assets/sc3_skill_names/029.png",
+      "name_raw_hex": "9b48894a0000000000000000000000000000",
+      "weapon_mask": 32,
+      "weapons": [
+        "bow"
+      ],
+      "dur_cost": 13,
+      "recipes": [
+        [
+          122,
+          126,
+          138
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 30,
+      "name_diagnostic": "武器破坏",
+      "name_texture": "res://assets/sc3_skill_names/030.png",
+      "name_raw_hex": "95908aed946a89f300000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 5,
+      "recipes": [
+        [
+          129
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": 23,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 31,
+      "name_diagnostic": "嚥身解数",
+      "name_texture": "res://assets/sc3_skill_names/031.png",
+      "name_raw_hex": "9a8b906789f0909400000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          136,
+          136,
+          138
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 32,
+      "name_diagnostic": "崩山击",
+      "name_texture": "res://assets/sc3_skill_names/032.png",
+      "name_raw_hex": "95f68e5299f2000000000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 10,
+      "recipes": [
+        [
+          127,
+          137
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 33,
+      "name_diagnostic": "波动爆发",
+      "name_texture": "res://assets/sc3_skill_names/033.png",
+      "name_raw_hex": "946793ae949a94ad00000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          127,
+          139
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 34,
+      "name_diagnostic": "怒气爆发",
+      "name_texture": "res://assets/sc3_skill_names/034.png",
+      "name_raw_hex": "937b8b43949a94ad00000000000000000000",
+      "weapon_mask": 31,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill"
+      ],
+      "dur_cost": 5,
+      "recipes": [
+        [
+          127,
+          127
+        ]
+      ],
+      "effect_kind": "weapon_action",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 35,
+      "name_diagnostic": "干儺一击",
+      "name_texture": "res://assets/sc3_skill_names/035.png",
+      "name_raw_hex": "8aa3995488ea99f200000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          134,
+          134,
+          138
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 36,
+      "name_diagnostic": "高速移动",
+      "name_texture": "res://assets/sc3_skill_names/036.png",
+      "name_raw_hex": "8d8291ac88da93ae00000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 3,
+      "recipes": [
+        [
+          121,
+          121,
+          121
+        ]
+      ],
+      "effect_kind": "forward_dash",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 37,
+      "name_diagnostic": "防御强化",
+      "name_texture": "res://assets/sc3_skill_names/037.png",
+      "name_raw_hex": "96689af58bad89bb00000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          124,
+          135
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 38,
+      "name_diagnostic": "攻击强化",
+      "name_texture": "res://assets/sc3_skill_names/038.png",
+      "name_raw_hex": "8d5599f28bad89bb00000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          124,
+          134
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 39,
+      "name_diagnostic": "移动强化",
+      "name_texture": "res://assets/sc3_skill_names/039.png",
+      "name_raw_hex": "88da93ae8bad89bb00000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          124,
+          137
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 40,
+      "name_diagnostic": "保护攻击DUR",
+      "name_texture": "res://assets/sc3_skill_names/040.png",
+      "name_raw_hex": "95db8cec8d5599f282638274827100000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          123,
+          134
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 41,
+      "name_diagnostic": "保护防御DUR",
+      "name_texture": "res://assets/sc3_skill_names/041.png",
+      "name_raw_hex": "95db8cec96689af582638274827100000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 15,
+      "recipes": [
+        [
+          123,
+          135
+        ]
+      ],
+      "effect_kind": "temporary_status",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": false,
+      "acquisition_verified": false
+    },
+    {
+      "id": 42,
+      "name_diagnostic": "DUR分配",
+      "name_texture": "res://assets/sc3_skill_names/042.png",
+      "name_raw_hex": "82638274827195aa947a0000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 0,
+      "recipes": [
+        [
+          128
+        ]
+      ],
+      "effect_kind": "transfer_selected_weapon_dur",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": true,
+      "acquisition_verified": false
+    },
+    {
+      "id": 43,
+      "name_diagnostic": "HP转换",
+      "name_texture": "res://assets/sc3_skill_names/043.png",
+      "name_raw_hex": "8267826f935d8ab700000000000000000000",
+      "weapon_mask": 63,
+      "weapons": [
+        "sword",
+        "axe",
+        "spear",
+        "knuckle",
+        "drill",
+        "bow"
+      ],
+      "dur_cost": 20,
+      "recipes": [
+        [
+          128,
+          128
+        ]
+      ],
+      "effect_kind": "dur_to_hp",
+      "same_semantic_sc2_id": null,
+      "source_player_usable": true,
+      "battle_ready": true,
+      "acquisition_verified": false
+    }
+  ]
+}
