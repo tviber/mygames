@@ -723,37 +723,78 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 				prop_root.add_child(orb)
 				_animated_props.append({"node": orb, "base_y": -16.0, "amp": 4.0, "speed": 3.4, "phase": phase})
 		"prayer":
-			var halo := _make_ellipse(30.0, 12.0, Color(0.54, 0.78, 0.96, 0.42))
-			halo.position = Vector2(0.0, 18.0)
-			prop_root.add_child(halo)
-			var shadow := _make_ellipse(22.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
-			shadow.position = Vector2(0.0, 18.0)
-			prop_root.add_child(shadow)
-			var shrine_path := "res://assets/characters/npc/prayer_shrine.png"
-			if ResourceLoader.exists(shrine_path):
-				var shrine_sprite := Sprite2D.new()
-				shrine_sprite.texture = load(shrine_path)
-				shrine_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				shrine_sprite.centered = true
-				shrine_sprite.scale = Vector2(2.2, 2.2)
-				shrine_sprite.position = Vector2(0.0, -24.0)
-				prop_root.add_child(shrine_sprite)
-				_animated_props.append({"node": shrine_sprite, "base_y": -24.0, "amp": 2.5, "speed": 2.4, "phase": phase})
+			var visual_kind := str(data.get("visual", "shrine"))
+			if visual_kind == "mirror":
+				# Subtle sacred shimmer over the original glowing blue mirror in Memory Hut
+				var m_off_y := float(data.get("visual_offset_y", 0.0))
+				var mirror_glow := _make_ellipse(30.0, 14.0, Color(0.55, 0.86, 1.0, 0.34))
+				mirror_glow.position = Vector2(0.0, m_off_y + 6.0)
+				prop_root.add_child(mirror_glow)
+				var spark := _make_diamond(10.0, Color(0.86, 0.97, 1.0, 0.92))
+				spark.position = Vector2(0.0, m_off_y - 10.0)
+				prop_root.add_child(spark)
+				_animated_props.append({"node": spark, "base_y": m_off_y - 10.0, "amp": 3.5, "speed": 2.8, "phase": phase})
 			else:
-				var crystal := _make_diamond(20.0, UIStyle.STEEL_SOFT)
-				crystal.position = Vector2(0.0, -14.0)
-				prop_root.add_child(crystal)
-				_animated_props.append({"node": crystal, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
+				var halo := _make_ellipse(30.0, 12.0, Color(0.54, 0.78, 0.96, 0.42))
+				halo.position = Vector2(0.0, 18.0)
+				prop_root.add_child(halo)
+				var shadow := _make_ellipse(22.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
+				shadow.position = Vector2(0.0, 18.0)
+				prop_root.add_child(shadow)
+				var shrine_path := "res://assets/characters/npc/prayer_shrine.png"
+				if ResourceLoader.exists(shrine_path):
+					var shrine_sprite := Sprite2D.new()
+					shrine_sprite.texture = load(shrine_path)
+					shrine_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+					shrine_sprite.centered = true
+					shrine_sprite.scale = Vector2(2.2, 2.2)
+					shrine_sprite.position = Vector2(0.0, -24.0)
+					prop_root.add_child(shrine_sprite)
+					_animated_props.append({"node": shrine_sprite, "base_y": -24.0, "amp": 2.5, "speed": 2.4, "phase": phase})
+				else:
+					var crystal := _make_diamond(20.0, UIStyle.STEEL_SOFT)
+					crystal.position = Vector2(0.0, -14.0)
+					prop_root.add_child(crystal)
+					_animated_props.append({"node": crystal, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
 		"shop":
-			var glow := _make_ellipse(26.0, 10.0, Color(0.92, 0.76, 0.42, 0.36))
-			glow.position = Vector2(0.0, 17.0)
-			prop_root.add_child(glow)
-			var lantern := Node2D.new()
-			lantern.position = Vector2(0.0, -14.0)
-			prop_root.add_child(lantern)
-			lantern.add_child(_make_diamond(16.0, Color(0.95, 0.78, 0.38, 0.92)))
-			lantern.add_child(_make_diamond(9.0, Color(1.0, 0.96, 0.80, 0.98)))
-			_animated_props.append({"node": lantern, "base_y": -14.0, "amp": 3.0, "speed": 2.4, "phase": phase})
+			var tint_str := str(data.get("tint", ""))
+			var tint_col := Color.from_string(tint_str, Color(1.0, 1.0, 1.0, 1.0)) if not tint_str.is_empty() else Color(1.0, 1.0, 1.0, 1.0)
+			var shop_sprite_key := str(data.get("sprite", ""))
+			var shop_sprite_path := "res://assets/characters/npc/%s.png" % shop_sprite_key if not shop_sprite_key.is_empty() else ""
+			if not shop_sprite_path.is_empty() and ResourceLoader.exists(shop_sprite_path):
+				var visual_offset := Vector2(0.0, float(data.get("visual_offset_y", -22.0)))
+				var aura := _make_ellipse(26.0, 10.0, Color(tint_col, 0.36))
+				aura.position = Vector2(0.0, visual_offset.y + 38.0)
+				prop_root.add_child(aura)
+				var shop_fairy := Sprite2D.new()
+				shop_fairy.texture = load(shop_sprite_path)
+				shop_fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				shop_fairy.centered = true
+				shop_fairy.region_enabled = true
+				shop_fairy.region_rect = Rect2(0, 60, 18, 30)
+				shop_fairy.scale = Vector2(2.7, 2.7)
+				shop_fairy.position = visual_offset
+				shop_fairy.modulate = tint_col
+				prop_root.add_child(shop_fairy)
+				_animated_props.append({
+					"node": shop_fairy,
+					"base_y": visual_offset.y,
+					"amp": 4.0,
+					"speed": 3.4,
+					"phase": phase,
+					"anim_frames": [Rect2(0, 60, 18, 30), Rect2(18, 60, 18, 30)],
+					"anim_fps": 4.5,
+				})
+			else:
+				var glow := _make_ellipse(26.0, 10.0, Color(0.92, 0.76, 0.42, 0.36))
+				glow.position = Vector2(0.0, 17.0)
+				prop_root.add_child(glow)
+				var lantern := Node2D.new()
+				lantern.position = Vector2(0.0, -14.0)
+				prop_root.add_child(lantern)
+				lantern.add_child(_make_diamond(16.0, Color(0.95, 0.78, 0.38, 0.92)))
+				lantern.add_child(_make_diamond(9.0, Color(1.0, 0.96, 0.80, 0.98)))
+				_animated_props.append({"node": lantern, "base_y": -14.0, "amp": 3.0, "speed": 2.4, "phase": phase})
 		"maze_switch":
 			var switch_flag := str(data.get("flag", ""))
 			var triggered := not switch_flag.is_empty() and bool(GameState.flags.get(switch_flag, false))
@@ -1335,7 +1376,7 @@ func _execute_interaction(interaction: Dictionary) -> void:
 		"search":
 			_interact_search(interaction)
 		"shop":
-			_open_shop()
+			_open_shop(interaction)
 		"prayer":
 			_open_prayer()
 		"heal_npc":
@@ -1533,14 +1574,17 @@ func _open_menu() -> void:
 	menu.open_menu()
 
 
-func _open_shop() -> void:
+func _open_shop(interaction: Dictionary = {}) -> void:
 	if not _can_open_overlay():
 		return
+	var data := _dictionary_value(interaction.get("data", {}))
+	var shop_mode := str(data.get("shop_mode", "all"))
+	var shop_title := str(data.get("label", ""))
 	var shop := SHOP_OVERLAY.new()
 	shop.closed.connect(_on_overlay_closed)
 	shop.purchase_made.connect(_on_shop_purchase)
 	_open_overlay(shop)
-	shop.open_shop(current_room_id)
+	shop.open_shop(current_room_id, shop_mode, shop_title)
 
 
 func _open_prayer() -> void:
@@ -1658,7 +1702,9 @@ func _update_context_prompt() -> void:
 			var search_data := _dictionary_value(interactable.get("search", room.get("search", {})))
 			_hud.set_context("互动：调查  " + str(search_data.get("label", "可疑之处")))
 		"shop":
-			_hud.set_context("互动：进入旅行商店")
+			var shop_data := _dictionary_value(interaction.get("data", {}))
+			var shop_name := str(shop_data.get("label", "旅行商店"))
+			_hud.set_context("互动：" + shop_name)
 		"prayer":
 			_hud.set_context("互动：祈祷、休息与传送")
 		"heal_npc":
@@ -1764,6 +1810,8 @@ func _is_tile_blocked_by_prop(room_data: Dictionary, tile: Vector2i) -> bool:
 			var it: Dictionary = raw_it
 			var it_tile := _tile_from_array(it.get("tile", []), Vector2i(-1, -1))
 			if it_tile != tile:
+				continue
+			if bool(it.get("passthrough", false)):
 				continue
 			var it_type := str(it.get("type", ""))
 			if it_type == "heal_npc" or it_type == "prayer" or it_type == "shop":

@@ -26,8 +26,20 @@ const STAT_LABELS := {
 	"atk": "攻击",
 	"def": "防御",
 	"mag": "魔攻",
+	"mdef": "魔防",
 	"spd": "速度",
 	"luck": "幸运",
+}
+
+const PCT_STAT_LABELS := {
+	"hp_pct": "生命上限",
+	"mp_pct": "魔力上限",
+	"atk_pct": "攻击",
+	"mag_pct": "魔攻",
+	"spd_pct": "速度",
+	"crit": "暴击率",
+	"dodge": "闪避率",
+	"flee": "逃跑率",
 }
 
 var _selected_id := ""
@@ -188,6 +200,7 @@ func _build_interface() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.clip_contents = true
 	UIStyle.apply_scroll_theme(scroll)
+	UIStyle.enable_touch_scroll(scroll)
 	body.add_child(scroll)
 
 	_content_box = VBoxContainer.new()
@@ -484,7 +497,10 @@ func _build_equipment_view() -> void:
 			UIStyle.TEXT if not piece.is_empty() else UIStyle.TEXT_MUTED
 		))
 		if not piece.is_empty():
-			box.add_child(UIStyle.make_label(_bonus_summary(piece.get("bonus", {})), 13, UIStyle.TEXT_MUTED))
+			var summary := _equipment_detail_text(piece)
+			var sum_lbl := UIStyle.make_label(summary, 13, UIStyle.TEXT_MUTED)
+			sum_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(sum_lbl)
 
 	_content_box.add_child(UIStyle.make_label("背包中的可更换装备（显示换装后的属性变化）", 15, UIStyle.GOLD))
 	var any := false
@@ -516,13 +532,20 @@ func _build_equipment_view() -> void:
 			17,
 			UIStyle.TEXT
 		))
+		var detail_text := _equipment_detail_text(piece)
+		if not detail_text.is_empty():
+			var detail_lbl := UIStyle.make_label(detail_text, 14, UIStyle.TEXT_MUTED)
+			detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(detail_lbl)
 		var diff_text := _stat_diff_preview(_selected_id, eq_id, cur_stats)
-		var diff_label := UIStyle.make_label(
-			diff_text if not diff_text.is_empty() else _bonus_summary(piece.get("bonus", {})),
-			14,
-			UIStyle.SAGE_SOFT if "+" in diff_text else UIStyle.TEXT_MUTED
-		)
-		info.add_child(diff_label)
+		if not diff_text.is_empty():
+			var diff_label := UIStyle.make_label(
+				"换装变化：" + diff_text,
+				14,
+				UIStyle.SAGE_SOFT if "+" in diff_text else UIStyle.BLOOD_SOFT
+			)
+			diff_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.add_child(diff_label)
 		var equip_btn := Button.new()
 		equip_btn.text = "装备"
 		equip_btn.custom_minimum_size = Vector2(92, 42)
@@ -566,12 +589,32 @@ func _build_status_view() -> void:
 	stat_grid.add_theme_constant_override("h_separation", 18)
 	stat_grid.add_theme_constant_override("v_separation", 8)
 	stat_panel.add_child(stat_grid)
-	for key in ["atk", "def", "mag", "spd", "luck"]:
+	for key in ["atk", "def", "mag", "mdef", "spd", "luck"]:
 		stat_grid.add_child(UIStyle.make_label(
 			"%s  %d" % [str(STAT_LABELS.get(key, key)), int(stats.get(key, 0))],
 			16,
 			UIStyle.TEXT
 		))
+	var luck_val := maxi(0, int(stats.get("luck", 0)))
+	var crit_bonus := int(stats.get("crit_bonus", 0))
+	var crit_pct := clampf(4.5 + float(luck_val) * 0.35 + float(crit_bonus), 3.0, 75.0)
+	var dodge_pct := clampi(int(stats.get("dodge_bonus", 0)), 0, 70)
+	var flee_bonus := int(stats.get("flee_bonus", 0))
+	stat_grid.add_child(UIStyle.make_label(
+		"暴击率  %.1f%%" % crit_pct,
+		16,
+		UIStyle.GOLD_BRIGHT if crit_bonus > 0 else UIStyle.TEXT
+	))
+	stat_grid.add_child(UIStyle.make_label(
+		"闪避率  %d%%" % dodge_pct,
+		16,
+		UIStyle.SAGE_SOFT if dodge_pct > 0 else UIStyle.TEXT
+	))
+	stat_grid.add_child(UIStyle.make_label(
+		"逃跑加成  +%d%%" % flee_bonus if flee_bonus > 0 else "逃跑加成  0%",
+		16,
+		UIStyle.STEEL_SOFT if flee_bonus > 0 else UIStyle.TEXT_MUTED
+	))
 	stat_grid.add_child(UIStyle.make_label(
 		"升级经验  %d / %d" % [xp, next_xp] if level < GameState.MAX_LEVEL else "已达最高等级",
 		16,
@@ -958,23 +1001,40 @@ func _stat_diff_preview(hero_id: String, equipment_id: String, current_stats: Di
 	hero["equipment"][slot] = equipment_id
 	var next_stats := GameState.effective_hero_stats_for(hero_id, hero)
 	var parts: Array[String] = []
-	for stat in ["atk", "def", "mag", "spd", "hp", "mp"]:
+	for stat in ["atk", "def", "mag", "mdef", "spd", "hp", "mp"]:
 		var diff := int(next_stats.get(stat, 0)) - int(current_stats.get(stat, 0))
 		if diff != 0:
 			parts.append("%s %+d" % [str(STAT_LABELS.get(stat, stat)), diff])
+	for h_pair in [["crit_bonus", "暴击率"], ["dodge_bonus", "闪避率"], ["flee_bonus", "逃跑率"]]:
+		var hkey := str(h_pair[0])
+		var diff := int(next_stats.get(hkey, 0)) - int(current_stats.get(hkey, 0))
+		if diff != 0:
+			parts.append("%s %+d%%" % [str(h_pair[1]), diff])
 	return "  ".join(parts)
 
 
-func _bonus_summary(bonus: Dictionary) -> String:
+func _bonus_summary(bonus: Dictionary, slot: String = "") -> String:
 	var parts: Array[String] = []
 	for key in bonus.keys():
 		var k := str(key)
 		var val := int(bonus[key])
 		if val == 0:
 			continue
-		if STAT_LABELS.has(k):
+		if PCT_STAT_LABELS.has(k):
+			parts.append("%s %+d%%" % [str(PCT_STAT_LABELS[k]), val])
+		elif k == "mag" and slot == "armor":
+			parts.append("魔防 %+d" % val)
+		elif STAT_LABELS.has(k):
 			parts.append("%s %+d" % [str(STAT_LABELS[k]), val])
 	return "  ".join(parts)
+
+
+func _equipment_detail_text(piece: Dictionary) -> String:
+	var bonus_txt := _bonus_summary(piece.get("bonus", {}), str(piece.get("slot", "")))
+	var desc := str(piece.get("description", "")).strip_edges()
+	if not bonus_txt.is_empty():
+		return bonus_txt
+	return desc
 
 
 func _toggle_member(hero_id: String) -> void:

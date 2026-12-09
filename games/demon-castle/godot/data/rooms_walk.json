@@ -20350,7 +20350,9 @@
             8,
             13
           ],
-          "label": "渡鸦商人"
+          "label": "装备小精灵（魔法试验室）",
+          "sprite": "fairy_guide",
+          "tint": "#ffbe55"
         }
       ],
       "event_tile": null
@@ -21476,40 +21478,52 @@
       ],
       "interactables": [
         {
-          "type": "shop",
+          "type": "prayer",
           "tile": [
-            7,
-            9
+            5,
+            5
           ],
-          "label": "渡鸦商人"
+          "label": "忆之镜（祈祷、休息与存档）",
+          "visual": "mirror",
+          "visual_offset_y": -64.0,
+          "passthrough": true
         },
         {
           "type": "prayer",
           "tile": [
-            14,
-            9
+            6,
+            5
           ],
-          "label": "祈祷与传送"
+          "label": "忆之镜（祈祷、休息与存档）",
+          "visual": "mirror",
+          "visual_offset_y": -64.0,
+          "passthrough": true
         },
         {
-          "type": "search",
+          "type": "shop",
           "tile": [
-            7,
-            11
+            14,
+            8
           ],
-          "search": {
-            "id": "memory-hut-chest",
-            "label": "打开记忆屋的旧箱",
-            "description": "箱盖内侧刻着几个早已褪色的名字，里面放着干净的换洗衣物与一枚护符。",
-            "loot": {
-              "equipment": [
-                "relic-moon"
-              ],
-              "items": {
-                "hi-ether": 2
-              }
-            }
-          }
+          "shop_mode": "items",
+          "label": "道具小精灵（消耗品）",
+          "sprite": "fairy_heal",
+          "tint": "#7ef0b8",
+          "visual_offset_y": -148.0,
+          "passthrough": true
+        },
+        {
+          "type": "shop",
+          "tile": [
+            18,
+            8
+          ],
+          "shop_mode": "equipment",
+          "label": "装备小精灵（武器防具）",
+          "sprite": "fairy_guide",
+          "tint": "#ffbe55",
+          "visual_offset_y": -148.0,
+          "passthrough": true
         }
       ],
       "event_tile": null
@@ -21859,7 +21873,9 @@
             10,
             12
           ],
-          "label": "渡鸦商人"
+          "label": "神秘商店小精灵",
+          "sprite": "fairy_guide",
+          "tint": "#c084fc"
         },
         {
           "type": "prayer",

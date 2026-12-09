@@ -16,9 +16,11 @@ const STAT_NAMES := {
 }
 
 var _gold_label: Label
+var _title_label: Label
 var _stock_list: VBoxContainer
 var _feedback: Label
 var _room_id := ""
+var _shop_mode := "all"
 
 
 func _ready() -> void:
@@ -28,10 +30,20 @@ func _ready() -> void:
 	_build_interface()
 
 
-func open_shop(room_id: String = "") -> void:
+func open_shop(room_id: String = "", shop_mode: String = "all", title_text: String = "") -> void:
 	_room_id = room_id
 	if _room_id.is_empty():
 		_room_id = GameState.current_room
+	_shop_mode = shop_mode if not shop_mode.is_empty() else "all"
+	if _title_label != null:
+		if not title_text.is_empty():
+			_title_label.text = title_text
+		elif _shop_mode == "items":
+			_title_label.text = "道具商店"
+		elif _shop_mode == "equipment":
+			_title_label.text = "装备商店"
+		else:
+			_title_label.text = "商店"
 	visible = true
 	_feedback.text = ""
 	_refresh()
@@ -71,9 +83,9 @@ func _build_interface() -> void:
 	var header := HBoxContainer.new()
 	content.add_child(header)
 	header.add_child(UIStyle.make_icon("store", 24, UIStyle.GOLD))
-	var title := UIStyle.make_heading("商店", 32, UIStyle.TEXT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
+	_title_label = UIStyle.make_heading("商店", 32, UIStyle.TEXT)
+	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_title_label)
 	var gold_row := HBoxContainer.new()
 	gold_row.add_theme_constant_override("separation", 5)
 	header.add_child(gold_row)
@@ -92,6 +104,7 @@ func _build_interface() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.clip_contents = true
 	UIStyle.apply_scroll_theme(scroll)
+	UIStyle.enable_touch_scroll(scroll)
 	scroll_wrap.add_child(scroll)
 	scroll_wrap.add_child(UIStyle.make_scroll_fade())
 	_stock_list = VBoxContainer.new()
@@ -123,8 +136,8 @@ func _refresh() -> void:
 	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
 	UIStyle.clear_children(_stock_list)
 	var stock := _shop_stock()
-	var item_ids: Array = stock.get("items", [])
-	var equipment_ids: Array = stock.get("equipment", [])
+	var item_ids: Array = [] if _shop_mode == "equipment" else stock.get("items", [])
+	var equipment_ids: Array = [] if _shop_mode == "items" else stock.get("equipment", [])
 	if item_ids.is_empty() and equipment_ids.is_empty():
 		_stock_list.add_child(UIStyle.make_label("货架暂时空了。", 18, UIStyle.TEXT_MUTED))
 		return
@@ -164,10 +177,13 @@ func _add_equipment_row(equipment_id: String) -> void:
 	var price := DataDB.shop_price_for_room(_room_id, "equipment", equipment_id)
 	if price < 0:
 		price = int(equipment_def.get("price", 0))
+	var eq_desc := _bonus_text(equipment_def.get("bonus", {}), str(equipment_def.get("slot", "")))
+	if eq_desc.is_empty():
+		eq_desc = str(equipment_def.get("description", ""))
 	_add_stock_row(
 		equipment_id,
 		str(equipment_def.get("name", equipment_id)),
-		_bonus_text(equipment_def.get("bonus", {})),
+		eq_desc,
 		price,
 		Callable(self, "_buy_equipment").bind(equipment_id)
 	)
@@ -279,12 +295,26 @@ func _shop_stock() -> Dictionary:
 	return {}
 
 
-func _bonus_text(bonus_value: Variant) -> String:
+func _bonus_text(bonus_value: Variant, slot: String = "") -> String:
 	if not (bonus_value is Dictionary):
 		return ""
 	var bonus: Dictionary = bonus_value
+	var pct_names := {
+		"hp_pct": "生命上限",
+		"mp_pct": "魔力上限",
+		"atk_pct": "攻击",
+		"mag_pct": "魔攻",
+		"spd_pct": "速度",
+		"crit": "暴击率",
+		"dodge": "闪避率",
+		"flee": "逃跑率",
+	}
 	var parts: Array[String] = []
-	for key in ["hp", "mp", "atk", "def", "mag", "spd", "luck"]:
+	for key in ["hp", "mp", "atk", "def", "mag", "mdef", "spd", "luck"]:
 		if bonus.has(key):
-			parts.append("%s+%d" % [str(STAT_NAMES.get(key, key)), int(bonus[key])])
+			var label := "魔防" if (key == "mag" and slot == "armor") else str(STAT_NAMES.get(key, key))
+			parts.append("%s+%d" % [label, int(bonus[key])])
+	for pkey in ["hp_pct", "mp_pct", "atk_pct", "mag_pct", "spd_pct", "crit", "dodge", "flee"]:
+		if bonus.has(pkey):
+			parts.append("%s+%d%%" % [str(pct_names[pkey]), int(bonus[pkey])])
 	return "  ".join(parts)

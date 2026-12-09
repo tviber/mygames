@@ -563,31 +563,97 @@ static func danger_text(danger: float, safe: bool) -> String:
 		return "高危"
 	return "极危"
 
+class _TouchScrollHelper extends Node:
+	var scroll: ScrollContainer
+	var _pressing := false
+	var _dragging := false
+	var _press_pos := Vector2.ZERO
+	var _last_y := 0.0
+	const DRAG_THRESHOLD := 8.0
+
+	func _init(target: ScrollContainer) -> void:
+		scroll = target
+
+	func _is_excluded_control(pos: Vector2) -> bool:
+		var hovered := get_viewport().gui_get_hovered_control()
+		var cur: Control = hovered
+		while cur != null and cur != scroll:
+			if cur is Slider or cur is TextEdit or cur is LineEdit or cur is ScrollBar:
+				if cur.get_global_rect().has_point(pos):
+					return true
+			var p := cur.get_parent()
+			cur = p as Control if p is Control else null
+		return false
+
+	func _input(event: InputEvent) -> void:
+		if scroll == null or not is_instance_valid(scroll) or not scroll.is_visible_in_tree():
+			_pressing = false
+			_dragging = false
+			return
+		var rect := scroll.get_global_rect()
+		if event is InputEventScreenTouch:
+			var te := event as InputEventScreenTouch
+			if te.index != 0:
+				return
+			if te.pressed:
+				if rect.has_point(te.position) and not _is_excluded_control(te.position):
+					_pressing = true
+					_dragging = false
+					_press_pos = te.position
+					_last_y = te.position.y
+			else:
+				var was_dragging := _dragging
+				_pressing = false
+				_dragging = false
+				if was_dragging:
+					get_viewport().set_input_as_handled()
+		elif event is InputEventScreenDrag:
+			var de := event as InputEventScreenDrag
+			if de.index != 0 or not _pressing:
+				return
+			var dy := de.position.y - _last_y
+			if not _dragging and absf(de.position.y - _press_pos.y) >= DRAG_THRESHOLD:
+				_dragging = true
+			if _dragging:
+				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(dy))
+				_last_y = de.position.y
+				get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton:
+			var me := event as InputEventMouseButton
+			if me.button_index != MOUSE_BUTTON_LEFT:
+				return
+			if me.pressed:
+				if rect.has_point(me.position) and not _is_excluded_control(me.position):
+					_pressing = true
+					_dragging = false
+					_press_pos = me.position
+					_last_y = me.position.y
+			else:
+				var was_dragging := _dragging
+				_pressing = false
+				_dragging = false
+				if was_dragging:
+					get_viewport().set_input_as_handled()
+		elif event is InputEventMouseMotion:
+			if not _pressing:
+				return
+			var mm := event as InputEventMouseMotion
+			var dy := mm.position.y - _last_y
+			if not _dragging and absf(mm.position.y - _press_pos.y) >= DRAG_THRESHOLD:
+				_dragging = true
+			if _dragging:
+				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(dy))
+				_last_y = mm.position.y
+				get_viewport().set_input_as_handled()
+
+
 static func enable_touch_scroll(scroll: ScrollContainer) -> void:
 	if scroll == null:
 		return
-	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
-	scroll.set_meta("_drag_active", false)
-	scroll.set_meta("_drag_last_y", 0.0)
-	scroll.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventScreenTouch:
-			var te := event as InputEventScreenTouch
-			if te.index == 0:
-				scroll.set_meta("_drag_active", te.pressed)
-				scroll.set_meta("_drag_last_y", te.position.y)
-		elif event is InputEventScreenDrag:
-			var de := event as InputEventScreenDrag
-			if de.index == 0:
-				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(de.relative.y))
-				scroll.accept_event()
-		elif event is InputEventMouseButton:
-			var me := event as InputEventMouseButton
-			if me.button_index == MOUSE_BUTTON_LEFT:
-				scroll.set_meta("_drag_active", me.pressed)
-				scroll.set_meta("_drag_last_y", me.position.y)
-		elif event is InputEventMouseMotion:
-			if bool(scroll.get_meta("_drag_active", false)):
-				var mm := event as InputEventMouseMotion
-				scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - roundi(mm.relative.y))
-				scroll.accept_event()
-	)
+	if scroll.has_meta("_touch_scroll_enabled"):
+		return
+	scroll.set_meta("_touch_scroll_enabled", true)
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	var helper := _TouchScrollHelper.new(scroll)
+	helper.name = "TouchScrollHelper"
+	scroll.add_child(helper)

@@ -99,6 +99,7 @@ func _build_interface() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.clip_contents = true
 	UIStyle.apply_scroll_theme(scroll)
+	UIStyle.enable_touch_scroll(scroll)
 	content.add_child(scroll)
 	var service_list := VBoxContainer.new()
 	service_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
