@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 signal save_imported
+signal title_requested
 
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")

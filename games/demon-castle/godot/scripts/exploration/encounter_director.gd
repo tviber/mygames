@@ -42,6 +42,7 @@ func _trigger_room_encounter(roam_id: int) -> void:
 	GameState.encounter_meter = 0
 	exp._cancel_virtual_stick()
 	exp._encounter_locked = true
+	exp._halt_step_motion()
 	exp._encounter_emitted = false
 	exp._transitioning = true
 	exp._hud.set_controls_enabled(false)

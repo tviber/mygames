@@ -15006,9 +15006,138 @@
         },
         "lines": [
           {
+            "beat": 0.5,
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                20
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    26
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "beat": 0.95,
+            "walk": true,
+            "walk_time": 0.8,
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                20
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    20
+                  ],
+                  "dir": "down"
+                }
+              ]
+            }
+          },
+          {
+            "beat": 0.5,
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                20
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    20
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    9,
+                    26
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    26
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "beat": 1.05,
+            "walk": true,
+            "walk_time": 0.9,
+            "stage": {
+              "room": "gate-bailey",
+              "label": "恶魔城正门",
+              "focus": [
+                10,
+                20
+              ],
+              "actors": [
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    10,
+                    20
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    9,
+                    21
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    21
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
             "speaker": "威廉",
             "portrait": "william",
-            "text": "时间刚好！哈哈……辛普、芭芭拉！"
+            "text": "时间刚好！哈哈……辛普、芭芭拉！",
+            "walk": true
           },
           {
             "speaker": "威廉",
@@ -15081,15 +15210,6 @@
                     17
                   ],
                   "dir": "up"
-                },
-                {
-                  "id": "asura",
-                  "kind": "hero",
-                  "tile": [
-                    12,
-                    13
-                  ],
-                  "dir": "down"
                 }
               ]
             },
@@ -17403,9 +17523,110 @@
         },
         "lines": [
           {
+            "beat": 0.5,
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                12,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    9
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
+            "beat": 1.05,
+            "walk": true,
+            "walk_time": 0.9,
+            "stage": {
+              "room": "gate-hall",
+              "label": "一楼前厅",
+              "focus": [
+                12,
+                15
+              ],
+              "actors": [
+                {
+                  "id": "asura",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    13
+                  ],
+                  "dir": "down"
+                },
+                {
+                  "id": "william",
+                  "kind": "hero",
+                  "tile": [
+                    12,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "simpe",
+                  "kind": "hero",
+                  "tile": [
+                    11,
+                    17
+                  ],
+                  "dir": "up"
+                },
+                {
+                  "id": "barbara",
+                  "kind": "hero",
+                  "tile": [
+                    13,
+                    17
+                  ],
+                  "dir": "up"
+                }
+              ]
+            }
+          },
+          {
             "speaker": "阿修罗",
             "portrait": "asura",
-            "text": "只要魔王德古拉不死，这里的恶魔就会不断复活，你们永远杀不完！"
+            "text": "只要魔王德古拉不死，这里的恶魔就会不断复活，你们永远杀不完！",
+            "walk": true
           },
           {
             "speaker": "阿修罗",

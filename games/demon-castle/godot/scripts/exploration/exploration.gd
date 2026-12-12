@@ -4,6 +4,7 @@ signal encounter_requested(encounter_id: String)
 signal boss_requested(event_data: Dictionary)
 signal room_entered(room_data: Dictionary)
 signal cutscene_requested(cutscene_id: String)
+signal title_requested
 
 const PARTY_MENU = preload("res://scripts/exploration/party_menu.gd")
 const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
@@ -672,12 +673,33 @@ func _finish_step(target: Vector2i, direction: String) -> void:
 		_set_walk_column(1)
 		return
 	_try_random_encounter()
+	if _check_roam_contact():
+		_continuous_step = false
+		_set_walk_column(1)
+		return
 	if _can_accept_world_input():
 		var next_dir := _held_move_direction()
 		if not next_dir.is_empty() and _is_tile_walkable_in(room, player_tile + _direction_vector(next_dir)):
 			_try_step(next_dir, true)
 			return
 	_continuous_step = false
+	_set_walk_column(1)
+
+
+func _check_roam_contact() -> bool:
+	return _roam_controller._check_player_contact()
+
+
+func _halt_step_motion() -> void:
+	# Immediately stop any in-flight step so an encounter trigger cannot leave
+	# the avatar sliding an extra tile or two ("inertia" after contact).
+	if _step_tween != null and _step_tween.is_valid():
+		_step_tween.kill()
+	_step_tween = null
+	_moving = false
+	_continuous_step = false
+	if _player != null:
+		_player.position = _tile_center(player_tile)
 	_set_walk_column(1)
 
 
@@ -923,6 +945,10 @@ func _open_menu() -> void:
 	menu.save_imported.connect(func() -> void:
 		_close_overlay()
 		refresh_room()
+	)
+	menu.title_requested.connect(func() -> void:
+		_close_overlay()
+		title_requested.emit()
 	)
 	_open_overlay(menu)
 	menu.open_menu()

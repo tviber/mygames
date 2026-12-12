@@ -198,6 +198,27 @@ func _spawn_roam_monsters() -> void:
 		})
 
 
+func _check_player_contact() -> bool:
+	# Synchronous contact test used when the avatar lands on a tile, so a
+	# visible roamer is engaged the instant we step onto/near it, before any
+	# further continuous step is queued.
+	if exp._roam_grace_timer > 0.0:
+		return false
+	if exp._paused or exp._transitioning or exp._overlay_open or exp._encounter_locked:
+		return false
+	if exp._player == null or exp._roam_monsters.is_empty():
+		return false
+	var reach := float(exp.tile_size) * 0.72
+	for m in exp._roam_monsters:
+		var holder: Node2D = m.get("node")
+		if holder == null or not is_instance_valid(holder):
+			continue
+		if holder.position.distance_to(exp._player.position) <= reach:
+			exp._trigger_room_encounter(int(m.get("id", -1)))
+			return true
+	return false
+
+
 func _update_roam_monsters(delta: float) -> void:
 	if exp._roam_grace_timer > 0.0:
 		exp._roam_grace_timer = maxf(0.0, exp._roam_grace_timer - delta)

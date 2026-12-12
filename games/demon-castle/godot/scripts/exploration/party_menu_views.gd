@@ -393,6 +393,26 @@ func _build_system_view() -> void:
 	save_btn.pressed.connect(exp._save_game)
 	exp._content_box.add_child(save_btn)
 
+	var return_title_btn := Button.new()
+	return_title_btn.text = "返回标题画面"
+	return_title_btn.custom_minimum_size = Vector2(0, 48)
+	return_title_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return_title_btn.focus_mode = Control.FOCUS_NONE
+	return_title_btn.add_theme_font_size_override("font_size", 18)
+	UIStyle.apply_button_icon(return_title_btn, "door-open", 18)
+	var return_title_confirm := [false]
+	return_title_btn.pressed.connect(func() -> void:
+		if not return_title_confirm[0]:
+			return_title_confirm[0] = true
+			return_title_btn.text = "确认返回标题？（会先保存进度）"
+			AudioManager.play_sfx("cursor")
+			exp._set_feedback("返回标题前会先保存当前进度，再次点击以确认。", true)
+			return
+		AudioManager.play_sfx("confirm")
+		exp.title_requested.emit()
+	)
+	exp._content_box.add_child(return_title_btn)
+
 	exp._content_box.add_child(exp._make_volume_control_row(
 		"背景音乐（BGM）",
 		AudioManager.get_music_volume(),

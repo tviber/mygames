@@ -42,6 +42,8 @@ var _cutscene_stage_panel: PanelContainer
 var _cutscene_portrait: TextureRect
 var _cutscene_speaker_badge: PanelContainer
 var _cutscene_box_rect: Rect2 = Rect2()
+var _cutscene_actor_holders: Dictionary = {}
+var _cutscene_actor_room := ""
 var _last_cutscene_portrait_id := ""
 var ending_index := 0
 
@@ -365,8 +367,17 @@ func _instantiate_world() -> void:
 		world.connect("room_entered", Callable(self, "_on_room_entered"))
 	if world.has_signal("cutscene_requested"):
 		world.connect("cutscene_requested", Callable(self, "_on_cutscene_requested"))
+	if world.has_signal("title_requested"):
+		world.connect("title_requested", Callable(self, "_on_title_requested"))
 	if world.has_method("setup"):
 		world.setup(GameState.current_room, GameState.player_tile, GameState.player_direction)
+
+
+func _on_title_requested() -> void:
+	# Save first so the title screen's "Continue" resumes at the current room,
+	# then tear the world down and show the title.
+	GameState.save_game()
+	_show_title()
 
 
 func _reload_world() -> void:
@@ -616,6 +627,8 @@ func _play_cutscene(cutscene_id: String, on_done: Callable = Callable()) -> void
 	_cutscene_dracula_split = false
 	_cutscene_split_tiles = []
 	_cutscene_stage_signature = ""
+	_cutscene_actor_holders.clear()
+	_cutscene_actor_room = ""
 	cutscene_done = on_done
 	GameState.event_seen[cutscene_id] = true
 	_build_cutscene_overlay(scene)
@@ -831,6 +844,27 @@ func _render_cutscene_line() -> void:
 	_render_cutscene_stage(line)
 	if str(line.get("fx", "")) == "dracula_split":
 		_play_dracula_split_fx(line)
+	# ---- Text-less "beat" line: pure stage motion, auto-advances ----
+	# No narration box is shown; the stage (walk tween above) speaks for itself.
+	var is_beat := bool(line.get("beat", false)) or (
+		str(line.get("text", "")).strip_edges().is_empty()
+		and str(line.get("speaker", "")).is_empty()
+		and line.has("stage")
+	)
+	var story_card := active_overlay.find_child("StoryCard", true, false) as PanelContainer
+	if story_card != null:
+		story_card.visible = not is_beat
+	if is_beat:
+		if _cutscene_portrait != null:
+			_cutscene_portrait.visible = false
+		if _cutscene_speaker_badge != null:
+			_cutscene_speaker_badge.visible = false
+		var beat_time := float(line.get("beat", 0.6))
+		var my_index := cutscene_index
+		await get_tree().create_timer(maxf(0.15, beat_time)).timeout
+		if active_overlay != null and overlay_kind == "cutscene" and cutscene_index == my_index:
+			_advance_cutscene()
+		return
 	var compact := UILayout.is_compact(self)
 	var speaker_label := active_overlay.find_child("Speaker", true, false) as Label
 	var body := active_overlay.find_child("Body", true, false) as RichTextLabel
@@ -932,9 +966,20 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 	_cutscene_stage_signature = sig
 	var speaker_id := _speaker_actor_id(line)
 	_cutscene_stage_tile_size = tile_size
+	# ---- Reusable "stage beat" primitive ----
+	# A line may carry "walk": true to glide the current cast to their new
+	# tiles instead of rebuilding/fading the stage. Combined with text-less
+	# "beat" lines this shows characters walking in, so scenes stay self-evident
+	# without narration prose.
+	var walk_actors_v: Variant = stage.get("actors", [])
+	if bool(line.get("walk", false)) and room_id == _cutscene_actor_room and walk_actors_v is Array and _same_actor_ids(walk_actors_v):
+		_animate_stage_walk(walk_actors_v, tile_size, float(line.get("walk_time", 0.55)), speaker_id)
+		return
 	for child in _cutscene_stage_actors.get_children():
 		_cutscene_stage_actors.remove_child(child)
 		child.queue_free()
+	_cutscene_actor_holders.clear()
+	_cutscene_actor_room = room_id
 	var actors_val: Variant = stage.get("actors", []).duplicate(true)
 	if not (actors_val is Array):
 		return
@@ -985,6 +1030,8 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 		holder.name = "%s-split%d" % [actor_id, int(actor.get("clone_index", 1))] if is_clone else actor_id
 		holder.position = pos
 		_cutscene_stage_actors.add_child(holder)
+		if not is_clone:
+			_cutscene_actor_holders[actor_id] = holder
 		if is_speaking:
 			var ring := _make_stage_ellipse(28.0 if kind == "enemy" else 24.0, 10.0, Color(0.95, 0.80, 0.45, 0.45))
 			ring.position = Vector2(0.0, 18.0)
@@ -1024,6 +1071,46 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 		_cutscene_stage_world.modulate.a = 0.2
 		var tw := create_tween()
 		tw.tween_property(_cutscene_stage_world, "modulate:a", 1.0, 0.24)
+
+
+func _same_actor_ids(actors: Array) -> bool:
+	if actors.size() != _cutscene_actor_holders.size():
+		return false
+	for raw in actors:
+		if not (raw is Dictionary):
+			return false
+		var aid := str((raw as Dictionary).get("id", ""))
+		if aid.is_empty() or not _cutscene_actor_holders.has(aid):
+			return false
+	return true
+
+
+func _animate_stage_walk(actors: Array, tile_size: int, duration: float, speaker_id: String) -> void:
+	_cutscene_stage_tile_size = tile_size
+	for raw in actors:
+		if not (raw is Dictionary):
+			continue
+		var actor: Dictionary = raw
+		var aid := str(actor.get("id", ""))
+		var holder: Node2D = _cutscene_actor_holders.get(aid)
+		if holder == null or not is_instance_valid(holder):
+			continue
+		var tile_arr: Variant = actor.get("tile", [])
+		if tile_arr is Array and (tile_arr as Array).size() >= 2:
+			var pos := Vector2(
+				(float((tile_arr as Array)[0]) + 0.5) * float(tile_size),
+				(float((tile_arr as Array)[1]) + 0.5) * float(tile_size)
+			)
+			var tw := create_tween()
+			tw.tween_property(holder, "position", pos, maxf(0.05, duration)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_set_stage_actor_dir(holder, str(actor.get("dir", "down")))
+
+
+func _set_stage_actor_dir(holder: Node2D, direction: String) -> void:
+	for child in holder.get_children():
+		if child is Sprite2D and (child as Sprite2D).hframes == 3:
+			(child as Sprite2D).frame = _walk_row_index(direction) * 3 + 1
+			return
 
 
 func _play_dracula_split_fx(line: Dictionary) -> void:
@@ -1195,6 +1282,8 @@ func _finish_cutscene(skipped: bool = true) -> void:
 	_cutscene_dracula_split = false
 	_cutscene_split_tiles = []
 	_cutscene_stage_signature = ""
+	_cutscene_actor_holders.clear()
+	_cutscene_actor_room = ""
 	_cutscene_stage_map = null
 	_cutscene_stage_actors = null
 	_cutscene_stage_world = null
