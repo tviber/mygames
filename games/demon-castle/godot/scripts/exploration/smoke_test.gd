@@ -106,11 +106,16 @@ func _ready() -> void:
 		return
 	_exploration._close_overlay()
 	await get_tree().process_frame
-	_exploration.setup("gate-hall", Vector2i(23, 8), "down")
+	# 数据迁移后 safe 房间（含 gate-hall 失落前厅）不再刷明雷；把明雷生成
+	# 断言迁移到有随机遭遇表的战斗房间 orig-5 验证，随后回到 gate-hall 验证
+	# 祈祷/休息/传送 overlay（测试意图不变，仅房间随数据设计调整）。
+	_exploration.setup("orig-5", Vector2i(30, 14), "down")
 	await get_tree().create_timer(0.25).timeout
 	if _exploration._roam_monsters.size() < 2:
-		_fail("gate-hall (失落前厅) did not spawn roaming monsters")
+		_fail("orig-5 combat room did not spawn roaming monsters")
 		return
+	_exploration.setup("gate-hall", Vector2i(23, 8), "down")
+	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().process_frame
 	if not _exploration._overlay_open:

@@ -63,6 +63,7 @@ var _hitstop_deadline_msec := 0
 var _frame_width := 512
 var _frame_height := 512
 var _ui_scale := 1.0
+var _plate_scale := 1.0
 
 
 func _ready() -> void:
@@ -108,6 +109,16 @@ func set_compact(value: bool, scale_factor: float = 1.0) -> void:
 	_ui_scale = scale_factor if value else 1.0
 	_apply_plate_fonts()
 	_update_content_positions()
+
+
+func set_plate_scale(value: float) -> void:
+	var clamped := clampf(value, 0.55, 1.0)
+	if is_equal_approx(clamped, _plate_scale):
+		return
+	_plate_scale = clamped
+	_apply_plate_fonts()
+	_update_content_positions()
+	queue_redraw()
 
 
 func set_active(value: bool) -> void:
@@ -461,15 +472,15 @@ func _build_plate() -> void:
 func _apply_plate_fonts() -> void:
 	if _plate_name == null:
 		return
-	var name_size := roundi(17.0 * _ui_scale) if _compact else 18
+	var name_size := roundi(17.0 * _ui_scale * _plate_scale) if _compact else roundi(18.0 * _plate_scale)
 	if is_boss:
 		name_size += 2
-	_plate_name.add_theme_font_size_override("font_size", name_size)
-	_plate_hp.custom_minimum_size = Vector2(0.0, 6.0 * _ui_scale if _compact else 6.0)
+	_plate_name.add_theme_font_size_override("font_size", maxi(11, name_size))
+	_plate_hp.custom_minimum_size = Vector2(0.0, maxf(3.0, (6.0 * _ui_scale if _compact else 6.0) * _plate_scale))
 	if _plate_mp != null:
-		_plate_mp.custom_minimum_size = Vector2(0.0, 4.0 * _ui_scale if _compact else 4.0)
-	var status_size := roundi(15.0 * _ui_scale) if _compact else 14
-	_plate_status.add_theme_font_size_override("font_size", maxi(14, status_size))
+		_plate_mp.custom_minimum_size = Vector2(0.0, maxf(2.0, (4.0 * _ui_scale if _compact else 4.0) * _plate_scale))
+	var status_size := roundi(15.0 * _ui_scale * _plate_scale) if _compact else roundi(14.0 * _plate_scale)
+	_plate_status.add_theme_font_size_override("font_size", maxi(11, status_size))
 
 
 func _update_content_positions() -> void:
@@ -500,8 +511,8 @@ func _plate_height() -> float:
 	elif display_name.length() >= 4:
 		base_height = 58.0 if is_boss else 55.0
 	if _compact:
-		return base_height * _ui_scale
-	return base_height
+		return base_height * _ui_scale * _plate_scale
+	return base_height * _plate_scale
 
 
 func _draw() -> void:

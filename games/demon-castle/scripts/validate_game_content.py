@@ -6,11 +6,15 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+SPECIAL_ENEMY_HP = 9999
+SPECIAL_ENEMY_PREFIXES = ("event-maid",)
+
 ROOT = Path(__file__).resolve().parents[1]
 GODOT = ROOT / "godot"
 DATA_PATH = GODOT / "data" / "game_data.json"
 WALK_PATH = GODOT / "data" / "rooms_walk.json"
 AUDIO_MANIFEST_PATH = GODOT / "assets" / "audio" / "audio_manifest.json"
+ORIGINAL_SCENE_EVENTS_PATH = ROOT / "analysis" / "scene-events.json"
 START_ROOM = "gate-approach"
 REQUIRED_TARGETS = ("orig-38", "orig-55", "orig-66", "library-seal")
 EXPECTED_BOSS_EVENTS = {
@@ -222,13 +226,960 @@ def validate_interactables(room_id: str, room: dict[str, Any], report: Report) -
             report.error(f"{room_id}: interactable {index} is not an object")
             continue
         tile = tile_pair(raw_item.get("tile"))
-        if tile is None or not is_walkable(room, tile):
-            report.error(f"{room_id}: interactable {index} tile is missing or blocked")
+        if tile is None:
+            report.error(f"{room_id}: interactable {index} tile is missing")
+            continue
+        if not is_walkable(room, tile):
+            # The original engine places props on wall tiles, reachable from an adjacent floor tile.
+            reachable = any(
+                is_walkable(room, (tile[0] + dx, tile[1] + dy))
+                for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))
+            )
+            if not reachable:
+                report.error(f"{room_id}: interactable {index} tile {tile} is blocked and has no walkable neighbour")
     event_tile = room.get("event_tile")
     if event_tile is not None:
         tile = tile_pair(event_tile)
         if tile is None or not is_walkable(room, tile):
             report.error(f"{room_id}: event_tile is missing or blocked")
+
+
+def validate_random_encounters(
+    room_id: str,
+    room: dict[str, Any],
+    enemies: dict[str, Any],
+    report: Report,
+) -> None:
+    table = room.get("randomEncounter")
+    if table is None:
+        return
+    if not isinstance(table, dict):
+        report.error(f"{room_id}: randomEncounter is not an object")
+        return
+    records = table.get("records", [])
+    if not isinstance(records, list) or not records:
+        report.error(f"{room_id}: randomEncounter has no records")
+        return
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
+            report.error(f"{room_id}: randomEncounter record {index} is not an object")
+            continue
+        enemy_id = str(record.get("enemy", ""))
+        if enemy_id not in enemies:
+            report.error(f"{room_id}: randomEncounter record {index} has unknown enemy {enemy_id!r}")
+        weights = record.get("weights", [])
+        if not isinstance(weights, list) or len(weights) != 3:
+            report.error(f"{room_id}: randomEncounter record {index} weights must hold 3 entries")
+            continue
+        for weight in weights:
+            if not isinstance(weight, int) or weight < 0:
+                report.error(f"{room_id}: randomEncounter record {index} has invalid weight {weight!r}")
+
+
+def exit_trigger_tiles(exit_data: dict[str, Any]) -> list[tuple[int, int]]:
+    """All tiles that fire one exit, deduplicated but order-preserving."""
+    result: list[tuple[int, int]] = []
+    tile = tile_pair(exit_data.get("tile"))
+    if tile is not None:
+        result.append(tile)
+    raw_tiles = exit_data.get("tiles", [])
+    if isinstance(raw_tiles, list):
+        for raw in raw_tiles:
+            candidate = tile_pair(raw)
+            if candidate is not None and candidate not in result:
+                result.append(candidate)
+    return result
+
+
+def room_trigger_tiles(room: dict[str, Any]) -> set[tuple[int, int]]:
+    result: set[tuple[int, int]] = set()
+    for raw_exit in room.get("exits", []) or []:
+        if isinstance(raw_exit, dict):
+            result.update(exit_trigger_tiles(raw_exit))
+    return result
+
+
+def reachable_tiles(
+    room: dict[str, Any],
+    start: tuple[int, int],
+    blocked: set[tuple[int, int]] | None = None,
+) -> set[tuple[int, int]]:
+    """Tiles reachable on foot, optionally treating trigger tiles as solid."""
+    if not is_walkable(room, start):
+        return set()
+    blocked = blocked or set()
+    seen: set[tuple[int, int]] = {start}
+    queue: deque[tuple[int, int]] = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            neighbor = (nx, ny)
+            if neighbor in seen or neighbor in blocked or not is_walkable(room, neighbor):
+                continue
+            seen.add(neighbor)
+            queue.append(neighbor)
+    return seen
+
+
+def shortest_tile_path(
+    room: dict[str, Any],
+    start: tuple[int, int],
+    target: tuple[int, int],
+) -> list[tuple[int, int]]:
+    if start == target:
+        return [start]
+    if not is_walkable(room, start) or not is_walkable(room, target):
+        return []
+    parents: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+    queue: deque[tuple[int, int]] = deque([start])
+    while queue:
+        x, y = queue.popleft()
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            neighbor = (nx, ny)
+            if neighbor in parents or not is_walkable(room, neighbor):
+                continue
+            parents[neighbor] = (x, y)
+            if neighbor == target:
+                path = [neighbor]
+                while parents[path[-1]] is not None:
+                    parent = parents[path[-1]]
+                    assert parent is not None
+                    path.append(parent)
+                path.reverse()
+                return path
+            queue.append(neighbor)
+    return []
+
+
+def exit_geometry_usable(room: dict[str, Any], exit_data: dict[str, Any]) -> bool:
+    """Can at least one trigger tile be reached without stepping on another exit?"""
+    own = set(exit_trigger_tiles(exit_data))
+    if not own:
+        return False
+    spawn = tile_pair(room.get("spawn_tile"))
+    if spawn is None or not is_walkable(room, spawn):
+        return False
+    blocked = room_trigger_tiles(room) - own
+    return bool(reachable_tiles(room, spawn, blocked) & own)
+
+
+def arrival_area_usable(
+    room: dict[str, Any],
+    tile: tuple[int, int],
+    used_door: set[tuple[int, int]],
+) -> bool:
+    """Can the player do anything after a door drops them on `tile`?
+
+    Every door trigger is a one-way tile, so while standing on an arrival tile
+    the reachable area must be computed with all triggers treated as solid.
+    That area must contain the room's story event, its default spawn, or the
+    approach of a *different* door.  A tile whose only walkable neighbour is the
+    door just used is a dead pocket: the player can only bounce back.
+    """
+    if tile in room_trigger_tiles(room) or not is_walkable(room, tile):
+        return True  # invalid tiles are reported by the walkability checks
+    area = reachable_tiles(room, tile, room_trigger_tiles(room))
+    anchors: set[tuple[int, int]] = set()
+    for key in ("spawn_tile", "event_tile"):
+        anchor = tile_pair(room.get(key))
+        if anchor is not None:
+            anchors.add(anchor)
+    if area & anchors:
+        return True
+    for raw_exit in room.get("exits", []) or []:
+        if not isinstance(raw_exit, dict):
+            continue
+        other = set(exit_trigger_tiles(raw_exit))
+        if other and other <= used_door:
+            continue
+        for ox, oy in other:
+            if any(abs(x - ox) + abs(y - oy) == 1 for x, y in area):
+                return True
+    return False
+
+
+def is_special_enemy(enemy_id: str, enemy_def: Any) -> bool:
+    if str(enemy_id).startswith(SPECIAL_ENEMY_PREFIXES):
+        return True
+    if not isinstance(enemy_def, dict):
+        return False
+    return int(enemy_def.get("hp", 0)) >= SPECIAL_ENEMY_HP
+
+
+def validate_navigation(
+    room_id: str,
+    room: dict[str, Any],
+    all_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    """One reusable audit for spawn points, self-loops, shared/occluded doors.
+
+    An exit trigger tile is a one-way door: the engine fires it as soon as the
+    player steps on it.  Therefore a route to a chosen door must be computable
+    with every *other* exit trigger treated as solid.  This is the same rule the
+    exploration engine and the headless simulator use, so a door that fails here
+    genuinely cannot be entered by walking.
+    """
+    exits = [raw for raw in room.get("exits", []) or [] if isinstance(raw, dict)]
+    trigger_users: dict[tuple[int, int], list[tuple[int, str]]] = {}
+    for index, exit_data in enumerate(exits):
+        target = str(exit_data.get("room", ""))
+        for tile in exit_trigger_tiles(exit_data):
+            trigger_users.setdefault(tile, []).append((index, target))
+
+    spawn = tile_pair(room.get("spawn_tile"))
+    if spawn is not None and spawn in trigger_users:
+        targets = sorted({target for _index, target in trigger_users[spawn]})
+        report.error(
+            f"{room_id}: spawn tile {spawn} is also an exit trigger for {targets}; "
+            "stepping off and back teleports the player"
+        )
+
+    component = largest_walkable_component(room)
+    if not component:
+        return
+
+    for index, exit_data in enumerate(exits):
+        target = str(exit_data.get("room", ""))
+        own = exit_trigger_tiles(exit_data)
+        if not own:
+            report.error(f"{room_id}: exit {index} -> {target} has no trigger tile")
+            continue
+        if target == room_id:
+            report.error(
+                f"{room_id}: exit {index} is a self-loop to the same room at {own}; "
+                "stepping on it can never advance the route"
+            )
+            continue
+
+        # A trigger tile may not be shared by a different door.  The engine
+        # would fire whichever exit is matched first, making one door dead.
+        for tile in own:
+            other_targets = {
+                other_target
+                for other_index, other_target in trigger_users.get(tile, [])
+                if other_index != index
+            }
+            if other_targets:
+                report.error(
+                    f"{room_id}: exit {index} -> {target} shares trigger tile {tile} "
+                    f"with exit(s) to {sorted(other_targets)}"
+                )
+
+        for tile in own:
+            if not is_walkable(room, tile):
+                report.error(f"{room_id}: exit {index} -> {target} tile {tile} is blocked")
+            elif tile not in component:
+                report.error(
+                    f"{room_id}: exit {index} -> {target} tile {tile} is outside the main component"
+                )
+
+        if spawn is not None and spawn in component:
+            blocked = set(trigger_users) - set(own)
+            reachable = reachable_tiles(room, spawn, blocked)
+            if not (reachable & set(own)):
+                # Distinguish "a wall blocks the tile" from "another door's
+                # trigger tile lies on the only walkable route".
+                path = shortest_tile_path(room, spawn, own[0])
+                for alternate in own[1:]:
+                    if path:
+                        break
+                    path = shortest_tile_path(room, spawn, alternate)
+                blockers = [
+                    tile
+                    for tile in path
+                    if tile in trigger_users and tile not in own
+                ]
+                if blockers:
+                    report.error(
+                        f"{room_id}: exit {index} -> {target} trigger {own} is occluded by "
+                        f"other exit trigger(s) {blockers}; the player must fire the other door first"
+                    )
+                else:
+                    report.error(
+                        f"{room_id}: exit {index} -> {target} trigger {own} has no walkable path "
+                        f"from spawn {spawn} (isolated by walls)"
+                    )
+
+        exit_spawn = tile_pair(exit_data.get("spawn_tile"))
+        if exit_spawn is not None and (not is_walkable(room, exit_spawn) or exit_spawn not in component):
+            report.error(
+                f"{room_id}: exit {index} -> {target} spawn_tile {exit_spawn} is not safely walkable"
+            )
+        elif exit_spawn is not None and not arrival_area_usable(room, exit_spawn, set(own)):
+            report.error(
+                f"{room_id}: exit {index} -> {target} spawn_tile {exit_spawn} is a dead pocket; "
+                f"arriving from {target} can only step back onto the same door"
+            )
+
+        arrival = tile_pair(exit_data.get("arrival_tile"))
+        if arrival is not None:
+            target_room = all_rooms.get(target)
+            if not isinstance(target_room, dict):
+                report.error(f"{room_id}: exit {index} -> {target} target room is missing")
+            elif not is_walkable(target_room, arrival):
+                report.error(
+                    f"{room_id}: exit {index} -> {target} arrival_tile {arrival} is blocked in {target}"
+                )
+            else:
+                back_door: set[tuple[int, int]] = set()
+                for raw_back in target_room.get("exits", []) or []:
+                    if isinstance(raw_back, dict) and str(raw_back.get("room", "")) == room_id:
+                        back_door.update(exit_trigger_tiles(raw_back))
+                if not arrival_area_usable(target_room, arrival, back_door):
+                    report.error(
+                        f"{room_id}: exit {index} -> {target} arrival_tile {arrival} is a dead pocket "
+                        f"in {target}; the player can only step back onto the same door"
+                    )
+
+
+def validate_encounter_pools(
+    room_id: str,
+    room: dict[str, Any],
+    data: dict[str, Any],
+    report: Report,
+) -> None:
+    """Safe rooms must be quiet, and story bosses must stay out of normal pools."""
+    encounters = data.get("encounters", {})
+    enemies = data.get("enemies", {})
+    safe = bool(room.get("safe", False))
+    room_encounters = room.get("encounters", [])
+    if not isinstance(room_encounters, list):
+        room_encounters = []
+    table = room.get("randomEncounter")
+    records = table.get("records", []) if isinstance(table, dict) else []
+    if not isinstance(records, list):
+        records = []
+
+    if safe and (room_encounters or records):
+        report.error(
+            f"{room_id}: safe=true but still configures encounters={room_encounters!r} "
+            f"and {len(records)} random records"
+        )
+
+    pool_ids: list[str] = []
+    for encounter_id in room_encounters:
+        encounter = encounters.get(str(encounter_id), {})
+        if isinstance(encounter, dict):
+            for enemy_id in encounter.get("enemies", []) or []:
+                pool_ids.append(str(enemy_id))
+    for record in records:
+        if isinstance(record, dict):
+            pool_ids.append(str(record.get("enemy", "")))
+
+    for enemy_id in pool_ids:
+        if is_special_enemy(enemy_id, enemies.get(enemy_id, {})):
+            report.error(
+                f"{room_id}: normal encounter pool contains story boss {enemy_id!r}; "
+                "it must remain an event-only enemy"
+            )
+
+
+def room_flag_sources(
+    rooms: dict[str, Any],
+    cutscenes: dict[str, Any],
+) -> dict[str, set[str]]:
+    """Flags a room itself can grant (boss defeat, event cutscene, onEnter)."""
+    result: dict[str, set[str]] = {}
+    for room_id, room in rooms.items():
+        if not isinstance(room, dict):
+            continue
+        flags: set[str] = set()
+        event = room.get("event")
+        if isinstance(event, dict) and event:
+            flag = str(event.get("flag", ""))
+            if flag:
+                flags.add(flag)
+            for key in ("pre", "post"):
+                scene_id = str(event.get(key, ""))
+                scene = cutscenes.get(scene_id)
+                if isinstance(scene, dict):
+                    for effect in scene.get("effects", []) or []:
+                        if isinstance(effect, dict) and effect.get("type") == "flag":
+                            flags.add(str(effect.get("id", "")))
+        scene_id = str(room.get("onEnter", ""))
+        scene = cutscenes.get(scene_id)
+        if isinstance(scene, dict):
+            for effect in scene.get("effects", []) or []:
+                if isinstance(effect, dict) and effect.get("type") == "flag":
+                    flags.add(str(effect.get("id", "")))
+        flags.discard("")
+        if flags:
+            result[str(room_id)] = flags
+    return result
+
+
+def validate_boss_entry_cycles(
+    rooms: dict[str, Any],
+    cutscenes: dict[str, Any],
+    report: Report,
+) -> None:
+    """An exit may not require a flag that only its own target room can produce."""
+    sources = room_flag_sources(rooms, cutscenes)
+    producers: dict[str, set[str]] = {}
+    for room_id, flags in sources.items():
+        for flag in flags:
+            producers.setdefault(flag, set()).add(room_id)
+    for room_id, room in rooms.items():
+        if not isinstance(room, dict):
+            continue
+        for index, exit_data in enumerate(room.get("exits", []) or []):
+            if not isinstance(exit_data, dict):
+                continue
+            target = str(exit_data.get("room", ""))
+            requirement = exit_data.get("requires", {})
+            if not isinstance(requirement, dict):
+                report.error(f"{room_id}: exit {index} requires is not an object")
+                continue
+            for flag in requirement.get("flags", []) or []:
+                flag = str(flag)
+                owners = producers.get(flag, set())
+                if target and target != room_id and owners == {target}:
+                    report.error(
+                        f"{room_id}: exit {index} -> {target} requires {flag!r}, but that flag "
+                        f"is produced only inside {target}; the room is a progression cycle"
+                    )
+
+
+def progression_reachable(
+    start: str,
+    rooms: dict[str, Any],
+    cutscenes: dict[str, Any],
+) -> tuple[set[str], set[str]]:
+    """Fixed-point reachability that grants flags from reachable boss rooms.
+
+    This is deliberately optimistic about combat: a boss that is physically
+    reachable is assumed to be defeatable, so the audit only catches logical
+    dead ends (a door needing a flag that can never be obtained before it).
+    """
+    if start not in rooms:
+        return set(), set()
+    sources = room_flag_sources(rooms, cutscenes)
+    reachable: set[str] = {start}
+    flags: set[str] = set()
+    consumed: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for room_id in sorted(reachable):
+            room = rooms[room_id]
+            for exit_data in room.get("exits", []) or []:
+                if not isinstance(exit_data, dict):
+                    continue
+                target = str(exit_data.get("room", ""))
+                if not target or target in reachable or target not in rooms:
+                    continue
+                requirement = exit_data.get("requires", {})
+                need = set()
+                if isinstance(requirement, dict):
+                    need = {str(flag) for flag in requirement.get("flags", []) or []}
+                if not need <= flags:
+                    continue
+                if not exit_geometry_usable(room, exit_data):
+                    continue
+                reachable.add(target)
+                changed = True
+        for room_id in sorted(reachable):
+            if room_id in consumed:
+                continue
+            consumed.add(room_id)
+            granted = sources.get(room_id, set())
+            if not granted <= flags:
+                flags |= granted
+                changed = True
+    return reachable, flags
+
+
+def validate_cutscene_stages(
+    cutscenes: dict[str, Any],
+    walk_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    for cutscene_id, scene in cutscenes.items():
+        if not isinstance(scene, dict):
+            continue
+        default_stage = scene.get("stage", {})
+        if not isinstance(default_stage, dict):
+            continue
+        for line_index, line in enumerate(scene.get("lines", []) or []):
+            if not isinstance(line, dict):
+                continue
+            stage = line.get("stage", default_stage)
+            if not isinstance(stage, dict) or not stage:
+                stage = default_stage
+            room_id = str(stage.get("room", default_stage.get("room", "")))
+            if not room_id:
+                continue
+            room = walk_rooms.get(room_id)
+            if not isinstance(room, dict):
+                report.error(f"cutscene {cutscene_id} line {line_index}: unknown stage room {room_id!r}")
+                continue
+            seen_tiles: set[tuple[int, int]] = set()
+            for actor in stage.get("actors", []) or []:
+                if not isinstance(actor, dict):
+                    continue
+                tile = tile_pair(actor.get("tile"))
+                if tile is None or not is_walkable(room, tile):
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: actor {actor.get('id', '')!r} is not on a walkable tile in {room_id}"
+                    )
+                elif tile in seen_tiles:
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: actor {actor.get('id', '')!r} overlaps another actor at {tile} in {room_id}"
+                    )
+                else:
+                    seen_tiles.add(tile)
+                # Sprites are drawn upward from their tile, so a wall directly above
+                # makes the actor's head overlap the wall.
+                if tile is not None and not is_walkable(room, (tile[0], tile[1] - 1)):
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: actor {actor.get('id', '')!r} at {tile} has a wall directly above in {room_id}"
+                    )
+            for clone_index, raw_clone_tile in enumerate(line.get("fxTiles", []) or []):
+                clone_tile = tile_pair(raw_clone_tile)
+                if clone_tile is None or not is_walkable(room, clone_tile):
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: fxTiles[{clone_index}] is not on a walkable tile in {room_id}"
+                    )
+                    continue
+                if clone_tile in seen_tiles:
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: fxTiles[{clone_index}] overlaps an actor at {clone_tile} in {room_id}"
+                    )
+                if not is_walkable(room, (clone_tile[0], clone_tile[1] - 1)):
+                    report.error(
+                        f"cutscene {cutscene_id} line {line_index}: fxTiles[{clone_index}] at {clone_tile} has a wall directly above in {room_id}"
+                    )
+
+
+def validate_original_skill_fidelity(
+    enemies: dict[str, Any],
+    report: Report,
+) -> None:
+    """Check that restored enemy moves still match the original skill records.
+
+    The original battle engine picks a skill's side and reach from its ``type``:
+    types below 22 act on the caster's own side, types 22 and above act on the
+    opposing side, and an odd type reaches everyone on that side while an even
+    type reaches one unit.  ``properties[4]`` selects what the skill does:
+    0 = buff, 1 = heal, 2 = damage.  Keeping the provenance id on every move
+    lets this rule survive future data edits.
+    """
+    if not ORIGINAL_SCENE_EVENTS_PATH.exists():
+        return
+    records = load_json(ORIGINAL_SCENE_EVENTS_PATH).get("tables", {}).get("items", {})
+    if not isinstance(records, dict):
+        return
+    for enemy_id, enemy in enemies.items():
+        if not isinstance(enemy, dict):
+            continue
+        original_ai = enemy.get("originalAi") or []
+        if not original_ai:
+            continue
+        moves_by_name: dict[str, dict[str, Any]] = {}
+        for move in enemy.get("moves", []) or []:
+            if isinstance(move, dict):
+                moves_by_name.setdefault(str(move.get("name", "")), move)
+        checked: set[str] = set()
+        for raw_id in original_ai:
+            if not isinstance(raw_id, int) or raw_id <= 0:
+                continue
+            record = records.get(str(raw_id))
+            if not isinstance(record, dict):
+                report.error(
+                    f"enemy {enemy_id}: original skill {raw_id} is missing from "
+                    "analysis/scene-events.json"
+                )
+                continue
+            name = str(record.get("name", ""))
+            if name in checked:
+                continue
+            checked.add(name)
+            move = moves_by_name.get(name)
+            if move is None:
+                continue
+            properties = record.get("properties") or []
+            if not isinstance(properties, list) or len(properties) < 6:
+                continue
+            effect = int(properties[4])
+            power = int(properties[5])
+            skill_type = int(record.get("type", 0))
+            if move.get("originalSkillId") != raw_id:
+                report.error(
+                    f"enemy {enemy_id}: move {name!r} must record originalSkillId "
+                    f"{raw_id}; found {move.get('originalSkillId')!r}"
+                )
+            if effect == 2:
+                if str(move.get("kind", "")) != "magic":
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} deals "
+                        "damage, so the move kind must be 'magic'"
+                    )
+                expected_power = round(power / 100.0, 3)
+                if abs(float(move.get("power", 0.0)) - expected_power) > 0.011:
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} has "
+                        f"power {expected_power}; move says {move.get('power')}"
+                    )
+                expects_all = skill_type % 2 == 1
+                hits_all = str(move.get("target", "")) == "all"
+                if hits_all != expects_all:
+                    reach = "everyone" if expects_all else "one unit"
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} is type "
+                        f"{skill_type}, so it must hit {reach}; move target is "
+                        f"{move.get('target', 'single')!r}"
+                    )
+                if len(properties) > 7 and int(properties[7]) != 0:
+                    drain = int(properties[7])
+                    if int(properties[6]) == 1:
+                        if int(move.get("mpDrainFlat", 0)) != drain:
+                            report.error(
+                                f"enemy {enemy_id}: original skill {raw_id} {name!r} "
+                                f"drains {drain} MP; move must set mpDrainFlat={drain}"
+                            )
+                    else:
+                        expected_ratio = round(drain / 100.0, 2)
+                        if abs(float(move.get("mpDrain", 0.0)) - expected_ratio) > 0.006:
+                            report.error(
+                                f"enemy {enemy_id}: original skill {raw_id} {name!r} "
+                                f"drains {drain}% MP; move must set mpDrain="
+                                f"{expected_ratio}"
+                            )
+            elif effect == 1:
+                if str(move.get("kind", "")) != "heal":
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} heals, "
+                        f"so the move kind must be 'heal'; found {move.get('kind')!r}"
+                    )
+                if not bool(move.get("flat", False)):
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} restores "
+                        "a flat amount and must set flat=true"
+                    )
+                if int(move.get("power", 0)) != power:
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} restores "
+                        f"{power} HP; move says {move.get('power')}"
+                    )
+                expects_all = skill_type % 2 == 1
+                heals_all = str(move.get("target", "")) == "all"
+                if heals_all != expects_all:
+                    reach = "all allies" if expects_all else "one ally"
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} is type "
+                        f"{skill_type}, so it must restore {reach}; move target is "
+                        f"{move.get('target', 'single')!r}"
+                    )
+            else:
+                if str(move.get("kind", "")) != "buff":
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} is a "
+                        f"buff, so the move kind must be 'buff'; found {move.get('kind')!r}"
+                    )
+                if int(move.get("power", 0)) != 0:
+                    report.error(
+                        f"enemy {enemy_id}: original skill {raw_id} {name!r} is a "
+                        "buff and must not carry damage power"
+                    )
+                validate_buff_effect(enemy_id, raw_id, name, record, move, report)
+
+
+PARTY_FIGHTER_IDS = {
+    1: "kong",
+    2: "helen",
+    3: "william",
+    4: "simpe",
+    5: "barbara",
+    6: "asura",
+}
+
+# The original buff effect is [stat, mode, amount, turns]; stat 6 is ATK, 7 is
+# MAG, 8/9 are DEF/MDEF, 10 is SPD, 11 is LUCK.
+BUFF_STATUS_BY_STAT = {
+    6: "might",
+    7: "focus",
+    8: "shield",
+    9: "shield",
+    10: "haste",
+}
+
+
+def validate_buff_effect(
+    enemy_id: str,
+    raw_id: int,
+    name: str,
+    record: dict[str, Any],
+    move: dict[str, Any],
+    report: Report,
+) -> None:
+    effects = record.get("effects") or []
+    if not isinstance(effects, list) or len(effects) < 4:
+        return
+    try:
+        stat = int(effects[0])
+        turns = int(effects[3])
+    except (TypeError, ValueError):
+        return
+    expected = BUFF_STATUS_BY_STAT.get(stat)
+    if expected is None:
+        return
+    actual = str(move.get("status", ""))
+    if actual != expected:
+        report.error(
+            f"enemy {enemy_id}: original skill {raw_id} {name!r} raises stat "
+            f"{stat} ({expected}); the move applies {actual!r}"
+        )
+    if int(move.get("statusTurns", 0)) != turns:
+        report.error(
+            f"enemy {enemy_id}: original skill {raw_id} {name!r} lasts {turns} "
+            f"turns; the move says {move.get('statusTurns')}"
+        )
+
+
+def original_party_skill_grants() -> dict[str, set[int]]:
+    """Return the skills each hero receives from the original scene scripts.
+
+    The original hands heroes their starting spells with `magic <mode> <fighter>
+    <skill>` commands (scene 50 for Kong's heal, 92 for Asura's kit, 122 for
+    William/Simpe/Barbara, 125 for Kong/Helen).  Those commands are the
+    authority for which spells a hero must own when they join; the level-up
+    table only adds the two ultimate spells at Lv.18.
+    """
+    grants: dict[str, set[int]] = {}
+    if not ORIGINAL_SCENE_EVENTS_PATH.exists():
+        return grants
+    scenes = load_json(ORIGINAL_SCENE_EVENTS_PATH).get("scenes", [])
+    for scene in scenes if isinstance(scenes, list) else []:
+        if not isinstance(scene, dict):
+            continue
+        commands: list[Any] = list(scene.get("entry_commands", []) or [])
+        for hotspot in scene.get("hotspots", []) or []:
+            if isinstance(hotspot, dict):
+                commands.extend(hotspot.get("commands", []) or [])
+        for command in commands:
+            if not isinstance(command, dict) or command.get("op") != "magic":
+                continue
+            args = command.get("args", []) or []
+            if len(args) < 4:
+                continue
+            try:
+                fighter_id = int(args[2])
+                skill_id = int(args[3])
+            except (TypeError, ValueError):
+                continue
+            hero_id = PARTY_FIGHTER_IDS.get(fighter_id)
+            if hero_id is None or skill_id <= 0:
+                continue
+            grants.setdefault(hero_id, set()).add(skill_id)
+    return grants
+
+
+def expected_skill_target(skill_type: int) -> str:
+    """Map an original skill type to the remake's target key."""
+    everyone = skill_type % 2 == 1
+    if skill_type in (20, 21):
+        return "all-allies" if everyone else "ally"
+    if skill_type == 22:
+        return "ally"
+    return "all-enemies" if everyone else "enemy"
+
+
+def validate_party_skill_record(
+    hero_id: str,
+    skill_id: str,
+    skill: dict[str, Any],
+    record: dict[str, Any],
+    report: Report,
+) -> None:
+    name = str(record.get("name", skill_id))
+    properties = record.get("properties") or []
+    if not isinstance(properties, list) or len(properties) < 6:
+        report.error(
+            f"hero {hero_id}: original skill {skill_id} {name!r} has no usable "
+            "properties in analysis/scene-events.json"
+        )
+        return
+    skill_type = int(record.get("type", 0))
+    effect = int(properties[4])
+    power = int(properties[5])
+    mp_cost = int(properties[2])
+    if int(skill.get("mp", -1)) != mp_cost:
+        report.error(
+            f"hero {hero_id}: skill {skill_id!r} {name!r} costs {mp_cost} MP in "
+            f"the original; data says {skill.get('mp')}"
+        )
+    if effect == 2 and skill_type == 22:
+        if str(skill.get("kind", "")) != "revive":
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} revives one "
+                f"ally; kind must be 'revive', found {skill.get('kind')!r}"
+            )
+        ratio = round(power / 100.0, 2)
+        if abs(float(skill.get("healRatio", 0.0)) - ratio) > 0.006:
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} revives at "
+                f"{int(ratio * 100)}% HP; data says {skill.get('healRatio')}"
+            )
+        return
+    if effect == 2:
+        if str(skill.get("kind", "")) != "magic":
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} deals magic "
+                f"damage (the original engine always uses MAG); kind must be "
+                f"'magic', found {skill.get('kind')!r}"
+            )
+        expected_power = round(power / 100.0, 3)
+        if abs(float(skill.get("power", 0.0)) - expected_power) > 0.011:
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} has power "
+                f"{expected_power}; data says {skill.get('power')}"
+            )
+    elif effect == 1:
+        if str(skill.get("kind", "")) != "heal":
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} heals; kind "
+                f"must be 'heal', found {skill.get('kind')!r}"
+            )
+        expected_power = round(power / 100.0, 3)
+        if abs(float(skill.get("power", 0.0)) - expected_power) > 0.011:
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} heals with "
+                f"power {expected_power}; data says {skill.get('power')}"
+            )
+    else:
+        if str(skill.get("kind", "")) != "buff":
+            report.error(
+                f"hero {hero_id}: original skill {skill_id} {name!r} is a buff; "
+                f"kind must be 'buff', found {skill.get('kind')!r}"
+            )
+    target = str(skill.get("target", ""))
+    expected = expected_skill_target(skill_type)
+    if target != expected:
+        report.error(
+            f"hero {hero_id}: original skill {skill_id} {name!r} is type "
+            f"{skill_type}, so it must target {expected!r}; data says {target!r}"
+        )
+
+
+def validate_hero_skill_grants(
+    characters: dict[str, Any],
+    skills: dict[str, Any],
+    report: Report,
+) -> None:
+    """Keep every hero's spell list traceable to the original scene scripts."""
+    if not ORIGINAL_SCENE_EVENTS_PATH.exists():
+        return
+    records = load_json(ORIGINAL_SCENE_EVENTS_PATH).get("tables", {}).get("items", {})
+    if not isinstance(records, dict):
+        return
+    grants = original_party_skill_grants()
+    for hero_id, hero in characters.items():
+        if not isinstance(hero, dict):
+            continue
+        unlocks = hero.get("unlocks", [])
+        if not isinstance(unlocks, list):
+            report.error(f"hero {hero_id}: unlocks must be an array")
+            continue
+        owned: dict[int, dict[str, Any]] = {}
+        for unlock in unlocks:
+            if not isinstance(unlock, dict):
+                report.error(f"hero {hero_id}: unlock entry is not an object")
+                continue
+            skill_id = str(unlock.get("skill", ""))
+            skill = skills.get(skill_id)
+            if not isinstance(skill, dict):
+                report.error(f"hero {hero_id}: unlock skill {skill_id!r} is undefined")
+                continue
+            original_id = skill.get("originalSkillId")
+            if not isinstance(original_id, int) or original_id <= 0:
+                report.error(
+                    f"hero {hero_id}: skill {skill_id!r} must record the original "
+                    "skill id it restores"
+                )
+                continue
+            record = records.get(str(original_id))
+            if not isinstance(record, dict):
+                report.error(
+                    f"hero {hero_id}: skill {skill_id!r} points at original skill "
+                    f"{original_id}, which analysis/scene-events.json does not contain"
+                )
+                continue
+            owned[original_id] = skill
+            validate_party_skill_record(hero_id, skill_id, skill, record, report)
+            if original_id not in grants.get(hero_id, set()) and int(unlock.get("level", 1)) <= 1:
+                report.error(
+                    f"hero {hero_id}: skill {skill_id!r} (original {original_id}) is "
+                    "not granted by any original scene at join, so it is an invention"
+                )
+        for missing_id in sorted(grants.get(hero_id, set()) - set(owned)):
+            record = records.get(str(missing_id), {})
+            report.error(
+                f"hero {hero_id}: original scene grants {missing_id} "
+                f"{record.get('name', '')!r} but the hero never learns it"
+            )
+
+
+def validate_boss_variant_gating(
+    rooms: dict[str, Any],
+    characters: dict[str, Any],
+    report: Report,
+) -> None:
+    """A boss must not become harder just because the player equipped gear.
+
+    The original selects its late Dracula form from a story flag, never from the
+    party's equipment; equipment-gated variants invert the difficulty curve.
+    """
+    equipment_by_hero: dict[str, set[str]] = {}
+    for hero_id, hero in characters.items():
+        if not isinstance(hero, dict):
+            continue
+        equipment = hero.get("startingEquipment", {})
+        if isinstance(equipment, dict):
+            equipment_by_hero[hero_id] = set(str(v) for v in equipment.values())
+    for room_id, room in rooms.items():
+        if not isinstance(room, dict):
+            continue
+        event = room.get("event", {})
+        if not isinstance(event, dict):
+            continue
+        variants = event.get("encounter_variants", [])
+        for variant in variants if isinstance(variants, list) else []:
+            if not isinstance(variant, dict):
+                continue
+            requirement = variant.get("requires", {})
+            if isinstance(requirement, dict) and requirement.get("equipment"):
+                report.error(
+                    f"{room_id}: boss encounter variant is gated on equipment "
+                    f"{requirement.get('equipment')}; use a story flag so gearing "
+                    "up never makes the boss harder"
+                )
+
+
+def validate_item_uses(items: dict[str, Any], report: Report) -> None:
+    for item_id, item in items.items():
+        if not isinstance(item, dict):
+            continue
+        use = item.get("use", {})
+        if not isinstance(use, dict) or not use:
+            continue
+        kind = str(use.get("kind", ""))
+        target = str(use.get("target", "ally"))
+        if kind == "bless":
+            if target != "all-allies":
+                report.error(
+                    f"item {item_id}: bless restores the whole party, so use.target "
+                    "must be 'all-allies'"
+                )
+            if float(use.get("hp_pct", 0)) <= 0 and float(use.get("mp_pct", 0)) <= 0:
+                report.error(
+                    f"item {item_id}: bless must set hp_pct and/or mp_pct"
+                )
+        if target == "all-allies" and kind not in ("bless",):
+            report.error(
+                f"item {item_id}: use.target 'all-allies' is only supported for "
+                "bless party items"
+            )
 
 
 def validate_references(
@@ -241,10 +1192,14 @@ def validate_references(
     enemies = data.get("enemies", {})
     items = data.get("items", {})
     equipment = data.get("equipment", {})
+    characters = data.get("characters", {})
+    skills = data.get("skills", {})
     story = data.get("story", {})
     cutscenes = story.get("cutscenes", {})
     audio_manifest = load_json(AUDIO_MANIFEST_PATH) if AUDIO_MANIFEST_PATH.exists() else {}
     known_audio_ids = audio_ids(audio_manifest)
+
+    validate_item_uses(items, report)
 
     for room_id, room in rooms.items():
         if room_id not in walk_rooms:
@@ -273,6 +1228,27 @@ def validate_references(
                         report.warn(
                             f"{room_id}: boss reward equipment {equipment_id!r} is undefined"
                         )
+            variants_value = event.get("encounter_variants", [])
+            if variants_value is not None and not isinstance(variants_value, list):
+                report.error(f"{room_id}: encounter_variants must be an array")
+            for variant in variants_value if isinstance(variants_value, list) else []:
+                if not isinstance(variant, dict):
+                    report.error(f"{room_id}: encounter variant is not an object")
+                    continue
+                variant_encounter = str(variant.get("encounter", ""))
+                if variant_encounter not in encounters:
+                    report.error(
+                        f"{room_id}: boss encounter variant {variant_encounter!r} is undefined"
+                    )
+                requirement = variant.get("requires", {})
+                if requirement is not None and not isinstance(requirement, dict):
+                    report.error(f"{room_id}: encounter variant requires must be an object")
+                if isinstance(requirement, dict):
+                    for equipment_id in requirement.get("equipment", []) or []:
+                        if equipment_id not in equipment:
+                            report.warn(
+                                f"{room_id}: variant requirement equipment {equipment_id!r} is undefined"
+                            )
         on_enter = str(room.get("onEnter", ""))
         if on_enter and on_enter not in cutscenes:
             report.error(f"{room_id}: onEnter cutscene {on_enter!r} is undefined")
@@ -299,6 +1275,10 @@ def validate_references(
         art = GODOT / "assets" / "enemies" / f"{sprite_id}.png"
         if not art.exists():
             report.error(f"enemy {enemy_id}: missing art {art}")
+
+    validate_original_skill_fidelity(enemies, report)
+    validate_hero_skill_grants(characters, skills, report)
+    validate_boss_variant_gating(rooms, characters, report)
 
     for cutscene_id, scene in cutscenes.items():
         if not isinstance(scene, dict):
@@ -341,6 +1321,10 @@ def reachable_rooms(
                 continue
             target = str(raw_exit.get("room", ""))
             if target in all_rooms and target not in parents:
+                # Doors are only usable when their trigger tile can actually be
+                # stepped on without firing a different door first.
+                if not exit_geometry_usable(room, raw_exit):
+                    continue
                 parents[target] = room_id
                 queue.append(target)
     return parents
@@ -378,8 +1362,14 @@ def main() -> int:
             continue
         validate_room_shape(room_id, room, all_rooms, report)
         validate_interactables(room_id, room, report)
+        validate_random_encounters(room_id, room, data.get("enemies", {}), report)
+        validate_navigation(room_id, room, all_rooms, report)
+        validate_encounter_pools(room_id, room, data, report)
 
+    cutscenes = data.get("story", {}).get("cutscenes", {})
+    validate_cutscene_stages(cutscenes, all_rooms, report)
     validate_references(data, all_rooms, report)
+    validate_boss_entry_cycles(all_rooms, cutscenes, report)
 
     parents = reachable_rooms(START_ROOM, all_rooms, report)
     unreachable = sorted(room_id for room_id in all_rooms if room_id not in parents)
@@ -389,16 +1379,31 @@ def main() -> int:
         else:
             report.warn(f"{room_id}: unreachable from {START_ROOM}")
 
+    # Physical door chains are not enough: a boss room whose only entrance
+    # needs a flag that can never be obtained before it is also unreachable.
+    progress_rooms, progress_flags = progression_reachable(START_ROOM, all_rooms, cutscenes)
+    for room_id, room in all_rooms.items():
+        if not isinstance(room, dict):
+            continue
+        if room.get("event") and room_id not in progress_rooms:
+            report.error(
+                f"{room_id}: boss room is unreachable even after all obtainable flags "
+                f"(flags={sorted(progress_flags)})"
+            )
+
     for target in REQUIRED_TARGETS:
         path = path_to(target, parents)
         if path:
             report.note(f"reachable {target}: " + " -> ".join(path))
         else:
             report.error(f"required target {target} is unreachable from {START_ROOM}")
+        if target not in progress_rooms:
+            report.error(f"required target {target} cannot be reached through valid flag progression")
 
     report.note(
         f"rooms metadata={len(metadata_rooms)} walk={len(all_rooms)} "
-        f"reachable={len(parents)} unreachable={len(unreachable)}"
+        f"reachable={len(parents)} unreachable={len(unreachable)} "
+        f"progress_reachable={len(progress_rooms)}"
     )
 
     for message in report.info:

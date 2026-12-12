@@ -2,6 +2,7 @@ extends Node
 
 const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
 const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
+const BATTLE_RULES = preload("res://scripts/battle/battle_rules.gd")
 
 var _failures: Array[String] = []
 
@@ -17,6 +18,10 @@ func _ready() -> void:
 	_check_art_manifest()
 	_check_boss_routing()
 	_check_new_ux_and_original_fidelity()
+	_check_cutscene_actor_positions()
+	_check_restored_enemy_skills()
+	_check_exit_tiles()
+	_check_chapter_progress()
 
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -166,12 +171,14 @@ func _ready() -> void:
 
 
 func _check_xp_curve() -> void:
+	_check(GameState.MAX_LEVEL == 25, "max level must match the original cap of 25")
 	var prev := 0
 	for lvl in range(1, GameState.MAX_LEVEL):
 		var req := GameState.xp_for_next_level(lvl)
-		_check(req > prev, "xp_for_next_level must strictly increase at level %d" % lvl)
+		_check(req >= prev, "xp_for_next_level must not decrease at level %d" % lvl)
 		prev = req
-	_check(GameState.xp_for_next_level(1) == 55, "level 1 xp curve mismatch")
+	_check(GameState.xp_for_next_level(1) == 75, "level 1 xp curve mismatch")
+	_check(GameState.xp_for_next_level(25) == 5800, "max level xp plateau mismatch")
 	_check(GameState.xp_for_next_level(50) < 100000, "level 50 xp requirement too high")
 	_check(GameState.xp_for_next_level(98) < 500000, "level 98 xp requirement too high")
 
@@ -468,6 +475,186 @@ func _check_new_ux_and_original_fidelity() -> void:
 	test_battle.call("_load_encounter")
 	_check(not bool(test_battle.auto_battle) and int(test_battle.auto_speed_mode) == 0, "battle must default to AUTO OFF")
 	test_battle.free()
+	GameState.new_game()
+
+	# 7. UX feedback: hit-shake amplitudes and the heal white-light overlay
+	var constants: Dictionary = battle_script.get_script_constant_map()
+	_check(is_equal_approx(float(constants.get("SHAKE_HIT", 0.0)), 2.0), "normal hit shake must be 2.0")
+	_check(is_equal_approx(float(constants.get("SHAKE_CRITICAL", 0.0)), 14.25), "critical hit shake must be 14.25")
+	var hud_script: Script = load("res://scripts/exploration/exploration_hud.gd")
+	var test_hud: CanvasLayer = hud_script.new()
+	add_child(test_hud)
+	var heal_light := test_hud.find_child("HealLight", true, false) as TextureRect
+	_check(heal_light != null, "exploration HUD must ship a HealLight overlay")
+	if heal_light != null:
+		_check(heal_light.visible, "HealLight must stay visible so its alpha fade still draws")
+		_check(is_zero_approx(heal_light.modulate.a), "HealLight must start fully transparent")
+		_check(heal_light.mouse_filter == Control.MOUSE_FILTER_IGNORE, "HealLight must not block input")
+	test_hud.free()
+
+
+func _check_cutscene_actor_positions() -> void:
+	var cutscenes: Dictionary = DataDB.story.get("cutscenes", {})
+	for cutscene_id in cutscenes.keys():
+		var scene: Dictionary = cutscenes[cutscene_id]
+		var default_stage: Dictionary = scene.get("stage", {}) if scene.get("stage") is Dictionary else {}
+		var lines: Array = scene.get("lines", [])
+		for line_index in lines.size():
+			var line: Dictionary = lines[line_index]
+			var stage: Dictionary = default_stage
+			var line_stage: Variant = line.get("stage", {})
+			if line_stage is Dictionary and not (line_stage as Dictionary).is_empty():
+				stage = line_stage
+			var room_id := str(stage.get("room", default_stage.get("room", "")))
+			if room_id.is_empty():
+				continue
+			var room: Dictionary = DataDB.rooms_walk.get(room_id, {})
+			_check(not room.is_empty(), "cutscene %s line %d uses unknown room %s" % [cutscene_id, line_index, room_id])
+			if room.is_empty():
+				continue
+			var solid: Array = room.get("solid", [])
+			var width := int(room.get("width", 0))
+			var height := int(room.get("height", 0))
+			var seen := {}
+			for raw_actor in stage.get("actors", []):
+				if not (raw_actor is Dictionary):
+					continue
+				var actor: Dictionary = raw_actor
+				var tile: Array = actor.get("tile", [])
+				if tile.size() < 2:
+					_check(false, "cutscene %s line %d actor %s has no tile" % [cutscene_id, line_index, str(actor.get("id", ""))])
+					continue
+				var x := int(tile[0])
+				var y := int(tile[1])
+				var walkable := x >= 0 and y >= 0 and x < width and y < height and str(solid[y])[x] != "1"
+				_check(
+					walkable,
+					"cutscene %s line %d actor %s stands on a wall in %s" % [cutscene_id, line_index, str(actor.get("id", "")), room_id]
+				)
+				var key := "%d,%d" % [x, y]
+				_check(
+					not seen.has(key),
+					"cutscene %s line %d has overlapping actors at %s in %s" % [cutscene_id, line_index, key, room_id]
+				)
+				seen[key] = true
+			for raw_clone_tile in line.get("fxTiles", []):
+				if not (raw_clone_tile is Array) or (raw_clone_tile as Array).size() < 2:
+					_check(false, "cutscene %s line %d has a malformed fxTiles entry" % [cutscene_id, line_index])
+					continue
+				var cx := int(raw_clone_tile[0])
+				var cy := int(raw_clone_tile[1])
+				var clone_walkable := cx >= 0 and cy >= 0 and cx < width and cy < height and str(solid[cy])[cx] != "1"
+				_check(
+					clone_walkable,
+					"cutscene %s line %d split clone stands on a wall in %s" % [cutscene_id, line_index, room_id]
+				)
+				_check(
+					not seen.has("%d,%d" % [cx, cy]),
+					"cutscene %s line %d split clone overlaps an actor in %s" % [cutscene_id, line_index, room_id]
+				)
+
+
+func _check_restored_enemy_skills() -> void:
+	var split_a: Dictionary = DataDB.enemies.get("prologue-dracula-a", {})
+	var split_b: Dictionary = DataDB.enemies.get("prologue-dracula-b", {})
+	var ai_a: Dictionary = split_a.get("ai", {})
+	var ai_b: Dictionary = split_b.get("ai", {})
+	_check(str(ai_a.get("sequence", [])) == "[\"狂雷\"]", "split Dracula A lost its original skill sequence")
+	_check(str(ai_b.get("sequence", [])) == "[\"地狱震魂歌\"]", "split Dracula B lost its original skill sequence")
+	var magic_move: Dictionary = (split_b.get("moves", []) as Array)[0]
+	_check(str(magic_move.get("kind", "")) == "magic" and float(magic_move.get("power", 0.0)) >= 1.5, "hellsong no longer uses original magic power")
+	var hit: Dictionary = BATTLE_RULES.calculate_damage(
+		{"mag": int(split_b.get("mag", 0)), "luck": int(split_b.get("luck", 0))},
+		{"mdef": 174, "hp": 207},
+		float(magic_move.get("power", 1.0)),
+		true
+	)
+	_check(int(hit.get("amount", 0)) >= 207, "scripted split Dracula can no longer one-shot a Lv.20 hero")
+	var final_ids: Array = DataDB.encounters.get("boss-dracula-twin", {}).get("enemies", [])
+	_check(
+		["dracula-fake", "boss-dracula"] == final_ids,
+		"final Dracula battle must keep the original fake + real pair"
+	)
+	var chest: Dictionary = DataDB.enemies.get("orig-demon-chest", {})
+	_check("逃跑" in str(chest.get("ai", {}).get("sequence", [])), "demon chest no longer flees like the original")
+	_check(DataDB.equipment.size() == 57, "equipment table does not contain all 57 original pieces")
+	var time_gate_room: Dictionary = DataDB.room("orig-74")
+	var dread_points := 0
+	var duel_points := 0
+	var room_event: Dictionary = time_gate_room.get("event", {})
+	if str(room_event.get("encounter", "")).begins_with("event-time-gate-"):
+		duel_points += 1
+	for raw_interactable in time_gate_room.get("interactables", []):
+		if not (raw_interactable is Dictionary):
+			continue
+		var interactable: Dictionary = raw_interactable
+		if str(interactable.get("encounter", "")) == "event-dread-lord":
+			dread_points += 1
+		if str(interactable.get("encounter", "")).begins_with("event-time-gate-"):
+			duel_points += 1
+	_check(dread_points == 5, "Dread Lord should have five original encounter sprites")
+	_check(duel_points == 2, "time-gate guardians should be two separate battles")
+	var post_lines: Array = (DataDB.story.get("cutscenes", {}).get("dracula-post", {}) as Dictionary).get("lines", [])
+	var has_mirror_gates := false
+	if post_lines.size() > 3 and post_lines[3] is Dictionary:
+		has_mirror_gates = str((post_lines[3] as Dictionary).get("stage", {})).contains("mirror-gate")
+	_check(has_mirror_gates, "mirror gates are not rendered after Dracula's defeat")
+
+
+func _check_exit_tiles() -> void:
+	var gears: Dictionary = DataDB.room("clock-gears")
+	var east_exit: Dictionary = {}
+	for raw_exit in gears.get("exits", []):
+		if raw_exit is Dictionary and str((raw_exit as Dictionary).get("room", "")) == "orig-50":
+			east_exit = raw_exit
+			break
+	var east_tile: Array = east_exit.get("tile", [])
+	_check(east_tile.size() >= 2 and int(east_tile[0]) == 13 and int(east_tile[1]) == 27, "clock-gears east door should be on the room boundary")
+	var east_tiles: Array = east_exit.get("tiles", [])
+	var tile_list_ok := false
+	for raw_tile in east_tiles:
+		if raw_tile is Array and (raw_tile as Array).size() >= 2 and int(raw_tile[0]) == 13 and int(raw_tile[1]) == 27:
+			tile_list_ok = true
+	_check(tile_list_ok, "clock-gears east door tile list is out of sync")
+	for room_id in DataDB.rooms_walk.keys():
+		var room_data: Dictionary = DataDB.rooms_walk[room_id]
+		var owners: Dictionary = {}
+		for raw_exit in room_data.get("exits", []):
+			if not (raw_exit is Dictionary):
+				continue
+			var tiles: Array = []
+			var main_tile: Array = raw_exit.get("tile", [])
+			if main_tile.size() >= 2:
+				tiles.append("%d,%d" % [int(main_tile[0]), int(main_tile[1])])
+			for raw_tile in raw_exit.get("tiles", []):
+				if raw_tile is Array and (raw_tile as Array).size() >= 2:
+					tiles.append("%d,%d" % [int(raw_tile[0]), int(raw_tile[1])])
+			for key in tiles:
+				if not owners.has(key):
+					owners[key] = []
+				(owners[key] as Array).append(str(raw_exit.get("room", "")))
+		for key in owners.keys():
+			var destinations: Array = owners[key]
+			var unique: Dictionary = {}
+			for destination in destinations:
+				unique[destination] = true
+			_check(unique.size() <= 1, "%s has overlapping exits at %s: %s" % [room_id, key, str(destinations)])
+
+
+func _check_chapter_progress() -> void:
+	GameState.new_game()
+	GameState.chapter = 5
+	GameState.sync_chapter_to_progress()
+	_check(GameState.chapter == 1, "chapter leaked ahead without any story progress")
+	_check(not GameState.chapter_unlocked_for("orig-50"), "memory hut teleport unlocked before its chapter")
+	GameState.flags["sigilDawn"] = true
+	GameState.chapter = 5
+	GameState.sync_chapter_to_progress()
+	_check(GameState.chapter == 5, "story flag did not unlock its chapter")
+	_check(GameState.chapter_unlocked_for("orig-50"), "memory hut teleport stayed locked after its chapter")
+	GameState.new_game()
+	GameState.enter_room("gate-hall", Vector2i(1, 1), true)
+	_check(GameState.chapter == 2, "walking into a chapter-2 room did not advance the chapter")
 	GameState.new_game()
 
 

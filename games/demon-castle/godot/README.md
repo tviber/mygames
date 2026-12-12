@@ -8,8 +8,8 @@
 
 - 78 个原版地图房间已接入：66 个主流程可达，12 个原版不可达/变体房间保留为设计存档。
 - 主线覆盖 78 个房间、原版商店、祈祷点、付费治疗 NPC（场景 31/32/53）、最终迷宫机关捷径（`orig-61` → `orig-65`）、通关后时间之门试炼遭遇、宝箱、区域遇敌与 Boss 剧情。
-- 6 名可操作角色、19 种敌人、36 组遭遇；11 套基础敌人 4 帧战斗表由原版精灵双姿态重绘生成，8 种新增中后期原版敌人通过 `sprite_id` 显式复用对应动画表。
-- 暗雷式地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷、存读档。
+- 6 名可操作角色、67 种敌人定义（41 套动画表，含 33 个 orig-* 原版路线变体、7 个 event 变体）、164 组遭遇、5 名首领；41 套敌人 4 帧战斗表（6 基础敌人 + 5 首领 + 30 个 orig-* 变体）由原版精灵双姿态重绘生成，其余敌人定义通过 `sprite_id` 显式复用对应动画表。
+- 明雷（可见巡游怪）+ 兼容暗雷的地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷、存读档。
 - 78/78 房间均使用全房间高清重绘背景（`atlas=0`），不再依赖低清 tile atlas 兜底。
 - 17 首原版 MIDI 转制 OGG 音乐、13 个音效，已接入 `AudioManager`。
 - 1280x720 设计分辨率，手机横屏 844x390 已做 compact 布局与 20/22px 最小字号检查。
@@ -80,15 +80,6 @@ godot --headless --path godot --editor --quit
 
 ```powershell
 godot --headless --path godot res://tests/integration_smoke.tscn
-```
-
-UI 截图与字号审计（手机横屏）：
-
-```powershell
-$env:CAPTURE_WIDTH='844'
-$env:CAPTURE_HEIGHT='390'
-$env:CAPTURE_UI_EXTRAS='1'
-godot --path godot res://tests/capture_flow.tscn
 ```
 
 探索冒烟：

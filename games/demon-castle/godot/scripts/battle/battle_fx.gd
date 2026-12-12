@@ -178,6 +178,79 @@ func spawn_impact_particles(
 	_schedule_fx_cleanup(burst, 0.24 * pacing)
 
 
+func spawn_critical_blood(view: Control, pacing: float) -> void:
+	if view == null or _fx_layer == null or _host == null:
+		return
+	var center := _impact_position(view) - _fx_layer.global_position
+	var effect_scale := _effect_scale(view)
+	var blood := Node2D.new()
+	blood.position = center
+	blood.scale = Vector2.ONE * effect_scale
+	blood.z_index = 27
+	_fx_layer.add_child(blood)
+
+	var dark_red := Color(0.42, 0.01, 0.04, 0.94)
+	var bright_red := Color(0.92, 0.08, 0.12, 0.96)
+	var splat_points := _star_points(34.0, 12.0, 11)
+	for index in range(splat_points.size()):
+		splat_points[index] *= randf_range(0.68, 1.24)
+	var splat := Polygon2D.new()
+	splat.polygon = splat_points
+	splat.color = dark_red
+	splat.scale = Vector2(0.16, 0.16)
+	blood.add_child(splat)
+	var splat_tween: Tween = _host.create_tween()
+	splat_tween.set_parallel(true)
+	splat_tween.tween_property(splat, "scale", Vector2(1.12, 1.12), 0.10 * pacing).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	splat_tween.tween_property(splat, "modulate:a", 0.0, 0.42 * pacing).set_delay(0.20 * pacing)
+
+	for index in range(2):
+		var ring := Line2D.new()
+		ring.points = _ring_points(88.0 if index == 0 else 62.0, 40)
+		ring.width = 5.0 if index == 0 else 2.2
+		ring.default_color = Color(1.0, 1.0, 1.0, 0.96 if index == 0 else 0.72)
+		ring.scale = Vector2(0.12, 0.12)
+		blood.add_child(ring)
+		var ring_tween: Tween = _host.create_tween()
+		ring_tween.tween_property(ring, "scale", Vector2.ONE, 0.24 * pacing).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		ring_tween.tween_property(ring, "modulate:a", 0.0, 0.16 * pacing).set_delay(0.08 * pacing)
+
+	for index in range(22):
+		var angle := randf_range(-PI * 0.96, -PI * 0.04)
+		var direction := Vector2.RIGHT.rotated(angle)
+		var distance := randf_range(52.0, 118.0)
+		var drop := Polygon2D.new()
+		drop.polygon = PackedVector2Array([
+			Vector2(0.0, -7.0),
+			Vector2(3.8, 1.4),
+			Vector2(0.0, 5.2),
+			Vector2(-3.8, 1.4),
+		])
+		drop.color = bright_red if index % 4 == 0 else dark_red.lightened(randf_range(0.0, 0.24))
+		drop.position = direction * randf_range(3.0, 11.0)
+		drop.rotation = angle + PI * 0.5
+		drop.scale = Vector2(randf_range(0.7, 1.5), randf_range(0.7, 1.5))
+		blood.add_child(drop)
+		var drop_tween: Tween = _host.create_tween()
+		drop_tween.tween_property(drop, "position", direction * distance, 0.13 * pacing).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		drop_tween.tween_property(drop, "position", direction * distance + Vector2(0.0, 38.0), 0.30 * pacing).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		drop_tween.parallel().tween_property(drop, "modulate:a", 0.0, 0.20 * pacing).set_delay(0.21 * pacing)
+
+	for index in range(5):
+		var angle := randf_range(-PI * 0.88, -PI * 0.12)
+		var direction := Vector2.RIGHT.rotated(angle)
+		var spray := _create_slash_line(
+			PackedVector2Array([direction * 8.0, direction * randf_range(64.0, 104.0)]),
+			randf_range(1.8, 3.6),
+			Color(0.86, 0.05, 0.10, 0.82)
+		)
+		blood.add_child(spray)
+		var spray_tween: Tween = _host.create_tween()
+		spray_tween.tween_property(spray, "modulate:a", 0.0, 0.20 * pacing).set_delay(0.07 * pacing)
+
+	_schedule_fx_cleanup(blood, 0.66 * pacing)
+
+
 func spawn_impact_streak(view: Control, color: Color, critical: bool, pacing: float) -> void:
 	if view == null or _fx_layer == null or _host == null:
 		return

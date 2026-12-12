@@ -16,7 +16,7 @@ File: `export_presets.cfg`
 | Format | APK |
 | Package | `com.demoncastle.bloodsummon` |
 | Display name | `Blood Summon HD` |
-| Version | `0.0.6` / code `6` |
+| Version | `0.1.4` / code `7` |
 | Architectures | `arm64-v8a` only |
 | Gradle build | disabled |
 | Renderer | GL Compatibility (from `project.godot`) |

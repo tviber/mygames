@@ -30,6 +30,9 @@ var cutscene_title := ""
 var cutscene_subtitle := ""
 var cutscene_stage_default: Dictionary = {}
 var cutscene_next_battle: Dictionary = {}
+var _cutscene_dracula_split := false
+var _cutscene_split_tiles: Array = []
+var _cutscene_stage_tile_size := 64
 var _cutscene_stage_signature := ""
 var _cutscene_stage_map: Sprite2D
 var _cutscene_stage_actors: Node2D
@@ -393,34 +396,14 @@ func _clear_world() -> void:
 
 
 func _on_room_entered(room_data: Dictionary) -> void:
-	GameState.save_game()
+	# 单一存档职责：换房自动存档统一由探索层 exploration._announce_room_entry
+	# 内的 _gameState_autosave_if_needed 负责，这里只做章节同步/音频/横幅，
+	# 不再重复 save_game()，保证每次换房只写一次盘。
 	var room_id := str(room_data.get("id", GameState.current_room))
 	var room: Dictionary = DataDB.rooms.get(room_id, {})
-	var area: String = str(room.get("area", "gate"))
-	GameState.chapter = max(GameState.chapter, _chapter_for_area(area))
+	GameState.sync_chapter_to_progress()
 	GameState.state_changed.emit()
 	AudioManager.play_room(room)
-
-
-func _chapter_for_area(area_id: String) -> int:
-	var order := {
-		"gate": 1,
-		"catacomb": 2,
-		"clocktower": 3,
-		"gallery": 4,
-		"library": 5,
-		"throne": 6,
-		"castle": 2,
-		"tower": 3,
-		"sanctuary": 3,
-		"courtyard": 4,
-		"graveyard": 4,
-		"arcane": 5,
-		"memory": 5,
-		"maze": 7,
-		"timegate": 8,
-	}
-	return int(order.get(area_id, GameState.chapter))
 
 
 func _on_encounter_requested(encounter_id: String) -> void:
@@ -447,12 +430,29 @@ func _on_boss_requested(event_data: Dictionary) -> void:
 
 
 func _start_pending_boss_battle() -> void:
-	var encounter_id := str(pending_boss_event.get("encounter", ""))
+	var encounter_id := _resolve_boss_encounter(pending_boss_event)
 	if encounter_id.is_empty() or not DataDB.encounters.has(encounter_id):
 		pending_boss_event = {}
 		_reload_world()
 		return
 	_start_battle(encounter_id, {"boss": true, "event": pending_boss_event})
+
+
+func _resolve_boss_encounter(event_data: Dictionary) -> String:
+	# GDScript's `or` always returns a bool, so `x.get("key", []) or []` makes
+	# the loop iterate over `false`.  Keep the value as a Variant and type-check
+	# it explicitly before iterating.
+	var variants_value: Variant = event_data.get("encounter_variants", [])
+	if variants_value is Array:
+		for raw_variant in variants_value:
+			if not (raw_variant is Dictionary):
+				continue
+			var variant: Dictionary = raw_variant
+			var requirement_value: Variant = variant.get("requires", {})
+			var requirement: Dictionary = requirement_value if requirement_value is Dictionary else {}
+			if bool(GameState.meets_requirement(requirement).get("ok", false)):
+				return str(variant.get("encounter", ""))
+	return str(event_data.get("encounter", ""))
 
 
 func _start_battle(encounter_id: String, options: Dictionary = {}) -> void:
@@ -611,8 +611,10 @@ func _play_cutscene(cutscene_id: String, on_done: Callable = Callable()) -> void
 	cutscene_flag = str(scene.get("flag", ""))
 	cutscene_title = str(scene.get("title", ""))
 	cutscene_subtitle = str(scene.get("subtitle", ""))
-	cutscene_stage_default = scene.get("stage", {}) if scene.get("stage") is Dictionary else {}
+	cutscene_stage_default = scene.get("stage", {}).duplicate(true) if scene.get("stage") is Dictionary else {}
 	cutscene_next_battle = scene.get("next_battle", {}) if scene.get("next_battle") is Dictionary else {}
+	_cutscene_dracula_split = false
+	_cutscene_split_tiles = []
 	_cutscene_stage_signature = ""
 	cutscene_done = on_done
 	GameState.event_seen[cutscene_id] = true
@@ -828,7 +830,7 @@ func _render_cutscene_line() -> void:
 	var line: Dictionary = cutscene_lines[int(cutscene_index)]
 	_render_cutscene_stage(line)
 	if str(line.get("fx", "")) == "dracula_split":
-		_play_dracula_split_fx()
+		_play_dracula_split_fx(line)
 	var compact := UILayout.is_compact(self)
 	var speaker_label := active_overlay.find_child("Speaker", true, false) as Label
 	var body := active_overlay.find_child("Body", true, false) as RichTextLabel
@@ -929,12 +931,42 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 	var stage_changed := sig != _cutscene_stage_signature
 	_cutscene_stage_signature = sig
 	var speaker_id := _speaker_actor_id(line)
+	_cutscene_stage_tile_size = tile_size
 	for child in _cutscene_stage_actors.get_children():
+		_cutscene_stage_actors.remove_child(child)
 		child.queue_free()
-	var actors_val: Variant = stage.get("actors", [])
+	var actors_val: Variant = stage.get("actors", []).duplicate(true)
 	if not (actors_val is Array):
 		return
-	for raw_actor in (actors_val as Array):
+	var actors: Array = actors_val
+	if _cutscene_dracula_split:
+		for raw_actor in actors.duplicate():
+			if not (raw_actor is Dictionary):
+				continue
+			var base_actor: Dictionary = raw_actor
+			if str(base_actor.get("id", "")) != "boss-dracula" or bool(base_actor.get("split_clone", false)):
+				continue
+			var clone_index := 0
+			for raw_clone_tile in _cutscene_split_tiles:
+				if not (raw_clone_tile is Array) or (raw_clone_tile as Array).size() < 2:
+					continue
+				clone_index += 1
+				actors.append({
+					"id": "boss-dracula",
+					"kind": "enemy",
+					"tile": [float((raw_clone_tile as Array)[0]), float((raw_clone_tile as Array)[1])],
+					"dir": str(base_actor.get("dir", "down")),
+					"split_clone": true,
+					"clone_index": clone_index,
+				})
+			break
+		var kept_actors: Array = []
+		for raw_actor in actors:
+			if raw_actor is Dictionary and str((raw_actor as Dictionary).get("id", "")) == "boss-dracula" and not bool((raw_actor as Dictionary).get("split_clone", false)):
+				continue
+			kept_actors.append(raw_actor)
+		actors = kept_actors
+	for raw_actor in actors:
 		if not (raw_actor is Dictionary):
 			continue
 		var actor: Dictionary = raw_actor
@@ -947,8 +979,10 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 			tx = float((tile_arr as Array)[0])
 			ty = float((tile_arr as Array)[1])
 		var pos := Vector2((tx + 0.5) * float(tile_size), (ty + 0.5) * float(tile_size))
-		var is_speaking := not speaker_id.is_empty() and actor_id == speaker_id
+		var is_clone := bool(actor.get("split_clone", false))
+		var is_speaking := not speaker_id.is_empty() and actor_id == speaker_id and not is_clone
 		var holder := Node2D.new()
+		holder.name = "%s-split%d" % [actor_id, int(actor.get("clone_index", 1))] if is_clone else actor_id
 		holder.position = pos
 		_cutscene_stage_actors.add_child(holder)
 		if is_speaking:
@@ -972,6 +1006,8 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 				sp.scale = Vector2(sf, sf)
 				sp.position = Vector2(0.0, -28.0 + (-4.0 if is_speaking else 0.0))
 				holder.add_child(sp)
+		elif kind == "prop":
+			_make_stage_mirror_gate(holder)
 		else:
 			var walk_path := "res://assets/characters/walk/%s.png" % actor_id
 			if ResourceLoader.exists(walk_path):
@@ -990,9 +1026,17 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 		tw.tween_property(_cutscene_stage_world, "modulate:a", 1.0, 0.24)
 
 
-func _play_dracula_split_fx() -> void:
+func _play_dracula_split_fx(line: Dictionary) -> void:
 	if active_overlay == null or _cutscene_stage_actors == null or _cutscene_stage_world == null:
 		return
+	var dracula_holder: Node2D = null
+	for child in _cutscene_stage_actors.get_children():
+		if child is Node2D and child.name == "boss-dracula":
+			dracula_holder = child as Node2D
+			break
+	if dracula_holder == null:
+		return
+	var origin_pos := dracula_holder.position
 	AudioManager.play_sfx("encounter")
 	# Crimson-violet flash across the stage
 	var flash := ColorRect.new()
@@ -1011,25 +1055,30 @@ func _play_dracula_split_fx() -> void:
 	for offset in [Vector2(-10, 5), Vector2(10, -5), Vector2(-7, -4), Vector2(7, 4), Vector2.ZERO]:
 		shake_tw.tween_property(_cutscene_stage_world, "position", base_pos + offset, 0.055)
 
-	# Split Dracula actor on stage from 1 into 2 sliding apart with crimson afterimages
-	var dracula_holder: Node2D = null
+	var tiles_val: Variant = line.get("fxTiles", [])
+	if tiles_val is Array and not (tiles_val as Array).is_empty():
+		_cutscene_split_tiles = (tiles_val as Array).duplicate(true)
+	elif _cutscene_split_tiles.is_empty():
+		var tile_px := float(maxi(_cutscene_stage_tile_size, 1))
+		var base_tx := origin_pos.x / tile_px - 0.5
+		var base_ty := origin_pos.y / tile_px - 0.5
+		_cutscene_split_tiles = [[base_tx - 1.0, base_ty], [base_tx + 1.0, base_ty]]
+	_cutscene_dracula_split = true
+	_render_cutscene_stage(line)
+	var has_clone := false
 	for child in _cutscene_stage_actors.get_children():
-		if child is Node2D and child.get_child_count() >= 3:
-			# First enemy actor in intro-dracula-split is boss-dracula
-			dracula_holder = child as Node2D
-			break
-	if dracula_holder == null:
-		return
-	var origin_pos := dracula_holder.position
-	var clone_right := dracula_holder.duplicate() as Node2D
-	if clone_right != null:
-		_cutscene_stage_actors.add_child(clone_right)
-		clone_right.position = origin_pos
-		clone_right.modulate = Color(1.4, 0.55, 0.72, 0.75)
-		var split_tw := create_tween().set_parallel(true)
-		split_tw.tween_property(dracula_holder, "position:x", origin_pos.x - 86.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		split_tw.tween_property(clone_right, "position:x", origin_pos.x + 86.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		split_tw.tween_property(clone_right, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.56)
+		if not (child is Node2D) or not str(child.name).begins_with("boss-dracula-split"):
+			continue
+		var clone := child as Node2D
+		has_clone = true
+		var target := clone.position
+		clone.position = origin_pos
+		clone.modulate = Color(1.4, 0.55, 0.72, 0.75)
+		var split_tw := clone.create_tween().set_parallel(true)
+		split_tw.tween_property(clone, "position", target, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		split_tw.tween_property(clone, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.56)
+	if not has_clone:
+		_cutscene_dracula_split = false
 
 
 func _make_stage_ellipse(rx: float, ry: float, fill: Color) -> Polygon2D:
@@ -1041,6 +1090,32 @@ func _make_stage_ellipse(rx: float, ry: float, fill: Color) -> Polygon2D:
 		pts.append(Vector2(cos(a) * rx, sin(a) * ry))
 	poly.polygon = pts
 	return poly
+
+
+func _make_stage_mirror_gate(holder: Node2D) -> void:
+	var glow := _make_stage_ellipse(30.0, 52.0, Color(0.36, 0.72, 0.92, 0.20))
+	glow.position = Vector2(0.0, -38.0)
+	holder.add_child(glow)
+	var surface := _make_stage_ellipse(20.0, 42.0, Color(0.66, 0.90, 1.0, 0.52))
+	surface.position = Vector2(0.0, -40.0)
+	holder.add_child(surface)
+	var core := _make_stage_ellipse(13.0, 33.0, Color(0.08, 0.12, 0.26, 0.88))
+	core.position = Vector2(0.0, -40.0)
+	holder.add_child(core)
+	for index in range(3):
+		var ring := Line2D.new()
+		var points := PackedVector2Array()
+		for step in range(25):
+			var angle := TAU * float(step) / 24.0
+			points.append(Vector2(cos(angle) * (17.0 + float(index) * 4.0), sin(angle) * (39.0 + float(index) * 5.0)))
+		ring.points = points
+		ring.width = 1.6 if index == 0 else 1.0
+		ring.default_color = Color(0.80, 0.94, 1.0, 0.72 - float(index) * 0.18)
+		ring.position = Vector2(0.0, -40.0)
+		holder.add_child(ring)
+	var shimmer := _make_stage_ellipse(4.0, 26.0, Color(1.0, 1.0, 1.0, 0.42))
+	shimmer.position = Vector2(-7.0, -42.0)
+	holder.add_child(shimmer)
 
 
 func _walk_row_index(dir: String) -> int:
@@ -1117,6 +1192,8 @@ func _finish_cutscene(skipped: bool = true) -> void:
 	cutscene_flag = ""
 	cutscene_stage_default = {}
 	cutscene_next_battle = {}
+	_cutscene_dracula_split = false
+	_cutscene_split_tiles = []
 	_cutscene_stage_signature = ""
 	_cutscene_stage_map = null
 	_cutscene_stage_actors = null
@@ -1305,7 +1382,7 @@ func _show_guide() -> void:
 			else "按住 WASD / 方向键连续移动，或按住鼠标拖动摇杆。E / Space 调查或互动，M 打开/关闭队伍菜单。\n\n"
 		)
 		+ "[b][color=#dfbd82]战斗[/color][/b]\n"
-		+ "回合制，最多 3 名出战成员。选择攻击、技能、道具、防御或撤退。\n"
+		+ "回合制，全队成员一同出战。选择攻击、技能、道具、防御或撤退。\n"
 		+ "AUTO 只执行普通攻击。鼠标和触屏可直接选择指令与目标。\n\n"
 		+ "[b][color=#dfbd82]成长[/color][/b]\n"
 		+ "战斗获得经验并升级；在队伍菜单更换武器、防具与饰品。\n"
@@ -1444,7 +1521,7 @@ func _close_overlay() -> void:
 		_show_title()
 
 
-func _new_modal_screen() -> Control:
+func _make_design_screen(canvas_name: String, as_modal: bool) -> Control:
 	if world != null and world.has_method("set_world_paused"):
 		world.set_world_paused(true)
 	var screen := Control.new()
@@ -1457,37 +1534,25 @@ func _new_modal_screen() -> Control:
 	else:
 		ui_layer.layer = 50
 	ui_layer.add_child(screen)
-	_modal_overlay = screen
+	if as_modal:
+		_modal_overlay = screen
+	else:
+		active_overlay = screen
 	var canvas := Control.new()
-	canvas.name = "ModalCanvas"
+	canvas.name = canvas_name
 	canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	UILayout.apply_design_canvas(canvas, self)
 	screen.add_child(canvas)
 	screen.resized.connect(_resize_design_canvas.bind(canvas))
 	return canvas
+
+
+func _new_modal_screen() -> Control:
+	return _make_design_screen("ModalCanvas", true)
 
 
 func _new_screen() -> Control:
-	if world != null and world.has_method("set_world_paused"):
-		world.set_world_paused(true)
-	var screen := Control.new()
-	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	screen.mouse_filter = Control.MOUSE_FILTER_STOP
-	if ui_layer == null:
-		ui_layer = CanvasLayer.new()
-		ui_layer.layer = 50
-		add_child(ui_layer)
-	else:
-		ui_layer.layer = 50
-	ui_layer.add_child(screen)
-	active_overlay = screen
-	var canvas := Control.new()
-	canvas.name = "DesignCanvas"
-	canvas.mouse_filter = Control.MOUSE_FILTER_STOP
-	UILayout.apply_design_canvas(canvas, self)
-	screen.add_child(canvas)
-	screen.resized.connect(_resize_design_canvas.bind(canvas))
-	return canvas
+	return _make_design_screen("DesignCanvas", false)
 
 
 func _resize_design_canvas(canvas: Control) -> void:
@@ -1530,59 +1595,11 @@ func _show_toast(message: String, duration: float = 2.4) -> void:
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	font_size = maxi(UILayout.MIN_BODY_FONT, font_size)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_override(
-		"font",
-		UIStyle.get_heading_font() if font_size >= 28 else UIStyle.get_body_font()
-	)
-	return label
+	return UIStyle.make_label(text, font_size, color)
 
 
 func _make_button(text: String, callback: Callable, font_size: int = 18) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.add_theme_font_size_override("font_size", maxi(UILayout.MIN_TITLE_FONT, font_size))
-	button.add_theme_color_override("font_color", UIStyle.TEXT)
-	button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT)
-	button.add_theme_color_override("font_pressed_color", UIStyle.GOLD)
-	button.add_theme_color_override("font_disabled_color", UIStyle.TEXT_DIM)
-	button.add_theme_stylebox_override("normal", UIStyle.button_style(
-		UIStyle.ROW_PRIMARY,
-		Color.TRANSPARENT,
-		14
-	))
-	button.add_theme_stylebox_override("hover", UIStyle.button_style(
-		Color(1, 1, 1, 0.09),
-		Color.TRANSPARENT,
-		14
-	))
-	button.add_theme_stylebox_override("pressed", UIStyle.button_style(
-		Color(0.874, 0.741, 0.510, 0.18),
-		Color.TRANSPARENT,
-		14
-	))
-	button.add_theme_stylebox_override("disabled", UIStyle.button_style(
-		Color(1, 1, 1, 0.025),
-		Color.TRANSPARENT,
-		14
-	))
-	button.add_theme_stylebox_override("focus", UIStyle.focus_style())
-	button.focus_mode = Control.FOCUS_ALL
-	button.pressed.connect(func() -> void: AudioManager.play_sfx("confirm"))
-	button.pressed.connect(callback)
-	return button
-
-
-func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
-	return UIStyle.panel_style(fill, border, radius, true)
-
-
-func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
-	return UIStyle.button_style(fill, border, 14)
+	return UIStyle.make_button(text, callback, font_size)
 
 
 func _fade_in(control: Control) -> void:

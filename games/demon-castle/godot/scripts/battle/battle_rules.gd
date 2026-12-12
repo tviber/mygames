@@ -4,9 +4,11 @@ const STATUS_NAMES := {
 	"burn": "灼烧",
 	"weaken": "虚弱",
 	"might": "战意",
+	"focus": "魔力",
 	"shield": "护盾",
 	"haste": "加速",
 	"chill": "霜缓",
+	"sunder": "破防",
 }
 
 const ELEMENT_NAMES := {
@@ -39,8 +41,9 @@ static func status_text(unit: Dictionary) -> String:
 
 static func effective_atk(unit: Dictionary) -> float:
 	var value := float(unit.get("atk", 0))
+	# 魂 raises physical attack only (original effect [6,2,30,3]).
 	if status_value(unit, "might") > 0:
-		value *= 1.26
+		value *= 1.30
 	if status_value(unit, "weaken") > 0:
 		value *= 0.76
 	return value
@@ -48,8 +51,9 @@ static func effective_atk(unit: Dictionary) -> float:
 
 static func effective_mag(unit: Dictionary) -> float:
 	var value := float(unit.get("mag", 0))
-	if status_value(unit, "might") > 0:
-		value *= 1.24
+	# 狂暴 / 热血 raise magic only (original effect [7,2,30,3]).
+	if status_value(unit, "focus") > 0:
+		value *= 1.30
 	if status_value(unit, "weaken") > 0:
 		value *= 0.76
 	return value
@@ -59,6 +63,8 @@ static func effective_def(unit: Dictionary) -> float:
 	var value := float(unit.get("def", 0))
 	if status_value(unit, "shield") > 0:
 		value *= 1.45
+	if status_value(unit, "sunder") > 0:
+		value *= 0.85
 	if bool(unit.get("guarding", false)):
 		value *= 1.55
 	return value
@@ -68,6 +74,8 @@ static func effective_mdef(unit: Dictionary) -> float:
 	var value := float(unit.get("mdef", unit.get("def", 0)))
 	if status_value(unit, "shield") > 0:
 		value *= 1.45
+	if status_value(unit, "sunder") > 0:
+		value *= 0.85
 	if bool(unit.get("guarding", false)):
 		value *= 1.55
 	return value

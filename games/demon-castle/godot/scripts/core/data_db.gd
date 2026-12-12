@@ -86,6 +86,8 @@ func shop_stock_for_room(room_id: String) -> Dictionary:
 	var equipment_entries: Array = []
 	var seen: Dictionary = {}
 	var original_stock_count := 0
+	var item_ids: Array = []
+	var equipment_ids: Array = []
 	for raw_shop_id in shop_refs_value:
 		var shop_id := str(raw_shop_id)
 		var shop_value: Variant = shops.get(shop_id, {})
@@ -119,16 +121,12 @@ func shop_stock_for_room(room_id: String) -> Dictionary:
 			}
 			if kind == "equipment":
 				equipment_entries.append(resolved_entry)
+				equipment_ids.append(target_id)
 			else:
 				item_entries.append(resolved_entry)
+				item_ids.append(target_id)
 	if item_entries.is_empty() and equipment_entries.is_empty():
 		return {}
-	var item_ids: Array = []
-	for entry in item_entries:
-		item_ids.append(str(entry.get("target_id", "")))
-	var equipment_ids: Array = []
-	for entry in equipment_entries:
-		equipment_ids.append(str(entry.get("target_id", "")))
 	return {
 		"items": item_ids,
 		"equipment": equipment_ids,

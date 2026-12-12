@@ -508,6 +508,30 @@ static func make_body_label(
 	return label
 
 
+static func make_button(
+	text_value: String,
+	callback: Callable,
+	font_size: int = 18
+) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.add_theme_font_size_override("font_size", maxi(UILayout.MIN_TITLE_FONT, font_size))
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_hover_color", GOLD_BRIGHT)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_color_override("font_disabled_color", TEXT_DIM)
+	button.add_theme_stylebox_override("normal", button_style(ROW_PRIMARY, Color.TRANSPARENT, 14))
+	button.add_theme_stylebox_override("hover", button_style(Color(1, 1, 1, 0.09), Color.TRANSPARENT, 14))
+	button.add_theme_stylebox_override("pressed", button_style(Color(0.874, 0.741, 0.510, 0.18), Color.TRANSPARENT, 14))
+	button.add_theme_stylebox_override("disabled", button_style(Color(1, 1, 1, 0.025), Color.TRANSPARENT, 14))
+	button.add_theme_stylebox_override("focus", focus_style())
+	button.focus_mode = Control.FOCUS_ALL
+	button.pressed.connect(func() -> void: AudioManager.play_sfx("confirm"))
+	if callback.is_valid():
+		button.pressed.connect(callback)
+	return button
+
+
 static func spacer(horizontal: bool, amount: int) -> Control:
 	var node := Control.new()
 	if horizontal:

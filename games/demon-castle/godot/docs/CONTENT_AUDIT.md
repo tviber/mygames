@@ -1,6 +1,6 @@
 # Content audit
 
-Snapshot: 2026-12-07. This audit compares the current Godot remake with the
+Snapshot: 2026-12-12. This audit compares the current Godot remake with the
 original assets under `original/`.
 
 ## Current playable content
@@ -15,19 +15,19 @@ original assets under `original/`.
 | Added original-route rooms | 52 |
 | Full-room HD backgrounds | 78 |
 | Characters | 6 |
-| Enemy definitions | 19 (11 unique animated sheets + 8 `sprite_id` variants) |
-| Encounters | 36 |
-| Equipment | 31 |
-| Items | 8 |
-| Skills | 24 |
-| Cutscenes | 14 |
+| Enemy definitions | 67 (41 animated sheets; includes 33 `orig-*`, 5 boss, 7 `event`, 5 prologue variants) |
+| Encounters | 164 |
+| Equipment | 57 |
+| Items | 22 |
+| Skills | 15 |
+| Cutscenes | 28 |
 | Intro slides | 4 |
 | Ending lines | 7 |
 | Prayer/safe rooms | 11 |
 | Paid heal NPCs | 3 (`library-seal`, `orig-32`, `orig-53`) |
 | Final-maze switch shortcuts | 1 (`orig-61` → `orig-65`, flag `mazeShiftUnlocked`) |
 | Music cues recovered and rendered | 17 |
-| Animated enemy sheets | 11 (idle + attack, 4 frames each; shared across all 19 enemies) |
+| Animated enemy sheets | 41 (idle + attack, 4 frames each; shared across remaining enemies) |
 
 Original source inventory:
 
@@ -109,15 +109,19 @@ Not yet converted into reusable actions:
 
 ## Enemy and character gap
 
-The original `fighter` directory has 54 PNGs. The current game has 19 enemy
-definitions covering 36 encounters (11 base redrawn 4-frame idle/attack sheets
-plus 8 mid/late-game original archetypes reusing matching sheets via `sprite_id`):
+The original `fighter` directory has 54 PNGs. The current game has 67 enemy
+definitions covering 164 encounters (41 redrawn 4-frame idle/attack sheets,
+including 33 `orig-*` original-route variants, 5 bosses and 7 `event` variants,
+plus 8 mid/late-game original archetypes and other variants reusing matching
+sheets via `sprite_id`):
 
-- Base 11: `bone-knight`, `gargoyle`, `wraith`, `mirror-knight`, `ember-gargoyle`, `abyss-wraith`, and five bosses
-- Expanded 8: `blood-bat`, `frost-mage`, `flame-skeleton`, `blood-knight`, `crimson-gargoyle`, `alchemy-golem`, `shadow-reaper`, `time-guardian`
+- Base sheets (11): `bone-knight`, `gargoyle`, `wraith`, `mirror-knight`, `ember-gargoyle`, `abyss-wraith`, and five bosses
+- Expanded 8 (reuse base sheets via `sprite_id`): `blood-bat`, `frost-mage`, `flame-skeleton`, `blood-knight`, `crimson-gargoyle`, `alchemy-golem`, `shadow-reaper`, `time-guardian`
+- Original-route variants (33): 30 `orig-*` definitions with dedicated sheets, plus `orig-demon-chest`, `orig-dread-lord`, `orig-demon-angel` reusing sheets
+- Story variants (15): 7 `event-*`, 5 `prologue-*` and 3 `dracula-*` definitions reusing sheets
 
-Around 35 original fighter files still have no distinct enemy definition or
-unique silhouette art yet.
+Around 13 of the 54 original fighter files still have no dedicated high-res
+animation sheet yet.
 
 Other source-art gaps:
 
@@ -136,7 +140,7 @@ and roster coverage**:
 - The final maze uses canonical room doors; the original scene-state variant
   graph (scenes 60-93 and 124) is preserved in `analysis/route-plan.json` but
   is not yet simulated at runtime.
-- The 11 encounter archetypes now map to the correct original fighter sprite
+- The 41 animated enemy sheets now map to the correct original fighter sprite
   IDs; the remaining original fighters still need names, stats, drops and
   encounter groups before they can become distinct enemies.
 - All 78/78 walkable rooms currently have full-room HD redraws; the tile atlas

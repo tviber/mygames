@@ -30,12 +30,14 @@ var _message_body: RichTextLabel
 var _message_close: Button
 var _flash_rect: ColorRect
 var _vignette_rect: TextureRect
+var _heal_light: TextureRect
 var _interact_button: Button
 var _menu_button: Button
 var _room: Dictionary = {}
 var _banner_tween: Tween
 var _toast_tween: Tween
 var _flash_tween: Tween
+var _heal_tween: Tween
 var _stick_base: Control
 var _stick_thumb: Control
 var _message_open := false
@@ -185,6 +187,24 @@ func play_encounter_flash(accent: Color, callback: Callable) -> void:
 	_flash_tween.tween_property(_flash_rect, "modulate", Color(1, 1, 1, 0), 0.18)
 	_flash_tween.parallel().tween_property(_vignette_rect, "modulate", Color(1, 1, 1, 0), 0.18)
 	_flash_tween.tween_callback(callback)
+
+
+func play_heal_light(duration: float = 1.0) -> void:
+	# 全屏白光：中心最亮，向边缘渐隐，但最外圈仍保留 50% 不透明度，
+	# 随后整体淡出。用于小精灵治疗与祈祷室休息。
+	if _heal_light == null:
+		return
+	if _heal_tween != null and _heal_tween.is_valid():
+		_heal_tween.kill()
+	_heal_light.modulate = Color(1, 1, 1, 0)
+	_heal_tween = create_tween()
+	_heal_tween.tween_property(
+		_heal_light, "modulate", Color(1, 1, 1, 1), maxf(0.10, duration * 0.22)
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_heal_tween.tween_interval(maxf(0.05, duration * 0.16))
+	_heal_tween.tween_property(
+		_heal_light, "modulate", Color(1, 1, 1, 0), maxf(0.25, duration * 0.62)
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _build_interface() -> void:
@@ -514,6 +534,35 @@ func _build_flash_layer() -> void:
 	_vignette_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vignette_rect.modulate = Color(1, 1, 1, 0)
 	add_child(_vignette_rect)
+
+	# 治疗白光：中心纯白，边缘保持 50% 不透明度，整体铺满屏幕。
+	var heal_gradient := Gradient.new()
+	heal_gradient.offsets = PackedFloat32Array([0.0, 0.38, 0.82, 1.0])
+	heal_gradient.colors = PackedColorArray([
+		Color(1, 1, 1, 1.0),
+		Color(1, 1, 1, 0.92),
+		Color(1, 1, 1, 0.68),
+		Color(1, 1, 1, 0.5),
+	])
+	var heal_texture := GradientTexture2D.new()
+	heal_texture.gradient = heal_gradient
+	heal_texture.width = 512
+	heal_texture.height = 512
+	heal_texture.fill = GradientTexture2D.FILL_RADIAL
+	heal_texture.fill_from = Vector2(0.5, 0.5)
+	heal_texture.fill_to = Vector2(0.98, 0.98)
+	_heal_light = TextureRect.new()
+	_heal_light.name = "HealLight"
+	_heal_light.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_heal_light.texture = heal_texture
+	_heal_light.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_heal_light.stretch_mode = TextureRect.STRETCH_SCALE
+	_heal_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_heal_light.modulate = Color(1, 1, 1, 0)
+	# 保持 visible：Godot 在整帧无绘制时会跳过 frame_post_draw，
+	# 截图/等待逻辑会因此卡住，透明度为 0 已经足够隐藏。
+	_heal_light.visible = true
+	add_child(_heal_light)
 
 	_flash_rect = ColorRect.new()
 	_flash_rect.name = "EncounterFlash"

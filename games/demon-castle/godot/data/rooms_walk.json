@@ -1111,18 +1111,6 @@
             [
               20,
               36
-            ],
-            [
-              19,
-              37
-            ],
-            [
-              20,
-              37
-            ],
-            [
-              21,
-              37
             ]
           ]
         },
@@ -1464,6 +1452,42 @@
             "hi-potion": 1
           }
         }
+      },
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-heavy-samurai",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-brawler-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-treasure-thief",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "abyss-wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
       }
     },
     "orig-5": {
@@ -1838,7 +1862,43 @@
         "111111111111111111111111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-bone-vulture",
+            "weights": [
+              16,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "orig-6": {
       "id": "orig-6",
@@ -2197,7 +2257,43 @@
         "11111111111111111000111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-bone-vulture",
+            "weights": [
+              16,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "gate-hall": {
       "id": "gate-hall",
@@ -2256,18 +2352,6 @@
             [
               17,
               24
-            ],
-            [
-              16,
-              25
-            ],
-            [
-              17,
-              25
-            ],
-            [
-              18,
-              25
             ]
           ]
         },
@@ -2276,7 +2360,7 @@
           "label": "下到沉水墓穴",
           "direction": "down",
           "tile": [
-            17,
+            16,
             25
           ],
           "spawn_tile": [
@@ -2352,10 +2436,6 @@
             [
               34,
               19
-            ],
-            [
-              34,
-              20
             ]
           ]
         },
@@ -2364,12 +2444,12 @@
           "label": "前往偏厅过道",
           "direction": "east",
           "tile": [
-            33,
+            32,
             19
           ],
           "spawn_tile": [
-            32,
-            19
+            31,
+            20
           ],
           "arrival_tile": [
             1,
@@ -2383,16 +2463,8 @@
           "door_group_id": "gate-hall:door:33,19",
           "tiles": [
             [
-              33,
+              32,
               19
-            ],
-            [
-              34,
-              19
-            ],
-            [
-              34,
-              20
             ]
           ]
         },
@@ -2426,10 +2498,6 @@
           },
           "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
           "tiles": [
-            [
-              34,
-              19
-            ],
             [
               34,
               20
@@ -3150,10 +3218,7 @@
           "gold": 120
         }
       },
-      "encounters": [
-        "orig-map-7-a",
-        "orig-map-7-b"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 68,
         "y": 35,
@@ -3358,7 +3423,7 @@
           "label": "前往忆之小屋",
           "direction": "east",
           "tile": [
-            12,
+            13,
             27
           ],
           "spawn_tile": [
@@ -3374,7 +3439,13 @@
             13
           ],
           "target_scene": 50,
-          "door_group_id": "clock-gears:door:12,27"
+          "door_group_id": "clock-gears:door:13,27",
+          "tiles": [
+            [
+              13,
+              27
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -3971,10 +4042,10 @@
           "canonical_reason": "preferred-scene"
         },
         {
-          "id": "clock-gears:door:12,27",
+          "id": "clock-gears:door:13,27",
           "room": "clock-gears",
           "tile": [
-            12,
+            13,
             27
           ],
           "direction": "east",
@@ -3990,8 +4061,8 @@
           "ambiguous_target_rooms": false,
           "arrival_tiles": [
             [
-              13,
-              14
+              11,
+              13
             ]
           ],
           "canonical_transition_id": "t026:m008:s008->s050:11,13",
@@ -4159,7 +4230,43 @@
           }
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-ghost-mask",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              20,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "clock-stairs": {
       "id": "clock-stairs",
@@ -4628,7 +4735,43 @@
         "1111100011111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-marionette",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-silver-scorpion",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-demon-maid",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-sanctum-blade",
+            "weights": [
+              20,
+              10,
+              10
+            ]
+          }
+        ]
+      }
     },
     "clock-bell": {
       "id": "clock-bell",
@@ -5435,7 +5578,43 @@
           }
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              20,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              20,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              20,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "bone-knight",
+            "weights": [
+              20,
+              25,
+              25
+            ]
+          }
+        ]
+      }
     },
     "clock-bridge": {
       "id": "clock-bridge",
@@ -6075,10 +6254,7 @@
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
       "danger": 0,
-      "encounters": [
-        "orig-map-11-a",
-        "orig-map-11-b"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 44,
         "y": 62,
@@ -6474,7 +6650,43 @@
           }
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "bone-knight",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          }
+        ]
+      }
     },
     "catacomb-stairs": {
       "id": "catacomb-stairs",
@@ -7766,6 +7978,42 @@
             "hi-ether": 1
           }
         }
+      },
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-marionette",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-silver-scorpion",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-demon-maid",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-sanctum-blade",
+            "weights": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
       }
     },
     "catacomb-chapel": {
@@ -8927,7 +9175,43 @@
         "11111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-ghost-mask",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              16,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "orig-21": {
       "id": "orig-21",
@@ -8979,7 +9263,7 @@
           ],
           "spawn_tile": [
             6,
-            4
+            6
           ],
           "arrival_tile": [
             8,
@@ -9281,7 +9565,43 @@
         "11111100111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-ghost-mask",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              28,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              16,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "gallery-approach": {
       "id": "gallery-approach",
@@ -10062,7 +10382,7 @@
           ],
           "spawn_tile": [
             16,
-            4
+            6
           ],
           "arrival_tile": [
             12,
@@ -10084,10 +10404,6 @@
             23
           ],
           "tiles": [
-            [
-              15,
-              23
-            ],
             [
               16,
               23
@@ -10401,10 +10717,7 @@
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
       "danger": 0,
-      "encounters": [
-        "orig-map-24-a",
-        "orig-map-24-b"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 61,
         "y": 36,
@@ -11202,14 +11515,6 @@
           "room": "library-seal",
           "label": "走向三道封印",
           "direction": "east",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire",
-              "sigilDawn"
-            ]
-          },
-          "lockedMessage": "三道圣印尚未齐鸣。",
           "tile": [
             15,
             12
@@ -11436,10 +11741,7 @@
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
       "danger": 0.08,
-      "encounters": [
-        "orig-map-27-a",
-        "orig-map-27-b"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 16,
         "y": 70,
@@ -12025,7 +12327,43 @@
           "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-water-bean",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-prison-nymph",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-half-naga",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "enemy": "orig-ice-spirit",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          }
+        ]
+      }
     },
     "library-archive": {
       "id": "library-archive",
@@ -12383,6 +12721,42 @@
             "hi-potion": 1
           }
         }
+      },
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-water-bean",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-prison-nymph",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-half-naga",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "enemy": "orig-ice-spirit",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          }
+        ]
       }
     },
     "library-observatory": {
@@ -12723,7 +13097,43 @@
       "event_tile": [
         14,
         12
-      ]
+      ],
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-water-bean",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-prison-nymph",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-half-naga",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "enemy": "orig-ice-spirit",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          }
+        ]
+      }
     },
     "library-seal": {
       "id": "library-seal",
@@ -12795,7 +13205,7 @@
             5
           ],
           "spawn_tile": [
-            20,
+            18,
             5
           ]
         },
@@ -12804,11 +13214,11 @@
           "label": "前往忆之小屋",
           "direction": "south",
           "tile": [
-            19,
+            4,
             28
           ],
           "spawn_tile": [
-            19,
+            4,
             27
           ],
           "arrival_tile": [
@@ -13203,7 +13613,43 @@
       "event_tile": [
         20,
         15
-      ]
+      ],
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-water-bean",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-prison-nymph",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-half-naga",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "enemy": "orig-ice-spirit",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          }
+        ]
+      }
     },
     "orig-32": {
       "id": "orig-32",
@@ -13785,7 +14231,51 @@
           "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-33": {
       "id": "orig-33",
@@ -13882,8 +14372,8 @@
             10
           ],
           "spawn_tile": [
-            17,
-            10
+            18,
+            11
           ],
           "arrival_tile": [
             5,
@@ -14463,7 +14953,51 @@
         "111111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-34": {
       "id": "orig-34",
@@ -14561,7 +15095,7 @@
           ],
           "spawn_tile": [
             2,
-            13
+            11
           ],
           "arrival_tile": [
             4,
@@ -15125,7 +15659,51 @@
         "1111111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-35": {
       "id": "orig-35",
@@ -15199,12 +15777,12 @@
             18
           ],
           "spawn_tile": [
-            12,
+            10,
             18
           ],
           "arrival_tile": [
-            17,
-            10
+            18,
+            11
           ],
           "target_tile": [
             17,
@@ -15572,7 +16150,51 @@
         "11111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-36": {
       "id": "orig-36",
@@ -16126,7 +16748,51 @@
         "11111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-37": {
       "id": "orig-37",
@@ -16204,8 +16870,8 @@
             7
           ],
           "arrival_tile": [
-            3,
-            20
+            2,
+            11
           ],
           "target_tile": [
             3,
@@ -16458,7 +17124,51 @@
         "111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-38": {
       "id": "orig-38",
@@ -16812,7 +17522,51 @@
       "event_tile": [
         9,
         13
-      ]
+      ],
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-minotaur",
+            "weights": [
+              20,
+              25,
+              30
+            ]
+          },
+          {
+            "enemy": "blood-bat",
+            "weights": [
+              20,
+              30,
+              35
+            ]
+          },
+          {
+            "enemy": "mirror-knight",
+            "weights": [
+              20,
+              25,
+              35
+            ]
+          },
+          {
+            "enemy": "ember-gargoyle",
+            "weights": [
+              20,
+              20,
+              0
+            ]
+          },
+          {
+            "enemy": "orig-demon-chest",
+            "weights": [
+              20,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     },
     "orig-39": {
       "id": "orig-39",
@@ -17467,10 +18221,7 @@
           }
         }
       },
-      "encounters": [
-        "orig-map-40-a",
-        "orig-map-40-b"
-      ],
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 13,
@@ -17849,10 +18600,7 @@
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
-      "encounters": [
-        "orig-map-41-a",
-        "orig-map-41-b"
-      ],
+      "encounters": [],
       "world_map": null,
       "map": {
         "x": 10,
@@ -18081,14 +18829,14 @@
         {
           "room": "orig-46",
           "label": "前往魔法试验室",
-          "direction": "west",
+          "direction": "north",
           "tile": [
-            2,
-            8
+            4,
+            6
           ],
           "spawn_tile": [
-            3,
-            8
+            4,
+            7
           ],
           "arrival_tile": [
             18,
@@ -18106,12 +18854,12 @@
           "label": "前往沉没蓄水室",
           "direction": "west",
           "tile": [
-            2,
-            7
+            6,
+            17
           ],
           "spawn_tile": [
-            2,
-            8
+            7,
+            17
           ],
           "arrival_tile": [
             18,
@@ -18129,12 +18877,12 @@
           "label": "前往二层卧室",
           "direction": "west",
           "tile": [
-            3,
-            8
+            6,
+            26
           ],
           "spawn_tile": [
-            4,
-            8
+            7,
+            26
           ],
           "arrival_tile": [
             17,
@@ -19141,7 +19889,43 @@
         "11111111111000111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-heavy-samurai",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-brawler-beast",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-treasure-thief",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "abyss-wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-43": {
       "id": "orig-43",
@@ -19473,7 +20257,43 @@
         "111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-heavy-samurai",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-brawler-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-treasure-thief",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "abyss-wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-44": {
       "id": "orig-44",
@@ -19922,7 +20742,35 @@
         "111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-heavy-samurai",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-brawler-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-treasure-thief",
+            "weights": [
+              40,
+              40,
+              40
+            ]
+          }
+        ]
+      }
     },
     "orig-45": {
       "id": "orig-45",
@@ -20345,14 +21193,54 @@
       ],
       "interactables": [
         {
-          "type": "shop",
+          "type": "synthesis",
           "tile": [
-            8,
-            13
+            14,
+            6
           ],
-          "label": "装备小精灵（魔法试验室）",
-          "sprite": "fairy_guide",
-          "tint": "#ffbe55"
+          "label": "合成最终之剑",
+          "flag": "finalSwordSynth",
+          "cost": 10000,
+          "requiresEquipment": [
+            "orig-item-44",
+            "orig-item-46",
+            "weapon-asura-twin",
+            "weapon-william-judgment"
+          ],
+          "requiresItems": {
+            "orig-material-34": 1,
+            "orig-material-35": 1,
+            "orig-material-36": 1
+          },
+          "rewardEquipment": [
+            "orig-item-41"
+          ],
+          "message": "炎龙剑、玄冰剑、紫雷剑、光明圣剑与三枚宝石合成最终之剑。"
+        },
+        {
+          "type": "synthesis",
+          "tile": [
+            15,
+            6
+          ],
+          "label": "合成海魂杖",
+          "flag": "finalStaffSynth",
+          "cost": 10000,
+          "requiresEquipment": [
+            "orig-item-55",
+            "orig-item-57",
+            "orig-item-59",
+            "weapon-barbara-eden"
+          ],
+          "requiresItems": {
+            "orig-material-31": 1,
+            "orig-material-32": 1,
+            "orig-material-33": 1
+          },
+          "rewardEquipment": [
+            "weapon-helen-aurora"
+          ],
+          "message": "落焰杖、寒冰杖、雷电杖、光辉之杖与三枚宝石合成海魂杖。"
         }
       ],
       "event_tile": null
@@ -22219,7 +23107,43 @@
         "1111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-dancing-coffin",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-bone-archer",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-nether-guide",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-53": {
       "id": "orig-53",
@@ -22267,11 +23191,11 @@
           "direction": "north",
           "tile": [
             22,
-            3
+            4
           ],
           "spawn_tile": [
             22,
-            4
+            5
           ],
           "arrival_tile": [
             8,
@@ -22289,11 +23213,11 @@
           "label": "前往地下墓穴一层",
           "direction": "east",
           "tile": [
-            22,
+            23,
             5
           ],
           "spawn_tile": [
-            21,
+            22,
             5
           ],
           "arrival_tile": [
@@ -22680,7 +23604,43 @@
           "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-dancing-coffin",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-bone-archer",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-nether-guide",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-54": {
       "id": "orig-54",
@@ -23005,7 +23965,43 @@
         "1111111111111100011111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-dancing-coffin",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-bone-archer",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-nether-guide",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-55": {
       "id": "orig-55",
@@ -23280,7 +24276,43 @@
       "event_tile": [
         12,
         14
-      ]
+      ],
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-dancing-coffin",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-bone-archer",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-nether-guide",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "throne-antechamber": {
       "id": "throne-antechamber",
@@ -23324,7 +24356,7 @@
       "largest_component_tiles": 107,
       "spawn_tile": [
         9,
-        7
+        6
       ],
       "spawn_repair": null,
       "safe": true,
@@ -23360,14 +24392,14 @@
         {
           "room": "orig-61",
           "label": "前往最终迷宫",
-          "direction": "north",
+          "direction": "east",
           "tile": [
-            9,
-            5
+            16,
+            12
           ],
           "spawn_tile": [
-            9,
-            6
+            15,
+            12
           ],
           "arrival_tile": [
             9,
@@ -23385,11 +24417,11 @@
           "label": "前往最终迷宫",
           "direction": "east",
           "tile": [
-            17,
+            18,
             10
           ],
           "spawn_tile": [
-            16,
+            17,
             10
           ],
           "arrival_tile": [
@@ -23406,14 +24438,14 @@
         {
           "room": "orig-40",
           "label": "前往教堂",
-          "direction": "south",
+          "direction": "west",
           "tile": [
-            9,
-            16
+            2,
+            12
           ],
           "spawn_tile": [
-            9,
-            15
+            3,
+            12
           ],
           "arrival_tile": [
             22,
@@ -23429,14 +24461,14 @@
         {
           "room": "orig-64",
           "label": "踏入隐藏的镜门",
-          "direction": "north",
+          "direction": "west",
           "tile": [
-            9,
-            7
+            0,
+            10
           ],
           "spawn_tile": [
-            9,
-            6
+            1,
+            10
           ],
           "arrival_tile": [
             1,
@@ -24851,10 +25883,7 @@
           }
         }
       },
-      "encounters": [
-        "orig-map-60-a",
-        "orig-map-60-b"
-      ],
+      "encounters": [],
       "world_map": {
         "x": 22,
         "y": 62,
@@ -26351,7 +27380,43 @@
           "message": "无尽回廊的石壁缓缓移位，通往深处大殿前厅（orig-65）的捷径已经开启。"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-62": {
       "id": "orig-62",
@@ -27836,7 +28901,43 @@
         "1111111110111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-63": {
       "id": "orig-63",
@@ -27916,8 +29017,8 @@
             14
           ],
           "arrival_tile": [
-            17,
-            12
+            16,
+            11
           ],
           "target_tile": [
             17,
@@ -28232,7 +29333,48 @@
         "1111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      },
+      "onEnter": "event-demon-angel-entry",
+      "onEnterFlag": "demonAngelEntry",
+      "onEnterFrom": [
+        "orig-51"
+      ]
     },
     "orig-64": {
       "id": "orig-64",
@@ -28499,7 +29641,43 @@
         "1111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-65": {
       "id": "orig-65",
@@ -28893,7 +30071,43 @@
         "111111111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-66": {
       "id": "orig-66",
@@ -29243,7 +30457,7 @@
       "event": {
         "id": "dracula",
         "flag": "draculaDefeated",
-        "encounter": "boss-dracula",
+        "encounter": "boss-dracula-twin",
         "pre": "dracula-pre",
         "post": "dracula-post",
         "reward": {
@@ -29305,7 +30519,43 @@
       "event_tile": [
         13,
         12
-      ]
+      ],
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-70": {
       "id": "orig-70",
@@ -29653,7 +30903,43 @@
           "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-heavy-samurai",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-brawler-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-treasure-thief",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "abyss-wraith",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-71": {
       "id": "orig-71",
@@ -29727,8 +31013,8 @@
             8
           ],
           "spawn_tile": [
-            3,
-            8
+            2,
+            7
           ],
           "arrival_tile": [
             12,
@@ -29995,7 +31281,43 @@
         "111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-thunder-hawk",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "gargoyle",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-proud-catgirl",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-demon-pixie",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          }
+        ]
+      }
     },
     "orig-72": {
       "id": "orig-72",
@@ -30051,8 +31373,8 @@
             19
           ],
           "arrival_tile": [
-            3,
-            17
+            2,
+            7
           ],
           "target_tile": [
             3,
@@ -30062,39 +31384,39 @@
           "door_group_id": "orig-72:door:12,19"
         },
         {
-          "room": "orig-72",
+          "room": "orig-73",
           "label": "前往时空之门通道内",
-          "direction": "west",
+          "direction": "north",
           "tile": [
-            2,
-            11
+            4,
+            8
           ],
           "spawn_tile": [
-            3,
-            11
+            4,
+            9
           ],
           "arrival_tile": [
-            12,
-            14
+            24,
+            19
           ],
           "target_tile": [
-            12,
-            14
+            24,
+            20
           ],
-          "target_scene": 110,
+          "target_scene": 112,
           "door_group_id": "orig-72:door:4,6"
         },
         {
           "room": "orig-74",
           "label": "前往时空之门",
-          "direction": "west",
+          "direction": "north",
           "tile": [
-            2,
-            12
+            4,
+            17
           ],
           "spawn_tile": [
-            2,
-            11
+            4,
+            18
           ],
           "arrival_tile": [
             7,
@@ -30802,7 +32124,43 @@
         "1111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-thunder-hawk",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "gargoyle",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-proud-catgirl",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          },
+          {
+            "enemy": "orig-demon-pixie",
+            "weights": [
+              25,
+              25,
+              25
+            ]
+          }
+        ]
+      }
     },
     "orig-73": {
       "id": "orig-73",
@@ -31144,7 +32502,35 @@
         "11111111111111111111111100111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-beast-king",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-night-angel",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-magic-witch",
+            "weights": [
+              40,
+              40,
+              40
+            ]
+          }
+        ]
+      }
     },
     "orig-74": {
       "id": "orig-74",
@@ -31493,25 +32879,6 @@
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
       "danger": 0.505,
-      "search": {
-        "id": "final-time-chest",
-        "label": "开启时之尽头的宝箱",
-        "description": "箱中同时放着数件不属于同一时代的宝物，最上方是一封没有署名的信。",
-        "loot": {
-          "equipment": [
-            "weapon-kong-moon",
-            "weapon-helen-aurora",
-            "armor-barbara-eden",
-            "relic-clockheart"
-          ],
-          "items": {
-            "hi-potion": 5,
-            "hi-ether": 3,
-            "revive-candle": 2
-          },
-          "gold": 2400
-        }
-      },
       "encounters": [
         "orig-map-74-a",
         "orig-map-74-b"
@@ -31557,38 +32924,127 @@
         {
           "type": "search",
           "tile": [
-            5,
-            18
+            4,
+            4
           ],
           "search": {
-            "id": "final-time-chest",
-            "label": "开启时之尽头的宝箱",
-            "description": "箱中同时放着数件不属于同一时代的宝物，最上方是一封没有署名的信。",
+            "id": "time-gate-chest-kong",
+            "label": "开启左侧的宝箱",
+            "description": "箱中躺着两件不属于这个时代的兵器。",
             "loot": {
               "equipment": [
-                "weapon-kong-moon",
-                "weapon-helen-aurora",
+                "weapon-kong-moon"
+              ],
+              "items": {
+                "hi-potion": 3,
+                "revive-candle": 1
+              },
+              "gold": 1200
+            },
+            "requiresFlag": "finalWeaponSynth",
+            "lockedMessage": "必须合成最终武器才能开启终极宝箱。"
+          }
+        },
+        {
+          "type": "search",
+          "tile": [
+            10,
+            4
+          ],
+          "search": {
+            "id": "time-gate-chest-helen",
+            "label": "开启右侧的宝箱",
+            "description": "箱中放着一柄法杖和几件防具。",
+            "loot": {
+              "equipment": [
+                "weapon-helen-solomon",
                 "armor-barbara-eden",
                 "relic-clockheart"
               ],
               "items": {
-                "hi-potion": 5,
-                "hi-ether": 3,
-                "revive-candle": 2
+                "hi-ether": 3
               },
-              "gold": 2400
-            }
+              "gold": 1200
+            },
+            "requiresFlag": "finalWeaponSynth",
+            "lockedMessage": "必须合成最终武器才能开启终极宝箱。"
           }
+        },
+        {
+          "type": "battle",
+          "tile": [
+            9,
+            7
+          ],
+          "label": "挑战黑龙骑士",
+          "encounter": "event-time-gate-dragon",
+          "id": "time-gate-dragon-knight",
+          "flag": "timeGateKnightDefeated"
+        },
+        {
+          "type": "battle",
+          "tile": [
+            5,
+            8
+          ],
+          "label": "挑战德拉雷德",
+          "encounter": "event-dread-lord",
+          "id": "time-gate-dread-lord-1",
+          "flag": "defeatedDreadLord"
+        },
+        {
+          "type": "battle",
+          "tile": [
+            6,
+            8
+          ],
+          "label": "挑战德拉雷德",
+          "encounter": "event-dread-lord",
+          "id": "time-gate-dread-lord-2",
+          "flag": "defeatedDreadLord"
+        },
+        {
+          "type": "battle",
+          "tile": [
+            7,
+            8
+          ],
+          "label": "挑战德拉雷德",
+          "encounter": "event-dread-lord",
+          "id": "time-gate-dread-lord-3",
+          "flag": "defeatedDreadLord"
+        },
+        {
+          "type": "battle",
+          "tile": [
+            8,
+            8
+          ],
+          "label": "挑战德拉雷德",
+          "encounter": "event-dread-lord",
+          "id": "time-gate-dread-lord-4",
+          "flag": "defeatedDreadLord"
+        },
+        {
+          "type": "battle",
+          "tile": [
+            9,
+            8
+          ],
+          "label": "挑战德拉雷德",
+          "encounter": "event-dread-lord",
+          "id": "time-gate-dread-lord-5",
+          "flag": "defeatedDreadLord"
         }
       ],
       "event_tile": [
         7,
-        12
+        7
       ],
       "event": {
         "id": "timeGateGuardians",
-        "flag": "timeGateGuardiansDefeated",
-        "encounter": "event-time-gate-guardians",
+        "flag": "timeGateDukeDefeated",
+        "encounter": "event-time-gate-duke",
         "pre": "event-time-gate-pre",
         "post": "event-time-gate-post",
         "reward": {
@@ -31598,6 +33054,34 @@
             "hi-ether": 2
           }
         }
+      },
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-beast-king",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-night-angel",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-magic-witch",
+            "weights": [
+              40,
+              40,
+              40
+            ]
+          }
+        ]
       }
     },
     "orig-101": {

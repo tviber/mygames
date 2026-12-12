@@ -110,10 +110,21 @@ func _run_feedback_checks() -> void:
 	_fx.spawn_sword_slash(attacker, target, FEEDBACK_COLOR, true, 1.0)
 	_fx.spawn_impact_particles(target, FEEDBACK_COLOR, true, 1.3, 1.0)
 	_fx.spawn_impact_streak(target, FEEDBACK_COLOR, true, 1.0)
+	_fx.spawn_critical_blood(target, 1.0)
 	_fx.spawn_hit_fx(target, FEEDBACK_COLOR, true, 32.0, 12.0, 38.0, 2.5, 1.0)
 	target.play_hurt(true)
 	target.apply_hitstop(0.12)
-	_check(_fx_layer.get_child_count() >= 4, "slash, impact and particles are added to the Effects layer")
+	_check(_fx_layer.get_child_count() >= 5, "slash, blood spray and particles are added to the Effects layer")
+	var has_blood_spray := false
+	var has_white_ring := false
+	for effect in _fx_layer.get_children():
+		if effect is Node2D and (effect as Node2D).get_child_count() > 20:
+			has_blood_spray = true
+			for child in (effect as Node2D).get_children():
+				if child is Line2D and (child as Line2D).default_color.r > 0.9 and (child as Line2D).width >= 5.0:
+					has_white_ring = true
+	_check(has_blood_spray, "critical blood spray emits droplets")
+	_check(has_white_ring, "critical hit expands a white ring")
 	var particle_burst: Node2D = _fx_layer.get_child(1)
 	if DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(0.03).timeout

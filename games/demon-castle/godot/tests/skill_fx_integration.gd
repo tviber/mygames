@@ -28,13 +28,13 @@ func _ready() -> void:
 	var actor: Dictionary = battle.allies[0]
 	var enemy: Dictionary = battle._living_enemies()[0]
 	var cases := [
-		["crimson-echo", str(enemy.get("uid", ""))],
-		["frost-star", str(enemy.get("uid", ""))],
-		["earth-cleaver", str(enemy.get("uid", ""))],
-		["judgment-spear", str(enemy.get("uid", ""))],
-		["dawn-slash", str(enemy.get("uid", ""))],
-		["starlight-heal", str(actor.get("uid", ""))],
-		["saint-light", str(actor.get("uid", ""))],
+		["blood-summon", str(enemy.get("uid", ""))],
+		["ice-bolt", str(enemy.get("uid", ""))],
+		["savage-impact", str(enemy.get("uid", ""))],
+		["prayer-halo", str(enemy.get("uid", ""))],
+		["asura-flash", str(enemy.get("uid", ""))],
+		["kong-mend", str(actor.get("uid", ""))],
+		["holy-rain", str(actor.get("uid", ""))],
 	]
 	for item in cases:
 		actor["mp"] = 999

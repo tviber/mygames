@@ -11,6 +11,7 @@ const BattleFighterScript := preload("res://scripts/battle/battle_fighter.gd")
 const BattlePanelScript := preload("res://scripts/battle/battle_panel.gd")
 const BattleRules := preload("res://scripts/battle/battle_rules.gd")
 const BattleFxScript := preload("res://scripts/battle/battle_fx.gd")
+const BattleUIScript := preload("res://scripts/battle/battle_ui.gd")
 
 const IVORY := UIStyle.TEXT
 const PANEL_FILL := UIStyle.GLASS_ELEVATED
@@ -29,6 +30,9 @@ const CREAM := UIStyle.TEXT
 
 const STATUS_NAMES := BattleRules.STATUS_NAMES
 const ELEMENT_NAMES := BattleRules.ELEMENT_NAMES
+# 命中抖动强度：普通命中比旧值轻一半，暴击比旧值重 1.5 倍，时长不变。
+const SHAKE_HIT := 2.0
+const SHAKE_CRITICAL := 14.25
 
 var encounter_id := ""
 var encounter: Dictionary = {}
@@ -67,7 +71,10 @@ var _last_compact_state := false
 var _reward_result: Dictionary = {}
 var _ui_font: Font = null
 var _fx = BattleFxScript.new()
+var _ui = null
 var _ui_scale := 1.0
+var _auto_style_mode := -1
+var _auto_style: StyleBoxFlat = null
 
 var _stage: Control
 var _backdrop: Control
@@ -167,284 +174,6 @@ func _setup_theme() -> void:
 	theme = UIStyle.make_theme()
 
 
-func _load_ui_font() -> Font:
-	return UIStyle.get_body_font()
-
-
-func _build_interface() -> void:
-	_stage = Control.new()
-	_stage.name = "Stage"
-	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_stage)
-
-	_backdrop = BattleStageScript.new()
-	_backdrop.name = "BrightStage"
-	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(_backdrop)
-	var background_path := str(options.get("background", ""))
-	if background_path.is_empty():
-		background_path = DataDB.battle_background(area_id)
-	_backdrop.setup(area_id, background_path)
-
-	var stage_scrim := ColorRect.new()
-	stage_scrim.name = "StageScrim"
-	stage_scrim.color = Color(0.02, 0.014, 0.03, 0.28)
-	stage_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stage_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(stage_scrim)
-
-	_fighter_layer = Control.new()
-	_fighter_layer.name = "Fighters"
-	_fighter_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fighter_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(_fighter_layer)
-
-	_fx_layer = Control.new()
-	_fx_layer.name = "Effects"
-	_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(_fx_layer)
-
-	_flash_overlay = ColorRect.new()
-	_flash_overlay.name = "Flash"
-	_flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flash_overlay.color = Color(1.0, 0.93, 0.66, 0.0)
-	_flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_stage.add_child(_flash_overlay)
-	_fx.bind(self, _stage, _fx_layer, _flash_overlay)
-
-	_ui_layer = Control.new()
-	_ui_layer.name = "HUD"
-	_ui_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_ui_layer)
-
-	_build_header()
-	_build_log_panel()
-	_build_command_panel()
-	_build_party_cards()
-	_build_intro_overlay()
-	_build_result_overlay()
-	_update_auto_button()
-
-
-func _build_header() -> void:
-	_encounter_panel = _make_panel("EncounterPanel", Color.TRANSPARENT, Color.TRANSPARENT, 14, 2.0, false)
-	_ui_layer.add_child(_encounter_panel)
-	var encounter_box := VBoxContainer.new()
-	encounter_box.add_theme_constant_override("separation", 0)
-	_encounter_panel.add_child(encounter_box)
-	_encounter_title = _make_label("遭遇", 26, UIStyle.TEXT)
-	_encounter_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_encounter_title.add_theme_font_override("font", UIStyle.get_heading_font())
-	_encounter_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	_encounter_title.add_theme_constant_override("shadow_offset_y", 2)
-	encounter_box.add_child(_encounter_title)
-	_encounter_subtitle = _make_label("", 16, MUTED)
-	_encounter_subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	encounter_box.add_child(_encounter_subtitle)
-
-	_turn_panel = _make_panel("TurnPanel", Color.TRANSPARENT, Color.TRANSPARENT, 12, 1.0, false)
-	_ui_layer.add_child(_turn_panel)
-	var turn_root := HBoxContainer.new()
-	turn_root.add_theme_constant_override("separation", 6)
-	_turn_panel.add_child(turn_root)
-	_turn_title = _make_label("行动顺序", 14, MUTED)
-	_turn_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	turn_root.add_child(_turn_title)
-	_turn_row = HBoxContainer.new()
-	_turn_row.add_theme_constant_override("separation", 5)
-	_turn_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	turn_root.add_child(_turn_row)
-
-	_auto_button = Button.new()
-	_auto_button.name = "AutoBattleButton"
-	_auto_button.text = "AUTO  OFF"
-	_auto_button.focus_mode = Control.FOCUS_ALL
-	_auto_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_auto_button.add_theme_color_override("font_color", MUTED)
-	_auto_button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT)
-	_auto_button.add_theme_color_override("font_pressed_color", UIStyle.GOLD)
-	_auto_button.add_theme_color_override("font_disabled_color", UIStyle.TEXT_DIM)
-	_auto_button.add_theme_stylebox_override("normal", UIStyle.touch_style(
-		Color(1, 1, 1, 0.035), Color.TRANSPARENT, 16
-	))
-	_auto_button.add_theme_stylebox_override("hover", UIStyle.touch_style(
-		Color(1, 1, 1, 0.075), Color.TRANSPARENT, 16
-	))
-	_auto_button.add_theme_stylebox_override("pressed", UIStyle.touch_style(
-		Color(0.874, 0.741, 0.510, 0.15), Color.TRANSPARENT, 16
-	))
-	_auto_button.add_theme_stylebox_override("focus", UIStyle.focus_style())
-	_auto_button.pressed.connect(_toggle_auto_battle)
-	_ui_layer.add_child(_auto_button)
-
-	_encounter_title.text = str(encounter.get("name", "遭遇战"))
-	_encounter_subtitle.text = str(encounter.get("subtitle", "敌人挡住了去路。"))
-
-
-func _build_log_panel() -> void:
-	_log_panel = _make_panel("BattleLogPanel", Color(UIStyle.BG, 0.36), Color.TRANSPARENT, 16, 6.0, false)
-	_ui_layer.add_child(_log_panel)
-	var log_box := VBoxContainer.new()
-	log_box.add_theme_constant_override("separation", 0)
-	_log_panel.add_child(log_box)
-	_log_label = RichTextLabel.new()
-	_log_label.name = "LogText"
-	_log_label.bbcode_enabled = true
-	_log_label.fit_content = false
-	_log_label.scroll_active = true
-	_log_label.scroll_following = true
-	_log_label.selection_enabled = false
-	_log_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log_label.add_theme_color_override("default_color", UIStyle.TEXT_MUTED)
-	_log_label.add_theme_font_size_override("normal_font_size", 16)
-	_log_label.add_theme_font_size_override("italics_font_size", 16)
-	_log_label.add_theme_font_size_override("bold_font_size", 16)
-	log_box.add_child(_log_label)
-
-
-func _build_command_panel() -> void:
-	_command_panel = _make_panel("CommandPanel", Color(UIStyle.BG, 0.80), Color.TRANSPARENT, 16, 8.0, true)
-	_ui_layer.add_child(_command_panel)
-	var command_root := VBoxContainer.new()
-	command_root.add_theme_constant_override("separation", 4)
-	_command_panel.add_child(command_root)
-	var command_header := HBoxContainer.new()
-	command_header.add_theme_constant_override("separation", 8)
-	command_root.add_child(command_header)
-	_command_title = _make_label("行动", 16, UIStyle.GOLD)
-	command_header.add_child(_command_title)
-	_command_box = VBoxContainer.new()
-	_command_box.add_theme_constant_override("separation", 3)
-	_command_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	command_root.add_child(_command_box)
-	_command_notice = _make_label("", 14, MUTED)
-	_command_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_command_notice.max_lines_visible = 2
-	_command_notice.visible = false
-	command_root.add_child(_command_notice)
-
-
-func _build_party_cards() -> void:
-	_party_cards.clear()
-
-
-func _make_stat_row(prefix: String, color: Color) -> Dictionary:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	var tag := _make_label(prefix, 13, color)
-	tag.custom_minimum_size = Vector2(28.0, 0.0)
-	row.add_child(tag)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.max_value = 1.0
-	bar.value = 1.0
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.custom_minimum_size = Vector2(0.0, 6.0)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var background := StyleBoxFlat.new()
-	background.bg_color = Color(1, 1, 1, 0.08)
-	background.set_corner_radius_all(5)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	fill.set_corner_radius_all(5)
-	bar.add_theme_stylebox_override("background", background)
-	bar.add_theme_stylebox_override("fill", fill)
-	row.add_child(bar)
-	var value := _make_label("", 14, MUTED)
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value.custom_minimum_size = Vector2(64.0, 0.0)
-	value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(value)
-	return {"row": row, "bar": bar, "value": value, "tag": tag}
-
-
-func _build_intro_overlay() -> void:
-	_intro_overlay = Control.new()
-	_intro_overlay.name = "IntroOverlay"
-	_intro_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_intro_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_intro_overlay.visible = false
-	_ui_layer.add_child(_intro_overlay)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.012, 0.03, 0.44)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_intro_overlay.add_child(dim)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_intro_overlay.add_child(center)
-	_intro_panel = _make_panel("IntroPanel", UIStyle.GLASS_ELEVATED, Color.TRANSPARENT, 18, 18.0, true)
-	_intro_panel.custom_minimum_size = Vector2(560.0, 150.0)
-	center.add_child(_intro_panel)
-	var intro_box := VBoxContainer.new()
-	intro_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	intro_box.add_theme_constant_override("separation", 4)
-	_intro_panel.add_child(intro_box)
-	_intro_kicker = _make_label("", 16, ROSE)
-	_intro_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	intro_box.add_child(_intro_kicker)
-	_intro_title = _make_label("", 36, INK)
-	_intro_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	intro_box.add_child(_intro_title)
-	_intro_subtitle = _make_label("", 18, MUTED)
-	_intro_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_intro_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro_box.add_child(_intro_subtitle)
-
-
-func _build_result_overlay() -> void:
-	_result_overlay = Control.new()
-	_result_overlay.name = "ResultOverlay"
-	_result_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_result_overlay.visible = false
-	_ui_layer.add_child(_result_overlay)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.012, 0.03, 0.58)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_result_overlay.add_child(dim)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_result_overlay.add_child(center)
-	_result_panel = _make_panel("ResultPanel", UIStyle.GLASS_ELEVATED, Color.TRANSPARENT, 18, 16.0, true)
-	_result_panel.custom_minimum_size = Vector2(680.0, 430.0)
-	center.add_child(_result_panel)
-	var result_box := VBoxContainer.new()
-	result_box.add_theme_constant_override("separation", 6)
-	_result_panel.add_child(result_box)
-	_result_kicker = _make_label("", 16, SKY.darkened(0.3))
-	_result_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_box.add_child(_result_kicker)
-	_result_title = _make_label("", 34, INK)
-	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_box.add_child(_result_title)
-	_result_subtitle = _make_label("", 17, MUTED)
-	_result_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_box.add_child(_result_subtitle)
-	var divider := HSeparator.new()
-	divider.add_theme_color_override("separator", Color(1, 1, 1, 0.08))
-	result_box.add_child(divider)
-	_result_body = RichTextLabel.new()
-	_result_body.bbcode_enabled = true
-	_result_body.scroll_active = true
-	_result_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_result_body.add_theme_color_override("default_color", INK)
-	_result_body.add_theme_font_size_override("normal_font_size", 19)
-	_result_body.add_theme_font_size_override("bold_font_size", 19)
-	result_box.add_child(_result_body)
-	_result_continue = _make_button("继续", HONEY)
-	_result_continue.custom_minimum_size = Vector2(0.0, _px(48.0, 48.0))
-	_result_continue.pressed.connect(_dismiss_result)
-	result_box.add_child(_result_continue)
-
-
 func _build_combatants() -> void:
 	allies.clear()
 	enemies.clear()
@@ -452,7 +181,7 @@ func _build_combatants() -> void:
 	var override_entries: Array = override_value if override_value is Array else []
 	var party_entries: Array = []
 	if not override_entries.is_empty():
-		for raw_entry in override_entries.slice(0, 3):
+		for raw_entry in override_entries.slice(0, GameState.MAX_PARTY_MEMBERS):
 			if raw_entry is Dictionary:
 				var entry: Dictionary = raw_entry
 				var hid := str(entry.get("id", ""))
@@ -463,9 +192,11 @@ func _build_combatants() -> void:
 				if DataDB.characters.has(hid):
 					party_entries.append({"id": hid, "level": 20, "override": true})
 	else:
-		var party_ids: Array = GameState.active_party.slice(0, 3)
+		# 原作 l.java::fight 会把整支队伍都加入战斗（t.java 提供六个站位），
+		# 因此这里不再只取前三名出战成员。
+		var party_ids: Array = GameState.active_party.slice(0, GameState.MAX_PARTY_MEMBERS)
 		if party_ids.is_empty():
-			party_ids = GameState.party.keys().slice(0, 3)
+			party_ids = GameState.party.keys().slice(0, GameState.MAX_PARTY_MEMBERS)
 		for raw_id in party_ids:
 			var hid := str(raw_id)
 			if GameState.party.has(hid):
@@ -549,6 +280,9 @@ func _build_combatants() -> void:
 			"xp": int(enemy_def.get("xp", enemy_def.get("exp", 0))),
 			"gold": int(enemy_def.get("gold", 0)),
 			"moves": enemy_def.get("moves", []),
+			"ai": enemy_def.get("ai", {}),
+			"ai_index": 0,
+			"fled": false,
 			"definition": enemy_def,
 			"color": _enemy_color(enemy_id),
 			"view": null,
@@ -600,48 +334,6 @@ func _enemy_color(enemy_id: String) -> String:
 	return BattleRules.enemy_color(enemy_id)
 
 
-func _make_panel(panel_name: String, fill: Color, border: Color, radius: int, padding: float, shadow: bool) -> PanelContainer:
-	var panel := BattlePanelScript.new()
-	panel.name = panel_name
-	panel.clip_contents = true
-	panel.configure(fill, border, radius, padding, shadow)
-	return panel
-
-
-func _make_label(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	font_size = maxi(font_size, 13 if font_size <= 13 else 17)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	if font_size >= 26:
-		label.add_theme_font_override("font", UIStyle.get_heading_font())
-	return label
-
-
-func _make_button(text: String, accent_color: Color) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.focus_mode = Control.FOCUS_ALL
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_font_size_override("font_size", _font_size(20, 20))
-	button.add_theme_color_override("font_color", INK)
-	button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT)
-	button.add_theme_color_override("font_pressed_color", UIStyle.GOLD)
-	button.add_theme_color_override("font_disabled_color", UIStyle.TEXT_DIM)
-	button.add_theme_font_override("font", UIStyle.get_heading_font())
-	button.add_theme_stylebox_override("normal", UIStyle.button_style(UIStyle.ROW_PRIMARY, Color.TRANSPARENT, 14))
-	button.add_theme_stylebox_override("hover", UIStyle.button_style(Color(1, 1, 1, 0.09), Color.TRANSPARENT, 14))
-	button.add_theme_stylebox_override("pressed", UIStyle.button_style(Color(0.874, 0.741, 0.510, 0.18), Color.TRANSPARENT, 14))
-	button.add_theme_stylebox_override("focus", UIStyle.focus_style())
-	button.add_theme_stylebox_override("disabled", UIStyle.button_style(Color(1, 1, 1, 0.025), Color.TRANSPARENT, 14))
-	return button
-
-
-func _button_style(fill: Color, _border: Color, radius: int) -> StyleBoxFlat:
-	return UIStyle.button_style(fill, Color.TRANSPARENT, radius)
-
-
 func _set_notice(text_value: String) -> void:
 	if _command_notice == null:
 		return
@@ -670,217 +362,16 @@ func _update_auto_button() -> void:
 	_auto_button.add_theme_color_override("font_color", font_col)
 	_auto_button.add_theme_color_override("font_hover_color", UIStyle.GOLD_BRIGHT if auto_battle else UIStyle.TEXT)
 	_auto_button.add_theme_font_size_override("font_size", _physical_font_size(14, 14))
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill_col
-	style.border_color = border_col
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
-	style.anti_aliasing = true
-	_auto_button.add_theme_stylebox_override("normal", style)
-
-
-func _layout_ui() -> void:
-	if _stage == null:
-		return
-	var view_size := size
-	if view_size.x <= 0.0 or view_size.y <= 0.0:
-		return
-	var scale := _ui_scale if _compact else 1.0
-	var design_size := view_size / scale
-	var margin := 8.0 if _compact else 18.0
-	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fighter_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if _compact:
-		_encounter_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, roundi(14.0 * scale), 2.0 * scale, false)
-		_turn_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, roundi(14.0 * scale), 1.0 * scale, false)
-		_log_panel.configure(Color(UIStyle.BG, 0.36), Color.TRANSPARENT, roundi(16.0 * scale), 6.0 * scale, false)
-		_command_panel.configure(Color(UIStyle.BG, 0.78), Color.TRANSPARENT, roundi(16.0 * scale), 5.0 * scale, true)
-	else:
-		_encounter_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, 14, 2.0, false)
-		_turn_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, 14, 1.0, false)
-		_log_panel.configure(Color(UIStyle.BG, 0.36), Color.TRANSPARENT, 16, 6.0, false)
-		_command_panel.configure(Color(UIStyle.BG, 0.82), Color.TRANSPARENT, 16, 8.0, true)
-
-	if _compact:
-		_encounter_panel.position = Vector2(margin, 6.0) * scale
-		_encounter_panel.size = Vector2(240.0, 58.0) * scale
-		_auto_button.position = Vector2(design_size.x - margin - 112.0, 8.0) * scale
-		_auto_button.size = Vector2(112.0, 44.0) * scale
-		var turn_x := margin + 248.0
-		_turn_panel.position = Vector2(turn_x, 6.0) * scale
-		var turn_width := maxf(250.0, design_size.x - turn_x - margin - 118.0)
-		_turn_panel.size = Vector2(turn_width, 48.0) * scale
-		_turn_title.visible = false
-		_turn_row.add_theme_constant_override("separation", roundi(_px(4.0, 5.0)))
-		_log_panel.position = Vector2(margin, 92.0) * scale
-		_log_panel.size = Vector2(240.0, 84.0) * scale
-		_layout_command_panel()
-	else:
-		_encounter_panel.position = Vector2(margin, 12.0)
-		_encounter_panel.size = Vector2(330.0, 60.0)
-		_auto_button.position = Vector2(view_size.x - margin - 126.0, 14.0)
-		_auto_button.size = Vector2(126.0, 44.0)
-		_turn_panel.position = Vector2(404.0, 12.0)
-		_turn_panel.size = Vector2(maxf(340.0, _auto_button.position.x - 420.0), 46.0)
-		_turn_title.visible = true
-		_turn_row.add_theme_constant_override("separation", 5)
-		_log_panel.position = Vector2(margin, 92.0)
-		_log_panel.size = Vector2(300.0, 92.0)
-		_layout_command_panel()
-
-	_intro_panel.custom_minimum_size = Vector2(minf(760.0, design_size.x - 24.0) * scale, minf(180.0, design_size.y - 24.0) * scale) if _compact else Vector2(620.0, 170.0)
-	_result_panel.custom_minimum_size = Vector2(minf(792.0, design_size.x - 24.0) * scale, minf(352.0, design_size.y - 24.0) * scale) if _compact else Vector2(760.0, 470.0)
-
-	_apply_responsive_fonts()
-	_layout_fighters(view_size)
-	if not turn_order.is_empty():
-		_refresh_turn_chips()
-	for ally in allies:
-		var view: Control = ally.get("view", null)
-		if view != null:
-			view.set_compact(_compact, _ui_scale)
-	for enemy in enemies:
-		var view: Control = enemy.get("view", null)
-		if view != null:
-			view.set_compact(_compact, _ui_scale)
-	if _waiting_for_command:
-		_refresh_command_menu()
-
-
-func _apply_responsive_fonts() -> void:
-	if _encounter_title == null:
-		return
-	_encounter_title.add_theme_font_size_override("font_size", _font_size(24, 26))
-	_encounter_subtitle.add_theme_font_size_override("font_size", _font_size(17, 18))
-	_turn_title.add_theme_font_size_override("font_size", 15)
-	_command_title.add_theme_font_size_override("font_size", _font_size(17, 17))
-	_command_notice.add_theme_font_size_override("font_size", _font_size(15, 16))
-	_command_notice.max_lines_visible = 1 if _compact else 2
-	_log_label.add_theme_font_size_override("normal_font_size", _font_size(16, 16))
-	_log_label.add_theme_font_size_override("italics_font_size", _font_size(16, 16))
-	_log_label.add_theme_font_size_override("bold_font_size", _font_size(16, 16))
-	_intro_kicker.add_theme_font_size_override("font_size", _font_size(18, 16))
-	_intro_title.add_theme_font_size_override("font_size", _font_size(32, 38))
-	_intro_subtitle.add_theme_font_size_override("font_size", _font_size(17, 18))
-	_result_kicker.add_theme_font_size_override("font_size", _font_size(18, 16))
-	_result_title.add_theme_font_size_override("font_size", _font_size(32, 36))
-	_result_subtitle.add_theme_font_size_override("font_size", _font_size(17, 18))
-	_result_body.add_theme_font_size_override("normal_font_size", _font_size(18, 19))
-	_result_body.add_theme_font_size_override("bold_font_size", _font_size(18, 19))
-	_result_continue.add_theme_font_size_override("font_size", _font_size(20, 20))
-	for card_data in _party_cards:
-		var name_label: Label = card_data["name"]
-		var level_label: Label = card_data["level"]
-		var hp_text: Label = card_data["hp_text"]
-		var mp_text: Label = card_data["mp_text"]
-		var status_label: Label = card_data["status"]
-		name_label.add_theme_font_size_override("font_size", _font_size(18, 18))
-		level_label.add_theme_font_size_override("font_size", _font_size(15, 15))
-		hp_text.add_theme_font_size_override("font_size", _font_size(15, 15))
-		mp_text.add_theme_font_size_override("font_size", _font_size(15, 15))
-		status_label.add_theme_font_size_override("font_size", _font_size(15, 15))
-		var hp_bar: ProgressBar = card_data["hp"]
-		var mp_bar: ProgressBar = card_data["mp"]
-		var tag_hp: Label = card_data["hp_tag"]
-		var tag_mp: Label = card_data["mp_tag"]
-		tag_hp.add_theme_font_size_override("font_size", _font_size(15, 15))
-		tag_mp.add_theme_font_size_override("font_size", _font_size(15, 15))
-		hp_bar.custom_minimum_size.y = 6.0
-		mp_bar.custom_minimum_size.y = 6.0
-	_update_auto_button()
-
-
-func _layout_fighters(view_size: Vector2) -> void:
-	if _compact:
-		_layout_compact_fighters()
-		return
-	var enemy_positions: Array[Vector2] = [
-		Vector2(55.0, 278.0),
-		Vector2(240.0, 238.0),
-		Vector2(425.0, 286.0),
-	]
-	var enemy_sizes: Array[Vector2] = [
-		Vector2(178.0, 242.0),
-		Vector2(188.0, 258.0),
-		Vector2(178.0, 242.0),
-	]
-	if enemies.size() == 2:
-		enemy_positions = [Vector2(130.0, 270.0), Vector2(350.0, 236.0)]
-		enemy_sizes = [Vector2(215.0, 260.0), Vector2(225.0, 275.0)]
-	elif enemies.size() == 1:
-		enemy_positions = [Vector2(300.0, 222.0)]
-		enemy_sizes = [Vector2(270.0, 300.0)]
-
-	var ally_positions: Array[Vector2] = [
-		Vector2(675.0, 300.0),
-		Vector2(860.0, 274.0),
-		Vector2(1045.0, 312.0),
-	]
-	var ally_sizes: Array[Vector2] = [
-		Vector2(205.0, 238.0),
-		Vector2(205.0, 238.0),
-		Vector2(205.0, 238.0),
-	]
-	if allies.size() == 2:
-		ally_positions = [Vector2(760.0, 304.0), Vector2(955.0, 278.0)]
-	elif allies.size() == 1:
-		ally_positions = [Vector2(825.0, 294.0)]
-
-	for index in range(enemies.size()):
-		var view: Control = enemies[index].get("view", null)
-		if view != null:
-			view.position = enemy_positions[mini(index, enemy_positions.size() - 1)]
-			view.size = enemy_sizes[mini(index, enemy_sizes.size() - 1)]
-	for index in range(allies.size()):
-		var view: Control = allies[index].get("view", null)
-		if view != null:
-			view.position = ally_positions[mini(index, ally_positions.size() - 1)]
-			view.size = ally_sizes[mini(index, ally_sizes.size() - 1)]
-
-
-func _layout_compact_fighters() -> void:
-	var scale := _ui_scale
-	var enemy_positions: Array[Vector2] = [
-		Vector2(312.0, 96.0),
-		Vector2(414.0, 76.0),
-		Vector2(516.0, 96.0),
-	]
-	var enemy_sizes: Array[Vector2] = [
-		Vector2(94.0, 120.0),
-		Vector2(102.0, 130.0),
-		Vector2(94.0, 120.0),
-	]
-	if enemies.size() == 2:
-		enemy_positions = [Vector2(320.0, 90.0), Vector2(485.0, 64.0)]
-		enemy_sizes = [Vector2(138.0, 166.0), Vector2(150.0, 180.0)]
-	elif enemies.size() == 1:
-		enemy_positions = [Vector2(340.0, 48.0)]
-		enemy_sizes = [Vector2(240.0, 220.0)]
-
-	var ally_positions: Array[Vector2] = [
-		Vector2(570.0, 132.0),
-		Vector2(650.0, 114.0),
-		Vector2(730.0, 132.0),
-	]
-	var ally_size := Vector2(102.0, 116.0)
-	if allies.size() == 2:
-		ally_positions = [Vector2(620.0, 132.0), Vector2(720.0, 114.0)]
-	elif allies.size() == 1:
-		ally_positions = [Vector2(700.0, 118.0)]
-
-	for index in range(enemies.size()):
-		var view: Control = enemies[index].get("view", null)
-		if view != null:
-			view.position = enemy_positions[mini(index, enemy_positions.size() - 1)] * scale
-			view.size = enemy_sizes[mini(index, enemy_sizes.size() - 1)] * scale
-	for index in range(allies.size()):
-		var view: Control = allies[index].get("view", null)
-		if view != null:
-			view.position = ally_positions[mini(index, ally_positions.size() - 1)] * scale
-			view.size = ally_size * scale
+	# StyleBoxFlat 按 auto_speed_mode 缓存，避免每次刷新都重新分配。
+	if _auto_style == null or _auto_style_mode != auto_speed_mode:
+		_auto_style = StyleBoxFlat.new()
+		_auto_style.bg_color = fill_col
+		_auto_style.border_color = border_col
+		_auto_style.set_border_width_all(1)
+		_auto_style.set_corner_radius_all(12)
+		_auto_style.anti_aliasing = true
+		_auto_style_mode = auto_speed_mode
+		_auto_button.add_theme_stylebox_override("normal", _auto_style)
 
 
 func _on_resized() -> void:
@@ -923,10 +414,36 @@ func _px(compact_value: float, desktop_value: float) -> float:
 	return compact_value * _ui_scale
 
 
-func _clear_children(node: Node) -> void:
-	for child in node.get_children():
-		node.remove_child(child)
-		child.queue_free()
+func _ensure_ui():
+	if _ui == null:
+		_ui = BattleUIScript.new()
+		_ui.battle = self
+	return _ui
+
+
+# 以下为对 BattleUI 的薄转发，保留原有内部调用点不变。
+func _build_interface() -> void:
+	_ensure_ui().build_interface()
+
+
+func _layout_ui() -> void:
+	_ensure_ui().layout_ui()
+
+
+func _refresh_command_menu() -> void:
+	_ensure_ui().refresh_command_menu()
+
+
+func _refresh_turn_chips() -> void:
+	_ensure_ui().refresh_turn_chips()
+
+
+func _update_card_styles() -> void:
+	_ensure_ui().update_card_styles()
+
+
+func _refresh_party_card(card_data: Dictionary, ally: Dictionary) -> void:
+	_ensure_ui().refresh_party_card(card_data, ally)
 
 
 func _start_battle_sequence() -> void:
@@ -1067,7 +584,7 @@ func _living_allies() -> Array[Dictionary]:
 func _living_enemies() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for unit in enemies:
-		if int(unit.get("hp", 0)) > 0:
+		if int(unit.get("hp", 0)) > 0 and not bool(unit.get("fled", false)):
 			result.append(unit)
 	return result
 
@@ -1087,10 +604,6 @@ func _active_ally() -> Dictionary:
 	if str(unit.get("kind", "")) == "ally":
 		return unit
 	return {}
-
-
-func _active_unit() -> Dictionary:
-	return _unit_by_uid(active_uid)
 
 
 func _set_active_views() -> void:
@@ -1399,168 +912,6 @@ func _return_to_root() -> void:
 	_refresh_command_menu()
 
 
-func _layout_command_panel() -> void:
-	if _command_panel == null:
-		return
-	var view_size := size
-	if view_size.x <= 0.0 or view_size.y <= 0.0:
-		return
-	var scale := _ui_scale if _compact else 1.0
-	var design_size := view_size / scale
-	var expanded := _command_mode in ["skills", "items", "item_target"]
-	if expanded:
-		var panel_w := minf(700.0, design_size.x - 28.0) if _compact else minf(760.0, view_size.x - 48.0)
-		var panel_h := minf(310.0, design_size.y - 84.0) if _compact else minf(390.0, view_size.y - 140.0)
-		var px := ((design_size.x - panel_w) * 0.5) * scale if _compact else (view_size.x - panel_w) * 0.5
-		var py := ((design_size.y - panel_h) * 0.54) * scale if _compact else (view_size.y - panel_h) * 0.56
-		_command_panel.position = Vector2(px, py)
-		_command_panel.size = Vector2(panel_w, panel_h) * (scale if _compact else 1.0)
-		_command_panel.configure(Color(0.06, 0.05, 0.09, 0.94), Color(UIStyle.GOLD, 0.42), roundi(_px(16.0, 18.0)), _px(12.0, 16.0), true)
-	else:
-		var bar_w := minf(640.0, design_size.x - 24.0) if _compact else minf(680.0, view_size.x - 40.0)
-		var bar_h := 92.0 if _compact else 102.0
-		var margin_b := 10.0 if _compact else 16.0
-		var px := ((design_size.x - bar_w) * 0.5) * scale if _compact else (view_size.x - bar_w) * 0.5
-		var py := (design_size.y - margin_b - bar_h) * scale if _compact else (view_size.y - margin_b - bar_h)
-		_command_panel.position = Vector2(px, py)
-		_command_panel.size = Vector2(bar_w, bar_h) * (scale if _compact else 1.0)
-		_command_panel.configure(Color(0.06, 0.05, 0.09, 0.86), Color(UIStyle.GOLD, 0.34), roundi(_px(14.0, 16.0)), _px(8.0, 10.0), true)
-
-
-func _refresh_command_menu() -> void:
-	if _command_box == null:
-		return
-	_layout_command_panel()
-	_clear_children(_command_box)
-	match _command_mode:
-		"skills":
-			_build_skill_menu()
-		"items":
-			_build_item_menu()
-		"item_target":
-			_build_item_target_menu()
-		"target":
-			_build_target_menu()
-		_:
-			_build_root_menu()
-
-
-func _build_root_menu() -> void:
-	var actor := _active_ally()
-	var actor_name := str(actor.get("name", "行动"))
-	_command_title.text = "%s · 行动" % actor_name if not actor.is_empty() else "行动"
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_command_box.add_child(row)
-	var disabled := auto_battle or not _waiting_for_command
-	var defs := [
-		["攻击", "sword", ROSE, _on_attack_pressed],
-		["技能", "scroll", SKY, _on_skills_pressed],
-		["道具", "flask", LEAF, _on_items_pressed],
-		["防御", "shield", HONEY, _on_guard_pressed],
-		["撤退", "arrow-left", SKY, _on_flee_pressed],
-	]
-	for index in range(defs.size()):
-		var definition: Array = defs[index]
-		var button := _make_command_button(str(definition[0]), str(definition[1]), definition[2], disabled)
-		var callback: Callable = definition[3]
-		button.pressed.connect(callback)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(button)
-
-
-func _make_command_button(text: String, icon_name: String, color: Color, disabled: bool) -> Button:
-	var button := _make_button(text, color)
-	button.disabled = disabled
-	button.custom_minimum_size = Vector2(0.0, _px(44.0, 48.0))
-	button.add_theme_font_size_override("font_size", _font_size(19, 17))
-	button.add_theme_constant_override("h_separation", 5 if _compact else 7)
-	UIStyle.apply_button_icon(button, icon_name, 16 if _compact else 18)
-	if _compact:
-		button.add_theme_stylebox_override("normal", _command_button_style(UIStyle.ROW_PRIMARY))
-		button.add_theme_stylebox_override("hover", _command_button_style(Color(1, 1, 1, 0.09)))
-		button.add_theme_stylebox_override("pressed", _command_button_style(Color(0.874, 0.741, 0.510, 0.18)))
-		button.add_theme_stylebox_override("disabled", _command_button_style(Color(1, 1, 1, 0.025)))
-	button.pressed.connect(UIStyle.haptic_tap)
-	return button
-
-
-func _command_button_style(fill: Color) -> StyleBoxFlat:
-	var style := UIStyle.button_style(fill, Color.TRANSPARENT, 12)
-	style.content_margin_left = 8.0
-	style.content_margin_top = 5.0
-	style.content_margin_right = 8.0
-	style.content_margin_bottom = 5.0
-	return style
-
-
-func _build_skill_menu() -> void:
-	var actor := _active_ally()
-	_command_title.text = "%s · 技能" % str(actor.get("name", "同伴"))
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	_command_box.add_child(header)
-	var mp_label := _make_label("MP  %d / %d" % [int(actor.get("mp", 0)), int(actor.get("max_mp", 0))], _font_size(17, 16), SKY_LIGHT)
-	mp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(mp_label)
-	var back := _make_button("返回", HONEY)
-	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
-	back.add_theme_font_size_override("font_size", _font_size(17, 16))
-	UIStyle.apply_button_icon(back, "back", 16)
-	back.pressed.connect(_return_to_root)
-	header.add_child(back)
-	_command_box.add_child(HSeparator.new())
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	UIStyle.apply_scroll_theme(scroll)
-	_command_box.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(grid)
-	var skills := _skills_for(actor)
-	if skills.is_empty():
-		grid.add_child(_make_label("还没有可用技能。", _font_size(17, 16), MUTED))
-		return
-	for skill in skills:
-		var cost := int(skill.get("mp", 0))
-		var can_cast := int(actor.get("mp", 0)) >= cost
-		var skill_id := str(skill.get("id", ""))
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
-		grid.add_child(card)
-		var card_row := HBoxContainer.new()
-		card_row.add_theme_constant_override("separation", 8)
-		card.add_child(card_row)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 2)
-		card_row.add_child(info)
-		var title_row := HBoxContainer.new()
-		title_row.add_theme_constant_override("separation", 6)
-		info.add_child(title_row)
-		var name_lbl := _make_label(str(skill.get("name", "技能")), _font_size(17, 16), INK if can_cast else MUTED)
-		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title_row.add_child(name_lbl)
-		title_row.add_child(_make_label("MP %d" % cost, _font_size(15, 14), SKY_LIGHT if can_cast else ROSE_DARK))
-		var desc := _make_label(str(skill.get("description", "")), _font_size(14, 13), MUTED)
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_child(desc)
-		var cast_btn := _make_button("施放", SKY)
-		cast_btn.disabled = not can_cast
-		cast_btn.custom_minimum_size = Vector2(_px(72.0, 82.0), _px(40.0, 42.0))
-		cast_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
-		cast_btn.pressed.connect(_choose_skill.bind(skill_id))
-		cast_btn.pressed.connect(UIStyle.haptic_tap)
-		card_row.add_child(cast_btn)
-
-
 func _skills_for(actor: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if actor.is_empty():
@@ -1576,171 +927,6 @@ func _skills_for(actor: Dictionary) -> Array[Dictionary]:
 		if DataDB.skills.has(skill_id):
 			result.append(DataDB.skills[skill_id])
 	return result
-
-
-func _build_item_menu() -> void:
-	_command_title.text = "道具"
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	_command_box.add_child(header)
-	var gold_label := _make_label("金币  %d G" % GameState.gold, _font_size(17, 16), HONEY)
-	gold_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gold_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(gold_label)
-	var back := _make_button("返回", HONEY)
-	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
-	back.add_theme_font_size_override("font_size", _font_size(17, 16))
-	UIStyle.apply_button_icon(back, "back", 16)
-	back.pressed.connect(_return_to_root)
-	header.add_child(back)
-	_command_box.add_child(HSeparator.new())
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	UIStyle.apply_scroll_theme(scroll)
-	_command_box.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
-	var any := false
-	for item_id_variant in GameState.inventory.keys():
-		var item_id := str(item_id_variant)
-		var count := GameState.item_count(item_id)
-		if count <= 0:
-			continue
-		var item: Dictionary = DataDB.items.get(item_id, {})
-		if item.is_empty() or not item.has("use") or str(item.get("category", "")) != "consumable":
-			continue
-		any = true
-		var row_panel := PanelContainer.new()
-		row_panel.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
-		list.add_child(row_panel)
-		var item_row := HBoxContainer.new()
-		item_row.add_theme_constant_override("separation", 10)
-		row_panel.add_child(item_row)
-		var item_icon := UIStyle.make_item_icon(item_id, 28, LEAF_LIGHT)
-		item_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		item_row.add_child(item_icon)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 2)
-		item_row.add_child(info)
-		info.add_child(_make_label("%s  ×%d" % [str(item.get("name", item_id)), count], _font_size(17, 16), INK))
-		var desc := _make_label(str(item.get("description", "")), _font_size(14, 13), MUTED)
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_child(desc)
-		var use_btn := _make_button("使用", LEAF)
-		use_btn.custom_minimum_size = Vector2(_px(78.0, 88.0), _px(40.0, 42.0))
-		use_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
-		use_btn.pressed.connect(_choose_item.bind(item_id))
-		use_btn.pressed.connect(UIStyle.haptic_tap)
-		item_row.add_child(use_btn)
-	if not any:
-		list.add_child(_make_label("没有可用道具。", _font_size(17, 16), MUTED))
-
-
-func _build_item_target_menu() -> void:
-	var item_id := str(_pending_action.get("item_id", ""))
-	var item: Dictionary = DataDB.items.get(item_id, {})
-	_command_title.text = "道具  ›  使用 %s" % str(item.get("name", item_id))
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	_command_box.add_child(header)
-	var desc_lbl := _make_label(str(item.get("description", "")), _font_size(15, 14), MUTED)
-	desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	desc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(desc_lbl)
-	var back := _make_button("返回", HONEY)
-	back.custom_minimum_size = Vector2(_px(96.0, 108.0), _px(38.0, 40.0))
-	back.add_theme_font_size_override("font_size", _font_size(17, 16))
-	UIStyle.apply_button_icon(back, "back", 16)
-	back.pressed.connect(func() -> void:
-		_pending_action.clear()
-		_command_mode = "items"
-		_refresh_command_menu()
-	)
-	header.add_child(back)
-	_command_box.add_child(HSeparator.new())
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	UIStyle.apply_scroll_theme(scroll)
-	_command_box.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
-	for ally in allies:
-		var uid := str(ally.get("uid", ""))
-		var can_target := _target_candidates.has(uid)
-		var hero_id := str(ally.get("id", ""))
-		var hp := int(ally.get("hp", 0))
-		var max_hp := maxi(1, int(ally.get("max_hp", 1)))
-		var mp := int(ally.get("mp", 0))
-		var max_mp := maxi(1, int(ally.get("max_mp", 1)))
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", UIStyle.row_style(false, UIStyle.ROW_SOFT, 12))
-		list.add_child(card)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		card.add_child(row)
-		var portrait_path := "res://assets/characters/%s/portrait.png" % hero_id
-		if ResourceLoader.exists(portrait_path):
-			var tex := TextureRect.new()
-			tex.texture = load(portrait_path)
-			tex.custom_minimum_size = Vector2(46, 46)
-			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			row.add_child(tex)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 3)
-		row.add_child(info)
-		var top := HBoxContainer.new()
-		top.add_theme_constant_override("separation", 8)
-		info.add_child(top)
-		top.add_child(_make_label("%s  Lv.%d" % [str(ally.get("name", hero_id)), int(ally.get("level", 1))], _font_size(17, 16), INK if can_target else MUTED))
-		if hp <= 0:
-			top.add_child(_make_label("倒下", _font_size(14, 13), ROSE_DARK))
-		info.add_child(_make_label("HP %d/%d    MP %d/%d" % [hp, max_hp, mp, max_mp], _font_size(14, 13), MUTED))
-		var apply_btn := _make_button("使用", LEAF)
-		apply_btn.disabled = not can_target
-		apply_btn.custom_minimum_size = Vector2(_px(78.0, 88.0), _px(40.0, 42.0))
-		apply_btn.add_theme_font_size_override("font_size", _font_size(16, 15))
-		apply_btn.pressed.connect(func() -> void:
-			_submit_command({"type": "item", "item_id": item_id, "target_uid": uid})
-		)
-		apply_btn.pressed.connect(UIStyle.haptic_tap)
-		row.add_child(apply_btn)
-
-
-func _build_target_menu() -> void:
-	var target_name := "目标"
-	if not _target_candidates.is_empty():
-		var target := _unit_by_uid(_target_candidates[clampi(_target_index, 0, _target_candidates.size() - 1)])
-		target_name = "%s  Lv.%d" % [str(target.get("name", "目标")), int(target.get("level", 1))]
-	_command_title.text = "选择目标"
-	var target_label := _make_label(target_name, _font_size(19, 17), ROSE_DARK)
-	target_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	target_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_command_box.add_child(target_label)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	_command_box.add_child(row)
-	var previous := _make_command_button("" if _compact else "上一个", "back", HONEY, false)
-	var next := _make_command_button("" if _compact else "下一个", "arrow", HONEY, false)
-	var confirm := _make_command_button("确认", "sword", LEAF, false)
-	var cancel := _make_command_button("取消", "close", SKY, false)
-	previous.pressed.connect(_cycle_target.bind(-1))
-	next.pressed.connect(_cycle_target.bind(1))
-	confirm.pressed.connect(_confirm_selected_target)
-	cancel.pressed.connect(_return_to_root)
-	for button in [previous, next, confirm, cancel]:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1814,7 +1000,7 @@ func _tick_turn_start(unit: Dictionary) -> void:
 			view.play_hurt(false)
 			_spawn_damage_number(view, burn_damage, Color("#ed7b55"), "-")
 			_spawn_hit_fx(view, Color("#f08a4f"), false)
-			_shake_stage(3.0)
+			_shake_stage(SHAKE_HIT)
 		if next_hp <= 0 and was_alive:
 			_handle_unit_death(unit)
 		_sync_allies_to_state()
@@ -1883,11 +1069,10 @@ func _perform_attack(actor: Dictionary, command: Dictionary) -> void:
 	var amount := int(hit.get("amount", 1))
 	var critical := bool(hit.get("critical", false))
 	_log(
-		"%s 攻击 %s，造成 %d 点物理伤害%s。" % [
+		"%s 攻击 %s，造成 %d 点物理伤害。" % [
 			str(actor.get("name", "同伴")),
 			str(target.get("name", "敌人")),
 			amount,
-			"（会心一击）" if critical else "",
 		],
 		"critical" if critical else "normal"
 	)
@@ -2082,11 +1267,10 @@ func _resolve_damage_skill(actor: Dictionary, skill: Dictionary, target_uid: Str
 		total_heal += target_damage
 		var element_name := str(ELEMENT_NAMES.get(element, "法术"))
 		_log(
-			"%s 受到 %d 点%s伤害%s。" % [
+			"%s 受到 %d 点%s伤害。" % [
 				str(target.get("name", "敌人")),
 				target_damage,
 				element_name,
-				"（会心一击）" if critical else "",
 			],
 			"critical" if critical else "normal"
 		)
@@ -2117,6 +1301,9 @@ func _perform_item(actor: Dictionary, item_id: String, target_uid: String) -> vo
 		return
 	var use: Dictionary = item.get("use", {})
 	if use.is_empty():
+		return
+	if str(use.get("target", "")) == "all-allies":
+		await _perform_party_item(actor, item_id, item, use)
 		return
 	var target := _unit_by_uid(target_uid)
 	if target.is_empty():
@@ -2178,6 +1365,34 @@ func _perform_item(actor: Dictionary, item_id: String, target_uid: String) -> vo
 	await _delay(0.48)
 
 
+func _perform_party_item(actor: Dictionary, item_id: String, item: Dictionary, use: Dictionary) -> void:
+	GameState.spend_item(item_id)
+	_log("%s 使用了「%s」。" % [str(actor.get("name", "同伴")), str(item.get("name", item_id))], "system")
+	var hp_ratio := float(use.get("hp_pct", 0.0))
+	var mp_ratio := float(use.get("mp_pct", 0.0))
+	var healed_total := 0
+	var mp_total := 0
+	for ally in allies:
+		if int(ally.get("hp", 0)) <= 0:
+			continue
+		var view: Control = ally.get("view", null)
+		if hp_ratio > 0.0:
+			var amount := maxi(1, roundi(float(ally.get("max_hp", 1)) * hp_ratio))
+			healed_total += _heal_unit(ally, amount)
+		if mp_ratio > 0.0:
+			var maximum := maxi(0, int(ally.get("max_mp", 0)))
+			var before := int(ally.get("mp", 0))
+			ally["mp"] = mini(maximum, before + roundi(float(maximum) * mp_ratio))
+			var restored := int(ally.get("mp", 0)) - before
+			mp_total += restored
+			if view != null:
+				_spawn_damage_number(view, restored, Color("#64bde5"), "+MP")
+	_log("全体同伴恢复了 %d 点生命与 %d 点魔力。" % [healed_total, mp_total], "good")
+	_sync_allies_to_state()
+	_refresh_ui()
+	await _delay(0.6)
+
+
 func _attempt_flee(actor: Dictionary) -> void:
 	if is_boss_encounter:
 		_log("强敌封锁了退路，无法逃跑。", "bad")
@@ -2209,7 +1424,7 @@ func _attempt_flee(actor: Dictionary) -> void:
 
 
 func _perform_enemy_turn(enemy: Dictionary) -> void:
-	if int(enemy.get("hp", 0)) <= 0:
+	if int(enemy.get("hp", 0)) <= 0 or bool(enemy.get("fled", false)):
 		return
 	var moves: Array = enemy.get("moves", [])
 	if moves.is_empty():
@@ -2223,6 +1438,14 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 		_spawn_cast_aura(enemy_view, _element_color(element))
 	await _delay(0.18)
 
+	if move_kind == "flee":
+		_log("%s 逃走了。" % str(enemy.get("name", "敌人")), "system")
+		enemy["fled"] = true
+		if enemy_view != null:
+			enemy_view.visible = false
+		await _delay(0.32)
+		_check_outcome()
+		return
 	if move_kind == "buff":
 		var status_id := str(move.get("status", ""))
 		if not status_id.is_empty():
@@ -2232,9 +1455,14 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 		await _delay(0.5)
 		return
 	if move_kind == "heal":
-		var healed := maxi(1, roundi(float(enemy.get("max_hp", 1)) * float(move.get("power", 0.1))))
-		var actual := _heal_unit(enemy, healed)
-		_log("%s 恢复了 %d 点生命。" % [str(enemy.get("name", "敌人")), actual], "bad")
+		var healed := maxi(1, int(move.get("power", 0.1))) if bool(move.get("flat", false)) else maxi(1, roundi(float(enemy.get("max_hp", 1)) * float(move.get("power", 0.1))))
+		var heal_targets: Array[Dictionary] = [enemy]
+		if str(move.get("target", "")) == "all":
+			heal_targets = _living_enemies()
+		var total_healed := 0
+		for heal_target in heal_targets:
+			total_healed += _heal_unit(heal_target, healed)
+		_log("%s 恢复了 %d 点生命。" % [str(enemy.get("name", "敌人")), total_healed], "bad")
 		await _delay(0.5)
 		return
 
@@ -2242,7 +1470,7 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 	if living_allies.is_empty():
 		return
 	var targets: Array[Dictionary] = []
-	if move_kind == "aoe":
+	if move_kind == "aoe" or str(move.get("target", "")) == "all":
 		targets = living_allies
 	else:
 		var chosen_index := randi_range(0, living_allies.size() - 1)
@@ -2260,7 +1488,7 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 			enemy_view.play_attack(_pacing)
 		_lunge_view(enemy_view, targets[0].get("view", null))
 		await _delay(0.12)
-	var magic := move_kind == "magic" or move_kind == "drain"
+	var magic := move_kind == "magic" or move_kind == "drain" or bool(move.get("magic", false))
 	var total_damage := 0
 	for target in targets:
 		var hit := _calculate_damage(enemy, target, float(move.get("power", 1.0)), magic)
@@ -2272,11 +1500,10 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 		total_damage += amount
 		var element_name := str(ELEMENT_NAMES.get(element, "法术"))
 		_log(
-			"%s 受到 %d 点%s伤害%s。" % [
+			"%s 受到 %d 点%s伤害。" % [
 				str(target.get("name", "同伴")),
 				amount,
 				element_name,
-				"（会心一击）" if critical else "",
 			],
 			"critical" if critical else "bad"
 		)
@@ -2296,8 +1523,19 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 				int(move.get("statusTurns", 2)),
 				float(move.get("statusChance", 0.2))
 			)
-	if move_kind == "drain" and total_damage > 0:
-		var drain := maxi(1, roundi(float(total_damage) * 0.42))
+		var mp_drain := float(move.get("mpDrain", 0.0))
+		if mp_drain > 0.0 and int(target.get("hp", 0)) > 0:
+			var before_mp := int(target.get("mp", 0))
+			var mp_loss := maxi(1, roundi(float(target.get("max_mp", 0)) * mp_drain))
+			target["mp"] = maxi(0, before_mp - mp_loss)
+			var actual_loss := before_mp - int(target.get("mp", 0))
+			if actual_loss > 0:
+				_sync_unit_to_state(target)
+				_refresh_ui()
+				_log("%s 被抽走了 %d 点魔力。" % [str(target.get("name", "同伴")), actual_loss], "bad")
+	var drain_ratio := float(move.get("drain", 0.42)) if move_kind == "drain" else float(move.get("drain", 0.0))
+	if drain_ratio > 0.0 and total_damage > 0:
+		var drain := maxi(1, roundi(float(total_damage) * drain_ratio))
 		var actual := _heal_unit(enemy, drain)
 		_log("%s 吸取了 %d 点生命。" % [str(enemy.get("name", "敌人")), actual], "bad")
 	if enemy_view != null and move_kind == "physical":
@@ -2308,6 +1546,32 @@ func _perform_enemy_turn(enemy: Dictionary) -> void:
 
 
 func _pick_enemy_move(enemy: Dictionary, moves: Array) -> Dictionary:
+	var ai: Dictionary = enemy.get("ai", {})
+	var sequence: Array = ai.get("sequence", [])
+	if not sequence.is_empty():
+		var index := int(enemy.get("ai_index", 0))
+		var entry: Variant = sequence[index % sequence.size()]
+		if entry is Dictionary and int((entry as Dictionary).get("random", 0)) > 0:
+			var window := maxi(1, int((entry as Dictionary).get("random", 1)))
+			entry = sequence[(index + randi_range(1, window)) % sequence.size()]
+			enemy["ai_index"] = index + window + 1
+		else:
+			enemy["ai_index"] = index + 1
+		# 序列项既可能是招式名字符串，也可能是带 "name"/"move" 字段的字典。
+		# 早期直接 str(entry) 会把字典转成文本而无法匹配招式名，导致静默回退随机。
+		var move_name := ""
+		if entry is String:
+			move_name = str(entry)
+		elif entry is Dictionary:
+			var entry_dict: Dictionary = entry
+			move_name = str(entry_dict.get("name", entry_dict.get("move", "")))
+		else:
+			move_name = str(entry)
+		if not move_name.is_empty():
+			for raw_move in moves:
+				var move: Dictionary = raw_move
+				if str(move.get("name", "")) == move_name:
+					return move
 	return BattleRules.pick_enemy_move(enemy, moves)
 
 
@@ -2335,17 +1599,19 @@ func _show_damage_feedback(target: Dictionary, amount: int, critical: bool, elem
 	var view: Control = target.get("view", null)
 	var color := _element_color(element)
 	if critical:
-		color = Color("#f08a4f")
+		color = Color("#ff4b4b")
 	if view != null:
 		view.play_hurt(critical)
 		_spawn_damage_number(view, amount, color, "-", critical)
 		_spawn_hit_fx(view, color, critical)
 		_fx.spawn_impact_particles(view, color, critical, 1.15 if critical else 1.0, _pacing)
 		_fx.spawn_impact_streak(view, color, critical, _pacing)
+		if critical:
+			_fx.spawn_critical_blood(view, _pacing)
 		AudioManager.play_sfx("critical" if critical else "hit")
 		if critical:
-			_flash_screen(Color(1.0, 0.91, 0.61, 0.11), 0.14)
-	_shake_stage(4.0 if not critical else 7.5)
+			_flash_screen(Color(0.92, 0.10, 0.14, 0.24), 0.20)
+	_shake_stage(SHAKE_HIT if not critical else SHAKE_CRITICAL)
 
 
 func _heal_unit(target: Dictionary, amount: int) -> int:
@@ -2374,7 +1640,7 @@ func _apply_status(target: Dictionary, status_id: String, turns: int, chance: fl
 	statuses[status_id] = maxi(previous, turns)
 	target["statuses"] = statuses
 	var name := str(STATUS_NAMES.get(status_id, status_id))
-	var negative := status_id == "burn" or status_id == "weaken" or status_id == "chill"
+	var negative := status_id == "burn" or status_id == "weaken" or status_id == "chill" or status_id == "sunder"
 	_log(
 		"%s 获得了「%s」状态。" % [str(target.get("name", "目标")), name] if not negative else "%s 陷入了「%s」状态。" % [str(target.get("name", "目标")), name],
 		"bad" if negative else "good"
@@ -2568,7 +1834,11 @@ func _empty_rewards() -> Dictionary:
 
 
 func _collect_rewards() -> Dictionary:
-	return BattleRules.collect_rewards(enemies, DataDB.items, DataDB.equipment)
+	var defeated: Array[Dictionary] = []
+	for enemy in enemies:
+		if int(enemy.get("hp", 0)) <= 0 and not bool(enemy.get("fled", false)):
+			defeated.append(enemy)
+	return BattleRules.collect_rewards(defeated, DataDB.items, DataDB.equipment)
 
 
 func _party_snapshot() -> Dictionary:
@@ -2709,136 +1979,9 @@ func _refresh_ui() -> void:
 	_update_auto_button()
 
 
-func _refresh_party_card(card_data: Dictionary, ally: Dictionary) -> void:
-	var name_label: Label = card_data["name"]
-	var level_label: Label = card_data["level"]
-	var hp_bar: ProgressBar = card_data["hp"]
-	var hp_text: Label = card_data["hp_text"]
-	var mp_bar: ProgressBar = card_data["mp"]
-	var mp_text: Label = card_data["mp_text"]
-	var status_label: Label = card_data["status"]
-	var hp := int(ally.get("hp", 0))
-	var max_hp := maxi(1, int(ally.get("max_hp", 1)))
-	var mp := int(ally.get("mp", 0))
-	var max_mp := maxi(0, int(ally.get("max_mp", 0)))
-	name_label.text = str(ally.get("name", "同伴"))
-	hp_bar.max_value = float(max_hp)
-	hp_bar.value = float(clampi(hp, 0, max_hp))
-	hp_text.text = "%d/%d" % [hp, max_hp]
-	mp_bar.max_value = float(maxi(1, max_mp))
-	mp_bar.value = float(clampi(mp, 0, maxi(1, max_mp)))
-	mp_text.text = "%d/%d" % [mp, max_mp]
-	var status_text := _status_text(ally)
-	if str(ally.get("uid", "")) == active_uid and hp > 0 and not _compact:
-		status_text = "行动中" if status_text.is_empty() else status_text + " · 行动中"
-	if hp <= 0:
-		status_text = "倒下" if status_text.is_empty() else status_text + " · 倒下"
-	name_label.tooltip_text = status_text
-	if _compact:
-		var compact_suffix := ""
-		if hp <= 0:
-			compact_suffix = " 倒下"
-		elif not status_text.is_empty():
-			var first_status := str(status_text.split(" · ")[0])
-			compact_suffix = " · " + first_status
-		level_label.text = "Lv.%d%s" % [int(ally.get("level", 1)), compact_suffix]
-		status_label.visible = false
-	else:
-		level_label.text = "Lv.%d" % int(ally.get("level", 1))
-		status_label.text = status_text
-		status_label.visible = not status_text.is_empty()
-
-
-func _status_text(unit: Dictionary) -> String:
-	return BattleRules.status_text(unit)
-
-
-func _update_card_styles() -> void:
-	for card_data in _party_cards:
-		var panel: PanelContainer = card_data["panel"]
-		var uid := str(card_data.get("uid", ""))
-		var ally := _unit_by_uid(uid)
-		var fill := Color(0, 0, 0, 0)
-		if not ally.is_empty() and int(ally.get("hp", 0)) <= 0:
-			fill = Color(0, 0, 0, 0.18)
-		if uid == active_uid:
-			fill = Color(0.874, 0.741, 0.510, 0.10)
-		if _command_mode == "target" and _target_candidates.has(uid):
-			fill = Color(0.71, 0.28, 0.35, 0.12)
-			if _target_candidates[clampi(_target_index, 0, _target_candidates.size() - 1)] == uid:
-				fill = Color(0.874, 0.741, 0.510, 0.18)
-		panel.configure(fill, Color.TRANSPARENT, roundi(_px(12.0, 12.0)), _px(4.0, 5.0), false)
-
-
-func _refresh_turn_chips() -> void:
-	if _turn_row == null:
-		return
-	_clear_children(_turn_row)
-	if turn_order.is_empty():
-		var waiting_label := _make_label("等待战斗开始…", _font_size(15, 15), MUTED)
-		_turn_row.add_child(waiting_label)
-		return
-	var shown_count := mini(turn_order.size(), 6)
-	var chip_width := _px(84.0, 94.0)
-	if _compact:
-		var available := maxf(_px(52.0, 64.0), _turn_panel.size.x - _px(10.0, 16.0))
-		var gap := _px(4.0, 5.0)
-		var fitted := floorf((available - gap * float(maxi(0, shown_count - 1))) / float(shown_count))
-		chip_width = clampf(fitted, _px(54.0, 64.0), _px(82.0, 94.0))
-	for index in range(shown_count):
-		var uid := str(turn_order[index])
-		var unit := _unit_by_uid(uid)
-		if unit.is_empty() or int(unit.get("hp", 0)) <= 0:
-			continue
-		var active := uid == active_uid
-		var chip := BattlePanelScript.new()
-		chip.configure(
-			Color(0.874, 0.741, 0.510, 0.15) if active else Color(0, 0, 0, 0.32),
-			Color.TRANSPARENT,
-			roundi(_px(12.0, 12.0)),
-			_px(3.0, 4.0),
-			false
-		)
-		chip.custom_minimum_size = Vector2(chip_width, _px(32.0, 34.0))
-		_turn_row.add_child(chip)
-		var content := HBoxContainer.new()
-		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		content.add_theme_constant_override("separation", 4)
-		content.alignment = BoxContainer.ALIGNMENT_CENTER
-		chip.add_child(content)
-		var portrait_path := ""
-		if str(unit.get("kind", "")) == "ally":
-			portrait_path = "res://assets/characters/%s/portrait.png" % str(unit.get("id", ""))
-		else:
-			portrait_path = DataDB.enemy_art(str(unit.get("id", "")))
-		if not portrait_path.is_empty() and ResourceLoader.exists(portrait_path):
-			var portrait := TextureRect.new()
-			portrait.texture = load(portrait_path)
-			portrait.custom_minimum_size = Vector2(_px(22.0, 24.0), _px(22.0, 24.0))
-			portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.add_child(portrait)
-		var chip_text := _turn_chip_name(str(unit.get("name", "?")), 3 if _compact else 6)
-		var label := _make_label(chip_text, _font_size(14, 14), UIStyle.GOLD_BRIGHT if active else INK)
-		label.add_theme_font_size_override("font_size", _physical_font_size(14, 14))
-		label.custom_minimum_size = Vector2(_px(30.0, 56.0), 0.0)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(label)
-
-
-func _turn_chip_name(value: String, limit: int) -> String:
-	var clean := value.strip_edges()
-	if clean.length() <= limit:
-		return clean
-	return clean.substr(0, limit)
-
-
 func _log(text: String, tone: String = "normal") -> void:
+	if OS.get_environment("BATTLE_TRACE") == "1" and is_boss_encounter:
+		print("BATTLE_TRACE [%s r%d] %s" % [str(encounter_id), int(round_number), text])
 	if _log_label == null:
 		return
 	var color := INK

@@ -2,6 +2,7 @@ extends Control
 
 signal closed
 signal teleport_requested(room_id: String)
+signal rested
 
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")
@@ -210,24 +211,28 @@ func _refresh_teleports() -> void:
 		var room_id := str(raw_room_id)
 		if not bool(GameState.visited.get(room_id, false)):
 			continue
+		var unlocked := GameState.chapter_unlocked_for(room_id)
+		if not unlocked and room_id != GameState.current_room:
+			continue
 		var destination: Dictionary = DataDB.room(room_id)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_teleport_list.add_child(row)
+		var subtitle := str(destination.get("subtitle", "")) if unlocked else "尚未解锁"
 		var label := UIStyle.make_label(
 			"%s  ·  %s" % [
 				str(destination.get("name", room_id)),
-				str(destination.get("subtitle", "")),
+				subtitle,
 			],
 			16,
-			UIStyle.TEXT
+			UIStyle.TEXT if unlocked else UIStyle.TEXT_MUTED
 		)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(label)
 		var button := Button.new()
 		button.text = "当前" if room_id == GameState.current_room else "传送"
-		button.disabled = room_id == GameState.current_room
+		button.disabled = room_id == GameState.current_room or not unlocked
 		button.custom_minimum_size = Vector2(92, 44)
 		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_teleport.bind(room_id))
@@ -486,7 +491,9 @@ func _set_feedback(message: String, success: bool) -> void:
 func _rest_party() -> void:
 	GameState.rest_party()
 	GameState.save_game()
+	AudioManager.play_sfx("confirm")
 	_set_feedback("全队 HP 与 MP 已恢复，游戏已保存。", true)
+	rested.emit()
 
 
 func _save_game() -> void:
@@ -496,6 +503,9 @@ func _save_game() -> void:
 
 func _teleport(room_id: String) -> void:
 	if room_id == GameState.current_room:
+		return
+	if not GameState.chapter_unlocked_for(room_id):
+		_set_feedback("这个圣坛尚未与你共鸣。", false)
 		return
 	GameState.save_game()
 	_set_feedback("圣坛之光照亮了前路。", true)
