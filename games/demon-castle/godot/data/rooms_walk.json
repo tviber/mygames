@@ -2332,7 +2332,7 @@
         12
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -2352,33 +2352,6 @@
             [
               17,
               24
-            ]
-          ]
-        },
-        {
-          "room": "catacomb-stairs",
-          "label": "下到沉水墓穴",
-          "direction": "down",
-          "tile": [
-            16,
-            25
-          ],
-          "spawn_tile": [
-            17,
-            24
-          ],
-          "tiles": [
-            [
-              16,
-              25
-            ],
-            [
-              17,
-              25
-            ],
-            [
-              18,
-              25
             ]
           ]
         },
@@ -3218,7 +3191,10 @@
           "gold": 120
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-7-a",
+        "orig-map-7-b"
+      ],
       "world_map": {
         "x": 68,
         "y": 35,
@@ -3229,11 +3205,6 @@
           "room": "gate-bailey",
           "label": "回到外庭",
           "direction": "south"
-        },
-        {
-          "room": "catacomb-stairs",
-          "label": "下到沉水墓穴",
-          "direction": "down"
         },
         {
           "room": "clock-stairs",
@@ -3336,7 +3307,43 @@
           "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-ghost-mask",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              20,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "clock-gears": {
       "id": "clock-gears",
@@ -5652,7 +5659,7 @@
         7
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -6254,7 +6261,10 @@
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
       "danger": 0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-11-a",
+        "orig-map-11-b"
+      ],
       "world_map": {
         "x": 44,
         "y": 62,
@@ -6304,7 +6314,43 @@
           "label": "祈祷与传送"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-marionette",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-silver-scorpion",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-demon-maid",
+            "weights": [
+              20,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-sanctum-blade",
+            "weights": [
+              20,
+              10,
+              10
+            ]
+          }
+        ]
+      }
     },
     "clock-sanctum": {
       "id": "clock-sanctum",
@@ -6729,19 +6775,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gate-hall",
-          "label": "返回前厅",
-          "direction": "up",
-          "tile": [
-            8,
-            6
-          ],
-          "spawn_tile": [
-            8,
-            7
-          ]
-        },
-        {
           "room": "catacomb-cistern",
           "label": "沿着水道深入",
           "direction": "north",
@@ -6861,11 +6894,6 @@
         "floor": 2
       },
       "legacy_exits": [
-        {
-          "room": "gate-hall",
-          "label": "返回前厅",
-          "direction": "up"
-        },
         {
           "room": "catacomb-cistern",
           "label": "沿着水道深入",
@@ -10336,7 +10364,7 @@
         16
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -10717,7 +10745,10 @@
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
       "danger": 0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-24-a",
+        "orig-map-24-b"
+      ],
       "world_map": {
         "x": 61,
         "y": 36,
@@ -10779,7 +10810,43 @@
           "label": "祈祷与传送"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-outpost-demon",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-short-hound",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-ghost-mask",
+            "weights": [
+              20,
+              28,
+              28
+            ]
+          },
+          {
+            "enemy": "orig-hunting-imp",
+            "weights": [
+              20,
+              16,
+              16
+            ]
+          }
+        ]
+      }
     },
     "gallery-portrait-hall": {
       "id": "gallery-portrait-hall",
@@ -11463,7 +11530,7 @@
         12
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": true,
       "exits": [
@@ -11741,7 +11808,10 @@
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
       "danger": 0.08,
-      "encounters": [],
+      "encounters": [
+        "orig-map-27-a",
+        "orig-map-27-b"
+      ],
       "world_map": {
         "x": 16,
         "y": 70,
@@ -11835,7 +11905,43 @@
           "label": "祈祷与传送"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-water-bean",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-prison-nymph",
+            "weights": [
+              35,
+              35,
+              35
+            ]
+          },
+          {
+            "enemy": "orig-half-naga",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "enemy": "orig-ice-spirit",
+            "weights": [
+              15,
+              15,
+              15
+            ]
+          }
+        ]
+      }
     },
     "library-stacks": {
       "id": "library-stacks",
@@ -17843,7 +17949,7 @@
         15
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -18221,7 +18327,10 @@
           }
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-40-a",
+        "orig-map-40-b"
+      ],
       "world_map": null,
       "map": {
         "x": 13,
@@ -18308,6 +18417,42 @@
             "hi-ether": 1
           }
         }
+      },
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-marionette",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-silver-scorpion",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-demon-maid",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-sanctum-blade",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
       }
     },
     "orig-41": {
@@ -18346,7 +18491,7 @@
         10
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -18600,7 +18745,10 @@
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
       "danger": 0.0,
-      "encounters": [],
+      "encounters": [
+        "orig-map-41-a",
+        "orig-map-41-b"
+      ],
       "world_map": null,
       "map": {
         "x": 10,
@@ -18640,7 +18788,43 @@
           "label": "祈祷与传送"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-marionette",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-silver-scorpion",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-demon-maid",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-sanctum-blade",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-42": {
       "id": "orig-42",
@@ -24359,7 +24543,7 @@
         6
       ],
       "spawn_repair": null,
-      "safe": true,
+      "safe": false,
       "prayer": true,
       "shop": false,
       "exits": [
@@ -25883,7 +26067,10 @@
           }
         }
       },
-      "encounters": [],
+      "encounters": [
+        "orig-map-60-a",
+        "orig-map-60-b"
+      ],
       "world_map": {
         "x": 22,
         "y": 62,
@@ -25961,7 +26148,43 @@
           }
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "randomEncounter": {
+        "records": [
+          {
+            "enemy": "orig-fire-medusa",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          },
+          {
+            "enemy": "orig-giant-warrior",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-deathwing-beast",
+            "weights": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "enemy": "orig-moon-chanter",
+            "weights": [
+              20,
+              20,
+              20
+            ]
+          }
+        ]
+      }
     },
     "orig-61": {
       "id": "orig-61",

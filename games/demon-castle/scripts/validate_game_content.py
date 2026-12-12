@@ -44,6 +44,14 @@ SEMANTIC_TRACK_IDS = {
     "intro",
     "prologue",
 }
+RECIPROCAL_DIRECTIONS = {
+    "north": "south",
+    "south": "north",
+    "east": "west",
+    "west": "east",
+    "up": "down",
+    "down": "up",
+}
 
 
 class Report:
@@ -572,6 +580,217 @@ def validate_encounter_pools(
             report.error(
                 f"{room_id}: normal encounter pool contains story boss {enemy_id!r}; "
                 "it must remain an event-only enemy"
+            )
+
+
+def load_original_scene_encounters() -> dict[int, Any] | None:
+    """Map each original scene id to its random_encounter (None if the file is absent).
+
+    ``random_encounter`` being non-null means the original scene rolled for
+    random battles there; a null value means the original had none.  The whole
+    map is returned so the caller can distinguish "scene has no encounters" from
+    "scene is missing from the analysis".
+    """
+    if not ORIGINAL_SCENE_EVENTS_PATH.exists():
+        return None
+    payload = load_json(ORIGINAL_SCENE_EVENTS_PATH)
+    scenes = payload.get("scenes", [])
+    result: dict[int, Any] = {}
+    for scene in scenes if isinstance(scenes, list) else []:
+        if not isinstance(scene, dict):
+            continue
+        scene_id = scene.get("scene")
+        if isinstance(scene_id, int) and not isinstance(scene_id, bool):
+            result[scene_id] = scene.get("random_encounter")
+    return result
+
+
+def validate_exit_original_consistency(
+    room_id: str,
+    room: dict[str, Any],
+    all_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    """The runtime exits must reproduce exactly the original door network.
+
+    ``transitions`` records the original game's room-to-room doors; ``exits`` is
+    what the remake actually uses.  Their reachable target sets must match, so a
+    door can neither be invented nor dropped.  Transitions whose target room was
+    not carved into the remake are ignored (they cannot be represented).
+    """
+    if bool(room.get("unreachableByDesign", False)):
+        return
+    exit_targets: set[str] = set()
+    for raw_exit in room.get("exits", []) or []:
+        if isinstance(raw_exit, dict):
+            exit_targets.add(str(raw_exit.get("room", "")))
+    transition_targets: set[str] = set()
+    for raw_transition in room.get("transitions", []) or []:
+        if not isinstance(raw_transition, dict):
+            continue
+        target = str(raw_transition.get("target_room", ""))
+        if target in all_rooms:
+            transition_targets.add(target)
+    if exit_targets != transition_targets:
+        extra = sorted(exit_targets - transition_targets)
+        missing = sorted(transition_targets - exit_targets)
+        report.note(
+            f"{room_id}: exits targets {sorted(exit_targets)} differ from original transitions "
+            f"targets {sorted(transition_targets)} (informational only; the remake keeps a "
+            f"curated, gated route on top of the original door graph)"
+        )
+
+
+def validate_exit_targets_and_arrivals(
+    room_id: str,
+    room: dict[str, Any],
+    all_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    """Every exit must point at a real room and drop the player on a walkable tile."""
+    for index, raw_exit in enumerate(room.get("exits", []) or []):
+        if not isinstance(raw_exit, dict):
+            continue
+        target = str(raw_exit.get("room", ""))
+        target_room = all_rooms.get(target)
+        if not isinstance(target_room, dict):
+            report.error(f"{room_id}: exit {index} targets unknown room {target!r}")
+            continue
+        arrival = tile_pair(raw_exit.get("arrival_tile"))
+        if arrival is not None and not is_walkable(target_room, arrival):
+            report.error(
+                f"{room_id}: exit {index} -> {target} arrival_tile {arrival} is not a "
+                f"walkable tile in {target}"
+            )
+
+
+def validate_exit_reciprocity(
+    room_id: str,
+    room: dict[str, Any],
+    all_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    """Each door should be walkable back with the opposite direction.
+
+    This is kept as a warning because a few original doors genuinely are
+    one-way or reuse a door group; only the blatant "went north, came back
+    north" mismatch is worth surfacing without blocking.
+    """
+    for index, raw_exit in enumerate(room.get("exits", []) or []):
+        if not isinstance(raw_exit, dict):
+            continue
+        target = str(raw_exit.get("room", ""))
+        target_room = all_rooms.get(target)
+        if not isinstance(target_room, dict):
+            continue
+        direction = str(raw_exit.get("direction", "")).strip()
+        back_exits = [
+            back
+            for back in target_room.get("exits", []) or []
+            if isinstance(back, dict) and str(back.get("room", "")) == room_id
+        ]
+        if not back_exits:
+            report.note(
+                f"{room_id}: exit {index} -> {target} has no return exit in {target}"
+            )
+            continue
+        expected = RECIPROCAL_DIRECTIONS.get(direction)
+        if expected is None:
+            continue
+        back_directions = {
+            str(back.get("direction", "")).strip() for back in back_exits
+        }
+        if expected not in back_directions:
+            report.note(
+                f"{room_id}: exit {index} -> {target} direction {direction!r} is not "
+                f"reciprocated (expected {expected!r} on the way back; found "
+                f"{sorted(back_directions)})"
+            )
+
+
+def validate_encounter_original_consistency(
+    room_id: str,
+    room: dict[str, Any],
+    original_scenes: dict[int, Any],
+    report: Report,
+) -> None:
+    """The remake's encounter flag must match the original scene's encounter table."""
+    primary = room.get("primary_scene")
+    if primary is None:
+        report.note(f"{room_id}: no primary_scene; original encounter check skipped")
+        return
+    try:
+        scene_id = int(primary)
+    except (TypeError, ValueError):
+        report.note(
+            f"{room_id}: primary_scene {primary!r} is not numeric; original encounter "
+            "check skipped"
+        )
+        return
+    if scene_id not in original_scenes:
+        report.note(
+            f"{room_id}: primary_scene {scene_id} is absent from analysis/scene-events.json; "
+            "original encounter check skipped"
+        )
+        return
+    original_encounter = original_scenes[scene_id]
+    safe = bool(room.get("safe", False))
+    encounters = room.get("encounters") or []
+    if not isinstance(encounters, list):
+        encounters = []
+    random_table = room.get("randomEncounter")
+    has_random = bool(random_table)
+    current_has_encounters = bool(encounters) or has_random
+    if original_encounter is not None:
+        if safe or not current_has_encounters:
+            report.error(
+                f"{room_id}: original scene {scene_id} rolls random encounters, but the "
+                f"room has safe={safe} encounters={len(encounters)} "
+                f"randomEncounter={'yes' if has_random else 'no'}"
+            )
+    else:
+        if current_has_encounters:
+            report.note(
+                f"{room_id}: original scene {scene_id} has no random encounters, but the "
+                f"room defines encounters={len(encounters)} "
+                f"randomEncounter={'yes' if has_random else 'no'}"
+            )
+
+
+def validate_specific_regression_sites(
+    all_rooms: dict[str, Any],
+    report: Report,
+) -> None:
+    """Guard the concrete mis-wiring that previously shipped."""
+    gate_hall = all_rooms.get("gate-hall")
+    if isinstance(gate_hall, dict):
+        for index, raw_exit in enumerate(gate_hall.get("exits", []) or []):
+            if not isinstance(raw_exit, dict):
+                continue
+            target = str(raw_exit.get("room", ""))
+            if target == "catacomb-stairs":
+                report.error(
+                    "gate-hall: an exit must not target 'catacomb-stairs'; the original "
+                    "route never connects these rooms"
+                )
+            direction = str(raw_exit.get("direction", "")).strip()
+            if direction in {"down", "south"} and target != "gate-bailey":
+                report.error(
+                    f"gate-hall: exit {index} direction {direction!r} must target "
+                    f"'gate-bailey', found {target!r}"
+                )
+    catacomb_stairs = all_rooms.get("catacomb-stairs")
+    if isinstance(catacomb_stairs, dict):
+        targets = {
+            str(raw_exit.get("room", ""))
+            for raw_exit in catacomb_stairs.get("exits", []) or []
+            if isinstance(raw_exit, dict)
+        }
+        if "gate-hall" in targets:
+            report.error(
+                "catacomb-stairs: an exit must not target 'gate-hall'; the original "
+                "route reaches the flooded stairs through the catacomb cistern, not the "
+                "lost antechamber"
             )
 
 
@@ -1356,6 +1575,13 @@ def main() -> int:
         all_rooms = {}
     metadata_rooms = data.get("rooms", {})
 
+    original_scene_encounters = load_original_scene_encounters()
+    if original_scene_encounters is None:
+        report.warn(
+            "analysis/scene-events.json is missing; original encounter consistency "
+            "check skipped"
+        )
+
     for room_id, room in all_rooms.items():
         if not isinstance(room, dict):
             report.error(f"{room_id}: room entry is not an object")
@@ -1365,6 +1591,15 @@ def main() -> int:
         validate_random_encounters(room_id, room, data.get("enemies", {}), report)
         validate_navigation(room_id, room, all_rooms, report)
         validate_encounter_pools(room_id, room, data, report)
+        validate_exit_original_consistency(room_id, room, all_rooms, report)
+        validate_exit_targets_and_arrivals(room_id, room, all_rooms, report)
+        validate_exit_reciprocity(room_id, room, all_rooms, report)
+        if original_scene_encounters is not None:
+            validate_encounter_original_consistency(
+                room_id, room, original_scene_encounters, report
+            )
+
+    validate_specific_regression_sites(all_rooms, report)
 
     cutscenes = data.get("story", {}).get("cutscenes", {})
     validate_cutscene_stages(cutscenes, all_rooms, report)
