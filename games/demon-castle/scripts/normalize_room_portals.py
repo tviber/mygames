@@ -317,6 +317,20 @@ def original_perpendicular_span(
     if tile is None or not scenes:
         return None
     target = str(exit_data.get("room", ""))
+    refs = [exit_data, *exit_data.get("originalRoutes", [])]
+    exact_coords = [
+        tile_of(coord)
+        for ref in refs
+        for transition in scenes.get(ref.get("originalSourceScene"), {}).get("transitions", [])
+        if transition.get("command_ref") == ref.get("originalCommand")
+        for coord in (transition.get("source", {}).get("coords") or [])
+    ]
+    # A traced width comes from this exact door, never from a different doorway
+    # on the same map simply because it happens to lead to the same room.
+    if exact_coords:
+        axis_values = [coord[axis] for coord in exact_coords if coord is not None]
+        if axis_values and distance(tile, min((coord for coord in exact_coords if coord is not None), key=lambda coord: distance(tile, coord))) <= 6:
+            return min(axis_values), max(axis_values)
     values: list[int] = []
     for raw_transition in room.get("transitions", []) or []:
         if not isinstance(raw_transition, dict):
@@ -410,14 +424,20 @@ def normalize_direction_name(value: str) -> str:
     return mapping.get(value.strip().lower(), "")
 
 
+def portal_destinations(exit_data: dict[str, Any]) -> set[str]:
+    targets = {str(exit_data.get("room", ""))}
+    targets.update(str(variant.get("room", "")) for variant in exit_data.get("originalRoutes", []))
+    return targets - {""}
+
+
 def build_reverse_index(
     exits_by_room: dict[str, list[dict[str, Any]]],
 ) -> dict[tuple[str, str], dict[str, Any]]:
     index: dict[tuple[str, str], dict[str, Any]] = {}
     for room_id, exits in exits_by_room.items():
         for exit_data in exits:
-            target = str(exit_data.get("room", ""))
-            index.setdefault((room_id, target), exit_data)
+            for target in portal_destinations(exit_data):
+                index.setdefault((room_id, target), exit_data)
     return index
 
 
@@ -694,7 +714,17 @@ def normalize(fix: bool) -> list[str]:
                         exit_data["arrival_tile"] = json_tile(arrival)
             else:
                 exit_data.pop("one_way", None)
-                exit_data["arrival_tile"] = list(back["spawn_tile"])
+                expected = tile_of(exit_data.get("arrival_tile"))
+                candidates = [
+                    candidate for candidate in rooms[target].get("exits", [])
+                    if room_id in portal_destinations(candidate)
+                ]
+                # One logical target can have more than one return doorway.
+                # Keep an already valid explicit correspondence between them.
+                best = min(candidates, key=lambda candidate: distance(
+                    tile_of(candidate["spawn_tile"]), expected
+                )) if expected is not None else back
+                exit_data["arrival_tile"] = list(best["spawn_tile"])
 
     for room_id, room in rooms.items():
         exits = room.get("exits", [])
@@ -783,7 +813,7 @@ def check() -> list[str]:
             back = [
                 e
                 for e in target_room.get("exits", []) or []
-                if isinstance(e, dict) and str(e.get("room", "")) == room_id
+                if isinstance(e, dict) and room_id in portal_destinations(e)
             ]
             if not back:
                 if not bool(exit_data.get("one_way", False)):
@@ -799,11 +829,11 @@ def check() -> list[str]:
                 problems.append(f"{room_id} -> {target}: marked one_way but has a return exit")
                 continue
             arrival = tile_of(exit_data.get("arrival_tile"))
-            expected_arrival = tile_of(back[0].get("spawn_tile"))
-            if arrival != expected_arrival:
+            expected_arrivals = {tile_of(candidate.get("spawn_tile")) for candidate in back}
+            if arrival not in expected_arrivals:
                 problems.append(
                     f"{room_id} -> {target}: arrival {arrival} should be the return spawn "
-                    f"{expected_arrival}"
+                    f"{sorted(expected_arrivals)}"
                 )
             if arrival is not None and arrival in trigger_tiles(target_room):
                 problems.append(f"{room_id} -> {target}: arrival {arrival} lands on a door tile")

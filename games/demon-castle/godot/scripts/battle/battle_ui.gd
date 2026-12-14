@@ -101,8 +101,14 @@ func build_interface() -> void:
 	b._backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b._backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	b._stage.add_child(b._backdrop)
-	var background_path := str(b.options.get("background", ""))
+	var map_id := int(b.options.get("battle_map_id", 0))
+	if map_id <= 0:
+		var room_id := str(b.options.get("room_id", b.encounter.get("room_id", GameState.current_room)))
+		map_id = DataDB.encounter_battle_map_id(b.encounter_id, room_id, int(b.options.get("source_scene", -1)))
+	var background_path := DataDB.battle_map_background(map_id)
 	if background_path.is_empty():
+		background_path = str(b.options.get("background", ""))
+	if background_path.is_empty() or not ResourceLoader.exists(background_path):
 		background_path = DataDB.battle_background(b.area_id)
 	b._backdrop.setup(b.area_id, background_path)
 
@@ -164,6 +170,25 @@ func build_header() -> void:
 	b._encounter_subtitle = _make_label("", 16, MUTED)
 	b._encounter_subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	encounter_box.add_child(b._encounter_subtitle)
+	# The intro and battle log retain the encounter name and subtitle. The HUD
+	# uses that space for target identity and a labeled, live HP bar.
+	b._encounter_title.hide()
+	b._encounter_subtitle.hide()
+	b._target_name = _make_label("", 22, INK)
+	b._target_name.name = "TargetName"
+	b._target_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	encounter_box.add_child(b._target_name)
+	b._target_health = _make_label("", 15, INK)
+	b._target_health.name = "TargetHealth"
+	encounter_box.add_child(b._target_health)
+	b._target_hp = ProgressBar.new()
+	b._target_hp.name = "TargetHP"
+	b._target_hp.show_percentage = false
+	b._target_hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b._target_hp.custom_minimum_size = Vector2(0, 7)
+	b._target_hp.add_theme_stylebox_override("background", UIStyle.button_style(Color("#352233"), Color.TRANSPARENT, 3))
+	b._target_hp.add_theme_stylebox_override("fill", UIStyle.button_style(ROSE, Color.TRANSPARENT, 3))
+	encounter_box.add_child(b._target_hp)
 
 	b._turn_panel = _make_panel("TurnPanel", Color.TRANSPARENT, Color.TRANSPARENT, 12, 1.0, false)
 	b._ui_layer.add_child(b._turn_panel)
@@ -287,6 +312,12 @@ func build_intro_overlay() -> void:
 	b._intro_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b._intro_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro_box.add_child(b._intro_subtitle)
+	b._intro_skip_button = _make_button("跳过", HONEY)
+	b._intro_skip_button.name = "SkipIntro"
+	b._intro_skip_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b._intro_skip_button.custom_minimum_size = Vector2(88, 40)
+	b._intro_skip_button.pressed.connect(b._skip_intro)
+	intro_box.add_child(b._intro_skip_button)
 
 
 func build_result_overlay() -> void:
@@ -354,12 +385,12 @@ func layout_ui() -> void:
 	b._fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	b._flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if b._compact:
-		b._encounter_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, roundi(14.0 * scale), 2.0 * scale, false)
+		b._encounter_panel.configure(Color(UIStyle.BG, 0.78), Color.TRANSPARENT, roundi(14.0 * scale), 5.0 * scale, true)
 		b._turn_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, roundi(14.0 * scale), 1.0 * scale, false)
 		b._log_panel.configure(Color(UIStyle.BG, 0.36), Color.TRANSPARENT, roundi(16.0 * scale), 6.0 * scale, false)
 		b._command_panel.configure(Color(UIStyle.BG, 0.78), Color.TRANSPARENT, roundi(16.0 * scale), 5.0 * scale, true)
 	else:
-		b._encounter_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, 14, 2.0, false)
+		b._encounter_panel.configure(Color(UIStyle.BG, 0.78), Color.TRANSPARENT, 14, 7.0, true)
 		b._turn_panel.configure(Color.TRANSPARENT, Color.TRANSPARENT, 14, 1.0, false)
 		b._log_panel.configure(Color(UIStyle.BG, 0.36), Color.TRANSPARENT, 16, 6.0, false)
 		b._command_panel.configure(Color(UIStyle.BG, 0.82), Color.TRANSPARENT, 16, 8.0, true)
@@ -416,6 +447,9 @@ func apply_responsive_fonts() -> void:
 		return
 	b._encounter_title.add_theme_font_size_override("font_size", _font_size(24, 26))
 	b._encounter_subtitle.add_theme_font_size_override("font_size", _font_size(17, 18))
+	b._target_name.add_theme_font_size_override("font_size", _font_size(20, 22))
+	b._target_health.add_theme_font_size_override("font_size", _font_size(15, 16))
+	b._intro_skip_button.custom_minimum_size = Vector2(_px(88, 88), _px(40, 40))
 	b._turn_title.add_theme_font_size_override("font_size", 15)
 	b._command_title.add_theme_font_size_override("font_size", _font_size(17, 17))
 	b._command_notice.add_theme_font_size_override("font_size", _font_size(15, 16))
@@ -650,7 +684,6 @@ func build_root_menu() -> void:
 		["攻击", "sword", ROSE, b._on_attack_pressed],
 		["技能", "scroll", SKY, b._on_skills_pressed],
 		["道具", "flask", LEAF, b._on_items_pressed],
-		["防御", "shield", HONEY, b._on_guard_pressed],
 		["撤退", "arrow-left", SKY, b._on_flee_pressed],
 	]
 	for index in range(defs.size()):

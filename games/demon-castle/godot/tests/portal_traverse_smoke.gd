@@ -55,7 +55,7 @@ func _ready() -> void:
 	_check(world.player_tile == Vector2i(7, 6), "furnace seat arrival from the library should be (7,6)")
 
 	# Gate hall must be able to return from the gear room.
-	await _place(main, world, "clock-gears", Vector2i(7, 38), "down")
+	await _place(main, world, "clock-gears", Vector2i(7, 39), "down")
 	world._try_step("down")
 	await get_tree().create_timer(0.4).timeout
 	await _settle(main, world)

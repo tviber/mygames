@@ -8,8 +8,8 @@
       "atlas_id": 1,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "断桥门庭",
-      "name_source": "existing-game-data",
+      "name": "恶魔城入口",
+      "name_source": "scene-entry-info",
       "original_name": "恶魔城入口",
       "chapter": 1,
       "chapter_name": "Entrance & Graveyard",
@@ -47,7 +47,7 @@
       "exits": [
         {
           "room": "gate-bailey",
-          "label": "穿过雨幕，进入外庭",
+          "label": "前往恶魔城正门",
           "direction": "north",
           "tile": [
             13,
@@ -235,7 +235,7 @@
       "world_map": {
         "x": 16,
         "y": 65,
-        "floor": 1
+        "floor": 0
       },
       "legacy_exits": [
         {
@@ -283,7 +283,9 @@
         "1111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 0,
+      "display_region": "gate"
     },
     "gate-bailey": {
       "id": "gate-bailey",
@@ -291,8 +293,8 @@
       "atlas_id": 1,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "外庭",
-      "name_source": "existing-game-data",
+      "name": "恶魔城正门",
+      "name_source": "scene-entry-info",
       "original_name": "恶魔城正门",
       "chapter": 1,
       "chapter_name": "Entrance & Graveyard",
@@ -329,7 +331,7 @@
       "exits": [
         {
           "room": "gate-hall",
-          "label": "进入前厅",
+          "label": "前往一层前厅",
           "direction": "north",
           "tile": [
             10,
@@ -364,7 +366,7 @@
         },
         {
           "room": "gate-approach",
-          "label": "退回断桥",
+          "label": "前往恶魔城入口",
           "direction": "south",
           "tile": [
             11,
@@ -619,7 +621,7 @@
       "world_map": {
         "x": 40,
         "y": 52,
-        "floor": 1
+        "floor": 0
       },
       "legacy_exits": [
         {
@@ -689,19 +691,36 @@
       ],
       "interactables": [
         {
-          "type": "heal_npc",
+          "type": "npc",
+          "id": "npc-s002-00",
+          "label": "小精灵",
           "tile": [
-            12,
-            18
+            7,
+            14
           ],
-          "label": "治愈小精灵",
-          "cost": 0,
-          "can_save": true,
-          "can_teleport_hut": false,
-          "sprite": "fairy_heal",
+          "scene": 2,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s002-01",
+          "label": "小精灵",
+          "tile": [
+            14,
+            14
+          ],
+          "scene": 2,
+          "source_ref": "sprite:1",
+          "art": 18,
+          "service": "heal-save",
           "source": "original_services"
         }
-      ]
+      ],
+      "display_floor": 0,
+      "display_region": "gate"
     },
     "orig-3": {
       "id": "orig-3",
@@ -710,7 +729,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "墓地回廊",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "墓地回廊",
       "chapter": 1,
       "chapter_name": "Entrance & Graveyard",
@@ -745,7 +764,7 @@
       "exits": [
         {
           "room": "throne-hall",
-          "label": "前往永夜王座",
+          "label": "前往后庭墓地",
           "direction": "north",
           "tile": [
             19,
@@ -1003,7 +1022,9 @@
         "1111111111111111111111111111111111111111"
       ],
       "interactables": [],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 0,
+      "display_region": "graveyard"
     },
     "throne-hall": {
       "id": "throne-hall",
@@ -1011,8 +1032,8 @@
       "atlas_id": 1,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "空王座",
-      "name_source": "existing-game-data",
+      "name": "后庭墓地",
+      "name_source": "scene-entry-info",
       "original_name": "后庭墓地",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -1066,23 +1087,20 @@
             1
           ],
           "target_scene": 44,
-          "door_group_id": "throne-hall:door:20,36"
-        },
-        {
-          "room": "throne-antechamber",
-          "label": "退出王座大殿",
-          "direction": "east",
-          "tile": [
-            20,
-            37
-          ],
-          "spawn_tile": [
-            19,
-            37
-          ],
-          "arrival_tile": [
-            9,
-            4
+          "door_group_id": "throne-hall:door:20,36",
+          "tiles": [
+            [
+              19,
+              36
+            ],
+            [
+              20,
+              36
+            ],
+            [
+              21,
+              36
+            ]
           ]
         },
         {
@@ -1106,7 +1124,21 @@
             2
           ],
           "target_scene": 52,
-          "door_group_id": "throne-hall:door:7,7"
+          "door_group_id": "throne-hall:door:7,7",
+          "unlock": {
+            "flag": "door-cross-66",
+            "originalTrigger": 66,
+            "requires": {
+              "items": [
+                "cross"
+              ]
+            },
+            "consumeItems": [
+              "cross"
+            ],
+            "lockedMessage": "需要十字架。",
+            "message": "封印解除。"
+          }
         }
       ],
       "transitions": [
@@ -1318,7 +1350,7 @@
       "world_map": {
         "x": 76,
         "y": 42,
-        "floor": 6
+        "floor": 0
       },
       "legacy_exits": [
         {
@@ -1388,22 +1420,32 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s004-00",
+          "label": "调查",
           "tile": [
-            13,
-            25
+            6,
+            13
           ],
-          "search": {
-            "id": "throne-embers",
-            "label": "查看王座的余烬",
-            "description": "王座扶手上落着一层温热的灰。灰烬里埋着一支尚未燃尽的往生烛，以及一小瓶凝成星形的月露。",
-            "loot": {
-              "items": {
-                "hi-ether": 1,
-                "revive-candle": 1
-              }
-            }
-          }
+          "scene": 4,
+          "source_ref": "sprite:0",
+          "art": 42,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s004-01",
+          "label": "调查",
+          "tile": [
+            7,
+            13
+          ],
+          "scene": 4,
+          "source_ref": "sprite:1",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
         }
       ],
       "event_tile": [
@@ -1458,7 +1500,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 0,
+      "display_region": "throne"
     },
     "orig-5": {
       "id": "orig-5",
@@ -1467,7 +1511,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼长廊",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼长廊",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -1539,7 +1583,7 @@
         },
         {
           "room": "gate-hall",
-          "label": "前往失落前厅",
+          "label": "前往一层前厅",
           "direction": "east",
           "tile": [
             46,
@@ -1847,7 +1891,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "orig-6": {
       "id": "orig-6",
@@ -1856,7 +1902,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼过道",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -2255,7 +2301,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "gate-hall": {
       "id": "gate-hall",
@@ -2263,8 +2311,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "失落前厅",
-      "name_source": "existing-game-data",
+      "name": "一层前厅",
+      "name_source": "scene-entry-info",
       "original_name": "一层前厅",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -2300,7 +2348,7 @@
       "exits": [
         {
           "room": "gallery-rest",
-          "label": "登上二楼守烛室",
+          "label": "前往二层前厅",
           "direction": "north",
           "tile": [
             17,
@@ -2331,7 +2379,7 @@
         },
         {
           "room": "clock-gears",
-          "label": "前往巨心齿轮室",
+          "label": "前往左厅过道",
           "direction": "north",
           "tile": [
             6,
@@ -2343,12 +2391,12 @@
           ],
           "arrival_tile": [
             7,
-            38
+            39
           ]
         },
         {
           "room": "clock-stairs",
-          "label": "登上灰烬钟楼",
+          "label": "前往右厅过道",
           "direction": "north",
           "tile": [
             28,
@@ -2360,8 +2408,20 @@
           ],
           "arrival_tile": [
             6,
-            38
-          ]
+            39
+          ],
+          "unlock": {
+            "flag": "door-iron-5",
+            "originalTrigger": 5,
+            "requires": {
+              "items": [
+                "bone-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要铁门钥匙。",
+            "message": "门锁已打开。"
+          }
         },
         {
           "room": "orig-5",
@@ -2398,7 +2458,7 @@
         },
         {
           "room": "gate-bailey",
-          "label": "回到外庭",
+          "label": "前往恶魔城正门",
           "direction": "south",
           "tile": [
             17,
@@ -2432,11 +2492,11 @@
           "label": "前往偏厅过道",
           "direction": "east",
           "tile": [
-            32,
+            34,
             19
           ],
           "spawn_tile": [
-            31,
+            33,
             19
           ],
           "arrival_tile": [
@@ -2448,62 +2508,19 @@
             8
           ],
           "target_scene": 20,
-          "door_group_id": "gate-hall:door:33,19"
-        },
-        {
-          "room": "gallery-approach",
-          "label": "进入镜影画廊",
-          "direction": "east",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire"
+          "originalSourceScene": 7,
+          "originalTargetScene": 20,
+          "originalCommand": "hotspot:2:0",
+          "tiles": [
+            [
+              34,
+              19
+            ],
+            [
+              34,
+              20
             ]
-          },
-          "lockedMessage": "双生门需要霜与炎两道圣印同时共鸣。",
-          "tile": [
-            34,
-            19
-          ],
-          "spawn_tile": [
-            33,
-            19
-          ],
-          "arrival_tile": [
-            1,
-            11
           ]
-        },
-        {
-          "room": "orig-65",
-          "label": "前往最终迷宫",
-          "direction": "east",
-          "tile": [
-            34,
-            20
-          ],
-          "spawn_tile": [
-            33,
-            20
-          ],
-          "arrival_tile": [
-            16,
-            7
-          ],
-          "target_tile": [
-            16,
-            7
-          ],
-          "target_scene": 123,
-          "door_group_id": "gate-hall:door:34,19",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire"
-            ]
-          },
-          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
-          "one_way": true
         }
       ],
       "transitions": [
@@ -3204,24 +3221,6 @@
           "label": "祈祷与传送"
         },
         {
-          "type": "search",
-          "tile": [
-            11,
-            17
-          ],
-          "search": {
-            "id": "gate-statue",
-            "label": "检查无首圣徒像",
-            "description": "雕像底座藏着旧时代守门人留下的应急物资。",
-            "loot": {
-              "items": {
-                "potion": 2
-              },
-              "gold": 120
-            }
-          }
-        },
-        {
           "type": "heal_npc",
           "tile": [
             19,
@@ -3271,7 +3270,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "gate"
     },
     "clock-gears": {
       "id": "clock-gears",
@@ -3279,8 +3280,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "巨心齿轮室",
-      "name_source": "existing-game-data",
+      "name": "左厅过道",
+      "name_source": "scene-entry-info",
       "original_name": "左厅过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -3315,63 +3316,68 @@
       "exits": [
         {
           "room": "clock-bell",
-          "label": "穿过齿轮桥",
+          "label": "前往中庭长廊左",
           "direction": "north",
           "tile": [
             7,
-            7
+            6
           ],
           "spawn_tile": [
             7,
-            8
+            7
           ],
           "arrival_tile": [
             25,
             12
-          ]
+          ],
+          "originalSourceScene": 8,
+          "originalTargetScene": 10,
+          "originalCommand": "hotspot:1:0",
+          "unlock": {
+            "flag": "door-wood-14",
+            "originalTrigger": 14,
+            "requires": {
+              "items": [
+                "wood-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要木门钥匙。",
+            "message": "门锁已打开。"
+          }
         },
         {
           "room": "gate-hall",
-          "label": "返回失落前厅",
+          "label": "前往一层前厅",
           "tile": [
             7,
-            39
+            40
           ],
           "spawn_tile": [
             7,
-            38
+            39
           ],
           "direction": "south",
           "arrival_tile": [
             6,
             9
           ],
+          "originalSourceScene": 8,
+          "originalTargetScene": 7,
+          "originalCommand": "hotspot:0:0",
           "tiles": [
             [
+              6,
+              40
+            ],
+            [
               7,
-              39
+              40
             ],
             [
               8,
-              39
+              40
             ]
-          ]
-        },
-        {
-          "room": "clock-stairs",
-          "label": "返回螺旋灰梯",
-          "direction": "south",
-          "tile": [
-            6,
-            40
-          ],
-          "spawn_tile": [
-            6,
-            39
-          ],
-          "arrival_tile": [
-            6,
-            5
           ]
         },
         {
@@ -3395,7 +3401,137 @@
             13
           ],
           "target_scene": 50,
-          "door_group_id": "clock-gears:door:13,27"
+          "door_group_id": "clock-gears:door:13,27",
+          "originalRoutes": [
+            {
+              "room": "orig-50",
+              "arrival_tile": [
+                10,
+                13
+              ],
+              "guards": [
+                "event[73]"
+              ],
+              "originalSourceScene": 8,
+              "originalTargetScene": 107,
+              "originalCommand": "hotspot:5:1"
+            },
+            {
+              "room": "orig-50",
+              "arrival_tile": [
+                10,
+                13
+              ],
+              "guards": [
+                "!event[55]"
+              ],
+              "originalSourceScene": 8,
+              "originalTargetScene": 50,
+              "originalCommand": "hotspot:5:5"
+            },
+            {
+              "room": "orig-50",
+              "arrival_tile": [
+                10,
+                13
+              ],
+              "guards": [],
+              "originalSourceScene": 8,
+              "originalTargetScene": 105,
+              "originalCommand": "hotspot:5:8"
+            }
+          ],
+          "originalTargetScene": 50
+        },
+        {
+          "room": "catacomb-ossuary",
+          "label": "前往一层卧室",
+          "tile": [
+            0,
+            11
+          ],
+          "spawn_tile": [
+            1,
+            11
+          ],
+          "direction": "west",
+          "arrival_tile": [
+            18,
+            22
+          ],
+          "originalSourceScene": 8,
+          "originalTargetScene": 15,
+          "originalCommand": "hotspot:4:0",
+          "tiles": [
+            [
+              0,
+              11
+            ],
+            [
+              0,
+              12
+            ]
+          ]
+        },
+        {
+          "room": "catacomb-cistern",
+          "label": "前往一层卧室",
+          "tile": [
+            0,
+            21
+          ],
+          "spawn_tile": [
+            1,
+            21
+          ],
+          "direction": "west",
+          "arrival_tile": [
+            18,
+            13
+          ],
+          "originalSourceScene": 8,
+          "originalTargetScene": 14,
+          "originalCommand": "hotspot:2:0",
+          "tiles": [
+            [
+              0,
+              21
+            ],
+            [
+              0,
+              22
+            ]
+          ]
+        },
+        {
+          "room": "catacomb-stairs",
+          "label": "前往一层卧室",
+          "tile": [
+            0,
+            31
+          ],
+          "spawn_tile": [
+            1,
+            31
+          ],
+          "direction": "west",
+          "arrival_tile": [
+            16,
+            11
+          ],
+          "originalSourceScene": 8,
+          "originalTargetScene": 13,
+          "originalCommand": "hotspot:3:0",
+          "tiles": [
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -4092,7 +4228,7 @@
       "world_map": {
         "x": 37,
         "y": 38,
-        "floor": 3
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -4157,28 +4293,7 @@
         "11111100011111",
         "11111100011111"
       ],
-      "interactables": [
-        {
-          "type": "search",
-          "tile": [
-            4,
-            27
-          ],
-          "search": {
-            "id": "clock-heart",
-            "label": "取下停摆的齿轮之心",
-            "description": "一枚仍在跳动的黑色齿轮。它不属于这座钟，而像属于某个已经停止的人。",
-            "loot": {
-              "equipment": [
-                "relic-clockheart"
-              ],
-              "items": {
-                "ether": 1
-              }
-            }
-          }
-        }
-      ],
+      "interactables": [],
       "event_tile": null,
       "randomEncounter": {
         "records": [
@@ -4215,7 +4330,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "clock-stairs": {
       "id": "clock-stairs",
@@ -4223,8 +4340,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "螺旋灰梯",
-      "name_source": "existing-game-data",
+      "name": "右厅过道",
+      "name_source": "scene-entry-info",
       "original_name": "右厅过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -4258,50 +4375,128 @@
       "shop": false,
       "exits": [
         {
-          "room": "clock-gears",
-          "label": "进入齿轮室",
-          "direction": "north",
+          "room": "clock-bridge",
+          "label": "前往中庭长廊右",
           "tile": [
             6,
-            4
+            6
           ],
           "spawn_tile": [
             6,
-            5
+            7
           ],
+          "direction": "north",
           "arrival_tile": [
             6,
-            39
-          ]
+            10
+          ],
+          "originalSourceScene": 9,
+          "originalTargetScene": 11,
+          "originalCommand": "hotspot:3:0",
+          "unlock": {
+            "flag": "door-iron-10",
+            "originalTrigger": 10,
+            "requires": {
+              "items": [
+                "bone-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要铁门钥匙。",
+            "message": "门锁已打开。"
+          }
         },
         {
           "room": "gate-hall",
-          "label": "返回失落前厅",
+          "label": "前往一层前厅",
           "direction": "south",
           "tile": [
             6,
-            39
+            40
           ],
           "spawn_tile": [
             6,
-            38
+            39
           ],
           "arrival_tile": [
             28,
             9
           ],
+          "originalSourceScene": 9,
+          "originalTargetScene": 7,
+          "originalCommand": "hotspot:0:0",
           "tiles": [
             [
               5,
-              39
+              40
             ],
             [
               6,
-              39
+              40
             ],
             [
               7,
-              39
+              40
+            ]
+          ]
+        },
+        {
+          "room": "catacomb-vault",
+          "label": "前往议会室过道",
+          "tile": [
+            15,
+            15
+          ],
+          "spawn_tile": [
+            14,
+            15
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            1,
+            7
+          ],
+          "originalSourceScene": 9,
+          "originalTargetScene": 101,
+          "originalCommand": "hotspot:2:0",
+          "tiles": [
+            [
+              15,
+              15
+            ],
+            [
+              15,
+              16
+            ]
+          ]
+        },
+        {
+          "room": "catacomb-vault",
+          "label": "前往议会室过道",
+          "tile": [
+            15,
+            29
+          ],
+          "spawn_tile": [
+            14,
+            29
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            1,
+            7
+          ],
+          "originalSourceScene": 9,
+          "originalTargetScene": 16,
+          "originalCommand": "hotspot:1:0",
+          "tiles": [
+            [
+              15,
+              29
+            ],
+            [
+              15,
+              30
             ]
           ]
         }
@@ -4621,7 +4816,7 @@
       "world_map": {
         "x": 18,
         "y": 18,
-        "floor": 3
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -4723,7 +4918,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "clock-bell": {
       "id": "clock-bell",
@@ -4731,8 +4928,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "焚钟楼",
-      "name_source": "existing-game-data",
+      "name": "中庭长廊左",
+      "name_source": "scene-entry-info",
       "original_name": "中庭长廊左",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -4768,7 +4965,7 @@
       "exits": [
         {
           "room": "clock-sanctum",
-          "label": "前往熄灭的炉座",
+          "label": "前往地下室入口",
           "direction": "north",
           "tile": [
             4,
@@ -4805,11 +5002,23 @@
             20
           ],
           "target_scene": 49,
-          "door_group_id": "clock-bell:door:12,5"
+          "door_group_id": "clock-bell:door:12,5",
+          "unlock": {
+            "flag": "door-magic-7",
+            "originalTrigger": 7,
+            "requires": {
+              "items": [
+                "magic-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要魔法门钥匙。",
+            "message": "门锁已打开。"
+          }
         },
         {
           "room": "gallery-mirror-hall",
-          "label": "前往旧影长廊",
+          "label": "前往炼金室",
           "direction": "north",
           "tile": [
             19,
@@ -4827,7 +5036,7 @@
         },
         {
           "room": "gallery-approach",
-          "label": "前往镜廊入口",
+          "label": "前往斗技室",
           "direction": "north",
           "tile": [
             33,
@@ -4845,7 +5054,7 @@
         },
         {
           "room": "clock-gears",
-          "label": "返回齿轮室",
+          "label": "前往左厅过道",
           "direction": "south",
           "tile": [
             25,
@@ -4857,7 +5066,7 @@
           ],
           "arrival_tile": [
             7,
-            8
+            7
           ],
           "tiles": [
             [
@@ -4876,20 +5085,31 @@
         },
         {
           "room": "clock-bridge",
-          "label": "走向熔铁桥",
-          "direction": "west",
+          "label": "前往中庭长廊右",
+          "direction": "east",
           "tile": [
-            2,
-            7
+            39,
+            11
           ],
           "spawn_tile": [
-            3,
-            7
+            38,
+            11
           ],
           "arrival_tile": [
-            19,
+            1,
             8
-          ]
+          ],
+          "originalSourceScene": 10,
+          "originalTargetScene": 11,
+          "originalCommand": "hotspot:5:0",
+          "unlock": {
+            "requires": {
+              "flags": [
+                "original-event-97"
+              ]
+            },
+            "lockedMessage": "道路断开了，需要先拉动中庭长廊的开关。"
+          }
         }
       ],
       "transitions": [
@@ -5533,7 +5753,7 @@
       "world_map": {
         "x": 58,
         "y": 27,
-        "floor": 3
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -5593,22 +5813,18 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s010-04",
+          "label": "小精灵",
           "tile": [
-            13,
-            10
+            36,
+            9
           ],
-          "search": {
-            "id": "bell-ash",
-            "label": "在钟摆下搜寻",
-            "description": "灰烬里埋着一只完好的银瓶，标签已经被烧掉了。",
-            "loot": {
-              "items": {
-                "hi-ether": 1,
-                "potion": 1
-              }
-            }
-          }
+          "scene": 10,
+          "source_ref": "sprite:4",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -5647,7 +5863,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "clock-bridge": {
       "id": "clock-bridge",
@@ -5655,8 +5873,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "熔铁祷台",
-      "name_source": "existing-game-data",
+      "name": "中庭长廊右",
+      "name_source": "scene-entry-info",
       "original_name": "中庭长廊右",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -5695,14 +5913,14 @@
           "direction": "north",
           "tile": [
             13,
-            5
+            6
           ],
           "spawn_tile": [
             13,
-            6
+            7
           ],
           "arrival_tile": [
-            11,
+            10,
             13
           ],
           "target_tile": [
@@ -5711,58 +5929,20 @@
           ],
           "target_scene": 104,
           "door_group_id": "clock-bridge:door:13,3",
-          "one_way": true
-        },
-        {
-          "room": "orig-51",
-          "label": "前往神秘小屋",
-          "direction": "north",
-          "tile": [
-            36,
-            5
-          ],
-          "spawn_tile": [
-            36,
-            6
-          ],
-          "arrival_tile": [
-            4,
-            8
-          ],
-          "target_tile": [
-            5,
-            13
-          ],
-          "target_scene": 51,
-          "door_group_id": "clock-bridge:door:38,6"
-        },
-        {
-          "room": "clock-bell",
-          "label": "返回焚钟楼",
-          "direction": "south",
-          "tile": [
-            19,
-            9
-          ],
-          "spawn_tile": [
-            19,
-            8
-          ],
-          "arrival_tile": [
-            3,
-            7
-          ]
+          "originalTargetScene": 104,
+          "originalSourceScene": 11,
+          "originalCommand": "hotspot:3:0"
         },
         {
           "room": "orig-40",
           "label": "前往教堂",
-          "direction": "east",
+          "direction": "north",
           "tile": [
-            37,
-            7
+            27,
+            6
           ],
           "spawn_tile": [
-            36,
+            27,
             7
           ],
           "arrival_tile": [
@@ -5774,7 +5954,112 @@
             29
           ],
           "target_scene": 40,
-          "door_group_id": "clock-bridge:door:25,5"
+          "door_group_id": "clock-bridge:door:25,5",
+          "originalTargetScene": 40,
+          "originalSourceScene": 11,
+          "originalCommand": "hotspot:2:0"
+        },
+        {
+          "room": "orig-51",
+          "label": "前往神秘小屋",
+          "direction": "north",
+          "tile": [
+            36,
+            6
+          ],
+          "spawn_tile": [
+            36,
+            7
+          ],
+          "arrival_tile": [
+            5,
+            13
+          ],
+          "target_tile": [
+            5,
+            13
+          ],
+          "target_scene": 51,
+          "door_group_id": "clock-bridge:door:38,6",
+          "originalTargetScene": 51,
+          "originalSourceScene": 11,
+          "originalCommand": "hotspot:4:0"
+        },
+        {
+          "room": "clock-stairs",
+          "label": "前往右厅过道",
+          "tile": [
+            6,
+            11
+          ],
+          "spawn_tile": [
+            6,
+            10
+          ],
+          "direction": "south",
+          "arrival_tile": [
+            6,
+            7
+          ],
+          "originalSourceScene": 11,
+          "originalTargetScene": 9,
+          "originalCommand": "hotspot:0:0",
+          "tiles": [
+            [
+              5,
+              11
+            ],
+            [
+              6,
+              11
+            ],
+            [
+              7,
+              11
+            ]
+          ]
+        },
+        {
+          "room": "clock-bell",
+          "label": "前往中庭长廊左",
+          "direction": "west",
+          "tile": [
+            0,
+            8
+          ],
+          "spawn_tile": [
+            1,
+            8
+          ],
+          "arrival_tile": [
+            38,
+            11
+          ],
+          "originalSourceScene": 11,
+          "originalTargetScene": 10,
+          "originalCommand": "hotspot:1:0",
+          "tiles": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              9
+            ]
+          ],
+          "unlock": {
+            "requires": {
+              "flags": [
+                "original-event-97"
+              ]
+            },
+            "lockedMessage": "道路断开了，需要先拉动中庭长廊的开关。"
+          }
         }
       ],
       "transitions": [
@@ -6285,7 +6570,7 @@
       "world_map": {
         "x": 44,
         "y": 62,
-        "floor": 3
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -6329,6 +6614,34 @@
             7
           ],
           "label": "祈祷与传送"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s011-00",
+          "label": "调查",
+          "tile": [
+            37,
+            9
+          ],
+          "scene": 11,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s011-01",
+          "label": "小精灵",
+          "tile": [
+            32,
+            7
+          ],
+          "scene": 11,
+          "source_ref": "sprite:1",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -6367,7 +6680,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "clock-sanctum": {
       "id": "clock-sanctum",
@@ -6375,8 +6690,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "熄灭的炉座",
-      "name_source": "existing-game-data",
+      "name": "地下室入口",
+      "name_source": "scene-entry-info",
       "original_name": "地下室入口",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -6411,7 +6726,7 @@
       "exits": [
         {
           "room": "library-atrium",
-          "label": "前往忆之中央圆厅",
+          "label": "前往地下室一层",
           "tile": [
             7,
             5
@@ -6428,7 +6743,7 @@
         },
         {
           "room": "clock-bell",
-          "label": "返回焚钟楼",
+          "label": "前往中庭长廊左",
           "direction": "south",
           "tile": [
             12,
@@ -6677,7 +6992,7 @@
       "world_map": {
         "x": 72,
         "y": 74,
-        "floor": 3
+        "floor": -1
       },
       "legacy_exits": [
         {
@@ -6731,22 +7046,18 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s012-00",
+          "label": "小精灵",
           "tile": [
-            6,
-            12
+            2,
+            9
           ],
-          "search": {
-            "id": "furnace-embers",
-            "label": "拾取炉灰中的余温",
-            "description": "铜炉已经冷却，炉灰深处却还埋着几瓶没有被烧裂的药剂。",
-            "loot": {
-              "items": {
-                "ether": 2,
-                "hi-potion": 1
-              }
-            }
-          }
+          "scene": 12,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -6785,7 +7096,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -1,
+      "display_region": "basement"
     },
     "catacomb-stairs": {
       "id": "catacomb-stairs",
@@ -6793,8 +7106,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "沉水石阶",
-      "name_source": "existing-game-data",
+      "name": "一层卧室",
+      "name_source": "scene-entry-info",
       "original_name": "一层卧室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -6828,20 +7141,33 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-cistern",
-          "label": "沿着水道深入",
-          "direction": "north",
+          "room": "clock-gears",
+          "label": "前往左厅过道",
           "tile": [
-            9,
-            6
+            17,
+            11
           ],
           "spawn_tile": [
-            9,
-            7
+            16,
+            11
           ],
+          "direction": "east",
           "arrival_tile": [
-            9,
-            14
+            1,
+            31
+          ],
+          "originalSourceScene": 13,
+          "originalTargetScene": 8,
+          "originalCommand": "hotspot:0:0",
+          "tiles": [
+            [
+              17,
+              11
+            ],
+            [
+              17,
+              12
+            ]
           ]
         }
       ],
@@ -6947,7 +7273,7 @@
       "world_map": {
         "x": 16,
         "y": 18,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -6982,8 +7308,25 @@
         "111111111111111111",
         "111111111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s013-00",
+          "label": "小精灵",
+          "tile": [
+            9,
+            6
+          ],
+          "scene": 13,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "catacomb-cistern": {
       "id": "catacomb-cistern",
@@ -6991,8 +7334,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "沉没蓄水室",
-      "name_source": "existing-game-data",
+      "name": "一层卧室",
+      "name_source": "scene-entry-info",
       "original_name": "一层卧室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -7028,62 +7371,56 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-ossuary",
-          "label": "穿过拱门",
-          "direction": "north",
+          "room": "clock-gears",
+          "label": "前往左厅过道",
           "tile": [
-            9,
-            6
-          ],
-          "spawn_tile": [
-            9,
-            7
-          ],
-          "arrival_tile": [
-            9,
-            24
-          ]
-        },
-        {
-          "room": "catacomb-stairs",
-          "label": "返回石阶",
-          "direction": "south",
-          "tile": [
-            9,
-            15
-          ],
-          "spawn_tile": [
-            9,
-            14
-          ],
-          "arrival_tile": [
-            9,
-            7
-          ]
-        },
-        {
-          "room": "orig-42",
-          "label": "返回二层中廊",
-          "tile": [
-            18,
+            19,
             13
           ],
           "spawn_tile": [
-            17,
+            18,
             13
           ],
           "direction": "east",
           "arrival_tile": [
-            7,
-            17
+            1,
+            21
+          ],
+          "originalSourceScene": 14,
+          "originalTargetScene": 8,
+          "originalCommand": "hotspot:0:0",
+          "routeRequired": true,
+          "originalRoutes": [
+            {
+              "originalSourceScene": 14,
+              "originalTargetScene": 8,
+              "originalCommand": "hotspot:0:0",
+              "room": "clock-gears",
+              "arrival_tile": [
+                1,
+                21
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 103,
+              "originalTargetScene": 42,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-42",
+              "arrival_tile": [
+                7,
+                17
+              ],
+              "guards": []
+            }
           ],
           "tiles": [
             [
-              18,
+              19,
               13
             ],
             [
-              18,
+              19,
               14
             ]
           ]
@@ -7288,7 +7625,7 @@
       "world_map": {
         "x": 38,
         "y": 30,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -7332,26 +7669,65 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s014-00",
+          "label": "小精灵",
           "tile": [
-            7,
-            12
+            4,
+            10
           ],
-          "search": {
-            "id": "cistern-alcove",
-            "label": "打捞浸水壁龛",
-            "description": "壁龛中的木箱已经发黑，但里面的药瓶仍完好无损。",
-            "loot": {
-              "items": {
-                "potion": 2,
-                "ether": 2
-              },
-              "gold": 60
-            }
-          }
+          "scene": 14,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s014-03",
+          "label": "小精灵",
+          "tile": [
+            12,
+            14
+          ],
+          "scene": 14,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s103-00",
+          "label": "魔法精灵",
+          "tile": [
+            4,
+            9
+          ],
+          "scene": 103,
+          "source_ref": "sprite:0",
+          "art": 19,
+          "service": "magic",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s103-02",
+          "label": "小精灵",
+          "tile": [
+            10,
+            13
+          ],
+          "scene": 103,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "catacomb-ossuary": {
       "id": "catacomb-ossuary",
@@ -7359,8 +7735,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "万骨回廊",
-      "name_source": "existing-game-data",
+      "name": "一层卧室",
+      "name_source": "scene-entry-info",
       "original_name": "一层卧室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -7394,49 +7770,8 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-chapel",
-          "label": "前往沉水圣堂",
-          "direction": "north",
-          "tile": [
-            11,
-            16
-          ],
-          "spawn_tile": [
-            11,
-            17
-          ],
-          "arrival_tile": [
-            7,
-            15
-          ]
-        },
-        {
-          "room": "catacomb-cistern",
-          "label": "返回蓄水室",
-          "direction": "south",
-          "tile": [
-            9,
-            25
-          ],
-          "spawn_tile": [
-            9,
-            24
-          ],
-          "arrival_tile": [
-            9,
-            7
-          ]
-        },
-        {
-          "room": "catacomb-vault",
-          "label": "开启私葬墓室",
-          "direction": "east",
-          "requires": {
-            "items": [
-              "bone-key"
-            ]
-          },
-          "lockedMessage": "骨质钥匙的齿形与门锁吻合，但你还未持有它。",
+          "room": "clock-gears",
+          "label": "前往左厅过道",
           "tile": [
             19,
             22
@@ -7445,9 +7780,23 @@
             18,
             22
           ],
+          "direction": "east",
           "arrival_tile": [
             1,
-            7
+            11
+          ],
+          "originalSourceScene": 15,
+          "originalTargetScene": 8,
+          "originalCommand": "hotspot:0:0",
+          "tiles": [
+            [
+              19,
+              22
+            ],
+            [
+              19,
+              23
+            ]
           ]
         }
       ],
@@ -7566,7 +7915,7 @@
       "world_map": {
         "x": 58,
         "y": 20,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -7631,27 +7980,51 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s015-01",
+          "label": "小精灵",
           "tile": [
-            8,
+            5,
+            20
+          ],
+          "scene": 15,
+          "source_ref": "sprite:1",
+          "art": 20,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s015-02",
+          "label": "小精灵",
+          "tile": [
+            13,
             22
           ],
-          "search": {
-            "id": "ossuary-reliquary",
-            "label": "打开碎裂的圣骨匣",
-            "description": "匣中只有一枚带刺的指环，像是为某个不愿服输的人留下的。",
-            "loot": {
-              "equipment": [
-                "relic-thorn"
-              ],
-              "items": {
-                "holy-water": 1
-              }
-            }
-          }
+          "scene": 15,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s015-04",
+          "label": "小精灵",
+          "tile": [
+            16,
+            16
+          ],
+          "scene": 15,
+          "source_ref": "sprite:4",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "catacomb-vault": {
       "id": "catacomb-vault",
@@ -7659,8 +8032,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "私葬墓室",
-      "name_source": "existing-game-data",
+      "name": "议会室过道",
+      "name_source": "scene-entry-info",
       "original_name": "议会室过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -7695,36 +8068,67 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-18",
-          "label": "返回宴会厅",
+          "room": "catacomb-chapel",
+          "label": "前往议会室",
           "tile": [
+            13,
+            0
+          ],
+          "spawn_tile": [
             13,
             1
           ],
-          "spawn_tile": [
-            12,
-            1
-          ],
-          "direction": "east",
+          "direction": "north",
           "arrival_tile": [
-            9,
-            17
+            6,
+            15
+          ],
+          "originalSourceScene": 16,
+          "originalTargetScene": 17,
+          "originalCommand": "hotspot:1:0",
+          "routeRequired": true,
+          "originalRoutes": [
+            {
+              "originalSourceScene": 16,
+              "originalTargetScene": 17,
+              "originalCommand": "hotspot:1:0",
+              "room": "catacomb-chapel",
+              "arrival_tile": [
+                6,
+                15
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 101,
+              "originalTargetScene": 18,
+              "originalCommand": "hotspot:1:0",
+              "room": "orig-18",
+              "arrival_tile": [
+                9,
+                17
+              ],
+              "guards": []
+            }
           ],
           "tiles": [
+            [
+              12,
+              0
+            ],
             [
               13,
               0
             ],
             [
-              13,
-              1
+              14,
+              0
             ]
           ]
         },
         {
-          "room": "catacomb-ossuary",
-          "label": "返回万骨回廊",
-          "direction": "west",
+          "room": "clock-stairs",
+          "label": "前往右厅过道",
           "tile": [
             0,
             7
@@ -7733,9 +8137,52 @@
             1,
             7
           ],
+          "direction": "west",
           "arrival_tile": [
-            18,
-            22
+            14,
+            29
+          ],
+          "originalSourceScene": 16,
+          "originalTargetScene": 9,
+          "originalCommand": "hotspot:0:0",
+          "originalRoutes": [
+            {
+              "room": "clock-stairs",
+              "arrival_tile": [
+                14,
+                29
+              ],
+              "guards": [],
+              "originalSourceScene": 16,
+              "originalTargetScene": 9,
+              "originalCommand": "hotspot:0:0"
+            },
+            {
+              "room": "clock-stairs",
+              "arrival_tile": [
+                14,
+                15
+              ],
+              "guards": [],
+              "originalSourceScene": 101,
+              "originalTargetScene": 9,
+              "originalCommand": "hotspot:0:0"
+            }
+          ],
+          "routeRequired": true,
+          "tiles": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              9
+            ]
           ]
         }
       ],
@@ -8053,7 +8500,7 @@
       "world_map": {
         "x": 82,
         "y": 14,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -8084,29 +8531,7 @@
         "11111111111111111111",
         "11111111111111111111"
       ],
-      "interactables": [
-        {
-          "type": "search",
-          "tile": [
-            6,
-            7
-          ],
-          "search": {
-            "id": "private-sarcophagus",
-            "label": "推开石棺",
-            "description": "石棺里没有尸体，只有一件保存完好的血月战衣和一只沉甸甸的钱袋。",
-            "loot": {
-              "equipment": [
-                "armor-kong-blood"
-              ],
-              "items": {
-                "hi-potion": 1
-              },
-              "gold": 320
-            }
-          }
-        }
-      ],
+      "interactables": [],
       "event_tile": [
         9,
         6
@@ -8159,7 +8584,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "catacomb-chapel": {
       "id": "catacomb-chapel",
@@ -8167,8 +8594,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "沉水圣堂",
-      "name_source": "existing-game-data",
+      "name": "议会室",
+      "name_source": "scene-entry-info",
       "original_name": "议会室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -8202,37 +8629,37 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-sanctum",
-          "label": "进入冰封内殿",
-          "direction": "north",
+          "room": "catacomb-vault",
+          "label": "前往议会室过道",
           "tile": [
-            12,
-            6
-          ],
-          "spawn_tile": [
-            12,
-            7
-          ],
-          "arrival_tile": [
-            8,
-            13
-          ]
-        },
-        {
-          "room": "catacomb-ossuary",
-          "label": "返回万骨回廊",
-          "direction": "south",
-          "tile": [
-            7,
+            6,
             16
           ],
           "spawn_tile": [
-            7,
+            6,
             15
           ],
+          "direction": "south",
           "arrival_tile": [
-            11,
-            17
+            13,
+            1
+          ],
+          "originalSourceScene": 17,
+          "originalTargetScene": 16,
+          "originalCommand": "hotspot:0:0",
+          "tiles": [
+            [
+              5,
+              16
+            ],
+            [
+              6,
+              16
+            ],
+            [
+              7,
+              16
+            ]
           ]
         }
       ],
@@ -8349,7 +8776,7 @@
       "world_map": {
         "x": 52,
         "y": 55,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -8400,25 +8827,37 @@
           "label": "祈祷与传送"
         },
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s017-02",
+          "label": "小精灵",
           "tile": [
-            8,
-            13
+            15,
+            14
           ],
-          "search": {
-            "id": "chapel-offering",
-            "label": "查看祭坛供奉",
-            "description": "不知是谁在圣坛上留下了药品，仿佛知道后来者一定会需要它。",
-            "loot": {
-              "items": {
-                "hi-potion": 2,
-                "ether": 1
-              }
-            }
-          }
+          "scene": 17,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s017-03",
+          "label": "小精灵",
+          "tile": [
+            2,
+            7
+          ],
+          "scene": 17,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "orig-18": {
       "id": "orig-18",
@@ -8427,7 +8866,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "宴会厅",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "宴会厅",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -8462,7 +8901,7 @@
       "exits": [
         {
           "room": "catacomb-vault",
-          "label": "前往私葬墓室",
+          "label": "前往议会室过道",
           "direction": "south",
           "tile": [
             9,
@@ -8473,7 +8912,7 @@
             17
           ],
           "arrival_tile": [
-            12,
+            13,
             1
           ],
           "target_tile": [
@@ -8499,14 +8938,14 @@
         },
         {
           "room": "catacomb-sanctum",
-          "label": "前往永冬内殿",
+          "label": "前往杂物室",
           "direction": "east",
           "tile": [
-            22,
+            23,
             8
           ],
           "spawn_tile": [
-            21,
+            22,
             8
           ],
           "arrival_tile": [
@@ -8518,14 +8957,16 @@
             12
           ],
           "target_scene": 19,
-          "door_group_id": "orig-18:door:22,8",
+          "originalSourceScene": 18,
+          "originalTargetScene": 19,
+          "originalCommand": "hotspot:1:0",
           "tiles": [
             [
-              22,
+              23,
               8
             ],
             [
-              22,
+              23,
               9
             ]
           ]
@@ -8739,8 +9180,39 @@
         "111111110001111111111111",
         "111111110001111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s018-00",
+          "label": "小精灵",
+          "tile": [
+            5,
+            7
+          ],
+          "scene": 18,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s018-01",
+          "label": "小精灵",
+          "tile": [
+            19,
+            15
+          ],
+          "scene": 18,
+          "source_ref": "sprite:1",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "catacomb-sanctum": {
       "id": "catacomb-sanctum",
@@ -8748,8 +9220,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "沉水空堂",
-      "name_source": "existing-game-data",
+      "name": "杂物室",
+      "name_source": "scene-entry-info",
       "original_name": "杂物室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -8783,23 +9255,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-chapel",
-          "label": "离开内殿",
-          "direction": "south",
-          "tile": [
-            8,
-            14
-          ],
-          "spawn_tile": [
-            8,
-            13
-          ],
-          "arrival_tile": [
-            12,
-            7
-          ]
-        },
-        {
           "room": "orig-18",
           "label": "前往宴会厅",
           "direction": "west",
@@ -8812,7 +9267,7 @@
             11
           ],
           "arrival_tile": [
-            21,
+            22,
             8
           ],
           "target_tile": [
@@ -8820,7 +9275,9 @@
             8
           ],
           "target_scene": 18,
-          "door_group_id": "catacomb-sanctum:door:0,14",
+          "originalSourceScene": 19,
+          "originalTargetScene": 18,
+          "originalCommand": "hotspot:0:0",
           "tiles": [
             [
               0,
@@ -8935,7 +9392,7 @@
       "world_map": {
         "x": 76,
         "y": 68,
-        "floor": 2
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -8982,27 +9439,10 @@
         "11111111111111111",
         "11111111111111111"
       ],
-      "interactables": [
-        {
-          "type": "search",
-          "tile": [
-            4,
-            11
-          ],
-          "search": {
-            "id": "melted-cell",
-            "label": "搜查融冰的牢房",
-            "description": "碎冰下压着一小瓶还未冻结的圣水，以及一封被水浸透的旧信。",
-            "loot": {
-              "items": {
-                "holy-water": 1,
-                "hi-ether": 1
-              }
-            }
-          }
-        }
-      ],
-      "event_tile": null
+      "interactables": [],
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "orig-20": {
       "id": "orig-20",
@@ -9011,7 +9451,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "偏厅过道",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "偏厅过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -9079,7 +9519,7 @@
         },
         {
           "room": "gate-hall",
-          "label": "前往失落前厅",
+          "label": "前往一层前厅",
           "direction": "west",
           "tile": [
             0,
@@ -9090,7 +9530,7 @@
             7
           ],
           "arrival_tile": [
-            31,
+            33,
             19
           ],
           "target_tile": [
@@ -9376,7 +9816,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "orig-21": {
       "id": "orig-21",
@@ -9385,7 +9827,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "偏厅过道",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "偏厅过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -9424,11 +9866,11 @@
           "direction": "north",
           "tile": [
             6,
-            3
+            5
           ],
           "spawn_tile": [
             6,
-            4
+            6
           ],
           "arrival_tile": [
             8,
@@ -9439,15 +9881,29 @@
             23
           ],
           "target_scene": 39,
-          "door_group_id": "orig-21:door:4,5",
+          "originalSourceScene": 21,
+          "originalTargetScene": 39,
+          "originalCommand": "hotspot:1:0",
+          "unlock": {
+            "flag": "door-wood-9",
+            "originalTrigger": 9,
+            "requires": {
+              "items": [
+                "wood-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要木门钥匙。",
+            "message": "门锁已打开。"
+          },
           "tiles": [
             [
               6,
-              3
+              5
             ],
             [
               7,
-              3
+              5
             ]
           ]
         },
@@ -9765,7 +10221,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "gallery-approach": {
       "id": "gallery-approach",
@@ -9773,8 +10231,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "镜廊入口",
-      "name_source": "existing-game-data",
+      "name": "斗技室",
+      "name_source": "scene-entry-info",
       "original_name": "斗技室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -9810,7 +10268,7 @@
       "exits": [
         {
           "room": "gallery-mirror-hall",
-          "label": "走入镜廊",
+          "label": "前往炼金室",
           "direction": "north",
           "tile": [
             15,
@@ -9821,13 +10279,13 @@
             8
           ],
           "arrival_tile": [
-            5,
-            15
+            20,
+            10
           ]
         },
         {
           "room": "clock-bell",
-          "label": "返回焚钟楼",
+          "label": "前往中庭长廊左",
           "direction": "south",
           "tile": [
             10,
@@ -9851,23 +10309,6 @@
               10,
               16
             ]
-          ]
-        },
-        {
-          "room": "gate-hall",
-          "label": "返回失落前厅",
-          "direction": "west",
-          "tile": [
-            0,
-            11
-          ],
-          "spawn_tile": [
-            1,
-            11
-          ],
-          "arrival_tile": [
-            33,
-            19
           ]
         }
       ],
@@ -10090,7 +10531,7 @@
       "world_map": {
         "x": 13,
         "y": 22,
-        "floor": 4
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -10136,8 +10577,39 @@
         "111111111001111111111111111",
         "111111111001111111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s022-00",
+          "label": "魔法精灵",
+          "tile": [
+            16,
+            7
+          ],
+          "scene": 22,
+          "source_ref": "sprite:0",
+          "art": 20,
+          "service": "magic",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s022-02",
+          "label": "小精灵",
+          "tile": [
+            15,
+            13
+          ],
+          "scene": 22,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "gallery-mirror-hall": {
       "id": "gallery-mirror-hall",
@@ -10145,8 +10617,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "旧影长廊",
-      "name_source": "existing-game-data",
+      "name": "炼金室",
+      "name_source": "scene-entry-info",
       "original_name": "炼金室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -10180,25 +10652,8 @@
       "shop": false,
       "exits": [
         {
-          "room": "gallery-rest",
-          "label": "前往守烛室",
-          "direction": "north",
-          "tile": [
-            12,
-            6
-          ],
-          "spawn_tile": [
-            12,
-            7
-          ],
-          "arrival_tile": [
-            15,
-            22
-          ]
-        },
-        {
           "room": "clock-bell",
-          "label": "返回焚钟楼",
+          "label": "前往中庭长廊左",
           "direction": "south",
           "tile": [
             4,
@@ -10212,23 +10667,46 @@
             19,
             9
           ],
-          "door_group_id": "clock-bell:door:19,5"
+          "door_group_id": "clock-bell:door:19,5",
+          "tiles": [
+            [
+              4,
+              16
+            ],
+            [
+              5,
+              16
+            ]
+          ]
         },
         {
           "room": "gallery-approach",
-          "label": "返回镜廊入口",
-          "direction": "south",
+          "label": "前往斗技室",
           "tile": [
-            5,
-            16
+            21,
+            10
           ],
           "spawn_tile": [
-            5,
-            15
+            20,
+            10
           ],
+          "direction": "east",
           "arrival_tile": [
             15,
             8
+          ],
+          "originalSourceScene": 23,
+          "originalTargetScene": 22,
+          "originalCommand": "hotspot:0:0",
+          "tiles": [
+            [
+              21,
+              10
+            ],
+            [
+              21,
+              11
+            ]
           ]
         }
       ],
@@ -10464,7 +10942,7 @@
       "world_map": {
         "x": 38,
         "y": 30,
-        "floor": 4
+        "floor": 1
       },
       "legacy_exits": [
         {
@@ -10512,27 +10990,51 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s023-00",
+          "label": "小精灵",
           "tile": [
             8,
-            13
+            6
           ],
-          "search": {
-            "id": "mirror-rose",
-            "label": "拾起镜中掉落的蔷薇",
-            "description": "镜面像水面一样荡开，一朵染血蔷薇落到你掌中。花茎上缠着半枚镜片。",
-            "loot": {
-              "items": {
-                "blood-rose": 1
-              },
-              "equipment": [
-                "relic-rose-mirror"
-              ]
-            }
-          }
+          "scene": 23,
+          "source_ref": "sprite:0",
+          "art": 19,
+          "service": "enhance",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s023-01",
+          "label": "炼金精灵",
+          "tile": [
+            12,
+            6
+          ],
+          "scene": 23,
+          "source_ref": "sprite:1",
+          "art": 19,
+          "service": "enhance",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s023-02",
+          "label": "小精灵",
+          "tile": [
+            15,
+            12
+          ],
+          "scene": 23,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "gallery-rest": {
       "id": "gallery-rest",
@@ -10540,8 +11042,8 @@
       "atlas_id": 2,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "守烛室",
-      "name_source": "existing-game-data",
+      "name": "二层前厅",
+      "name_source": "scene-entry-info",
       "original_name": "二层前厅",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -10580,11 +11082,11 @@
           "direction": "north",
           "tile": [
             16,
-            5
+            6
           ],
           "spawn_tile": [
             16,
-            6
+            7
           ],
           "arrival_tile": [
             12,
@@ -10595,28 +11097,25 @@
             31
           ],
           "target_scene": 42,
-          "door_group_id": "gallery-rest:door:14,5"
-        },
-        {
-          "room": "gallery-mirror-hall",
-          "label": "返回旧影长廊",
-          "direction": "south",
-          "tile": [
-            15,
-            23
-          ],
-          "spawn_tile": [
-            15,
-            22
-          ],
-          "arrival_tile": [
-            12,
-            7
-          ]
+          "originalSourceScene": 24,
+          "originalTargetScene": 42,
+          "originalCommand": "hotspot:2:0",
+          "unlock": {
+            "flag": "door-wood-19",
+            "originalTrigger": 19,
+            "requires": {
+              "items": [
+                "wood-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要木门钥匙。",
+            "message": "门锁已打开。"
+          }
         },
         {
           "room": "gate-hall",
-          "label": "下楼返回失落前厅",
+          "label": "前往一层前厅",
           "direction": "south",
           "tile": [
             16,
@@ -10632,6 +11131,10 @@
           ],
           "tiles": [
             [
+              15,
+              23
+            ],
+            [
               16,
               23
             ],
@@ -10643,7 +11146,7 @@
         },
         {
           "room": "gallery-portrait-hall",
-          "label": "前往画像长厅",
+          "label": "前往藏书馆",
           "direction": "west",
           "tile": [
             3,
@@ -10959,7 +11462,7 @@
       "world_map": {
         "x": 61,
         "y": 36,
-        "floor": 4
+        "floor": 2
       },
       "legacy_exits": [
         {
@@ -11053,7 +11556,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "gallery-portrait-hall": {
       "id": "gallery-portrait-hall",
@@ -11061,9 +11566,9 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "画像长厅",
-      "name_source": "existing-game-data",
-      "original_name": null,
+      "name": "藏书馆",
+      "name_source": "scene-entry-info",
+      "original_name": "藏书馆",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
       "chapter_source": "scene-range",
@@ -11097,7 +11602,7 @@
       "exits": [
         {
           "room": "gallery-rest",
-          "label": "返回守烛室",
+          "label": "前往二层前厅",
           "direction": "south",
           "tile": [
             14,
@@ -11124,7 +11629,7 @@
         },
         {
           "room": "gallery-sanctum",
-          "label": "走向破碎肖像",
+          "label": "前往藏书馆密室",
           "direction": "east",
           "tile": [
             18,
@@ -11135,9 +11640,12 @@
             7
           ],
           "arrival_tile": [
-            3,
-            12
-          ]
+            12,
+            14
+          ],
+          "originalSourceScene": 25,
+          "originalTargetScene": 26,
+          "originalCommand": "hotspot:1:0"
         }
       ],
       "transitions": [
@@ -11357,7 +11865,7 @@
       "world_map": {
         "x": 82,
         "y": 54,
-        "floor": 4
+        "floor": 2
       },
       "legacy_exits": [
         {
@@ -11416,25 +11924,65 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s025-00",
+          "label": "小精灵",
           "tile": [
-            7,
+            2,
+            9
+          ],
+          "scene": 25,
+          "source_ref": "sprite:0",
+          "art": 20,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s025-02",
+          "label": "小精灵",
+          "tile": [
+            15,
+            19
+          ],
+          "scene": 25,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s025-04",
+          "label": "调查",
+          "tile": [
+            19,
             23
           ],
-          "search": {
-            "id": "fallen-shield",
-            "label": "查看烧焦的鸢盾",
-            "description": "盾牌内侧刻着威廉的名字，旁边还有一行更浅的小字：愿无人需要它。",
-            "loot": {
-              "items": {
-                "hi-potion": 2
-              },
-              "gold": 260
-            }
-          }
+          "scene": 25,
+          "source_ref": "sprite:4",
+          "art": 42,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s025-06",
+          "label": "调查",
+          "tile": [
+            17,
+            6
+          ],
+          "scene": 25,
+          "source_ref": "sprite:6",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "gallery-sanctum": {
       "id": "gallery-sanctum",
@@ -11442,8 +11990,8 @@
       "atlas_id": 3,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "破碎肖像厅",
-      "name_source": "existing-game-data",
+      "name": "藏书馆密室",
+      "name_source": "scene-entry-info",
       "original_name": "藏书馆密室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -11477,44 +12025,24 @@
       "shop": false,
       "exits": [
         {
-          "room": "library-atrium",
-          "label": "推开晨星之门",
-          "direction": "east",
-          "requires": {
-            "flags": [
-              "sigilDawn"
-            ]
-          },
-          "lockedMessage": "晨星之门拒绝被黑暗污染的人通过。",
-          "tile": [
-            14,
-            7
-          ],
-          "spawn_tile": [
-            13,
-            7
-          ],
-          "arrival_tile": [
-            4,
-            7
-          ]
-        },
-        {
           "room": "gallery-portrait-hall",
-          "label": "退回画像长厅",
-          "direction": "west",
+          "label": "前往藏书馆",
+          "direction": "south",
           "tile": [
-            2,
-            12
+            12,
+            15
           ],
           "spawn_tile": [
-            3,
-            12
+            12,
+            14
           ],
           "arrival_tile": [
             17,
             7
-          ]
+          ],
+          "originalSourceScene": 26,
+          "originalTargetScene": 25,
+          "originalCommand": "hotspot:0:16"
         }
       ],
       "transitions": [
@@ -11632,7 +12160,7 @@
       "world_map": {
         "x": 91,
         "y": 77,
-        "floor": 4
+        "floor": 2
       },
       "legacy_exits": [
         {
@@ -11691,25 +12219,23 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s026-01",
+          "label": "怪爷爷",
           "tile": [
-            6,
-            12
+            4,
+            7
           ],
-          "search": {
-            "id": "tomb-mirror",
-            "label": "查看完好的镜子",
-            "description": "镜中没有你的倒影，只有一条通往地下墓穴的湿冷石阶。镜框下压着一小瓶尚未干涸的圣水。",
-            "loot": {
-              "items": {
-                "holy-water": 1,
-                "hi-ether": 1
-              }
-            }
-          }
+          "scene": 26,
+          "source_ref": "sprite:1",
+          "art": 14,
+          "service": "shop",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "library-atrium": {
       "id": "library-atrium",
@@ -11717,8 +12243,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "忆之中央圆厅",
-      "name_source": "existing-game-data",
+      "name": "地下室一层",
+      "name_source": "scene-entry-info",
       "original_name": "地下室一层",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -11752,59 +12278,8 @@
       "shop": true,
       "exits": [
         {
-          "room": "library-stacks",
-          "label": "进入禁书高架",
-          "direction": "north",
-          "tile": [
-            12,
-            5
-          ],
-          "spawn_tile": [
-            12,
-            6
-          ],
-          "arrival_tile": [
-            13,
-            17
-          ]
-        },
-        {
-          "room": "library-observatory",
-          "label": "登上观星台",
-          "direction": "north",
-          "tile": [
-            13,
-            5
-          ],
-          "spawn_tile": [
-            13,
-            6
-          ],
-          "arrival_tile": [
-            7,
-            21
-          ]
-        },
-        {
-          "room": "library-seal",
-          "label": "走向三道封印",
-          "direction": "east",
-          "tile": [
-            15,
-            12
-          ],
-          "spawn_tile": [
-            14,
-            12
-          ],
-          "arrival_tile": [
-            3,
-            21
-          ]
-        },
-        {
           "room": "clock-sanctum",
-          "label": "返回熄灭的炉座",
+          "label": "前往地下室入口",
           "tile": [
             14,
             19
@@ -11820,26 +12295,24 @@
           ]
         },
         {
-          "room": "gallery-sanctum",
-          "label": "返回破碎肖像厅",
+          "room": "library-stacks",
+          "label": "前往地下室二层",
           "direction": "west",
-          "requires": {
-            "flags": [
-              "sigilDawn"
-            ]
-          },
           "tile": [
-            3,
-            7
+            4,
+            6
           ],
           "spawn_tile": [
-            4,
-            7
+            5,
+            6
           ],
           "arrival_tile": [
-            13,
-            7
-          ]
+            21,
+            6
+          ],
+          "originalSourceScene": 27,
+          "originalTargetScene": 28,
+          "originalCommand": "hotspot:1:0"
         }
       ],
       "transitions": [
@@ -12054,9 +12527,9 @@
           "canonical_reason": "preferred-scene"
         }
       ],
-      "subtitle": "渡鸦商人的临时据点",
+      "subtitle": "",
       "bg": "/assets/backdrops/bg-library.webp",
-      "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
+      "description": "",
       "encounters": [
         "orig-map-27-a",
         "orig-map-27-b"
@@ -12064,7 +12537,7 @@
       "world_map": {
         "x": 16,
         "y": 70,
-        "floor": 5
+        "floor": -1
       },
       "legacy_exits": [
         {
@@ -12138,14 +12611,6 @@
       ],
       "interactables": [
         {
-          "type": "shop",
-          "tile": [
-            7,
-            11
-          ],
-          "label": "渡鸦商人"
-        },
-        {
           "type": "prayer",
           "tile": [
             13,
@@ -12190,7 +12655,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -1,
+      "display_region": "basement"
     },
     "library-stacks": {
       "id": "library-stacks",
@@ -12198,8 +12665,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "禁书高架",
-      "name_source": "existing-game-data",
+      "name": "地下室二层",
+      "name_source": "scene-entry-info",
       "original_name": "地下室二层",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -12233,38 +12700,84 @@
       "shop": false,
       "exits": [
         {
-          "room": "library-archive",
-          "label": "穿过禁书闸门",
-          "direction": "north",
+          "room": "library-observatory",
+          "label": "前往地下室三层",
           "tile": [
-            13,
-            5
+            4,
+            6
           ],
           "spawn_tile": [
-            13,
+            4,
+            5
+          ],
+          "direction": "south",
+          "arrival_tile": [
+            11,
             6
+          ],
+          "originalSourceScene": 28,
+          "originalTargetScene": 30,
+          "originalCommand": "hotspot:2:0",
+          "tiles": [
+            [
+              3,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        },
+        {
+          "room": "library-archive",
+          "label": "前往地下室三层",
+          "direction": "south",
+          "tile": [
+            3,
+            18
+          ],
+          "spawn_tile": [
+            3,
+            17
           ],
           "arrival_tile": [
             7,
             16
+          ],
+          "originalSourceScene": 28,
+          "originalTargetScene": 29,
+          "originalCommand": "hotspot:1:0",
+          "tiles": [
+            [
+              3,
+              18
+            ],
+            [
+              4,
+              18
+            ]
           ]
         },
         {
           "room": "library-atrium",
-          "label": "返回中央圆厅",
-          "direction": "south",
+          "label": "前往地下室一层",
+          "direction": "east",
           "tile": [
-            13,
-            18
+            22,
+            6
           ],
           "spawn_tile": [
-            13,
-            17
+            21,
+            6
           ],
           "arrival_tile": [
-            12,
+            5,
             6
-          ]
+          ],
+          "originalSourceScene": 28,
+          "originalTargetScene": 27,
+          "originalCommand": "hotspot:0:0"
         }
       ],
       "transitions": [
@@ -12607,7 +13120,7 @@
       "world_map": {
         "x": 35,
         "y": 53,
-        "floor": 5
+        "floor": -2
       },
       "legacy_exits": [
         {
@@ -12654,27 +13167,6 @@
         "111111111111111111111111111"
       ],
       "interactables": [
-        {
-          "type": "search",
-          "tile": [
-            9,
-            14
-          ],
-          "search": {
-            "id": "forbidden-shelf",
-            "label": "翻阅标注红蜡的书架",
-            "description": "一本没有封面的星图掉了下来。夹页里用极光般的颜料写满了月相咒文。",
-            "loot": {
-              "equipment": [
-                "weapon-helen-aurora",
-                "armor-asura-demon"
-              ],
-              "items": {
-                "hi-ether": 2
-              }
-            }
-          }
-        },
         {
           "type": "heal_npc",
           "tile": [
@@ -12725,7 +13217,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -2,
+      "display_region": "basement"
     },
     "library-archive": {
       "id": "library-archive",
@@ -12733,8 +13227,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "无名档案室",
-      "name_source": "existing-game-data",
+      "name": "地下室三层",
+      "name_source": "scene-entry-info",
       "original_name": "地下室三层",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -12769,7 +13263,7 @@
       "exits": [
         {
           "room": "library-stacks",
-          "label": "返回禁书高架",
+          "label": "前往地下室二层",
           "direction": "south",
           "tile": [
             7,
@@ -12780,8 +13274,8 @@
             16
           ],
           "arrival_tile": [
-            13,
-            6
+            3,
+            17
           ]
         }
       ],
@@ -13006,7 +13500,7 @@
       "world_map": {
         "x": 22,
         "y": 28,
-        "floor": 5
+        "floor": -3
       },
       "legacy_exits": [
         {
@@ -13048,26 +13542,32 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s029-00",
+          "label": "小精灵",
           "tile": [
-            8,
-            13
+            18,
+            11
           ],
-          "search": {
-            "id": "unfinished-book",
-            "label": "阅读未完成的结局",
-            "description": "书页里夹着一枚古金书签和一小瓶星光。空白页上隐约浮现一行字：别让箜独自进去。",
-            "loot": {
-              "equipment": [
-                "weapon-barbara-eden"
-              ],
-              "items": {
-                "hi-potion": 2,
-                "revive-candle": 1
-              },
-              "gold": 420
-            }
-          }
+          "scene": 29,
+          "source_ref": "sprite:0",
+          "art": 18,
+          "service": "teleport",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s029-01",
+          "label": "调查",
+          "tile": [
+            17,
+            5
+          ],
+          "scene": 29,
+          "source_ref": "sprite:1",
+          "art": 30,
+          "service": "gift",
+          "source": "original_services"
         }
       ],
       "event_tile": [
@@ -13122,7 +13622,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -3,
+      "display_region": "basement"
     },
     "library-observatory": {
       "id": "library-observatory",
@@ -13130,8 +13632,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "破碎观星台",
-      "name_source": "existing-game-data",
+      "name": "地下室三层",
+      "name_source": "scene-entry-info",
       "original_name": "地下室三层",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -13165,20 +13667,53 @@
       "shop": false,
       "exits": [
         {
-          "room": "library-atrium",
-          "label": "返回中央圆厅",
-          "direction": "east",
+          "room": "library-stacks",
+          "label": "前往地下室二层",
           "tile": [
-            8,
+            11,
+            5
+          ],
+          "spawn_tile": [
+            11,
+            6
+          ],
+          "direction": "north",
+          "arrival_tile": [
+            4,
+            5
+          ],
+          "originalSourceScene": 30,
+          "originalTargetScene": 28,
+          "originalCommand": "hotspot:0:0"
+        },
+        {
+          "room": "library-seal",
+          "label": "前往地下室水牢",
+          "tile": [
+            21,
             21
           ],
           "spawn_tile": [
-            7,
-            21
+            21,
+            20
           ],
+          "direction": "south",
           "arrival_tile": [
-            13,
-            6
+            34,
+            15
+          ],
+          "originalSourceScene": 30,
+          "originalTargetScene": 31,
+          "originalCommand": "hotspot:1:0",
+          "tiles": [
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              21
+            ]
           ]
         }
       ],
@@ -13417,7 +13952,7 @@
       "world_map": {
         "x": 58,
         "y": 36,
-        "floor": 5
+        "floor": -3
       },
       "legacy_exits": [
         {
@@ -13501,7 +14036,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -3,
+      "display_region": "basement"
     },
     "library-seal": {
       "id": "library-seal",
@@ -13509,8 +14046,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "冰牢封印",
-      "name_source": "existing-game-data",
+      "name": "地下室水牢",
+      "name_source": "scene-entry-info",
       "original_name": "地下室水牢",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -13544,70 +14081,24 @@
       "shop": false,
       "exits": [
         {
-          "room": "library-atrium",
-          "label": "返回中央圆厅",
-          "direction": "north",
+          "room": "library-observatory",
+          "label": "前往地下室三层",
           "tile": [
-            3,
+            35,
+            15
+          ],
+          "spawn_tile": [
+            34,
+            15
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            21,
             20
           ],
-          "spawn_tile": [
-            3,
-            21
-          ],
-          "arrival_tile": [
-            14,
-            12
-          ]
-        },
-        {
-          "room": "orig-50",
-          "label": "前往忆之小屋",
-          "direction": "south",
-          "tile": [
-            4,
-            28
-          ],
-          "spawn_tile": [
-            4,
-            27
-          ],
-          "arrival_tile": [
-            4,
-            8
-          ],
-          "target_tile": [
-            4,
-            8
-          ],
-          "target_scene": 50,
-          "door_group_id": "library-seal:door:4,31",
-          "one_way": true
-        },
-        {
-          "room": "throne-antechamber",
-          "label": "打开永夜之门",
-          "direction": "east",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire",
-              "sigilDawn"
-            ]
-          },
-          "lockedMessage": "三道圣印尚未齐鸣。",
-          "tile": [
-            19,
-            5
-          ],
-          "spawn_tile": [
-            18,
-            5
-          ],
-          "arrival_tile": [
-            9,
-            16
-          ]
+          "originalSourceScene": 31,
+          "originalTargetScene": 30,
+          "originalCommand": "hotspot:0:0"
         }
       ],
       "transitions": [
@@ -13891,7 +14382,7 @@
       "world_map": {
         "x": 78,
         "y": 18,
-        "floor": 5
+        "floor": -4
       },
       "legacy_exits": [
         {
@@ -13971,18 +14462,32 @@
       ],
       "interactables": [
         {
-          "type": "heal_npc",
+          "type": "npc",
+          "id": "npc-s031-02",
+          "label": "调查",
+          "tile": [
+            7,
+            25
+          ],
+          "scene": 31,
+          "source_ref": "sprite:2",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s031-05",
+          "label": "小精灵",
           "tile": [
             19,
-            13
+            27
           ],
-          "label": "水牢小精灵",
-          "cost": 50,
-          "can_save": true,
-          "can_teleport_hut": true,
-          "sprite": "fairy_heal",
-          "source": "original_services",
-          "teleport_room_id": "orig-50"
+          "scene": 31,
+          "source_ref": "sprite:5",
+          "art": 18,
+          "service": "heal-save",
+          "source": "original_services"
         }
       ],
       "event_tile": [
@@ -14024,7 +14529,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -4,
+      "display_region": "basement"
     },
     "orig-32": {
       "id": "orig-32",
@@ -14033,7 +14540,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼底层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼底层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -14067,9 +14574,8 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-50",
-          "label": "前往忆之小屋",
-          "direction": "north",
+          "room": "orig-33",
+          "label": "前往塔楼二层",
           "tile": [
             3,
             4
@@ -14078,17 +14584,14 @@
             3,
             5
           ],
+          "direction": "north",
           "arrival_tile": [
-            8,
-            6
+            11,
+            4
           ],
-          "target_tile": [
-            8,
-            6
-          ],
-          "target_scene": 104,
-          "door_group_id": "orig-32:door:8,0",
-          "one_way": true
+          "originalSourceScene": 32,
+          "originalTargetScene": 33,
+          "originalCommand": "hotspot:1:0"
         },
         {
           "room": "orig-33",
@@ -14593,18 +15096,18 @@
       ],
       "interactables": [
         {
-          "type": "heal_npc",
+          "type": "npc",
+          "id": "npc-s032-02",
+          "label": "小精灵",
           "tile": [
             8,
-            8
+            7
           ],
-          "label": "塔楼小精灵",
-          "cost": 150,
-          "can_save": true,
-          "can_teleport_hut": true,
-          "sprite": "fairy_heal",
-          "source": "original_services",
-          "teleport_room_id": "orig-50"
+          "scene": 32,
+          "source_ref": "sprite:2",
+          "art": 18,
+          "service": "heal-save",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -14651,7 +15154,27 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "walk_locks": [
+        {
+          "tile": [
+            8,
+            11
+          ],
+          "flag": "door-iron-6",
+          "originalTrigger": 6,
+          "requires": {
+            "items": [
+              "bone-key"
+            ]
+          },
+          "consumeItems": [],
+          "lockedMessage": "需要铁门钥匙。",
+          "message": "门锁已打开。"
+        }
+      ],
+      "display_region": "clocktower"
     },
     "orig-33": {
       "id": "orig-33",
@@ -14660,7 +15183,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼二层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼二层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -15372,7 +15895,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 2,
+      "display_region": "clocktower"
     },
     "orig-34": {
       "id": "orig-34",
@@ -15381,7 +15906,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼三层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼三层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -16087,7 +16612,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 3,
+      "display_region": "clocktower"
     },
     "orig-35": {
       "id": "orig-35",
@@ -16096,7 +16623,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼三层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼三层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -16577,7 +17104,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 3,
+      "display_region": "clocktower"
     },
     "orig-36": {
       "id": "orig-36",
@@ -16586,7 +17115,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼四层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼四层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -17174,7 +17703,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 4,
+      "display_region": "clocktower"
     },
     "orig-37": {
       "id": "orig-37",
@@ -17183,7 +17714,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "塔楼四层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼四层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -17549,7 +18080,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 4,
+      "display_region": "clocktower"
     },
     "orig-38": {
       "id": "orig-38",
@@ -17557,8 +18090,8 @@
       "atlas_id": 4,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "灰烬钟层",
-      "name_source": "original-scene",
+      "name": "塔楼五层",
+      "name_source": "scene-entry-info",
       "original_name": "塔楼五层",
       "chapter": 3,
       "chapter_name": "Ashen Clocktower",
@@ -17947,7 +18480,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 5,
+      "display_region": "clocktower"
     },
     "orig-39": {
       "id": "orig-39",
@@ -17956,7 +18491,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "祈祷室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "祈祷室",
       "chapter": 4,
       "chapter_name": "Sanctuary",
@@ -18004,7 +18539,7 @@
           ],
           "arrival_tile": [
             6,
-            4
+            6
           ],
           "target_tile": [
             6,
@@ -18165,23 +18700,65 @@
       ],
       "interactables": [
         {
-          "type": "shop",
+          "type": "npc",
+          "id": "npc-s039-00",
+          "label": "天使",
           "tile": [
-            5,
-            8
+            7,
+            15
           ],
-          "label": "渡鸦商人"
+          "scene": 39,
+          "source_ref": "sprite:0",
+          "art": 12,
+          "service": "dialogue",
+          "source": "original_services"
         },
         {
-          "type": "prayer",
+          "type": "npc",
+          "id": "npc-s039-01",
+          "label": "恶魔",
           "tile": [
-            11,
-            8
+            12,
+            10
           ],
-          "label": "祈祷与传送"
+          "scene": 39,
+          "source_ref": "sprite:1",
+          "art": 13,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s039-02",
+          "label": "祈祷祭坛",
+          "tile": [
+            8,
+            7
+          ],
+          "scene": 39,
+          "source_ref": "sprite:2",
+          "art": 30,
+          "service": "prayer",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s039-03",
+          "label": "商店精灵",
+          "tile": [
+            4,
+            5
+          ],
+          "scene": 39,
+          "source_ref": "sprite:3",
+          "art": 12,
+          "service": "shop",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "sanctuary"
     },
     "orig-40": {
       "id": "orig-40",
@@ -18190,7 +18767,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "教堂",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "教堂",
       "chapter": 4,
       "chapter_name": "Sanctuary",
@@ -18224,8 +18801,52 @@
       "shop": false,
       "exits": [
         {
+          "room": "throne-antechamber",
+          "label": "前往最终迷宫",
+          "direction": "north",
+          "tile": [
+            22,
+            8
+          ],
+          "spawn_tile": [
+            22,
+            9
+          ],
+          "arrival_tile": [
+            3,
+            12
+          ],
+          "target_tile": [
+            9,
+            16
+          ],
+          "target_scene": 60,
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
+          "originalSourceScene": 40,
+          "originalTargetScene": 60,
+          "originalCommand": "hotspot:2:0",
+          "unlock": {
+            "flag": "door-magic-8",
+            "originalTrigger": 8,
+            "requires": {
+              "items": [
+                "magic-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要魔法门钥匙。",
+            "message": "门锁已打开。"
+          }
+        },
+        {
           "room": "clock-bridge",
-          "label": "前往熔铁祷台",
+          "label": "前往中庭长廊右",
           "direction": "south",
           "tile": [
             13,
@@ -18236,7 +18857,7 @@
             28
           ],
           "arrival_tile": [
-            36,
+            27,
             7
           ],
           "target_tile": [
@@ -18257,46 +18878,6 @@
             [
               14,
               29
-            ]
-          ]
-        },
-        {
-          "room": "throne-antechamber",
-          "label": "前往王座前庭",
-          "direction": "east",
-          "tile": [
-            22,
-            9
-          ],
-          "spawn_tile": [
-            21,
-            9
-          ],
-          "arrival_tile": [
-            3,
-            12
-          ],
-          "target_tile": [
-            9,
-            16
-          ],
-          "target_scene": 60,
-          "door_group_id": "orig-40:door:22,9",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire"
-            ]
-          },
-          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
-          "tiles": [
-            [
-              22,
-              8
-            ],
-            [
-              22,
-              9
             ]
           ]
         },
@@ -18668,22 +19249,18 @@
           "label": "祈祷与传送"
         },
         {
-          "type": "search",
+          "type": "npc",
+          "id": "npc-s040-05",
+          "label": "小精灵",
           "tile": [
-            9,
-            21
+            11,
+            22
           ],
-          "search": {
-            "id": "sanctuary-offering",
-            "label": "查看圣堂的供物",
-            "description": "祭坛边留着朝圣者未能带走的药品，像是专门为后来者准备的。",
-            "loot": {
-              "items": {
-                "hi-potion": 2,
-                "ether": 2
-              }
-            }
-          }
+          "scene": 40,
+          "source_ref": "sprite:5",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": [
@@ -18738,7 +19315,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "sanctuary"
     },
     "orig-41": {
       "id": "orig-41",
@@ -18747,7 +19326,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "休息室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "休息室",
       "chapter": 4,
       "chapter_name": "Sanctuary",
@@ -19118,7 +19697,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 1,
+      "display_region": "sanctuary"
     },
     "orig-42": {
       "id": "orig-42",
@@ -19127,7 +19708,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "二层中廊",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "二层中廊",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -19173,7 +19754,7 @@
             5
           ],
           "arrival_tile": [
-            11,
+            10,
             13
           ],
           "target_tile": [
@@ -19181,8 +19762,7 @@
             13
           ],
           "target_scene": 106,
-          "door_group_id": "orig-42:door:20,10",
-          "one_way": true
+          "door_group_id": "orig-42:door:20,10"
         },
         {
           "room": "orig-46",
@@ -19205,11 +19785,50 @@
             18
           ],
           "target_scene": 46,
-          "door_group_id": "orig-42:door:4,10"
+          "originalSourceScene": 42,
+          "originalTargetScene": 46,
+          "originalCommand": "hotspot:3:0",
+          "unlock": {
+            "flag": "door-magic-59",
+            "originalTrigger": 59,
+            "requires": {
+              "items": [
+                "magic-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要魔法门钥匙。",
+            "message": "门锁已打开。"
+          }
+        },
+        {
+          "room": "orig-43",
+          "label": "前往后庭过道",
+          "direction": "south",
+          "tile": [
+            28,
+            27
+          ],
+          "spawn_tile": [
+            28,
+            26
+          ],
+          "arrival_tile": [
+            3,
+            5
+          ],
+          "target_tile": [
+            3,
+            4
+          ],
+          "target_scene": 43,
+          "originalSourceScene": 42,
+          "originalTargetScene": 43,
+          "originalCommand": "hotspot:1:0"
         },
         {
           "room": "gallery-rest",
-          "label": "前往守烛室",
+          "label": "前往二层前厅",
           "direction": "south",
           "tile": [
             12,
@@ -19221,7 +19840,7 @@
           ],
           "arrival_tile": [
             16,
-            6
+            7
           ],
           "target_tile": [
             16,
@@ -19237,77 +19856,12 @@
             [
               12,
               32
+            ],
+            [
+              13,
+              32
             ]
           ]
-        },
-        {
-          "room": "orig-47",
-          "label": "前往二层卧室",
-          "direction": "south",
-          "tile": [
-            13,
-            32
-          ],
-          "spawn_tile": [
-            13,
-            31
-          ],
-          "arrival_tile": [
-            1,
-            13
-          ],
-          "target_tile": [
-            1,
-            14
-          ],
-          "target_scene": 47,
-          "door_group_id": "orig-42:door:17,24"
-        },
-        {
-          "room": "orig-43",
-          "label": "前往后庭过道",
-          "direction": "east",
-          "tile": [
-            29,
-            12
-          ],
-          "spawn_tile": [
-            28,
-            12
-          ],
-          "arrival_tile": [
-            3,
-            5
-          ],
-          "target_tile": [
-            3,
-            4
-          ],
-          "target_scene": 43,
-          "door_group_id": "orig-42:door:26,26"
-        },
-        {
-          "room": "orig-45",
-          "label": "前往魔法室",
-          "direction": "east",
-          "tile": [
-            29,
-            13
-          ],
-          "spawn_tile": [
-            28,
-            13
-          ],
-          "arrival_tile": [
-            1,
-            12
-          ],
-          "target_tile": [
-            1,
-            13
-          ],
-          "target_scene": 45,
-          "door_group_id": "orig-42:door:17,15"
         },
         {
           "room": "orig-70",
@@ -19339,8 +19893,58 @@
           "lockedMessage": "血月未落，这扇门还不属于此刻。"
         },
         {
+          "room": "orig-45",
+          "label": "前往魔法室",
+          "direction": "east",
+          "tile": [
+            18,
+            17
+          ],
+          "spawn_tile": [
+            17,
+            17
+          ],
+          "arrival_tile": [
+            1,
+            12
+          ],
+          "target_tile": [
+            1,
+            13
+          ],
+          "target_scene": 45,
+          "originalSourceScene": 42,
+          "originalTargetScene": 45,
+          "originalCommand": "hotspot:2:0"
+        },
+        {
+          "room": "orig-47",
+          "label": "前往二层卧室",
+          "direction": "east",
+          "tile": [
+            18,
+            26
+          ],
+          "spawn_tile": [
+            17,
+            26
+          ],
+          "arrival_tile": [
+            1,
+            13
+          ],
+          "target_tile": [
+            1,
+            14
+          ],
+          "target_scene": 47,
+          "originalSourceScene": 42,
+          "originalTargetScene": 47,
+          "originalCommand": "hotspot:4:0"
+        },
+        {
           "room": "catacomb-cistern",
-          "label": "前往沉没蓄水室",
+          "label": "前往一层卧室",
           "direction": "west",
           "tile": [
             6,
@@ -19351,7 +19955,7 @@
             17
           ],
           "arrival_tile": [
-            17,
+            18,
             13
           ],
           "target_tile": [
@@ -20413,7 +21017,71 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 2,
+      "display_region": "castle",
+      "walk_locks": [
+        {
+          "tile": [
+            10,
+            27
+          ],
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          },
+          "lockedMessage": "这里一片漆黑，先找到烛台火种。"
+        },
+        {
+          "tile": [
+            11,
+            27
+          ],
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          },
+          "lockedMessage": "这里一片漆黑，先找到烛台火种。"
+        },
+        {
+          "tile": [
+            12,
+            27
+          ],
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          },
+          "lockedMessage": "这里一片漆黑，先找到烛台火种。"
+        },
+        {
+          "tile": [
+            13,
+            27
+          ],
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          },
+          "lockedMessage": "这里一片漆黑，先找到烛台火种。"
+        },
+        {
+          "tile": [
+            14,
+            27
+          ],
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          },
+          "lockedMessage": "这里一片漆黑，先找到烛台火种。"
+        }
+      ]
     },
     "orig-43": {
       "id": "orig-43",
@@ -20422,7 +21090,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "后庭过道",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "后庭过道",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -20492,7 +21160,7 @@
           ],
           "arrival_tile": [
             28,
-            12
+            26
           ],
           "target_tile": [
             28,
@@ -20780,7 +21448,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 0,
+      "display_region": "castle"
     },
     "orig-44": {
       "id": "orig-44",
@@ -20789,7 +21459,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "墓地回廊",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "墓地回廊",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -20847,7 +21517,7 @@
         },
         {
           "room": "throne-hall",
-          "label": "前往永夜王座",
+          "label": "前往后庭墓地",
           "direction": "north",
           "tile": [
             3,
@@ -21227,7 +21897,22 @@
         "111111111111111111111111",
         "111111111111111111111111"
       ],
-      "interactables": [],
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s044-00",
+          "label": "调查",
+          "tile": [
+            10,
+            7
+          ],
+          "scene": 44,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "gift",
+          "source": "original_services"
+        }
+      ],
       "event_tile": null,
       "randomEncounter": {
         "records": [
@@ -21256,7 +21941,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 0,
+      "display_region": "castle"
     },
     "orig-45": {
       "id": "orig-45",
@@ -21265,7 +21952,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "魔法室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "魔法室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -21312,8 +21999,8 @@
             12
           ],
           "arrival_tile": [
-            28,
-            13
+            17,
+            17
           ],
           "target_tile": [
             17,
@@ -21474,8 +22161,67 @@
         "11111111111111111111111",
         "11111111111111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s045-00",
+          "label": "魔法婆婆",
+          "tile": [
+            12,
+            8
+          ],
+          "scene": 45,
+          "source_ref": "sprite:0",
+          "art": 15,
+          "service": "magic",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s045-02",
+          "label": "小精灵",
+          "tile": [
+            17,
+            15
+          ],
+          "scene": 45,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s045-03",
+          "label": "小精灵",
+          "tile": [
+            4,
+            9
+          ],
+          "scene": 45,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s045-04",
+          "label": "调查",
+          "tile": [
+            15,
+            11
+          ],
+          "scene": 45,
+          "source_ref": "sprite:4",
+          "art": 42,
+          "service": "gift",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "orig-46": {
       "id": "orig-46",
@@ -21484,7 +22230,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "魔法试验室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "魔法试验室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -21697,57 +22443,79 @@
       ],
       "interactables": [
         {
-          "type": "synthesis",
+          "type": "npc",
+          "id": "npc-s046-00",
+          "label": "调查",
+          "tile": [
+            8,
+            7
+          ],
+          "scene": 46,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s046-01",
+          "label": "小精灵",
+          "tile": [
+            12,
+            9
+          ],
+          "scene": 46,
+          "source_ref": "sprite:1",
+          "art": 19,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s046-02",
+          "label": "精灵王",
           "tile": [
             14,
             6
           ],
-          "label": "合成最终之剑",
-          "flag": "finalSwordSynth",
-          "cost": 10000,
-          "requiresEquipment": [
-            "orig-item-44",
-            "orig-item-46",
-            "weapon-asura-twin",
-            "weapon-william-judgment"
-          ],
-          "requiresItems": {
-            "orig-material-34": 1,
-            "orig-material-35": 1,
-            "orig-material-36": 1
-          },
-          "rewardEquipment": [
-            "orig-item-41"
-          ],
-          "message": "炎龙剑、玄冰剑、紫雷剑、光明圣剑与三枚宝石合成最终之剑。"
+          "scene": 46,
+          "source_ref": "sprite:2",
+          "art": 20,
+          "service": "synthesis",
+          "source": "original_services"
         },
         {
-          "type": "synthesis",
+          "type": "npc",
+          "id": "npc-s046-03",
+          "label": "宝石精灵",
           "tile": [
-            15,
-            6
+            11,
+            17
           ],
-          "label": "合成海魂杖",
-          "flag": "finalStaffSynth",
-          "cost": 10000,
-          "requiresEquipment": [
-            "orig-item-55",
-            "orig-item-57",
-            "orig-item-59",
-            "weapon-barbara-eden"
+          "scene": 46,
+          "source_ref": "sprite:3",
+          "art": 19,
+          "service": "exchange",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s046-05",
+          "label": "小精灵",
+          "tile": [
+            3,
+            16
           ],
-          "requiresItems": {
-            "orig-material-31": 1,
-            "orig-material-32": 1,
-            "orig-material-33": 1
-          },
-          "rewardEquipment": [
-            "weapon-helen-aurora"
-          ],
-          "message": "落焰杖、寒冰杖、雷电杖、光辉之杖与三枚宝石合成海魂杖。"
+          "scene": 46,
+          "source_ref": "sprite:5",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "orig-47": {
       "id": "orig-47",
@@ -21756,7 +22524,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "二层卧室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "二层卧室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -21802,8 +22570,8 @@
             13
           ],
           "arrival_tile": [
-            13,
-            31
+            17,
+            26
           ],
           "target_tile": [
             17,
@@ -21965,8 +22733,39 @@
         "1111111111111111111111111",
         "1111111111111111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s047-01",
+          "label": "小精灵",
+          "tile": [
+            6,
+            7
+          ],
+          "scene": 47,
+          "source_ref": "sprite:1",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s047-02",
+          "label": "调查",
+          "tile": [
+            19,
+            15
+          ],
+          "scene": 47,
+          "source_ref": "sprite:2",
+          "art": 19,
+          "service": "gift",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "orig-48": {
       "id": "orig-48",
@@ -21975,7 +22774,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "二层卧室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "二层卧室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -22185,8 +22984,25 @@
         "1111111111111111111",
         "1111111111111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s048-00",
+          "label": "小精灵",
+          "tile": [
+            9,
+            16
+          ],
+          "scene": 48,
+          "source_ref": "sprite:0",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 2,
+      "display_region": "castle"
     },
     "orig-49": {
       "id": "orig-49",
@@ -22195,7 +23011,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "炼金材料室",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "炼金材料室",
       "chapter": 2,
       "chapter_name": "Bloodmoon Castle",
@@ -22230,7 +23046,7 @@
       "exits": [
         {
           "room": "clock-bell",
-          "label": "前往焚钟楼",
+          "label": "前往中庭长廊左",
           "direction": "south",
           "tile": [
             6,
@@ -22407,8 +23223,25 @@
         "1111100111111111",
         "1111100111111111"
       ],
-      "interactables": [],
-      "event_tile": null
+      "interactables": [
+        {
+          "type": "npc",
+          "id": "npc-s049-00",
+          "label": "调查",
+          "tile": [
+            4,
+            6
+          ],
+          "scene": 49,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "gift",
+          "source": "original_services"
+        }
+      ],
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "castle"
     },
     "orig-50": {
       "id": "orig-50",
@@ -22417,7 +23250,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "忆之小屋",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "忆之小屋",
       "chapter": 5,
       "chapter_name": "Huts of Memory",
@@ -22458,7 +23291,7 @@
       "exits": [
         {
           "room": "clock-gears",
-          "label": "前往巨心齿轮室",
+          "label": "前往左厅过道",
           "direction": "south",
           "tile": [
             10,
@@ -22478,6 +23311,67 @@
           ],
           "target_scene": 8,
           "door_group_id": "orig-50:door:13,14",
+          "originalRoutes": [
+            {
+              "room": "clock-gears",
+              "arrival_tile": [
+                12,
+                27
+              ],
+              "guards": [],
+              "originalSourceScene": 50,
+              "originalTargetScene": 8,
+              "originalCommand": "hotspot:0:0"
+            },
+            {
+              "room": "clock-bridge",
+              "arrival_tile": [
+                13,
+                7
+              ],
+              "guards": [],
+              "originalSourceScene": 104,
+              "originalTargetScene": 11,
+              "originalCommand": "hotspot:0:0"
+            },
+            {
+              "room": "clock-gears",
+              "arrival_tile": [
+                12,
+                27
+              ],
+              "guards": [],
+              "originalSourceScene": 105,
+              "originalTargetScene": 8,
+              "originalCommand": "hotspot:0:0"
+            },
+            {
+              "room": "orig-42",
+              "arrival_tile": [
+                20,
+                5
+              ],
+              "guards": [],
+              "originalSourceScene": 106,
+              "originalTargetScene": 42,
+              "originalCommand": "hotspot:0:0"
+            },
+            {
+              "room": "clock-gears",
+              "arrival_tile": [
+                12,
+                27
+              ],
+              "guards": [],
+              "originalSourceScene": 107,
+              "originalTargetScene": 8,
+              "originalCommand": "hotspot:0:0"
+            }
+          ],
+          "originalSourceScene": 50,
+          "originalTargetScene": 8,
+          "originalCommand": "hotspot:0:0",
+          "routeRequired": true,
           "tiles": [
             [
               10,
@@ -22876,55 +23770,501 @@
       ],
       "interactables": [
         {
-          "type": "prayer",
+          "type": "npc",
+          "id": "npc-s050-00",
+          "label": "小精灵",
+          "tile": [
+            8,
+            5
+          ],
+          "scene": 50,
+          "source_ref": "sprite:0",
+          "art": 18,
+          "service": "save",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s050-01",
+          "label": "小精灵",
+          "tile": [
+            13,
+            10
+          ],
+          "scene": 50,
+          "source_ref": "sprite:1",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s050-03",
+          "label": "光柱",
           "tile": [
             5,
-            5
+            4
           ],
-          "label": "忆之镜（祈祷、休息与存档）",
-          "visual": "mirror",
-          "visual_offset_y": -64.0,
-          "passthrough": true
+          "scene": 50,
+          "source_ref": "sprite:3",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
         },
         {
-          "type": "prayer",
+          "type": "npc",
+          "id": "npc-s050-04",
+          "label": "光柱",
           "tile": [
             6,
-            5
+            4
           ],
-          "label": "忆之镜（祈祷、休息与存档）",
-          "visual": "mirror",
-          "visual_offset_y": -64.0,
-          "passthrough": true
+          "scene": 50,
+          "source_ref": "sprite:4",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
         },
         {
-          "type": "shop",
+          "type": "npc",
+          "id": "npc-s050-05",
+          "label": "商店精灵",
           "tile": [
             14,
-            8
+            7
           ],
-          "shop_mode": "items",
-          "label": "道具小精灵（消耗品）",
-          "sprite": "fairy_heal",
-          "tint": "#7ef0b8",
-          "visual_offset_y": -148.0,
-          "passthrough": true
+          "scene": 50,
+          "source_ref": "sprite:5",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
         },
         {
-          "type": "shop",
+          "type": "npc",
+          "id": "npc-s050-07",
+          "label": "商店精灵",
           "tile": [
             18,
+            7
+          ],
+          "scene": 50,
+          "source_ref": "sprite:7",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s050-08",
+          "label": "芭芭拉",
+          "tile": [
+            3,
+            11
+          ],
+          "scene": 50,
+          "source_ref": "sprite:8",
+          "art": 5,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-00",
+          "label": "光柱",
+          "tile": [
+            5,
+            4
+          ],
+          "scene": 104,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-01",
+          "label": "光柱",
+          "tile": [
+            6,
+            4
+          ],
+          "scene": 104,
+          "source_ref": "sprite:1",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-02",
+          "label": "小精灵",
+          "tile": [
+            8,
+            5
+          ],
+          "scene": 104,
+          "source_ref": "sprite:2",
+          "art": 18,
+          "service": "save",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-03",
+          "label": "阿修罗",
+          "tile": [
+            2,
             8
           ],
-          "shop_mode": "equipment",
-          "label": "装备小精灵（武器防具）",
-          "sprite": "fairy_guide",
-          "tint": "#ffbe55",
-          "visual_offset_y": -148.0,
-          "passthrough": true
+          "scene": 104,
+          "source_ref": "sprite:3",
+          "art": 6,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-06",
+          "label": "商店精灵",
+          "tile": [
+            18,
+            7
+          ],
+          "scene": 104,
+          "source_ref": "sprite:6",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-07",
+          "label": "商店精灵",
+          "tile": [
+            14,
+            7
+          ],
+          "scene": 104,
+          "source_ref": "sprite:7",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-08",
+          "label": "小精灵",
+          "tile": [
+            16,
+            12
+          ],
+          "scene": 104,
+          "source_ref": "sprite:8",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s104-09",
+          "label": "小精灵",
+          "tile": [
+            5,
+            12
+          ],
+          "scene": 104,
+          "source_ref": "sprite:9",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-00",
+          "label": "芭芭拉",
+          "tile": [
+            3,
+            11
+          ],
+          "scene": 105,
+          "source_ref": "sprite:0",
+          "art": 5,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-01",
+          "label": "辛普",
+          "tile": [
+            3,
+            8
+          ],
+          "scene": 105,
+          "source_ref": "sprite:1",
+          "art": 4,
+          "service": "magic",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-02",
+          "label": "小精灵",
+          "tile": [
+            13,
+            10
+          ],
+          "scene": 105,
+          "source_ref": "sprite:2",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-03",
+          "label": "存档精灵",
+          "tile": [
+            8,
+            5
+          ],
+          "scene": 105,
+          "source_ref": "sprite:3",
+          "art": 18,
+          "service": "save",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-04",
+          "label": "光柱",
+          "tile": [
+            5,
+            4
+          ],
+          "scene": 105,
+          "source_ref": "sprite:4",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-05",
+          "label": "光柱",
+          "tile": [
+            6,
+            4
+          ],
+          "scene": 105,
+          "source_ref": "sprite:5",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-08",
+          "label": "商店精灵",
+          "tile": [
+            14,
+            7
+          ],
+          "scene": 105,
+          "source_ref": "sprite:8",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s105-09",
+          "label": "商店精灵",
+          "tile": [
+            18,
+            7
+          ],
+          "scene": 105,
+          "source_ref": "sprite:9",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-00",
+          "label": "光柱",
+          "tile": [
+            5,
+            4
+          ],
+          "scene": 106,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-01",
+          "label": "光柱",
+          "tile": [
+            6,
+            4
+          ],
+          "scene": 106,
+          "source_ref": "sprite:1",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-02",
+          "label": "小精灵",
+          "tile": [
+            8,
+            5
+          ],
+          "scene": 106,
+          "source_ref": "sprite:2",
+          "art": 18,
+          "service": "save",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-05",
+          "label": "商店精灵",
+          "tile": [
+            14,
+            7
+          ],
+          "scene": 106,
+          "source_ref": "sprite:5",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-06",
+          "label": "商店精灵",
+          "tile": [
+            18,
+            7
+          ],
+          "scene": 106,
+          "source_ref": "sprite:6",
+          "art": 30,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-07",
+          "label": "小精灵",
+          "tile": [
+            3,
+            11
+          ],
+          "scene": 106,
+          "source_ref": "sprite:7",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-08",
+          "label": "小精灵",
+          "tile": [
+            16,
+            12
+          ],
+          "scene": 106,
+          "source_ref": "sprite:8",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s106-10",
+          "label": "小精灵",
+          "tile": [
+            2,
+            6
+          ],
+          "scene": 106,
+          "source_ref": "sprite:10",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s107-02",
+          "label": "光柱",
+          "tile": [
+            5,
+            4
+          ],
+          "scene": 107,
+          "source_ref": "sprite:2",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s107-03",
+          "label": "光柱",
+          "tile": [
+            6,
+            4
+          ],
+          "scene": 107,
+          "source_ref": "sprite:3",
+          "art": 30,
+          "service": "heal",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "shop_variants": [
+        {
+          "scene": 107,
+          "requires": {
+            "flags": [
+              "original-event-73"
+            ]
+          }
+        },
+        {
+          "scene": 106,
+          "requires": {
+            "flags": [
+              "original-event-58"
+            ]
+          }
+        },
+        {
+          "scene": 105,
+          "requires": {
+            "flags": [
+              "original-event-55"
+            ]
+          }
+        },
+        {
+          "scene": 50,
+          "requires": {}
+        }
+      ],
+      "display_region": "huts"
     },
     "orig-51": {
       "id": "orig-51",
@@ -22933,7 +24273,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "神秘小屋",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "神秘小屋",
       "chapter": 5,
       "chapter_name": "Huts of Memory",
@@ -22999,26 +24339,29 @@
         },
         {
           "room": "clock-bridge",
-          "label": "前往熔铁祷台",
-          "direction": "west",
+          "label": "前往中庭长廊右",
+          "direction": "south",
           "tile": [
-            3,
-            8
+            5,
+            14
           ],
           "spawn_tile": [
-            4,
-            8
+            5,
+            13
           ],
           "arrival_tile": [
             36,
-            6
+            7
           ],
           "target_tile": [
             36,
             7
           ],
           "target_scene": 11,
-          "door_group_id": "orig-51:door:2,13"
+          "door_group_id": "orig-51:door:2,13",
+          "originalSourceScene": 51,
+          "originalTargetScene": 11,
+          "originalCommand": "hotspot:0:0"
         }
       ],
       "transitions": [
@@ -23265,25 +24608,163 @@
       ],
       "interactables": [
         {
-          "type": "shop",
+          "type": "npc",
+          "id": "npc-s051-05",
+          "label": "小精灵",
           "tile": [
-            10,
-            12
+            3,
+            8
           ],
-          "label": "神秘商店小精灵",
-          "sprite": "fairy_guide",
-          "tint": "#c084fc"
+          "scene": 51,
+          "source_ref": "sprite:5",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         },
         {
-          "type": "prayer",
+          "type": "npc",
+          "id": "npc-s051-06",
+          "label": "祈祷祭坛",
           "tile": [
-            23,
+            5,
+            7
+          ],
+          "scene": 51,
+          "source_ref": "sprite:6",
+          "art": 30,
+          "service": "prayer",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-07",
+          "label": "小精灵",
+          "tile": [
+            12,
             10
           ],
-          "label": "祈祷与传送"
+          "scene": 51,
+          "source_ref": "sprite:7",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-11",
+          "label": "祈祷祭坛",
+          "tile": [
+            14,
+            7
+          ],
+          "scene": 51,
+          "source_ref": "sprite:11",
+          "art": 30,
+          "service": "prayer",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-13",
+          "label": "调查",
+          "tile": [
+            9,
+            12
+          ],
+          "scene": 51,
+          "source_ref": "sprite:13",
+          "art": 17,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-14",
+          "label": "祈祷祭坛",
+          "tile": [
+            26,
+            7
+          ],
+          "scene": 51,
+          "source_ref": "sprite:14",
+          "art": 30,
+          "service": "prayer",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-15",
+          "label": "商店精灵",
+          "tile": [
+            7,
+            8
+          ],
+          "scene": 51,
+          "source_ref": "sprite:15",
+          "art": 17,
+          "service": "shop",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-16",
+          "label": "恶魔天使",
+          "tile": [
+            18,
+            12
+          ],
+          "scene": 51,
+          "source_ref": "sprite:16",
+          "art": 16,
+          "service": "teleport",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-17",
+          "label": "调查",
+          "tile": [
+            23,
+            12
+          ],
+          "scene": 51,
+          "source_ref": "sprite:17",
+          "art": 17,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-18",
+          "label": "调查",
+          "tile": [
+            16,
+            8
+          ],
+          "scene": 51,
+          "source_ref": "sprite:18",
+          "art": 17,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s051-19",
+          "label": "小精灵",
+          "tile": [
+            29,
+            8
+          ],
+          "scene": 51,
+          "source_ref": "sprite:19",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
-      "event_tile": null
+      "event_tile": null,
+      "display_floor": 1,
+      "display_region": "huts"
     },
     "orig-52": {
       "id": "orig-52",
@@ -23292,7 +24773,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "地下墓穴一层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "地下墓穴一层",
       "chapter": 6,
       "chapter_name": "Sunken Catacombs",
@@ -23327,7 +24808,7 @@
       "exits": [
         {
           "room": "throne-hall",
-          "label": "前往永夜王座",
+          "label": "前往后庭墓地",
           "direction": "north",
           "tile": [
             12,
@@ -23665,7 +25146,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -1,
+      "display_region": "catacomb"
     },
     "orig-53": {
       "id": "orig-53",
@@ -23674,7 +25157,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "地下墓穴二层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "地下墓穴二层",
       "chapter": 6,
       "chapter_name": "Sunken Catacombs",
@@ -24109,18 +25592,32 @@
       ],
       "interactables": [
         {
-          "type": "heal_npc",
+          "type": "npc",
+          "id": "npc-s053-00",
+          "label": "调查",
           "tile": [
-            14,
+            11,
             13
           ],
-          "label": "墓穴小精灵",
-          "cost": 300,
-          "can_save": true,
-          "can_teleport_hut": true,
-          "sprite": "fairy_heal",
-          "source": "original_services",
-          "teleport_room_id": "orig-50"
+          "scene": 53,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "gift",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s053-02",
+          "label": "小精灵",
+          "tile": [
+            8,
+            5
+          ],
+          "scene": 53,
+          "source_ref": "sprite:2",
+          "art": 18,
+          "service": "heal-save",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -24159,7 +25656,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -2,
+      "display_region": "catacomb"
     },
     "orig-54": {
       "id": "orig-54",
@@ -24168,7 +25667,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "地下墓穴三层",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "地下墓穴三层",
       "chapter": 6,
       "chapter_name": "Sunken Catacombs",
@@ -24533,7 +26032,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -3,
+      "display_region": "catacomb"
     },
     "orig-55": {
       "id": "orig-55",
@@ -24542,7 +26043,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "德古拉之墓",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "德古拉之墓",
       "chapter": 6,
       "chapter_name": "Sunken Catacombs",
@@ -24780,26 +26281,7 @@
         "1111111111100011111111111",
         "1111111111100011111111111"
       ],
-      "interactables": [
-        {
-          "type": "search",
-          "tile": [
-            7,
-            16
-          ],
-          "search": {
-            "id": "william-tomb",
-            "label": "查看空棺旁的遗物",
-            "description": "石棺旁放着一件叠得整齐的旧披风。威廉说，等他卸下黑刺，再回来取。",
-            "loot": {
-              "items": {
-                "hi-potion": 2,
-                "ether": 1
-              }
-            }
-          }
-        }
-      ],
+      "interactables": [],
       "event_tile": [
         12,
         14
@@ -24839,7 +26321,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": -3,
+      "display_region": "catacomb"
     },
     "throne-antechamber": {
       "id": "throne-antechamber",
@@ -24847,8 +26331,8 @@
       "atlas_id": 5,
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
-      "name": "王座前庭",
-      "name_source": "existing-game-data",
+      "name": "最终迷宫",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -24890,40 +26374,6 @@
       "prayer": true,
       "shop": false,
       "exits": [
-        {
-          "room": "throne-hall",
-          "label": "踏入永夜王座",
-          "direction": "north",
-          "tile": [
-            9,
-            3
-          ],
-          "spawn_tile": [
-            9,
-            4
-          ],
-          "arrival_tile": [
-            19,
-            37
-          ]
-        },
-        {
-          "room": "library-seal",
-          "label": "返回三道封印",
-          "direction": "south",
-          "tile": [
-            9,
-            17
-          ],
-          "spawn_tile": [
-            9,
-            16
-          ],
-          "arrival_tile": [
-            18,
-            5
-          ]
-        },
         {
           "room": "orig-62",
           "label": "前往最终迷宫",
@@ -24972,7 +26422,7 @@
         },
         {
           "room": "orig-64",
-          "label": "踏入隐藏的镜门",
+          "label": "前往最终迷宫",
           "direction": "west",
           "tile": [
             0,
@@ -25006,7 +26456,7 @@
             12
           ],
           "arrival_tile": [
-            21,
+            22,
             9
           ],
           "target_tile": [
@@ -26474,28 +27924,6 @@
             6
           ],
           "label": "祈祷与传送"
-        },
-        {
-          "type": "search",
-          "tile": [
-            6,
-            11
-          ],
-          "search": {
-            "id": "last-offering",
-            "label": "点亮第六只烛台",
-            "description": "烛台底座放着一袭从未被穿过的白色圣袍，以及一支以百合为冠的长杖。",
-            "loot": {
-              "equipment": [
-                "armor-barbara-eden"
-              ],
-              "items": {
-                "hi-potion": 3,
-                "hi-ether": 2,
-                "revive-candle": 1
-              }
-            }
-          }
         }
       ],
       "event_tile": null,
@@ -26534,7 +27962,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "throne"
     },
     "orig-61": {
       "id": "orig-61",
@@ -26543,7 +27973,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "最终迷宫",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -26585,7 +28015,7 @@
       "exits": [
         {
           "room": "throne-antechamber",
-          "label": "前往王座前庭",
+          "label": "前往最终迷宫",
           "direction": "north",
           "tile": [
             9,
@@ -26605,30 +28035,6 @@
           ],
           "target_scene": 73,
           "door_group_id": "orig-61:door:9,5"
-        },
-        {
-          "room": "orig-65",
-          "tile": [
-            8,
-            6
-          ],
-          "spawn_tile": [
-            8,
-            5
-          ],
-          "direction": "south",
-          "label": "回廊捷径",
-          "requires": {
-            "flags": [
-              "mazeShiftUnlocked"
-            ]
-          },
-          "lockedMessage": "需要先在无尽回廊启动血月共鸣机关。",
-          "one_way": true,
-          "arrival_tile": [
-            16,
-            8
-          ]
         },
         {
           "room": "orig-62",
@@ -26651,7 +28057,31 @@
             10
           ],
           "target_scene": 62,
-          "door_group_id": "orig-61:door:1,10"
+          "door_group_id": "orig-61:door:1,10",
+          "originalRoutes": [
+            {
+              "room": "orig-62",
+              "arrival_tile": [
+                16,
+                10
+              ],
+              "guards": [],
+              "originalSourceScene": 61,
+              "originalTargetScene": 62,
+              "originalCommand": "hotspot:1:0"
+            },
+            {
+              "room": "orig-63",
+              "arrival_tile": [
+                17,
+                15
+              ],
+              "guards": [],
+              "originalSourceScene": 66,
+              "originalTargetScene": 68,
+              "originalCommand": "hotspot:3:0"
+            }
+          ]
         }
       ],
       "transitions": [
@@ -27993,7 +29423,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-62": {
       "id": "orig-62",
@@ -28002,7 +29434,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "最终迷宫",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -28045,7 +29477,7 @@
       "exits": [
         {
           "room": "throne-antechamber",
-          "label": "前往王座前庭",
+          "label": "前往最终迷宫",
           "direction": "north",
           "tile": [
             9,
@@ -28110,7 +29542,20 @@
             17
           ],
           "target_scene": 91,
-          "door_group_id": "orig-62:door:1,10"
+          "door_group_id": "orig-62:door:1,10",
+          "originalRoutes": [
+            {
+              "room": "orig-63",
+              "arrival_tile": [
+                17,
+                15
+              ],
+              "guards": [],
+              "originalSourceScene": 76,
+              "originalTargetScene": 77,
+              "originalCommand": "hotspot:1:0"
+            }
+          ]
         }
       ],
       "transitions": [
@@ -29513,7 +30958,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-63": {
       "id": "orig-63",
@@ -29522,7 +30969,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "最终迷宫",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -29602,7 +31049,30 @@
           ],
           "target_scene": 66,
           "door_group_id": "orig-63:door:17,13",
-          "one_way": true
+          "originalRoutes": [
+            {
+              "originalSourceScene": 68,
+              "originalTargetScene": 66,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-61",
+              "arrival_tile": [
+                2,
+                10
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 77,
+              "originalTargetScene": 76,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-62",
+              "arrival_tile": [
+                2,
+                10
+              ],
+              "guards": []
+            }
+          ]
         }
       ],
       "transitions": [
@@ -29950,7 +31420,9 @@
       "onEnterFlag": "demonAngelEntry",
       "onEnterFrom": [
         "orig-51"
-      ]
+      ],
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-64": {
       "id": "orig-64",
@@ -29959,7 +31431,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "最终迷宫",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -29995,7 +31467,7 @@
       "exits": [
         {
           "room": "throne-antechamber",
-          "label": "前往王座前庭",
+          "label": "前往最终迷宫",
           "direction": "west",
           "tile": [
             0,
@@ -30252,7 +31724,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-65": {
       "id": "orig-65",
@@ -30261,7 +31735,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "最终迷宫",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "最终迷宫",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -30681,7 +32155,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-66": {
       "id": "orig-66",
@@ -30690,7 +32166,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "德古拉大殿",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "德古拉大殿",
       "chapter": 7,
       "chapter_name": "Final Maze",
@@ -30766,7 +32242,7 @@
         },
         {
           "room": "gate-approach",
-          "label": "前往断桥门庭",
+          "label": "前往恶魔城入口",
           "direction": "east",
           "tile": [
             14,
@@ -31143,7 +32619,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 6,
+      "display_region": "maze"
     },
     "orig-70": {
       "id": "orig-70",
@@ -31152,7 +32630,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "时空之门入口",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "时空之门入口",
       "chapter": 9,
       "chapter_name": "Time Gate",
@@ -31186,6 +32664,43 @@
       "shop": false,
       "exits": [
         {
+          "room": "orig-71",
+          "label": "前往时空之门通道内",
+          "direction": "north",
+          "tile": [
+            7,
+            5
+          ],
+          "spawn_tile": [
+            7,
+            6
+          ],
+          "arrival_tile": [
+            21,
+            5
+          ],
+          "target_tile": [
+            21,
+            5
+          ],
+          "target_scene": 109,
+          "originalSourceScene": 108,
+          "originalTargetScene": 109,
+          "originalCommand": "hotspot:1:0",
+          "unlock": {
+            "flag": "door-magic-83",
+            "originalTrigger": 83,
+            "requires": {
+              "items": [
+                "magic-key"
+              ]
+            },
+            "consumeItems": [],
+            "lockedMessage": "需要魔法门钥匙。",
+            "message": "门锁已打开。"
+          }
+        },
+        {
           "room": "orig-42",
           "label": "前往二层中廊",
           "direction": "east",
@@ -31217,29 +32732,6 @@
               10
             ]
           ]
-        },
-        {
-          "room": "orig-71",
-          "label": "前往时空之门通道内",
-          "direction": "west",
-          "tile": [
-            2,
-            6
-          ],
-          "spawn_tile": [
-            3,
-            6
-          ],
-          "arrival_tile": [
-            21,
-            5
-          ],
-          "target_tile": [
-            21,
-            5
-          ],
-          "target_scene": 109,
-          "door_group_id": "orig-70:door:5,5"
         }
       ],
       "transitions": [
@@ -31487,18 +32979,18 @@
       ],
       "interactables": [
         {
-          "type": "heal_npc",
+          "type": "npc",
+          "id": "npc-s108-03",
+          "label": "小精灵",
           "tile": [
-            7,
-            5
+            8,
+            7
           ],
-          "label": "时之小精灵",
-          "cost": 400,
-          "can_save": true,
-          "can_teleport_hut": true,
-          "sprite": "fairy_heal",
-          "source": "original_services",
-          "teleport_room_id": "orig-50"
+          "scene": 108,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": null,
@@ -31537,7 +33029,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 7,
+      "display_region": "timegate"
     },
     "orig-71": {
       "id": "orig-71",
@@ -31546,7 +33040,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "时空之门通道内",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "时空之门通道内",
       "chapter": 9,
       "chapter_name": "Time Gate",
@@ -31592,7 +33086,7 @@
             5
           ],
           "arrival_tile": [
-            3,
+            7,
             6
           ],
           "target_tile": [
@@ -31615,8 +33109,8 @@
             7
           ],
           "arrival_tile": [
-            8,
-            19
+            12,
+            14
           ],
           "target_tile": [
             12,
@@ -31914,7 +33408,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 7,
+      "display_region": "timegate"
     },
     "orig-72": {
       "id": "orig-72",
@@ -31923,7 +33419,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "时空之门通道内",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "时空之门通道内",
       "chapter": 9,
       "chapter_name": "Time Gate",
@@ -31978,7 +33474,80 @@
             20
           ],
           "target_scene": 112,
-          "door_group_id": "orig-72:door:4,6"
+          "door_group_id": "orig-72:door:4,6",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 110,
+              "originalTargetScene": 111,
+              "originalCommand": "hotspot:2:0",
+              "room": "orig-72",
+              "arrival_tile": [
+                12,
+                14
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 111,
+              "originalTargetScene": 112,
+              "originalCommand": "hotspot:2:0",
+              "room": "orig-73",
+              "arrival_tile": [
+                24,
+                19
+              ],
+              "guards": []
+            }
+          ],
+          "routeRequired": true
+        },
+        {
+          "room": "orig-71",
+          "label": "前往时空之门通道内",
+          "direction": "north",
+          "tile": [
+            12,
+            13
+          ],
+          "spawn_tile": [
+            12,
+            14
+          ],
+          "arrival_tile": [
+            2,
+            7
+          ],
+          "target_tile": [
+            3,
+            17
+          ],
+          "target_scene": 109,
+          "door_group_id": "orig-72:door:12,19",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 110,
+              "originalTargetScene": 109,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-71",
+              "arrival_tile": [
+                2,
+                7
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 111,
+              "originalTargetScene": 110,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-72",
+              "arrival_tile": [
+                4,
+                9
+              ],
+              "guards": []
+            }
+          ],
+          "routeRequired": true
         },
         {
           "room": "orig-74",
@@ -32002,30 +33571,51 @@
           ],
           "target_scene": 114,
           "door_group_id": "orig-72:door:0,18",
-          "one_way": true
+          "originalRoutes": [
+            {
+              "originalSourceScene": 111,
+              "originalTargetScene": 114,
+              "originalCommand": "hotspot:3:0",
+              "room": "orig-74",
+              "arrival_tile": [
+                7,
+                24
+              ],
+              "guards": []
+            }
+          ],
+          "routeRequired": true
         },
         {
-          "room": "orig-71",
-          "label": "前往时空之门通道内",
-          "direction": "south",
+          "room": "orig-74",
           "tile": [
-            8,
-            20
-          ],
-          "spawn_tile": [
-            8,
-            19
-          ],
-          "arrival_tile": [
-            2,
-            7
-          ],
-          "target_tile": [
-            3,
+            20,
             17
           ],
-          "target_scene": 109,
-          "door_group_id": "orig-72:door:12,19"
+          "spawn_tile": [
+            20,
+            18
+          ],
+          "arrival_tile": [
+            7,
+            24
+          ],
+          "direction": "north",
+          "label": "前往时空之门",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 111,
+              "originalTargetScene": 115,
+              "originalCommand": "hotspot:4:0",
+              "room": "orig-74",
+              "arrival_tile": [
+                7,
+                24
+              ],
+              "guards": []
+            }
+          ],
+          "routeRequired": true
         }
       ],
       "transitions": [
@@ -32757,7 +34347,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 7,
+      "display_region": "timegate"
     },
     "orig-73": {
       "id": "orig-73",
@@ -32766,7 +34358,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "时空之门通道内",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "时空之门通道内",
       "chapter": 9,
       "chapter_name": "Time Gate",
@@ -32820,7 +34412,20 @@
             24
           ],
           "target_scene": 113,
-          "door_group_id": "orig-73:door:16,0"
+          "door_group_id": "orig-73:door:16,0",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 112,
+              "originalTargetScene": 113,
+              "originalCommand": "hotspot:1:0",
+              "room": "orig-74",
+              "arrival_tile": [
+                7,
+                24
+              ],
+              "guards": []
+            }
+          ]
         },
         {
           "room": "orig-72",
@@ -32844,6 +34449,19 @@
           ],
           "target_scene": 111,
           "door_group_id": "orig-73:door:22,19",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 112,
+              "originalTargetScene": 111,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-72",
+              "arrival_tile": [
+                4,
+                9
+              ],
+              "guards": []
+            }
+          ],
           "tiles": [
             [
               24,
@@ -33136,7 +34754,9 @@
             ]
           }
         ]
-      }
+      },
+      "display_floor": 7,
+      "display_region": "timegate"
     },
     "orig-74": {
       "id": "orig-74",
@@ -33145,7 +34765,7 @@
       "atlas_id_source": "scene",
       "atlas_confidence": 1.0,
       "name": "时空之门",
-      "name_source": "original-scene",
+      "name_source": "scene-entry-info",
       "original_name": "时空之门",
       "chapter": 9,
       "chapter_name": "Time Gate",
@@ -33202,6 +34822,42 @@
           ],
           "target_scene": 112,
           "door_group_id": "orig-74:door:4,24",
+          "originalRoutes": [
+            {
+              "originalSourceScene": 113,
+              "originalTargetScene": 112,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-73",
+              "arrival_tile": [
+                16,
+                3
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 114,
+              "originalTargetScene": 110,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-72",
+              "arrival_tile": [
+                4,
+                18
+              ],
+              "guards": []
+            },
+            {
+              "originalSourceScene": 115,
+              "originalTargetScene": 110,
+              "originalCommand": "hotspot:0:0",
+              "room": "orig-72",
+              "arrival_tile": [
+                20,
+                18
+              ],
+              "guards": []
+            }
+          ],
+          "routeRequired": true,
           "tiles": [
             [
               6,
@@ -33541,59 +35197,6 @@
       ],
       "interactables": [
         {
-          "type": "chest",
-          "tile": [
-            4,
-            4
-          ],
-          "chest": {
-            "id": "time-gate-chest-kong",
-            "label": "开启左侧的宝箱",
-            "description": "箱中躺着两件不属于这个时代的兵器。",
-            "variant": "3",
-            "flag": "searched_time-gate-chest-kong",
-            "loot": {
-              "equipment": [
-                "weapon-kong-moon"
-              ],
-              "items": {
-                "hi-potion": 3,
-                "revive-candle": 1
-              },
-              "gold": 1200
-            },
-            "requiresFlag": "finalWeaponSynth",
-            "lockedMessage": "必须合成最终武器才能开启终极宝箱。"
-          }
-        },
-        {
-          "type": "chest",
-          "tile": [
-            10,
-            4
-          ],
-          "chest": {
-            "id": "time-gate-chest-helen",
-            "label": "开启右侧的宝箱",
-            "description": "箱中放着一柄法杖和几件防具。",
-            "variant": "3",
-            "flag": "searched_time-gate-chest-helen",
-            "loot": {
-              "equipment": [
-                "weapon-helen-solomon",
-                "armor-barbara-eden",
-                "relic-clockheart"
-              ],
-              "items": {
-                "hi-ether": 3
-              },
-              "gold": 1200
-            },
-            "requiresFlag": "finalWeaponSynth",
-            "lockedMessage": "必须合成最终武器才能开启终极宝箱。"
-          }
-        },
-        {
           "type": "battle",
           "tile": [
             9,
@@ -33658,6 +35261,76 @@
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-5",
           "flag": "defeatedDreadLord"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s113-00",
+          "label": "调查",
+          "tile": [
+            4,
+            4
+          ],
+          "scene": 113,
+          "source_ref": "sprite:0",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s113-01",
+          "label": "调查",
+          "tile": [
+            10,
+            4
+          ],
+          "scene": 113,
+          "source_ref": "sprite:1",
+          "art": 30,
+          "service": "task",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s113-08",
+          "label": "小精灵",
+          "tile": [
+            5,
+            16
+          ],
+          "scene": 113,
+          "source_ref": "sprite:8",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s114-03",
+          "label": "小精灵",
+          "tile": [
+            5,
+            17
+          ],
+          "scene": 114,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s115-03",
+          "label": "小精灵",
+          "tile": [
+            5,
+            17
+          ],
+          "scene": 115,
+          "source_ref": "sprite:3",
+          "art": 17,
+          "service": "dialogue",
+          "source": "original_services"
         }
       ],
       "event_tile": [
@@ -33705,848 +35378,9 @@
             ]
           }
         ]
-      }
-    },
-    "orig-101": {
-      "id": "orig-101",
-      "source_map": 101,
-      "atlas_id": 2,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.6682,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
       },
-      "map_id": 101,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-101.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-102": {
-      "id": "orig-102",
-      "source_map": 102,
-      "atlas_id": 2,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.8154,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 102,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-102.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-103": {
-      "id": "orig-103",
-      "source_map": 103,
-      "atlas_id": 3,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.7016,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 103,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-103.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-104": {
-      "id": "orig-104",
-      "source_map": 104,
-      "atlas_id": 3,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.8455,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": true,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 104,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-104.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [
-        {
-          "type": "shop",
-          "tile": [
-            4,
-            6
-          ],
-          "label": "渡鸦商人"
-        }
-      ],
-      "event_tile": null
-    },
-    "orig-105": {
-      "id": "orig-105",
-      "source_map": 105,
-      "atlas_id": 5,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.9121,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": true,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 105,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-105.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [
-        {
-          "type": "shop",
-          "tile": [
-            4,
-            6
-          ],
-          "label": "渡鸦商人"
-        }
-      ],
-      "event_tile": null
-    },
-    "orig-106": {
-      "id": "orig-106",
-      "source_map": 106,
-      "atlas_id": 4,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.5939,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": true,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 106,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-106.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [
-        {
-          "type": "shop",
-          "tile": [
-            4,
-            6
-          ],
-          "label": "渡鸦商人"
-        }
-      ],
-      "event_tile": null
-    },
-    "orig-107": {
-      "id": "orig-107",
-      "source_map": 107,
-      "atlas_id": 4,
-      "atlas_id_source": "inferred-from-tile-distribution",
-      "atlas_confidence": 0.6751,
-      "name": "试炼房间",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 8,
-      "chapter_name": "Unreferenced Variants",
-      "chapter_source": "unreferenced",
-      "area": "variants",
-      "audio_area": "arcane",
-      "legacy_area": null,
-      "music": "sorrow",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 8 章",
-      "bg": null,
-      "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 8
-      },
-      "map_id": 107,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-107.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-108": {
-      "id": "orig-108",
-      "source_map": 108,
-      "atlas_id": 2,
-      "atlas_id_source": "timegate-range-style2",
-      "atlas_confidence": 1.0,
-      "name": "时空回廊",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 9,
-      "chapter_name": "Time Gate",
-      "chapter_source": "unreferenced",
-      "area": "timegate",
-      "audio_area": "timegate",
-      "legacy_area": null,
-      "music": "time_gate",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 9 章",
-      "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 9
-      },
-      "map_id": 108,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-108.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-109": {
-      "id": "orig-109",
-      "source_map": 109,
-      "atlas_id": 2,
-      "atlas_id_source": "timegate-range-style2",
-      "atlas_confidence": 1.0,
-      "name": "时空回廊",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 9,
-      "chapter_name": "Time Gate",
-      "chapter_source": "unreferenced",
-      "area": "timegate",
-      "audio_area": "timegate",
-      "legacy_area": null,
-      "music": "time_gate",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 9 章",
-      "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 9
-      },
-      "map_id": 109,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-109.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-110": {
-      "id": "orig-110",
-      "source_map": 110,
-      "atlas_id": 2,
-      "atlas_id_source": "timegate-range-style2",
-      "atlas_confidence": 1.0,
-      "name": "时空回廊",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 9,
-      "chapter_name": "Time Gate",
-      "chapter_source": "unreferenced",
-      "area": "timegate",
-      "audio_area": "timegate",
-      "legacy_area": null,
-      "music": "time_gate",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 9 章",
-      "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 9
-      },
-      "map_id": 110,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-110.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
-    },
-    "orig-111": {
-      "id": "orig-111",
-      "source_map": 111,
-      "atlas_id": 2,
-      "atlas_id_source": "timegate-range-style2",
-      "atlas_confidence": 1.0,
-      "name": "时空回廊",
-      "name_source": "unreferenced",
-      "original_name": null,
-      "chapter": 9,
-      "chapter_name": "Time Gate",
-      "chapter_source": "unreferenced",
-      "area": "timegate",
-      "audio_area": "timegate",
-      "legacy_area": null,
-      "music": "time_gate",
-      "music_source": "semantic-area-fallback",
-      "original_music": [],
-      "source_scenes": [],
-      "primary_scene": null,
-      "scene_count": 0,
-      "width": 15,
-      "height": 17,
-      "source_floor": 2,
-      "walkable_tiles": 255,
-      "component_count": 1,
-      "largest_component_tiles": 255,
-      "spawn_tile": [
-        7,
-        8
-      ],
-      "spawn_repair": null,
-      "safe": false,
-      "prayer": false,
-      "shop": false,
-      "exits": [],
-      "transitions": [],
-      "door_groups": [],
-      "subtitle": "第 9 章",
-      "bg": null,
-      "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "encounters": [],
-      "world_map": null,
-      "map": {
-        "x": 7,
-        "y": 8,
-        "floor": 9
-      },
-      "map_id": 111,
-      "unreachableByDesign": true,
-      "background": "res://assets/maps/fullroom/orig-111.webp",
-      "tile_size": 64,
-      "solid": [
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000",
-        "000000000000000"
-      ],
-      "interactables": [],
-      "event_tile": null
+      "display_floor": 7,
+      "display_region": "timegate"
     }
   }
 }

@@ -10,6 +10,7 @@ var items: Dictionary = {}
 var skills: Dictionary = {}
 var enemies: Dictionary = {}
 var encounters: Dictionary = {}
+var battle_backgrounds: Dictionary = {}
 var areas: Dictionary = {}
 var story: Dictionary = {}
 var original_services: Dictionary = {}
@@ -28,6 +29,7 @@ func _ready() -> void:
 	skills = data.get("skills", {})
 	enemies = data.get("enemies", {})
 	encounters = data.get("encounters", {})
+	battle_backgrounds = _load_json("res://data/battle_backgrounds.json")
 	areas = data.get("areas", {})
 	story = data.get("story", {})
 	original_services = _load_json("res://data/original_services.json")
@@ -37,7 +39,6 @@ func _ready() -> void:
 		original_chests = _load_json("res://data/original_chests.json")
 	character_animations = _load_json("res://assets/characters/animations.json")
 	enemy_animations = _load_json("res://assets/enemies/animations.json")
-	_apply_original_service_interactables()
 	_apply_original_chest_interactables()
 	_ensure_input_actions()
 
@@ -80,6 +81,75 @@ func battle_map_background(map_id: int) -> String:
 	return ""
 
 
+func encounter_battle_map_id(encounter_id: String, room_id: String, source_scene: int = -1) -> int:
+	var encounter_data: Dictionary = encounters.get(encounter_id, {})
+	var explicit_map := int(encounter_data.get("battle_map_id", 0))
+	if explicit_map > 0:
+		return explicit_map
+	var encounter_mappings: Dictionary = battle_backgrounds.get("encounters", {})
+	var mapping: Dictionary = encounter_mappings.get(encounter_id, {})
+	var room_mappings: Dictionary = mapping.get("rooms", {})
+	if source_scene <= 0 and room_mappings.has(room_id):
+		var scoped: Dictionary = room_mappings[room_id]
+		return int(scoped.get("battle_map_id", 0))
+	var original_ids: Array[int] = []
+	for enemy_id in encounter_data.get("enemies", []):
+		var enemy: Dictionary = enemies.get(str(enemy_id), {})
+		var original_id := int(enemy.get("originalFighterId", 0))
+		if original_id <= 0:
+			return 0
+		original_ids.append(original_id)
+	if original_ids.is_empty():
+		return 0
+	original_ids.sort()
+	var room_data := room(room_id)
+	var source_map := int(room_data.get("source_map", -1))
+	if source_map > 0 or source_scene > 0:
+		var scenes: Dictionary = battle_backgrounds.get("scenes", {})
+		var exact_maps: Dictionary = {}
+		var random_maps: Dictionary = {}
+		for scene_key in scenes:
+			if source_scene > 0 and int(scene_key) != source_scene:
+				continue
+			for candidate in scenes[scene_key]:
+				if source_scene <= 0 and int(candidate.get("source_map", -1)) != source_map:
+					continue
+				var roster: Array = candidate.get("enemies", [])
+				var map_id := int(candidate.get("battle_map_id", 0))
+				if map_id <= 0:
+					continue
+				if str(candidate.get("kind", "")) == "fight":
+					if roster.size() == original_ids.size() and _formation_matches(roster, original_ids):
+						exact_maps[map_id] = true
+				elif original_ids.size() <= 3 and _formation_matches(roster, original_ids):
+					random_maps[map_id] = true
+		if exact_maps.size() == 1:
+			return int(exact_maps.keys()[0])
+		if exact_maps.is_empty() and random_maps.size() == 1:
+			return int(random_maps.keys()[0])
+		if source_scene > 0 or not exact_maps.is_empty() or not random_maps.is_empty():
+			return 0
+	# Only a source-script match may supply the map away from a verified room.
+	for evidence in mapping.get("evidence", []):
+		if str(evidence.get("kind", "")) == "fight":
+			return int(mapping.get("battle_map_id", 0))
+	return int(mapping.get("battle_map_id", 0)) if room_data.is_empty() else 0
+
+
+func _formation_matches(source_ids: Array, enemy_ids: Array[int]) -> bool:
+	var remaining := source_ids.duplicate()
+	for enemy_id in enemy_ids:
+		var match_index := -1
+		for index in range(remaining.size()):
+			if int(remaining[index]) == enemy_id:
+				match_index = index
+				break
+		if match_index < 0:
+			return false
+		remaining.remove_at(match_index)
+	return true
+
+
 func service_room(room_id: String) -> Dictionary:
 	var rooms_value: Variant = original_services.get("rooms", {})
 	if not (rooms_value is Dictionary):
@@ -92,111 +162,125 @@ func service_room(room_id: String) -> Dictionary:
 	return {}
 
 
+func original_npc(npc_id: String) -> Dictionary:
+	return original_services.get("npcs", {}).get(npc_id, {})
+
+
+func original_skill_id(original_id: int) -> String:
+	for skill_id in skills:
+		if int(skills[skill_id].get("originalSkillId", -1)) == original_id:
+			return str(skill_id)
+	return ""
+
+
+func room_for_original_scene(scene_id: int) -> String:
+	if scene_id >= 101 and scene_id <= 111 and rooms_walk.has("orig-%d" % scene_id):
+		# Legacy duplicate rooms still exist during incremental conversion.
+		for candidate_id in rooms_walk:
+			if not str(candidate_id).begins_with("orig-10") and not str(candidate_id).begins_with("orig-11"):
+				if _scene_in_room(room(str(candidate_id)), scene_id):
+					return str(candidate_id)
+	for room_id in rooms_walk:
+		if _scene_in_room(room(str(room_id)), scene_id):
+			return str(room_id)
+	return ""
+
+
+func _scene_in_room(room_data: Dictionary, scene_id: int) -> bool:
+	for source in room_data.get("source_scenes", []):
+		if int(source) == scene_id:
+			return true
+	return false
+
+
+func active_scene_for_room(room_id: String) -> int:
+	var room_data := room(room_id)
+	var source_scenes: Array = room_data.get("source_scenes", [])
+	# Stored scene is valid only for the actual current room and only if
+	# that source scene belongs to the room's canonical map.
+	var explicit_value: Variant = GameState.get("current_original_scene") if _has_scene_property() else -1
+	var explicit := int(explicit_value)
+	if room_id == GameState.current_room and _scene_in_room(room_data, explicit):
+		return explicit
+	for raw_variant in room_data.get("shop_variants", []):
+		if raw_variant is Dictionary:
+			var requirement: Dictionary = raw_variant.get("requires", {})
+			if bool(GameState.meets_requirement(requirement).get("ok", false)):
+				return int(raw_variant.get("scene", -1))
+	if room_id == "orig-50":
+		if GameState.flags.get("original-event-73", false):
+			return 107
+		if GameState.flags.get("original-event-66", false):
+			return 106
+		if GameState.flags.get("original-event-55", false):
+			return 105
+		if GameState.flags.get("original-event-42", false) or GameState.chapter >= 3:
+			return 104
+	return int(room_data.get("primary_scene", source_scenes[0] if not source_scenes.is_empty() else -1))
+
+
+func _has_scene_property() -> bool:
+	for property in GameState.get_property_list():
+		if property.get("name") == "current_original_scene":
+			return true
+	return false
+
+
+func npc_active(room_id: String, marker: Dictionary) -> bool:
+	var npc := original_npc(str(marker.get("id", "")))
+	if npc.is_empty() or int(npc.get("scene", -1)) != active_scene_for_room(room_id):
+		return false
+	if bool(npc.get("once", false)) and bool(GameState.flags.get("npc-used:" + str(npc["id"]), false)):
+		return false
+	return true
+
+
 func shop_scene_for_room(room_id: String) -> int:
-	var room_data: Dictionary = room(room_id)
-	var variants_value: Variant = room_data.get("shop_variants", [])
-	if not (variants_value is Array):
-		return -1
-	for raw_variant in variants_value:
-		if not (raw_variant is Dictionary):
-			continue
-		var variant: Dictionary = raw_variant
-		var requirement_value: Variant = variant.get("requires", {})
-		var requirement: Dictionary = requirement_value if requirement_value is Dictionary else {}
-		if bool(GameState.meets_requirement(requirement).get("ok", false)):
-			return int(variant.get("scene", -1))
-	return -1
+	return active_scene_for_room(room_id)
 
 
-func shop_stock_for_room(room_id: String, scene_id: int = -1) -> Dictionary:
-	var service_rooms: Dictionary = service_room(room_id)
-	if service_rooms.is_empty():
+func shop_stock_for_room(room_id: String, scene_id: int = -1, shop_ref: String = "") -> Dictionary:
+	if scene_id < 0:
+		scene_id = shop_scene_for_room(room_id)
+	var service := service_room(room_id)
+	var refs: Array = service.get("shop_refs_by_scene", {}).get(str(scene_id), service.get("shop_refs", []))
+	var shops: Dictionary = original_services.get("shops", {})
+	if shop_ref.is_empty():
+		if refs.size() != 1:
+			return {}
+		shop_ref = str(refs[0])
+	if not refs.has(shop_ref):
 		return {}
-	var shop_refs_value: Variant = service_rooms.get("shop_refs", [])
-	if scene_id > 0:
-		var by_scene_value: Variant = service_rooms.get("shop_refs_by_scene", {})
-		if by_scene_value is Dictionary:
-			var by_scene: Dictionary = by_scene_value
-			var scene_refs: Variant = by_scene.get(str(scene_id), [])
-			if scene_refs is Array and not (scene_refs as Array).is_empty():
-				shop_refs_value = scene_refs
-	if not (shop_refs_value is Array):
+	var shop: Dictionary = shops.get(shop_ref, {})
+	if shop.is_empty() or int(shop.get("source_scene", -1)) != scene_id:
 		return {}
-	var shops_value: Variant = original_services.get("shops", {})
-	if not (shops_value is Dictionary):
-		return {}
-	var shops: Dictionary = shops_value
-	var item_entries: Array = []
-	var equipment_entries: Array = []
-	var seen: Dictionary = {}
-	var original_stock_count := 0
-	var item_ids: Array = []
-	var equipment_ids: Array = []
-	for raw_shop_id in shop_refs_value:
-		var shop_id := str(raw_shop_id)
-		var shop_value: Variant = shops.get(shop_id, {})
-		if not (shop_value is Dictionary):
+	var result := {"items": [], "equipment": [], "item_entries": [], "equipment_entries": [],
+		"source": "original_services", "shop_ref": shop_ref, "original_stock_count": 0, "resolved_stock_count": 0}
+	var stock: Array = shop.get("stock", [])
+	result["original_stock_count"] = stock.size()
+	for entry in stock:
+		var resolved := original_item_target(entry.get("original_item_id", 0))
+		if resolved.is_empty():
 			continue
-		var shop: Dictionary = shop_value
-		var stock_value: Variant = shop.get("stock", [])
-		if not (stock_value is Array):
-			continue
-		var stock: Array = stock_value
-		for raw_entry in stock:
-			if not (raw_entry is Dictionary):
-				continue
-			var entry: Dictionary = raw_entry
-			original_stock_count += 1
-			var resolved := _resolve_original_item(entry.get("original_item_id", ""))
-			if resolved.is_empty():
-				continue
-			var target_id := str(resolved.get("target_id", ""))
-			var kind := str(resolved.get("kind", ""))
-			var unique_key := kind + ":" + target_id
-			if seen.has(unique_key):
-				continue
-			seen[unique_key] = true
-			var resolved_entry := {
-				"target_id": target_id,
-				"kind": kind,
-				"price": maxi(int(entry.get("price", 0)), 0),
-				"original_item_id": int(entry.get("original_item_id", 0)),
-				"mapping_confidence": str(resolved.get("confidence", "")),
-			}
-			if kind == "equipment":
-				equipment_entries.append(resolved_entry)
-				equipment_ids.append(target_id)
-			else:
-				item_entries.append(resolved_entry)
-				item_ids.append(target_id)
-	if item_entries.is_empty() and equipment_entries.is_empty():
-		return {}
-	return {
-		"items": item_ids,
-		"equipment": equipment_ids,
-		"item_entries": item_entries,
-		"equipment_entries": equipment_entries,
-		"source": "original_services",
-		"original_stock_count": original_stock_count,
-		"resolved_stock_count": item_entries.size() + equipment_entries.size(),
-	}
+		var target_id := str(resolved.get("target_id", ""))
+		var kind := str(resolved.get("kind", ""))
+		var equipment_row := kind == "equipment"
+		result["equipment" if equipment_row else "items"].append(target_id)
+		result["equipment_entries" if equipment_row else "item_entries"].append({
+			"target_id": target_id, "kind": kind, "price": maxi(int(entry.get("price", 0)), 0),
+			"original_item_id": int(entry.get("original_item_id", 0)), "shop_ref": shop_ref,
+			"limit": maxi(int(entry.get("limit", 0)), 0),
+		})
+		result["resolved_stock_count"] += 1
+	return result
 
 
-func shop_price_for_room(room_id: String, kind: String, target_id: String, scene_id: int = -1) -> int:
-	var stock := shop_stock_for_room(room_id, scene_id)
-	if stock.is_empty():
-		return -1
-	var entries_key := "equipment_entries" if kind == "equipment" else "item_entries"
-	var entries_value: Variant = stock.get(entries_key, [])
-	if not (entries_value is Array):
-		return -1
-	var entries: Array = entries_value
-	for raw_entry in entries:
-		if not (raw_entry is Dictionary):
-			continue
-		var entry: Dictionary = raw_entry
+func shop_price_for_room(room_id: String, kind: String, target_id: String, scene_id: int = -1, shop_ref: String = "") -> int:
+	var stock := shop_stock_for_room(room_id, scene_id, shop_ref)
+	var key := "equipment_entries" if kind == "equipment" else "item_entries"
+	for entry in stock.get(key, []):
 		if str(entry.get("target_id", "")) == target_id:
-			return maxi(int(entry.get("price", 0)), 0)
+			return int(entry["price"])
 	return -1
 
 
@@ -225,71 +309,6 @@ func prayers_for_room(room_id: String) -> Array:
 
 func original_item_target(original_item_id: Variant) -> Dictionary:
 	return _resolve_original_item(original_item_id)
-
-
-func _apply_original_service_interactables() -> void:
-	var service_rooms_value: Variant = original_services.get("rooms", {})
-	if not (service_rooms_value is Dictionary):
-		return
-	var service_rooms: Dictionary = service_rooms_value
-	for raw_room_id in service_rooms.keys():
-		var room_id := str(raw_room_id)
-		var service_room_value: Variant = service_rooms.get(raw_room_id, {})
-		if not (service_room_value is Dictionary):
-			continue
-		var service_room_data: Dictionary = service_room_value
-		var injected_value: Variant = service_room_data.get("shop_interactables", [])
-		if not (injected_value is Array):
-			continue
-		var injected: Array = injected_value
-		if injected.is_empty():
-			continue
-		var room_value: Variant = rooms_walk.get(room_id, {})
-		if not (room_value is Dictionary):
-			continue
-		var room_data: Dictionary = room_value
-		var interactables_value: Variant = room_data.get("interactables", [])
-		var interactables: Array = []
-		if interactables_value is Array:
-			interactables = interactables_value
-		for raw_injected in injected:
-			if not (raw_injected is Dictionary):
-				continue
-			var injected_data: Dictionary = raw_injected
-			var tile_value: Variant = injected_data.get("tile", [])
-			if not (tile_value is Array):
-				continue
-			var tile: Array = tile_value
-			if tile.size() < 2:
-				continue
-			var exists := false
-			for raw_interactable in interactables:
-				if not (raw_interactable is Dictionary):
-					continue
-				var interactable: Dictionary = raw_interactable
-				if str(interactable.get("type", "")) != "shop":
-					continue
-				var existing_tile_value: Variant = interactable.get("tile", [])
-				if not (existing_tile_value is Array):
-					continue
-				var existing_tile: Array = existing_tile_value
-				if (
-					existing_tile.size() >= 2
-					and int(existing_tile[0]) == int(tile[0])
-					and int(existing_tile[1]) == int(tile[1])
-				):
-					exists = true
-					break
-			if exists:
-				continue
-			interactables.append({
-				"type": "shop",
-				"tile": [int(tile[0]), int(tile[1])],
-				"label": str(injected_data.get("label", "原版商店")),
-				"source": "original_services",
-			})
-		room_data["interactables"] = interactables
-		rooms_walk[room_id] = room_data
 
 
 func _apply_original_chest_interactables() -> void:
@@ -353,54 +372,43 @@ func _apply_original_chest_interactables() -> void:
 		rooms_walk[room_id] = room_data
 
 
+func canonical_item_id(item_id: String) -> String:
+	var aliases: Dictionary = data.get("itemAliases", {})
+	return str(aliases.get(item_id, item_id))
+
+
+func equipment_allowed(character_id: String, equipment_id: String) -> bool:
+	var character: Dictionary = characters.get(character_id, {})
+	var piece: Dictionary = equipment.get(equipment_id, {})
+	if character.is_empty() or piece.is_empty():
+		return false
+	if piece.has("wielderClass"):
+		var wielder_class := int(piece["wielderClass"])
+		return wielder_class == 0 or wielder_class == int(character.get("wielderClass", -1))
+	var allowed: Array = piece.get("allowed", [])
+	return allowed.is_empty() or allowed.has(character_id)
+
+
 func _resolve_original_item(original_item_id: Variant) -> Dictionary:
 	var normalized_id := int(original_item_id)
 	if normalized_id <= 0:
 		return {}
-	var map_value: Variant = original_services.get("original_item_map", {})
-	if map_value is Dictionary:
-		var item_map: Dictionary = map_value
-		var mapping_value: Variant = item_map.get(str(normalized_id), {})
-		if mapping_value is Dictionary:
-			var mapping: Dictionary = mapping_value
-			var target_id := str(mapping.get("target_id", ""))
-			var kind := str(mapping.get("kind", "item"))
-			if not target_id.is_empty():
-				if kind == "equipment":
-					if equipment.has(target_id):
-						return {
-							"target_id": target_id,
-							"kind": kind,
-							"confidence": str(mapping.get("confidence", "")),
-						}
-				elif items.has(target_id):
-					return {
-						"target_id": target_id,
-						"kind": kind,
-						"confidence": str(mapping.get("confidence", "")),
-					}
-	# Fall back to data derived from game_data.json when no explicit mapping applies.
-	var derived_item_id := "orig-item-%d" % normalized_id
-	if items.has(derived_item_id):
-		return {
-			"target_id": derived_item_id,
-			"kind": "item",
-			"confidence": "derived",
-		}
-	for raw_equipment_id in equipment.keys():
-		var equipment_value: Variant = equipment.get(raw_equipment_id, {})
-		if not (equipment_value is Dictionary):
-			continue
-		var equipment_data: Dictionary = equipment_value
-		if int(equipment_data.get("originalItemId", 0)) != normalized_id:
-			continue
-		var equipment_id := str(raw_equipment_id)
-		if equipment.has(equipment_id):
-			return {
-				"target_id": equipment_id,
-				"kind": "equipment",
-				"confidence": "derived",
-			}
+	for kind in ["item", "equipment"]:
+		var definitions: Dictionary = items if kind == "item" else equipment
+		for target_id in definitions:
+			var definition: Dictionary = definitions[target_id]
+			if int(definition.get("originalItemId", 0)) == normalized_id:
+				return {"target_id": target_id, "kind": kind, "confidence": "exact"}
+
+	# Legacy service data may still reference an ID without a declared original ID.
+	var item_map: Dictionary = original_services.get("original_item_map", {})
+	var mapping: Dictionary = item_map.get(str(normalized_id), {})
+	var kind := str(mapping.get("kind", "item"))
+	var target_id := str(mapping.get("target_id", ""))
+	if kind == "item":
+		target_id = canonical_item_id(target_id)
+	if (kind == "item" and items.has(target_id)) or (kind == "equipment" and equipment.has(target_id)):
+		return {"target_id": target_id, "kind": kind, "confidence": str(mapping.get("confidence", ""))}
 	return {}
 
 

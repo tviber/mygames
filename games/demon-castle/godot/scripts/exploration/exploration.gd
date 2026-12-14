@@ -5,7 +5,10 @@ signal boss_requested(event_data: Dictionary)
 signal room_entered(room_data: Dictionary)
 signal cutscene_requested(cutscene_id: String)
 signal title_requested
+signal slots_requested
 
+const FOLLOWERS = preload("res://scripts/exploration/party_followers.gd")
+const DOOR_SHUTTER = preload("res://scripts/exploration/door_shutter.gd")
 const PARTY_MENU = preload("res://scripts/exploration/party_menu.gd")
 const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
 const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
@@ -55,6 +58,8 @@ var _roam_grace_timer := 0.0
 var _last_triggered_roam_id := -1
 var _next_roam_id := 1
 var _runtime_encounter_ids: Array[String] = []
+var _followers: Node2D
+var _shutter: CanvasLayer
 var _player: Node2D
 var _player_sprite: Sprite2D
 var _player_fallback: Label
@@ -96,6 +101,9 @@ func _ready() -> void:
 	_walk_manifest = _load_walk_manifest()
 	_build_world()
 	GameState.state_changed.connect(_on_game_state_changed)
+	GameState.mission_started.connect(_on_mission_started)
+	GameState.key_item_received.connect(_on_key_item_received)
+	_hud.map_requested.connect(_open_map)
 	_ready_complete = true
 	if not _pending_room_id.is_empty():
 		setup(_pending_room_id, _pending_tile, _pending_direction)
@@ -145,9 +153,11 @@ func set_world_paused(value: bool) -> void:
 		if value:
 			_step_tween.pause()
 		else:
-			_step_tween.resume()
+			_step_tween.play()
+	if _followers != null:
+		_followers.set_movement_paused(value)
 	_refresh_control_state()
-	_hud.set_world_hud_visible(not value)
+	_hud.set_world_hud_visible(not value and not _overlay_open)
 	if value:
 		_hud.set_context("")
 	else:
@@ -249,7 +259,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_menu()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("interact"):
+	if event.is_action_pressed("interact") or event.is_action_pressed("confirm"):
 		_try_interact()
 		get_viewport().set_input_as_handled()
 		return
@@ -388,6 +398,9 @@ func _try_tap_to_move(screen_position: Vector2) -> void:
 
 func _build_world() -> void:
 	_room_renderer._build_world()
+	_followers = FOLLOWERS.new()
+	add_child(_followers)
+	move_child(_followers, _player.get_index())
 
 func _ensure_initial_room() -> void:
 	if not current_room_id.is_empty() or not _ready_complete:
@@ -407,7 +420,8 @@ func _activate_room(
 	announce: bool,
 	autosave: bool,
 	trigger_on_enter: bool,
-	allow_chapter_advance: bool = true
+	allow_chapter_advance: bool = true,
+	original_scene: int = -1
 ) -> void:
 	_cancel_virtual_stick()
 	var room_data: Dictionary = DataDB.room(room_id)
@@ -418,7 +432,7 @@ func _activate_room(
 	var resolved_tile := _resolve_arrival_tile(room_id, tile, current_room_id)
 	var normalized_direction := _normalize_direction(direction)
 	var previous_room := current_room_id
-	GameState.enter_room(room_id, resolved_tile, allow_chapter_advance)
+	GameState.enter_room(room_id, resolved_tile, allow_chapter_advance, original_scene)
 	GameState.player_direction = normalized_direction
 	_notify_mission_enter_room(room_id)
 	_rebuild_room(room_id, resolved_tile, normalized_direction)
@@ -451,6 +465,29 @@ func _announce_room_entry(
 		return
 	if trigger_on_enter:
 		_emit_on_enter_cutscene_if_needed(previous_room)
+	if _shutter == null:
+		_transitioning = false
+	_refresh_control_state()
+	_update_context_prompt()
+
+
+func _transition_to_room(room_id: String, tile: Vector2i, direction: String, original_scene: int = -1) -> void:
+	if _shutter != null or not is_inside_tree():
+		return
+	_transitioning = true
+	_cancel_virtual_stick()
+	_refresh_control_state()
+	_shutter = DOOR_SHUTTER.new()
+	add_child(_shutter)
+	await _shutter.move_to(1.0)
+	if not is_inside_tree():
+		return
+	_activate_room(room_id, tile, direction, true, true, true, true, original_scene)
+	await _shutter.move_to(0.0)
+	if not is_inside_tree():
+		return
+	_shutter.queue_free()
+	_shutter = null
 	_transitioning = false
 	_refresh_control_state()
 	_update_context_prompt()
@@ -487,6 +524,8 @@ func _emit_on_enter_cutscene_if_needed(previous_room: String) -> void:
 
 func _rebuild_room(room_id: String, target_tile: Vector2i, direction: String, preserve_roamers: bool = false) -> void:
 	_room_renderer._rebuild_room(room_id, target_tile, direction, preserve_roamers)
+	if _followers != null:
+		_followers.sync(self, not preserve_roamers)
 
 
 func _configure_camera(map_width: int, map_height: int) -> void:
@@ -643,7 +682,7 @@ func _try_step(direction: String, continuous: bool = false) -> void:
 	_walk_row = _walk_row_for_direction(normalized)
 	var vector := _direction_vector(normalized)
 	var target := player_tile + vector
-	if not _is_tile_walkable_in(room, target):
+	if not _is_tile_walkable_in(room, target) or not _allows_walk_lock(target):
 		_continuous_step = false
 		_set_walk_column(1)
 		_update_context_prompt()
@@ -659,6 +698,8 @@ func _try_step(direction: String, continuous: bool = false) -> void:
 	else:
 		_step_tween.set_trans(Tween.TRANS_SINE)
 		_step_tween.set_ease(Tween.EASE_IN_OUT)
+	if _followers != null:
+		_followers.step_from(_tile_center(player_tile), normalized, STEP_DURATION)
 	_step_tween.tween_property(_player, "position", _tile_center(target), STEP_DURATION)
 	_step_tween.tween_callback(_finish_step.bind(target, normalized))
 
@@ -756,30 +797,99 @@ func _opposite_direction(direction: String) -> String:
 			return "left"
 
 
+func _allows_walk_lock(tile: Vector2i) -> bool:
+	for raw_lock in room.get("walk_locks", []):
+		var lock: Dictionary = _dictionary_value(raw_lock)
+		if tile == _tile_from_array(lock.get("tile", []), Vector2i(-1, -1)):
+			return _resolve_exit_unlock({"unlock": lock})
+	return true
+
+
 func _resolve_exit_unlock(exit_data: Dictionary) -> bool:
 	var unlock := _dictionary_value(exit_data.get("unlock", {}))
 	if unlock.is_empty():
 		return true
 	var unlock_flag := str(unlock.get("flag", ""))
-	if not unlock_flag.is_empty() and bool(GameState.flags.get(unlock_flag, false)):
+	var trigger := int(unlock.get("originalTrigger", -1))
+	var event_flag := "original-event-%d" % trigger if trigger >= 0 else ""
+	if (
+		(not unlock_flag.is_empty() and bool(GameState.flags.get(unlock_flag, false)))
+		or (not event_flag.is_empty() and bool(GameState.flags.get(event_flag, false)))
+	):
 		return true
 	var unlock_requirement := _dictionary_value(unlock.get("requires", {}))
 	var unlock_result: Dictionary = GameState.meets_requirement(unlock_requirement)
-	if not bool(unlock_result.get("ok", false)):
-		var locked_message := str(
-			unlock.get("lockedMessage", unlock_result.get("message", "门被锁住了。"))
-		)
-		_hud.show_toast(locked_message, "rose", 2.8)
-		return false
+	var costs := {}
 	for raw_item_id in unlock.get("consumeItems", []):
-		GameState.spend_item(str(raw_item_id))
+		var item_id := str(raw_item_id)
+		costs[item_id] = int(costs.get(item_id, 0)) + 1
+	for item_id in costs:
+		if GameState.item_count(str(item_id)) < int(costs[item_id]):
+			unlock_result = {"ok": false, "message": "缺少必要的钥匙或物品。"}
+	if not bool(unlock_result.get("ok", false)):
+		_hud.show_toast(
+			str(unlock.get("lockedMessage", unlock_result.get("message", "门被锁住了。"))),
+			"rose", 2.8
+		)
+		return false
+	var director := _mission_director()
+	if trigger >= 0 and director != null and director.has_method("resolve_unlock"):
+		director.call("resolve_unlock", current_room_id, trigger)
+	for item_id in costs:
+		var remaining := GameState.item_count(str(item_id)) - int(costs[item_id])
+		if remaining <= 0:
+			GameState.inventory.erase(item_id)
+		else:
+			GameState.inventory[item_id] = remaining
 	if not unlock_flag.is_empty():
 		GameState.flags[unlock_flag] = true
+	if not event_flag.is_empty():
+		GameState.flags[event_flag] = true
 	GameState.state_changed.emit()
 	var open_message := str(unlock.get("message", ""))
 	if not open_message.is_empty():
 		_hud.show_toast(open_message, "gold", 2.4)
 	return true
+
+
+func _portal_guards_match(guards: Array) -> bool:
+	for guard in guards:
+		for raw_term in str(guard).split("&", false):
+			var term := raw_term.strip_edges()
+			var negated := term.begins_with("!")
+			if negated:
+				term = term.substr(1)
+			if not term.begins_with("event[") or not term.ends_with("]"):
+				return false
+			var number := term.substr(6, term.length() - 7)
+			if not number.is_valid_int():
+				return false
+			var present := bool(GameState.flags.get("original-event-%d" % int(number), false))
+			if present == negated:
+				return false
+	return true
+
+
+func _resolve_original_portal(exit_data: Dictionary) -> Dictionary:
+	var active := GameState.current_original_scene
+	if active <= 0 and DataDB.has_method("active_scene_for_room"):
+		active = int(DataDB.call("active_scene_for_room", current_room_id))
+	if active <= 0:
+		active = int(room.get("primary_scene", -1))
+	if bool(exit_data.get("sceneSpecific", false)) and int(exit_data.get("originalSourceScene", -1)) != active:
+		return {}
+	for raw_route in exit_data.get("originalRoutes", []):
+		var route := _dictionary_value(raw_route)
+		if int(route.get("originalSourceScene", -1)) != active:
+			continue
+		var guards: Array = route.get("guards", [])
+		if _portal_guards_match(guards):
+			var selected := exit_data.duplicate()
+			selected.merge(route, true)
+			return selected
+	if bool(exit_data.get("routeRequired", false)):
+		return {}
+	return exit_data
 
 
 func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
@@ -793,7 +903,9 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 			continue
 		var exit_data: Dictionary = raw_exit
 		if _exit_matches_tile(exit_data, tile):
-			matching.append(exit_data)
+			var resolved_exit := _resolve_original_portal(exit_data)
+			if not resolved_exit.is_empty():
+				matching.append(resolved_exit)
 	if matching.is_empty():
 		return false
 	var chosen_exit: Dictionary = {}
@@ -805,8 +917,6 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 		if _exit_step_direction(candidate) == _normalize_direction(step_direction):
 			break
 	if chosen_exit.is_empty():
-		return false
-	if not _resolve_exit_unlock(chosen_exit):
 		return false
 	var requirement := _dictionary_value(chosen_exit.get("requires", {}))
 	var requirement_result: Dictionary = GameState.meets_requirement(requirement)
@@ -823,20 +933,32 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 	if target_room_id.is_empty() or DataDB.room(target_room_id).is_empty():
 		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
 		return false
-	var from_room := current_room_id
-	# Arrive in front of the door that leads back, so returning is never a
-	# guess.  One-way exits fall back to their stored arrival tile.
-	var arrival_tile := _reverse_exit_spawn(from_room, target_room_id)
-	if arrival_tile.x < 0:
-		arrival_tile = _tile_from_array(
-			chosen_exit.get("arrival_tile", []),
-			Vector2i(-1, -1)
-		)
+	# The stored interior tile distinguishes multiple doors to the same map.
+	# It was checked against the source scene's reciprocal landing.
+	var arrival_tile := _tile_from_array(
+		chosen_exit.get("arrival_tile", []), Vector2i(-1, -1)
+	)
+	if not _is_tile_walkable_in(DataDB.room(target_room_id), arrival_tile):
+		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
+		return false
+	if not _resolve_exit_unlock(chosen_exit):
+		return false
 	var travel_direction := _exit_step_direction(chosen_exit)
 	if travel_direction.is_empty():
 		travel_direction = _normalize_direction(str(chosen_exit.get("direction", player_direction)))
 	_transitioning = true
-	_activate_room(target_room_id, arrival_tile, travel_direction, true, true, true)
+	var original_scene := int(chosen_exit.get(
+		"originalTargetScene", chosen_exit.get("target_scene", -1)
+	))
+	var destination_data := DataDB.room(target_room_id)
+	var scene_matches := false
+	for source_scene in destination_data.get("source_scenes", []):
+		if int(source_scene) == original_scene:
+			scene_matches = true
+			break
+	if not scene_matches:
+		original_scene = int(destination_data.get("primary_scene", -1))
+	_transition_to_room(target_room_id, arrival_tile, travel_direction, original_scene)
 	return true
 
 
@@ -899,7 +1021,12 @@ func _is_exit_tile(tile: Vector2i) -> bool:
 
 
 func _try_interact() -> void:
-	_interaction_resolver._try_interact()
+	if not _can_accept_world_input():
+		return
+	if _find_nearby_interaction().is_empty():
+		_open_map()
+	else:
+		_interaction_resolver._try_interact()
 
 
 func _execute_interaction(interaction: Dictionary) -> void:
@@ -999,6 +1126,14 @@ func _open_menu() -> void:
 		return
 	var menu := PARTY_MENU.new()
 	menu.closed.connect(_on_overlay_closed)
+	menu.map_requested.connect(func() -> void:
+		_close_overlay()
+		_open_map()
+	)
+	menu.slots_requested.connect(func() -> void:
+		_close_overlay()
+		slots_requested.emit()
+	)
 	menu.save_imported.connect(func() -> void:
 		_close_overlay()
 		refresh_room()
@@ -1021,10 +1156,10 @@ func _open_shop(interaction: Dictionary = {}) -> void:
 	shop.closed.connect(_on_overlay_closed)
 	shop.purchase_made.connect(_on_shop_purchase)
 	_open_overlay(shop)
-	shop.open_shop(current_room_id, shop_mode, shop_title)
+	shop.open_shop(current_room_id, shop_mode, shop_title, str(data.get("shop_ref", "")))
 
 
-func _open_prayer() -> void:
+func _open_prayer(prayer_refs: Array = []) -> void:
 	if not _can_open_overlay():
 		return
 	var prayer := PRAYER_OVERLAY.new()
@@ -1032,7 +1167,7 @@ func _open_prayer() -> void:
 	prayer.teleport_requested.connect(_on_prayer_teleport)
 	prayer.rested.connect(_on_prayer_rested)
 	_open_overlay(prayer)
-	prayer.open_prayer(current_room_id)
+	prayer.open_prayer(current_room_id, prayer_refs)
 
 
 func _open_fairy_service(interaction: Dictionary) -> void:
@@ -1075,7 +1210,7 @@ func _close_overlay() -> void:
 		_active_overlay.queue_free()
 	_active_overlay = null
 	_overlay_open = false
-	_hud.set_world_hud_visible(true)
+	_hud.set_world_hud_visible(not _paused)
 	_refresh_control_state()
 	_update_context_prompt()
 
@@ -1088,6 +1223,22 @@ func _on_shop_purchase(message: String) -> void:
 	_hud.refresh_world_hud(room)
 	if not message.is_empty():
 		_hud.show_toast(message, "leaf", 1.8)
+
+
+func _teleport_original_service(result: Dictionary) -> void:
+	var room_id := str(result.get("destination_room", ""))
+	var destination := DataDB.room(room_id)
+	if destination.is_empty():
+		return
+	_close_overlay()
+	_transitioning = true
+	var target: Vector2i = result.get("destination_tile", _default_spawn_for_room(destination))
+	if target.x < 0 or target.y < 0:
+		target = _default_spawn_for_room(destination)
+	_activate_room(
+		room_id, target, str(result.get("destination_direction", "down")),
+		true, true, false, false, int(result.get("destination_scene", -1))
+	)
 
 
 func _on_prayer_teleport(room_id: String) -> void:
@@ -1112,6 +1263,17 @@ func _on_game_state_changed() -> void:
 	_update_boss_marker()
 	if _leader_id != _select_leader_id():
 		_update_player_texture()
+	if _followers != null:
+		_followers.sync(self)
+
+
+func _on_mission_started(_mission_id: String, _text: String) -> void:
+	_hud.show_toast("新任务开启", "gold", 2.6)
+
+
+func _on_key_item_received(item_id: String) -> void:
+	var item: Dictionary = DataDB.items.get(item_id, {})
+	_hud.show_toast("获得关键道具：%s" % str(item.get("name", item_id)), "gold", 2.8)
 
 
 func _can_accept_world_input() -> bool:
@@ -1154,6 +1316,9 @@ func _update_context_prompt() -> void:
 		_hud.set_context("")
 		return
 	match str(interaction.get("type", "")):
+		"npc":
+			var npc_data := _dictionary_value(interaction.get("data", {}))
+			_hud.set_context("互动：" + str(npc_data.get("label", "小精灵")))
 		"boss":
 			_hud.set_context("互动：挑战守关强敌")
 		"search":

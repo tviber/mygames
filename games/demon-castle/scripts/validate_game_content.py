@@ -6,6 +6,9 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+from normalize_room_portals import portal_destinations
+from validate_original_portals import validate_source_portals
+
 SPECIAL_ENEMY_HP = 9999
 SPECIAL_ENEMY_PREFIXES = ("event-maid",)
 
@@ -271,6 +274,8 @@ def validate_room_shape(
 
 
 def validate_interactables(room_id: str, room: dict[str, Any], report: Report) -> None:
+    trigger_tiles = room_trigger_tiles(room)
+    blocking_props = {"heal_npc", "prayer", "shop", "search", "chest"}
     for index, raw_item in enumerate(room.get("interactables", []) or []):
         if not isinstance(raw_item, dict):
             report.error(f"{room_id}: interactable {index} is not an object")
@@ -279,6 +284,8 @@ def validate_interactables(room_id: str, room: dict[str, Any], report: Report) -
         if tile is None:
             report.error(f"{room_id}: interactable {index} tile is missing")
             continue
+        if tile in trigger_tiles and raw_item.get("type") in blocking_props and not raw_item.get("passthrough"):
+            report.error(f"{room_id}: interactable {index} blocks door tile {tile}")
         if not is_walkable(room, tile):
             # The original engine places props on wall tiles, reachable from an adjacent floor tile.
             reachable = any(
@@ -331,7 +338,7 @@ def find_exit(room: dict[str, Any] | None, target: str) -> dict[str, Any]:
     if not isinstance(room, dict):
         return {}
     for raw_exit in room.get("exits", []) or []:
-        if isinstance(raw_exit, dict) and str(raw_exit.get("room", "")) == target:
+        if isinstance(raw_exit, dict) and target in portal_destinations(raw_exit):
             return raw_exit
     return {}
 
@@ -675,7 +682,7 @@ def validate_exit_original_consistency(
     exit_targets: set[str] = set()
     for raw_exit in room.get("exits", []) or []:
         if isinstance(raw_exit, dict):
-            exit_targets.add(str(raw_exit.get("room", "")))
+            exit_targets.update(portal_destinations(raw_exit))
     transition_targets: set[str] = set()
     for raw_transition in room.get("transitions", []) or []:
         if not isinstance(raw_transition, dict):
@@ -841,7 +848,7 @@ def validate_exit_reciprocity(
         back_exits = [
             back
             for back in target_room.get("exits", []) or []
-            if isinstance(back, dict) and str(back.get("room", "")) == room_id
+            if isinstance(back, dict) and room_id in portal_destinations(back)
         ]
         if not back_exits:
             if not one_way:
@@ -856,12 +863,13 @@ def validate_exit_reciprocity(
                 f"return exit"
             )
             continue
-        expected = tile_pair(back_exits[0].get("spawn_tile"))
+        expected = {tile_pair(back.get("spawn_tile")) for back in back_exits}
+        expected.discard(None)
         arrival = tile_pair(raw_exit.get("arrival_tile"))
-        if expected is not None and arrival != expected:
+        if expected and arrival not in expected:
             report.error(
                 f"{room_id}: exit {index} -> {target} arrival {arrival} must be the return "
-                f"spawn {expected}"
+                f"spawn {sorted(expected)}"
             )
         if arrival is not None and arrival in room_trigger_tiles(target_room):
             report.error(
@@ -1113,9 +1121,6 @@ def progression_reachable(
             for exit_data in room.get("exits", []) or []:
                 if not isinstance(exit_data, dict):
                     continue
-                target = str(exit_data.get("room", ""))
-                if not target or target in reachable or target not in rooms:
-                    continue
                 requirement = exit_data.get("requires", {})
                 need = set()
                 if isinstance(requirement, dict):
@@ -1124,8 +1129,11 @@ def progression_reachable(
                     continue
                 if not exit_geometry_usable(room, exit_data):
                     continue
-                reachable.add(target)
-                changed = True
+                for target in portal_destinations(exit_data):
+                    if target not in rooms or target in reachable:
+                        continue
+                    reachable.add(target)
+                    changed = True
         for room_id in sorted(reachable):
             if room_id in consumed:
                 continue
@@ -1766,14 +1774,12 @@ def reachable_rooms(
         for raw_exit in room.get("exits", []) or []:
             if not isinstance(raw_exit, dict):
                 continue
-            target = str(raw_exit.get("room", ""))
-            if target in all_rooms and target not in parents:
-                # Doors are only usable when their trigger tile can actually be
-                # stepped on without firing a different door first.
-                if not exit_geometry_usable(room, raw_exit):
-                    continue
-                parents[target] = room_id
-                queue.append(target)
+            if not exit_geometry_usable(room, raw_exit):
+                continue
+            for target in sorted(portal_destinations(raw_exit)):
+                if target in all_rooms and target not in parents:
+                    parents[target] = room_id
+                    queue.append(target)
     return parents
 
 
@@ -1827,6 +1833,18 @@ def main() -> int:
             )
 
     validate_specific_regression_sites(all_rooms, report)
+
+    if original_scene_encounters is not None:
+        portal_errors, portal_counts = validate_source_portals(all_rooms)
+        for portal_error in portal_errors:
+            report.error(portal_error)
+        report.note(
+            "original walk routes verified against scene-events.json: "
+            f"{portal_counts['traced']} bound commands, "
+            f"{portal_counts['required']} required, "
+            f"{portal_counts['scripted']} scripted exceptions, "
+            f"{portal_counts['projections']} projected thresholds"
+        )
 
     cutscenes = data.get("story", {}).get("cutscenes", {})
     validate_cutscene_stages(cutscenes, all_rooms, report)

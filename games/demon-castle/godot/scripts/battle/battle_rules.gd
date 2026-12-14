@@ -34,8 +34,6 @@ static func status_text(unit: Dictionary) -> String:
 		var turns := int(statuses[status_id])
 		if turns > 0:
 			parts.append("%s%d" % [str(STATUS_NAMES.get(status_id, status_id)), turns])
-	if bool(unit.get("guarding", false)):
-		parts.append("防御")
 	return " · ".join(parts)
 
 
@@ -65,8 +63,6 @@ static func effective_def(unit: Dictionary) -> float:
 		value *= 1.45
 	if status_value(unit, "sunder") > 0:
 		value *= 0.85
-	if bool(unit.get("guarding", false)):
-		value *= 1.55
 	return value
 
 
@@ -76,8 +72,6 @@ static func effective_mdef(unit: Dictionary) -> float:
 		value *= 1.45
 	if status_value(unit, "sunder") > 0:
 		value *= 0.85
-	if bool(unit.get("guarding", false)):
-		value *= 1.55
 	return value
 
 
@@ -112,8 +106,6 @@ static func calculate_damage(attacker: Dictionary, defender: Dictionary, power: 
 	)
 	var critical := randf() < critical_chance
 	var amount := roundi(raw * variance * (1.62 if critical else 1.0))
-	if bool(defender.get("guarding", false)):
-		amount = roundi(float(amount) * 0.5)
 	return {"amount": maxi(1, amount), "critical": critical}
 
 

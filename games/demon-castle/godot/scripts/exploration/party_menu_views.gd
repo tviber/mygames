@@ -190,8 +190,7 @@ func _build_equipment_view() -> void:
 		var piece: Dictionary = DataDB.equipment.get(eq_id, {})
 		if piece.is_empty():
 			continue
-		var allowed_heroes: Variant = piece.get("heroes", [])
-		if allowed_heroes is Array and not allowed_heroes.is_empty() and not allowed_heroes.has(exp._selected_id):
+		if not DataDB.equipment_allowed(exp._selected_id, eq_id):
 			continue
 		any = true
 		var row_panel := PanelContainer.new()
@@ -290,7 +289,13 @@ func _build_status_view() -> void:
 	))
 
 	exp._content_box.add_child(UIStyle.make_label("已习得技能", 15, UIStyle.GOLD))
-	var unlocks: Array = def.get("unlocks", [])
+	var unlocks: Array = []
+	var available := GameState.skills_for_hero(exp._selected_id)
+	for skill_id in available:
+		unlocks.append({"skill": skill_id, "level": 1})
+	for raw_unlock in def.get("unlocks", []):
+		if raw_unlock is Dictionary and int(raw_unlock.get("level", 1)) > level:
+			unlocks.append(raw_unlock)
 	var skill_count := 0
 	for raw_unlock in unlocks:
 		if not (raw_unlock is Dictionary):

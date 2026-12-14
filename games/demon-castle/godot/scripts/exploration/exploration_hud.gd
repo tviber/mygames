@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal move_pressed(direction: String)
 signal menu_pressed
+signal map_requested
 signal message_closed
 signal virtual_stick_cancelled
 
@@ -31,6 +32,7 @@ var _flash_rect: ColorRect
 var _vignette_rect: TextureRect
 var _heal_light: TextureRect
 var _menu_button: Button
+var _map_button: Button
 var _room: Dictionary = {}
 var _banner_tween: Tween
 var _toast_tween: Tween
@@ -54,7 +56,7 @@ func refresh_world_hud(room: Dictionary) -> void:
 	_room = room
 	if room.is_empty():
 		return
-	_room_label.text = str(room.get("name", "未命名房间"))
+	_room_label.text = DataDB.room_display_name(str(room.get("id", "")))
 	if _area_panel != null:
 		_area_panel.reset_size()
 
@@ -62,15 +64,6 @@ func refresh_world_hud(room: Dictionary) -> void:
 func show_room_banner(room: Dictionary) -> void:
 	if room.is_empty():
 		return
-	var area_id := str(room.get("area", ""))
-	var area: Dictionary = DataDB.areas.get(area_id, {})
-	_banner_area_label.text = "第 %d 章  ·  %s" % [
-		maxi(GameState.chapter, 1),
-		str(area.get("name", area_id)),
-	]
-	_banner_room_label.text = str(room.get("name", "未命名房间"))
-	_banner_subtitle_label.text = ""
-	_banner_subtitle_label.visible = false
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	_banner_panel.visible = false
@@ -107,6 +100,8 @@ func set_controls_enabled(value: bool) -> void:
 	if _menu_button != null:
 		_menu_button.disabled = not value
 		_menu_button.modulate = Color(1, 1, 1, 1) if value else Color(1, 1, 1, 0.55)
+	if _map_button != null:
+		_map_button.disabled = not value
 	if not value:
 		set_context("")
 
@@ -340,6 +335,10 @@ func _build_touch_controls() -> void:
 	_menu_button.add_theme_stylebox_override("disabled", _make_hud_action_style(Color(0.05, 0.04, 0.07, 0.45), Color(UIStyle.GOLD, 0.12), 12))
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_root.add_child(_menu_button)
+	_map_button = UIStyle.make_button("地图", func() -> void: map_requested.emit(), 17)
+	_map_button.name = "MapButton"
+	_map_button.focus_mode = Control.FOCUS_NONE
+	_root.add_child(_map_button)
 
 
 func _build_context_prompt() -> void:
@@ -571,6 +570,7 @@ func _apply_responsive_layout() -> void:
 	_area_panel.position = Vector2(outer, outer)
 	_area_panel.reset_size()
 
+	_place_control(_map_button, Rect2(design.x - 90.0, 14.0, 76.0, 44.0))
 	if compact:
 		_place_control(_menu_button, Rect2(design.x - 134.0, design.y - 60.0, 120.0, 46.0))
 		var context_width := minf(500.0, design.x - 320.0)

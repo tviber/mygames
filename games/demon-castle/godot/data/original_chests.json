@@ -547,7 +547,7 @@
         "variant": "3",
         "loot": {
           "items": {
-            "holy-water": 1
+            "golden-potion": 1
           }
         },
         "flag": "orig-chest-36-15-4",
@@ -579,7 +579,7 @@
         "variant": "3",
         "loot": {
           "items": {
-            "orig-item-108": 1
+            "holy-water": 1
           }
         },
         "flag": "orig-chest-41-16-5",
@@ -649,7 +649,7 @@
         "variant": "1",
         "loot": {
           "items": {
-            "holy-water": 1
+            "golden-potion": 1
           }
         },
         "flag": "orig-chest-46-2-11",

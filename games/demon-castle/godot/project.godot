@@ -44,3 +44,5 @@ driver/enable_input=false
 DataDB="*res://scripts/core/data_db.gd"
 GameState="*res://scripts/core/game_state.gd"
 AudioManager="*res://scripts/core/audio_manager.gd"
+MapScreen="*res://scripts/exploration/map_overlay.gd"
+MissionDirector="*res://scripts/exploration/mission_director.gd"

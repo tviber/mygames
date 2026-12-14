@@ -4,6 +4,10 @@
 > 只提交 `games/demon-castle/**` 和根 `README.md`
 > 最后更新：2026-12-14
 
+## Issue #2 重构
+
+实现与验收数据见 [Issue #2 交付说明](ISSUE_2_DELIVERY.md)。下文保留交接基线和历史记录。
+
 ## 已提交
 
 ### e0fd9e3 v0.1.4 工程化整改

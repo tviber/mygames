@@ -8,6 +8,7 @@ const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")
 
 var _current_room_id := ""
+var _prayer_refs: Array = []
 var _current_room_label: Label
 var _prayer_list: VBoxContainer
 var _teleport_list: VBoxContainer
@@ -21,7 +22,8 @@ func _ready() -> void:
 	_build_interface()
 
 
-func open_prayer(room_id: String = "") -> void:
+func open_prayer(room_id: String = "", prayer_refs: Array = []) -> void:
+	_prayer_refs = prayer_refs.duplicate()
 	_current_room_id = room_id
 	if _current_room_id.is_empty():
 		_current_room_id = GameState.current_room
@@ -141,10 +143,7 @@ func _build_interface() -> void:
 
 
 func _refresh() -> void:
-	var room: Dictionary = DataDB.room(_current_room_id)
-	_current_room_label.text = "当前：%s" % str(
-		room.get("name", _current_room_id)
-	)
+	_current_room_label.text = "当前：%s" % DataDB.room_display_name(_current_room_id)
 	UIStyle.clear_children(_prayer_list)
 	UIStyle.clear_children(_teleport_list)
 	_refresh_prayers()
@@ -152,7 +151,7 @@ func _refresh() -> void:
 
 
 func _refresh_prayers() -> void:
-	var prayers := DataDB.prayers_for_room(_current_room_id)
+	var prayers := _available_prayers()
 	if prayers.is_empty():
 		return
 	_prayer_list.add_child(UIStyle.make_label("祈祷", 16, UIStyle.SAGE))
@@ -214,16 +213,11 @@ func _refresh_teleports() -> void:
 		var unlocked := GameState.chapter_unlocked_for(room_id)
 		if not unlocked and room_id != GameState.current_room:
 			continue
-		var destination: Dictionary = DataDB.room(room_id)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_teleport_list.add_child(row)
-		var subtitle := str(destination.get("subtitle", "")) if unlocked else "尚未解锁"
 		var label := UIStyle.make_label(
-			"%s  ·  %s" % [
-				str(destination.get("name", room_id)),
-				subtitle,
-			],
+			DataDB.room_display_name(room_id),
 			16,
 			UIStyle.TEXT if unlocked else UIStyle.TEXT_MUTED
 		)
@@ -326,6 +320,10 @@ func _perform_prayer(prayer_id: String, rolls: Array = []) -> Dictionary:
 
 	if cost > 0:
 		GameState.gold -= cost
+	for requirement in prayer.get("consume_original_items", []):
+		var target := DataDB.original_item_target(requirement.get("original_item_id", 0))
+		var item_id := str(target.get("target_id", ""))
+		GameState.inventory[item_id] = GameState.item_count(item_id) - int(requirement.get("quantity", 1))
 	var messages: Array[String] = []
 	for raw_effect in effects:
 		if raw_effect is Dictionary:
@@ -350,8 +348,14 @@ func _perform_prayer(prayer_id: String, rolls: Array = []) -> Dictionary:
 	}
 
 
+func _available_prayers() -> Array:
+	if _prayer_refs.is_empty():
+		return DataDB.prayers_for_room(_current_room_id)
+	return DataDB.prayers_for_room(_current_room_id).filter(func(p): return _prayer_refs.has(str(p.get("id", ""))))
+
+
 func _find_prayer(prayer_id: String) -> Dictionary:
-	for raw_prayer in DataDB.prayers_for_room(_current_room_id):
+	for raw_prayer in _available_prayers():
 		if not (raw_prayer is Dictionary):
 			continue
 		var prayer: Dictionary = raw_prayer

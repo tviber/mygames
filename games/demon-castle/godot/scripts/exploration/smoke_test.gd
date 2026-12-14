@@ -32,27 +32,28 @@ func _ready() -> void:
 		_fail("Party menu did not open")
 		return
 	var menu = _exploration._active_overlay
-	GameState.equipment_bag["armor-kong-blood"] = 1
+	GameState.equipment_bag["armor-simpe-plate"] = 1
 	menu.set("_selected_id", "kong")
 	menu.call("_refresh")
-	menu.call("_equip", "armor-kong-blood")
-	if str(GameState.party["kong"]["equipment"].get("armor", "")) != "armor-kong-blood":
+	menu.call("_equip", "armor-simpe-plate")
+	if str(GameState.party["kong"]["equipment"].get("armor", "")) != "armor-simpe-plate":
 		_fail("Equipping from the party menu failed")
 		return
 	_exploration._close_overlay()
 	await get_tree().process_frame
-	var atrium_shop_tile := Vector2i(7, 11)
-	for raw_it in DataDB.room("library-atrium").get("interactables", []):
-		if raw_it is Dictionary and str(raw_it.get("type", "")) == "shop":
-			var arr: Array = raw_it.get("tile", [7, 11])
-			atrium_shop_tile = Vector2i(int(arr[0]), int(arr[1]))
+	var shop_room := "orig-50"
+	var shop_tile := Vector2i(14, 7)
+	for raw_it in DataDB.room(shop_room).get("interactables", []):
+		if raw_it is Dictionary and raw_it.get("id") == "npc-s050-05":
+			var arr: Array = raw_it.get("tile", [14, 7])
+			shop_tile = Vector2i(int(arr[0]), int(arr[1]))
 			break
-	var shop_stand := atrium_shop_tile + Vector2i.RIGHT
+	var shop_stand := shop_tile + Vector2i.RIGHT
 	for off in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
-		if _exploration._is_tile_walkable_in(DataDB.room("library-atrium"), atrium_shop_tile + off):
-			shop_stand = atrium_shop_tile + off
+		if _exploration._is_tile_walkable_in(DataDB.room(shop_room), shop_tile + off):
+			shop_stand = shop_tile + off
 			break
-	_exploration.setup("library-atrium", shop_stand, "left")
+	_exploration._activate_room(shop_room, shop_stand, "left", false, false, false, false, 50)
 	await get_tree().create_timer(0.25).timeout
 	_exploration._try_interact()
 	await get_tree().process_frame
@@ -62,9 +63,10 @@ func _ready() -> void:
 	var shop = _exploration._active_overlay
 	var gold_before: int = GameState.gold
 	var potions_before := int(GameState.inventory.get("potion", 0))
-	var expected_price := DataDB.shop_price_for_room("library-atrium", "item", "potion")
-	if expected_price < 0:
-		expected_price = int(DataDB.items.get("potion", {}).get("price", 0))
+	var expected_price := DataDB.shop_price_for_room(shop_room, "item", "potion", 50, "scene-50-potions")
+	if expected_price != 40 or not shop.has_method("_buy_item"):
+		_fail("Original potion stall did not open with the scene-50 prices")
+		return
 	shop.call("_buy_item", "potion")
 	if GameState.gold != gold_before - expected_price:
 		_fail("Shop purchase did not deduct the item price")
@@ -102,20 +104,38 @@ func _ready() -> void:
 	if _exploration.current_room_id != "gate-approach":
 		_fail("Prayer teleport did not rebuild the destination room")
 		return
-	_exploration.setup("gate-hall", Vector2i(11, 16), "down")
-	await get_tree().create_timer(0.25).timeout
-	_exploration._try_interact()
-	await get_tree().process_frame
-	if not _exploration._hud.is_message_open():
-		_fail("Search did not open its reward message")
+	var chest_room := "orig-5"
+	var chest_marker: Dictionary = {}
+	for raw_it in DataDB.room(chest_room).get("interactables", []):
+		if raw_it is Dictionary and raw_it.get("type") == "chest":
+			chest_marker = raw_it
+			break
+	if chest_marker.is_empty():
+		for id: String in DataDB.rooms_walk:
+			for raw_it in DataDB.room(id).get("interactables", []):
+				if raw_it is Dictionary and raw_it.get("type") == "chest":
+					chest_room = id
+					chest_marker = raw_it
+					break
+			if not chest_marker.is_empty():
+				break
+	if chest_marker.is_empty():
+		_fail("No original chest was injected")
 		return
-	if not bool(GameState.flags.get("searched_gate-statue", false)):
-		_fail("Search did not set the one-time searched flag")
+	var chest_tile: Array = chest_marker.get("tile", [0, 0])
+	_exploration._activate_room(chest_room, Vector2i(int(chest_tile[0]), int(chest_tile[1])), "up", false, false, false)
+	_exploration._execute_interaction({"type": "chest", "data": chest_marker})
+	if not _exploration._hud.is_message_open():
+		_fail("Chest did not open its reward message")
+		return
+	var chest: Dictionary = chest_marker.get("chest", {})
+	if not GameState.flags.get(str(chest.get("flag", chest.get("id", ""))), false):
+		_fail("Chest did not persist its original reward flag")
 		return
 	_exploration._hud.close_message(true)
 	await get_tree().process_frame
 	if _exploration._hud.is_message_open():
-		_fail("Search message did not close")
+		_fail("Chest message did not close")
 		return
 	_exploration.set_world_paused(true)
 	var paused_tile: Vector2i = _exploration.player_tile
@@ -125,16 +145,16 @@ func _ready() -> void:
 		_fail("set_world_paused(true) did not block movement")
 		return
 	_exploration.set_world_paused(false)
-	var seal_locked_tile := Vector2i(19, 5)
-	for raw_ex in DataDB.room("library-seal").get("exits", []):
+	var seal_locked_tile := Vector2i(16, 3)
+	for raw_ex in DataDB.room("orig-65").get("exits", []):
 		if raw_ex is Dictionary and not raw_ex.get("requires", {}).is_empty():
 			var arr: Array = raw_ex.get("tile", [19, 5])
 			seal_locked_tile = Vector2i(int(arr[0]), int(arr[1]))
 			break
-	_exploration.setup("library-seal", seal_locked_tile + Vector2i.DOWN, "up")
+	_exploration.setup("orig-65", seal_locked_tile + Vector2i.DOWN, "up")
 	await get_tree().create_timer(0.25).timeout
 	var locked_exit_handled: bool = _exploration._handle_exit_at(seal_locked_tile)
-	if locked_exit_handled or _exploration.current_room_id != "library-seal":
+	if locked_exit_handled or _exploration.current_room_id != "orig-65":
 		_fail("Locked exit unexpectedly transitioned")
 		return
 	var seal_event: Array = DataDB.room("library-seal").get("event_tile", [20, 15])

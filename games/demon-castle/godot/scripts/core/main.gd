@@ -2,6 +2,7 @@ extends Node
 
 const UILayout = preload("res://scripts/core/ui_layout.gd")
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
+const SaveSlots = preload("res://scripts/exploration/save_slots_overlay.gd")
 
 const INK := UIStyle.TEXT
 const WINE := UIStyle.BLOOD_SOFT
@@ -15,6 +16,8 @@ var world: Node
 var battle_scene: Node
 var active_overlay: Control
 var _modal_overlay: Control
+var _slots_ui: Control
+var _slots_prior_pause := false
 var overlay_kind := ""
 var _modal_kind := ""
 var _modal_confirm_callback: Callable
@@ -61,6 +64,9 @@ func _notification(what: int) -> void:
 func _handle_back_request() -> void:
 	if _modal_overlay != null:
 		_close_modal()
+		return
+	if is_instance_valid(_slots_ui):
+		_slots_ui.handle_back()
 		return
 	if active_overlay != null:
 		return
@@ -156,7 +162,7 @@ func _show_title() -> void:
 	spacer.custom_minimum_size = Vector2(0, 4 if compact else 26)
 	column.add_child(spacer)
 
-	var has_save := GameState.has_save()
+	var has_save := GameState.any_slot_saved()
 	var continue_button := _make_button("继续游戏", Callable(self, "_continue_game"), 20)
 	continue_button.custom_minimum_size = Vector2(0, 44 if compact else 52)
 	continue_button.disabled = not has_save
@@ -176,8 +182,13 @@ func _show_title() -> void:
 	quit_button.custom_minimum_size = Vector2(0, 44)
 	UIStyle.apply_button_icon(quit_button, "close", 20)
 	quit_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var slots_button := _make_button("换档", Callable(self, "_open_slots"), 18)
+	slots_button.custom_minimum_size = Vector2(0, 44)
+	slots_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	UIStyle.apply_button_icon(slots_button, "save", 18)
 	column.add_child(new_button)
 	column.add_child(continue_button)
+	column.add_child(slots_button)
 	column.add_child(guide_button)
 	column.add_child(quit_button)
 
@@ -218,10 +229,41 @@ func _begin_new_game() -> void:
 
 
 func _continue_game() -> void:
-	if not GameState.load_game():
-		_show_toast("没有找到可继续的旅途记录。")
+	if GameState.load_game():
+		_start_world()
 		return
-	_start_world()
+	if GameState.any_slot_saved():
+		_open_slots()
+		return
+	_show_toast("没有找到可继续的旅途记录。")
+
+
+func _open_slots() -> void:
+	var from_world := is_instance_valid(world)
+	_slots_prior_pause = from_world and bool(world.get("_paused"))
+	_clear_overlay()
+	var canvas := _new_screen()
+	overlay_kind = "save_slots"
+	var slots := SaveSlots.new()
+	_slots_ui = slots
+	slots.in_world = from_world
+	slots.closed.connect(_close_slots)
+	slots.slot_loaded.connect(_start_world)
+	slots.active_slot_deleted.connect(_show_title)
+	slots.new_game_requested.connect(func(slot: int) -> void:
+		if GameState.select_new_game_slot(slot):
+			_begin_new_game()
+	)
+	slots.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.add_child(slots)
+
+
+func _close_slots() -> void:
+	_clear_overlay()
+	if is_instance_valid(world):
+		world.set_world_paused(_slots_prior_pause)
+	else:
+		_show_title()
 
 
 func _show_intro_slide() -> void:
@@ -378,6 +420,8 @@ func _instantiate_world() -> void:
 		world.connect("cutscene_requested", Callable(self, "_on_cutscene_requested"))
 	if world.has_signal("title_requested"):
 		world.connect("title_requested", Callable(self, "_on_title_requested"))
+	if world.has_signal("slots_requested"):
+		world.connect("slots_requested", Callable(self, "_open_slots"))
 	if world.has_method("setup"):
 		world.setup(GameState.current_room, GameState.player_tile, GameState.player_direction)
 
@@ -528,12 +572,13 @@ func _on_battle_finished(result: Dictionary) -> void:
 		var reward: Dictionary = event.get("reward", {})
 		if not reward.is_empty():
 			GameState.apply_loot(reward)
+		var original_result: Dictionary = MissionDirector.resolve_victory(GameState.current_room, event)
 		GameState.save_game()
 		var post_id := str(event.get("post", ""))
 		if not post_id.is_empty() and DataDB.story.get("cutscenes", {}).has(post_id):
-			_play_cutscene(post_id, Callable(self, "_after_boss_cutscene").bind(str(event.get("id", ""))))
+			_play_cutscene(post_id, Callable(self, "_after_boss_cutscene").bind(str(event.get("id", "")), original_result))
 		else:
-			_after_boss_cutscene(str(event.get("id", "")))
+			_after_boss_cutscene(str(event.get("id", "")), original_result)
 		return
 	pending_boss_event = {}
 	if fled:
@@ -542,10 +587,13 @@ func _on_battle_finished(result: Dictionary) -> void:
 	_reload_world()
 
 
-func _after_boss_cutscene(_event_id: String) -> void:
+func _after_boss_cutscene(_event_id: String, original_result: Dictionary = {}) -> void:
 	GameState.save_game()
 	if GameState.flags.get("draculaDefeated", false):
 		_show_ending()
+	elif is_instance_valid(world) and original_result.get("ok", false) and original_result.has("destination_room"):
+		world.set_world_paused(false)
+		world._teleport_original_service(original_result)
 	else:
 		_reload_world()
 
@@ -941,7 +989,7 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 	if room_data.is_empty():
 		room_id = "gate-bailey"
 		room_data = DataDB.room(room_id)
-	var stage_label := str(stage.get("label", room_data.get("name", cutscene_title)))
+	var stage_label := str(stage.get("label", DataDB.room_display_name(str(room_data.get("id", GameState.current_room)))))
 	if _cutscene_stage_label != null:
 		_cutscene_stage_label.text = stage_label
 		if _cutscene_stage_panel != null:
@@ -1522,7 +1570,7 @@ func _show_guide() -> void:
 			else "按住 WASD / 方向键连续移动，或按住鼠标拖动摇杆。E / Space 调查或互动，M 打开/关闭队伍菜单。\n\n"
 		)
 		+ "[b][color=#dfbd82]战斗[/color][/b]\n"
-		+ "回合制，全队成员一同出战。选择攻击、技能、道具、防御或撤退。\n"
+		+ "回合制，全队成员一同出战。选择攻击、技能、道具或撤退。\n"
 		+ "AUTO 只执行普通攻击。鼠标和触屏可直接选择指令与目标。\n\n"
 		+ "[b][color=#dfbd82]成长[/color][/b]\n"
 		+ "战斗获得经验并升级；在队伍菜单更换武器、防具与饰品。\n"
@@ -1633,6 +1681,7 @@ func _close_modal() -> void:
 
 
 func _clear_overlay() -> void:
+	_slots_ui = null
 	if _modal_overlay != null and is_instance_valid(_modal_overlay):
 		_modal_overlay.queue_free()
 	_modal_overlay = null
@@ -1749,6 +1798,11 @@ func _fade_in(control: Control) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_instance_valid(_slots_ui):
+		if event.is_action_pressed("cancel") or event.is_action_pressed("menu"):
+			_slots_ui.handle_back()
+			get_viewport().set_input_as_handled()
+		return
 	if _modal_overlay != null:
 		if event.is_action_pressed("cancel"):
 			_close_modal()

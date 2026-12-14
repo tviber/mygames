@@ -123,7 +123,8 @@ func _register_runtime_encounter(enemy_ids: Array[String]) -> String:
 	var encounter_id = "roam-%s-%d" % [exp.current_room_id, exp._runtime_encounter_ids.size() + 1]
 	DataDB.encounters[encounter_id] = {
 		"id": encounter_id,
-		"name": str(exp.room.get("name", "遭遇战")),
+		"name": DataDB.room_display_name(exp.current_room_id),
+		"room_id": exp.current_room_id,
 		"enemies": enemy_ids.duplicate(),
 		"bg": "/assets/backdrops/bg-%s.webp" % str(exp.room.get("area", "")),
 	}

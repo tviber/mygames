@@ -9,7 +9,7 @@ var _failures: Array[String] = []
 
 func _ready() -> void:
 	GameState.new_game()
-	_check(DataDB.rooms_walk.size() == 78, "expected 78 walkable rooms")
+	_check(DataDB.rooms_walk.size() == 67, "expected 67 walkable rooms")
 	_check(DataDB.characters.size() == 6, "expected 6 characters")
 	_check(DataDB.enemies.size() >= 19, "expected at least 19 enemies")
 	_check(DataDB.encounters.size() >= 36, "expected at least 36 encounters")
@@ -187,7 +187,7 @@ func _check_xp_curve() -> void:
 		var req := GameState.xp_for_next_level(lvl)
 		_check(req >= prev, "xp_for_next_level must not decrease at level %d" % lvl)
 		prev = req
-	_check(GameState.xp_for_next_level(1) == 75, "level 1 xp curve mismatch")
+	_check(GameState.xp_for_next_level(1) == 55, "level 1 xp curve mismatch")
 	_check(GameState.xp_for_next_level(25) == 5800, "max level xp plateau mismatch")
 	_check(GameState.xp_for_next_level(50) < 100000, "level 50 xp requirement too high")
 	_check(GameState.xp_for_next_level(98) < 500000, "level 98 xp requirement too high")
@@ -244,32 +244,32 @@ func _check_original_services() -> void:
 	var prayers: Dictionary = DataDB.original_services.get("prayers", {})
 	_check(prayers.size() == 7, "expected 7 original prayer definitions")
 
-	var orig_50_stock := DataDB.shop_stock_for_room("orig-50")
+	var orig_50_stock := DataDB.shop_stock_for_room("orig-50", 50, "scene-50-potions")
 	var orig_50_items: Array = orig_50_stock.get("items", [])
 	_check("potion" in orig_50_items, "orig-50 does not expose the mapped potion")
 	_check("ether" in orig_50_items, "orig-50 does not expose the mapped ether")
 	_check(
-		DataDB.shop_price_for_room("orig-50", "item", "potion") == 40,
+		DataDB.shop_price_for_room("orig-50", "item", "potion", 50, "scene-50-potions") == 40,
 		"orig-50 potion price is not the original 40 G"
 	)
 	_check(
-		DataDB.shop_price_for_room("orig-50", "item", "ether") == 75,
+		DataDB.shop_price_for_room("orig-50", "item", "ether", 50, "scene-50-potions") == 75,
 		"orig-50 ether price is not the original 75 G"
 	)
 	# Original equipment ids are derived from game_data (originalItemId), so the
 	# hut gear shop must show its own stock instead of the global relic fallback.
-	var orig_50_equipment: Array = orig_50_stock.get("equipment", [])
+	var orig_50_equipment: Array = DataDB.shop_stock_for_room("orig-50", 50, "scene-50-gear").get("equipment", [])
 	_check(
 		"weapon-simpe-axe" in orig_50_equipment,
 		"orig-50 did not derive original equipment 43 (weapon-simpe-axe)"
 	)
 	_check(
-		DataDB.shop_price_for_room("orig-50", "equipment", "weapon-simpe-axe") == 1080,
+		DataDB.shop_price_for_room("orig-50", "equipment", "weapon-simpe-axe", 50, "scene-50-gear") == 1080,
 		"orig-50 derived equipment price is not the original 1080 G"
 	)
 	_check(
 		DataDB.shop_stock_for_room("library-atrium").is_empty(),
-		"library-atrium should keep using the global shop fallback"
+		"library-atrium should not expose a global shop fallback"
 	)
 	var gallery_services := DataDB.service_room("gallery-sanctum")
 	_check(not gallery_services.is_empty(), "scene 26 is missing its gallery service mapping")
@@ -278,7 +278,7 @@ func _check_original_services() -> void:
 	for raw_interactable in gallery_interactables:
 		if raw_interactable is Dictionary:
 			var interactable: Dictionary = raw_interactable
-			if str(interactable.get("type", "")) == "shop":
+			if interactable.get("type") == "npc" and interactable.get("service") == "shop":
 				gallery_shop_found = true
 	_check(gallery_shop_found, "gallery-sanctum has no shop interactable")
 	_check(
@@ -288,7 +288,7 @@ func _check_original_services() -> void:
 	for heal_room_id in ["library-seal", "orig-32", "orig-53"]:
 		var has_heal_npc := false
 		for raw_item in DataDB.room(heal_room_id).get("interactables", []):
-			if raw_item is Dictionary and str(raw_item.get("type", "")) == "heal_npc":
+			if raw_item is Dictionary and raw_item.get("type") == "npc" and raw_item.get("service") == "heal-save":
 				has_heal_npc = true
 		_check(has_heal_npc, heal_room_id + " is missing paid heal_npc interactable")
 	var has_maze_switch := false
@@ -299,7 +299,7 @@ func _check_original_services() -> void:
 
 	var shop = SHOP_OVERLAY.new()
 	add_child(shop)
-	shop.open_shop("orig-50")
+	shop.open_shop("orig-50", "all", "", "scene-50-potions")
 	var gold_before: int = GameState.gold
 	var potions_before := GameState.item_count("potion")
 	shop.call("_buy_item", "potion")
@@ -315,8 +315,8 @@ func _check_original_services() -> void:
 	gold_before = GameState.gold
 	shop.call("_buy_item", "potion")
 	_check(
-		GameState.gold == gold_before - 40,
-		"global shop fallback did not use the current potion price"
+		GameState.gold == gold_before,
+		"room with no original shop charged the player"
 	)
 	shop.queue_free()
 
@@ -343,6 +343,25 @@ func _check_original_services() -> void:
 	_check(not bool(duplicate.get("ok", false)), "blessing 102 could be claimed twice")
 	_check(GameState.gold == gold_before, "duplicate blessing still deducted gold")
 
+	GameState.gold = 600
+	var third_early: Dictionary = prayer.call("_perform_prayer", "scene-51-blessing-104")
+	_check(not bool(third_early.get("ok", false)) and GameState.gold == 600,
+		"third blessing ran before its predecessor")
+	_check(bool(prayer.call("_perform_prayer", "scene-51-blessing-103").get("ok", false)),
+		"second original blessing did not run")
+	var before_third := GameState.gold
+	var ruby := str(DataDB.original_item_target(35).get("target_id", ""))
+	var fruit := str(DataDB.original_item_target(14).get("target_id", ""))
+	var ruby_count := GameState.item_count(ruby)
+	var fruit_count := GameState.item_count(fruit)
+	_check(bool(prayer.call("_perform_prayer", "scene-51-blessing-104").get("ok", false))
+		and GameState.gold == before_third + 1400
+		and GameState.item_count(ruby) == ruby_count + 1 and GameState.item_count(fruit) == fruit_count + 1,
+		"third ordinary blessing did not apply the source cost and rewards")
+	_check(GameState.save_game() and GameState.load_game(), "could not reload the prayer save")
+	_check(not bool(prayer.call("_perform_prayer", "scene-51-blessing-104").get("ok", false))
+		and GameState.gold == before_third + 1400, "third blessing repeated after reloading")
+
 	GameState.gold = 100
 	var insufficient: Dictionary = prayer.call(
 		"_perform_prayer",
@@ -353,16 +372,11 @@ func _check_original_services() -> void:
 	_check(GameState.gold == 100, "insufficient lottery attempt deducted gold")
 
 	GameState.gold = 500
-	var unresolved: Dictionary = prayer.call(
-		"_perform_prayer",
-		"scene-51-lottery-100",
-		[4, 4, 5]
-	)
-	_check(
-		str(unresolved.get("reason", "")) == "unresolved_reward",
-		"unresolved lottery branch was not rejected"
-	)
-	_check(GameState.gold == 500, "unresolved lottery branch deducted gold")
+	var fruit_before := GameState.item_count("life-fruit")
+	var fruit_reward: Dictionary = prayer.call("_perform_prayer", "scene-51-lottery-100", [4, 4, 5])
+	_check(bool(fruit_reward.get("ok", false)), "original item 12 could not be awarded")
+	_check(GameState.gold == 400 and GameState.item_count("life-fruit") == fruit_before + 1,
+		"life-fruit branch did not award the original item and debit exactly 100 G")
 
 	# Item 69 (originally unresolved) is now derived from equipment data, so the
 	# matching lottery branch must actually pay out instead of being rejected.
@@ -409,19 +423,10 @@ func _check_boss_routing() -> void:
 		str(DataDB.room("throne-hall").get("event", {}).get("id", "")) == "demonCross",
 		"throne-hall (map 4) should host the original S4 demonCross event"
 	)
-	var final_door_ok := false
 	for exit_data in DataDB.room("library-seal").get("exits", []):
-		if str(exit_data.get("room", "")) != "throne-antechamber":
-			continue
-		var flags: Array = exit_data.get("requires", {}).get("flags", [])
-		final_door_ok = (
-			"sigilIce" in flags
-			and "sigilFire" in flags
-			and "sigilDawn" in flags
-		)
-	if not final_door_ok:
-		_failures.append("library-seal seal door does not require all three sigils")
-	final_door_ok = false
+		_check(str(exit_data.get("room", "")) != "throne-antechamber",
+			"water dungeon still exposes an invented path to the final maze")
+	var final_door_ok := false
 	for exit_data in DataDB.room("orig-65").get("exits", []):
 		if str(exit_data.get("room", "")) != "orig-66":
 			continue
@@ -465,8 +470,10 @@ func _check_new_ux_and_original_fidelity() -> void:
 	var bailey: Dictionary = DataDB.room("gate-bailey")
 	var bailey_fairy := false
 	for raw_item in bailey.get("interactables", []):
-		if raw_item is Dictionary and str(raw_item.get("type", "")) == "heal_npc" and int(raw_item.get("cost", -1)) == 0:
-			bailey_fairy = true
+		if raw_item is Dictionary and raw_item.get("id") == "npc-s002-01":
+			for option in DataDB.original_npc("npc-s002-01").get("options", []):
+				if option.get("action") == "heal" and int(option.get("cost", -1)) == 0:
+					bailey_fairy = true
 	_check(bailey_fairy, "gate-bailey should have the original free healing/save fairy")
 	_check(bailey.get("event", {}).is_empty(), "gate-bailey should NOT have a blocking boss event")
 	for raw_exit in bailey.get("exits", []):

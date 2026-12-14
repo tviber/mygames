@@ -187,10 +187,9 @@
       "startLevel": 1,
       "startingEquipment": {
         "weapon": "weapon-kong-silver",
-        "armor": "armor-kong-coat",
-        "relic": "relic-feather"
+        "armor": "armor-kong-coat"
       },
-      "initialNextXp": 75,
+      "initialNextXp": 55,
       "levelTableStart": 1,
       "levelTable": [
         [
@@ -443,7 +442,8 @@
           1,
           1
         ]
-      ]
+      ],
+      "wielderClass": 1
     },
     "helen": {
       "id": "helen",
@@ -497,10 +497,9 @@
       "startLevel": 1,
       "startingEquipment": {
         "weapon": "weapon-helen-star",
-        "armor": "armor-helen-robe",
-        "relic": "relic-moon"
+        "armor": "armor-kong-coat"
       },
-      "initialNextXp": 75,
+      "initialNextXp": 55,
       "levelTableStart": 1,
       "levelTable": [
         [
@@ -753,7 +752,8 @@
           1,
           1
         ]
-      ]
+      ],
+      "wielderClass": 2
     },
     "barbara": {
       "id": "barbara",
@@ -802,8 +802,6 @@
       ],
       "startLevel": 20,
       "startingEquipment": {
-        "weapon": "weapon-barbara-lily",
-        "armor": "armor-barbara-vestment",
         "relic": "relic-ivory"
       },
       "initialNextXp": 9999,
@@ -819,7 +817,8 @@
           2,
           2
         ]
-      ]
+      ],
+      "wielderClass": 1
     },
     "simpe": {
       "id": "simpe",
@@ -881,7 +880,8 @@
           2,
           2
         ]
-      ]
+      ],
+      "wielderClass": 1
     },
     "william": {
       "id": "william",
@@ -943,7 +943,8 @@
           2,
           2
         ]
-      ]
+      ],
+      "wielderClass": 1
     },
     "asura": {
       "id": "asura",
@@ -1009,7 +1010,8 @@
           2,
           2
         ]
-      ]
+      ],
+      "wielderClass": 3
     }
   },
   "characterOrder": [
@@ -1024,37 +1026,45 @@
     "weapon-kong-silver": {
       "id": "weapon-kong-silver",
       "name": "斩魔剑",
-      "description": "物攻+21，魔攻+12。",
+      "description": "物攻+21 魔攻+12",
       "slot": "weapon",
       "price": 650,
       "allowed": [
-        "kong"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 21,
         "mag": 12
       },
-      "originalItemId": 40
+      "originalItemId": 40,
+      "wielderClass": 1
     },
     "weapon-kong-moon": {
       "id": "weapon-kong-moon",
       "name": "箜之星晨剑",
-      "description": "物攻+138，魔攻+80。",
+      "description": "物攻+138 魔攻+80 全属性",
       "slot": "weapon",
       "price": 15000,
       "allowed": [
-        "kong"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 138,
         "mag": 80
       },
-      "originalItemId": 42
+      "originalItemId": 42,
+      "wielderClass": 1
     },
     "weapon-helen-star": {
       "id": "weapon-helen-star",
       "name": "降魔杖",
-      "description": "物攻+18，魔攻+18。",
+      "description": "物攻+18 魔攻+18",
       "slot": "weapon",
       "price": 550,
       "allowed": [
@@ -1064,12 +1074,13 @@
         "atk": 18,
         "mag": 18
       },
-      "originalItemId": 51
+      "originalItemId": 51,
+      "wielderClass": 2
     },
     "weapon-helen-aurora": {
       "id": "weapon-helen-aurora",
       "name": "海魂杖",
-      "description": "物攻+72，魔攻+85。",
+      "description": "物攻+72 魔攻+85 全属性",
       "slot": "weapon",
       "price": 8500,
       "allowed": [
@@ -1079,117 +1090,155 @@
         "atk": 72,
         "mag": 85
       },
-      "originalItemId": 52
+      "originalItemId": 52,
+      "wielderClass": 2
     },
     "weapon-barbara-lily": {
       "id": "weapon-barbara-lily",
       "name": "光之杖",
-      "description": "物攻+40，魔攻+50。",
+      "description": "物攻+40 魔攻+50 光属性",
       "slot": "weapon",
       "price": 2800,
       "allowed": [
-        "barbara"
+        "helen"
       ],
       "bonus": {
         "atk": 40,
         "mag": 50
       },
-      "originalItemId": 60
+      "originalItemId": 60,
+      "wielderClass": 2,
+      "elements": [
+        "holy"
+      ]
     },
     "weapon-barbara-eden": {
       "id": "weapon-barbara-eden",
       "name": "光辉之杖",
-      "description": "物攻+52，魔攻+63。",
+      "description": "物攻+52 魔攻+63 光属性",
       "slot": "weapon",
       "price": 4500,
       "allowed": [
-        "barbara"
+        "helen"
       ],
       "bonus": {
         "atk": 52,
         "mag": 63
       },
-      "originalItemId": 61
+      "originalItemId": 61,
+      "wielderClass": 2,
+      "elements": [
+        "holy"
+      ]
     },
     "weapon-simpe-axe": {
       "id": "weapon-simpe-axe",
       "name": "炎之剑",
-      "description": "物攻+35，魔攻+25。",
+      "description": "物攻+35 魔攻+25 炎属性",
       "slot": "weapon",
       "price": 1080,
       "allowed": [
-        "simpe"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 35,
         "mag": 25
       },
-      "originalItemId": 43
+      "originalItemId": 43,
+      "wielderClass": 1,
+      "elements": [
+        "fire"
+      ]
     },
     "weapon-simpe-lion": {
       "id": "weapon-simpe-lion",
       "name": "雷霆战刀",
-      "description": "物攻+136，魔攻+100。",
+      "description": "物攻+136 魔攻+100",
       "slot": "weapon",
       "price": 20000,
       "allowed": [
-        "simpe"
+        "asura"
       ],
       "bonus": {
         "atk": 136,
         "mag": 100
       },
-      "originalItemId": 155
+      "originalItemId": 155,
+      "wielderClass": 3
     },
     "weapon-william-dawn": {
       "id": "weapon-william-dawn",
       "name": "光之剑",
-      "description": "物攻+55，魔攻+40。",
+      "description": "物攻+55 魔攻+40 光属性",
       "slot": "weapon",
       "price": 3000,
       "allowed": [
-        "william"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 55,
         "mag": 40
       },
-      "originalItemId": 49
+      "originalItemId": 49,
+      "wielderClass": 1,
+      "elements": [
+        "holy"
+      ]
     },
     "weapon-william-judgment": {
       "id": "weapon-william-judgment",
       "name": "光明圣剑",
-      "description": "物攻+72，魔攻+48。",
+      "description": "物攻+72 魔攻+48 光属性",
       "slot": "weapon",
       "price": 5000,
       "allowed": [
-        "william"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 72,
         "mag": 48
       },
-      "originalItemId": 50
+      "originalItemId": 50,
+      "wielderClass": 1,
+      "elements": [
+        "holy"
+      ]
     },
     "weapon-asura-twin": {
       "id": "weapon-asura-twin",
       "name": "紫雷剑",
-      "description": "物攻+62，魔攻+33。",
+      "description": "物攻+62 魔攻+33 雷属性",
       "slot": "weapon",
       "price": 3500,
       "allowed": [
-        "asura"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "atk": 62,
         "mag": 33
       },
-      "originalItemId": 48
+      "originalItemId": 48,
+      "wielderClass": 1,
+      "elements": [
+        "lightning"
+      ]
     },
     "weapon-asura-abyss": {
       "id": "weapon-asura-abyss",
       "name": "修罗战刀",
-      "description": "物攻+158，魔攻+105，阿修罗专用。",
+      "description": "物攻+158 魔攻+105 阿修罗专用",
       "slot": "weapon",
       "price": 28000,
       "allowed": [
@@ -1199,42 +1248,43 @@
         "atk": 158,
         "mag": 105
       },
-      "originalItemId": 83
+      "originalItemId": 83,
+      "wielderClass": 3
     },
     "armor-kong-coat": {
       "id": "armor-kong-coat",
       "name": "红莲铠甲",
-      "description": "物防+10，魔防+7。",
+      "description": "物防+10 魔防+7",
       "slot": "armor",
       "price": 400,
-      "allowed": [
-        "kong"
-      ],
+      "allowed": [],
       "bonus": {
         "def": 10,
         "mdef": 7
       },
-      "originalItemId": 62
+      "originalItemId": 62,
+      "wielderClass": 0
     },
     "armor-kong-blood": {
       "id": "armor-kong-blood",
       "name": "镜之铠甲",
-      "description": "物防+32，魔防+35。",
+      "description": "物防+32 魔防+35",
       "slot": "armor",
       "price": 2950,
       "allowed": [
-        "kong"
+        "helen"
       ],
       "bonus": {
         "def": 32,
         "mdef": 35
       },
-      "originalItemId": 70
+      "originalItemId": 70,
+      "wielderClass": 2
     },
     "armor-helen-robe": {
       "id": "armor-helen-robe",
       "name": "蝴蝶铠甲",
-      "description": "物防+18，魔防+18。",
+      "description": "物防+18 魔防+18",
       "slot": "armor",
       "price": 1180,
       "allowed": [
@@ -1244,12 +1294,13 @@
         "def": 18,
         "mdef": 18
       },
-      "originalItemId": 66
+      "originalItemId": 66,
+      "wielderClass": 2
     },
     "armor-helen-aurora": {
       "id": "armor-helen-aurora",
       "name": "魔水晶铠甲",
-      "description": "物防+45，魔防+46。",
+      "description": "物防+45 魔防+46",
       "slot": "armor",
       "price": 5500,
       "allowed": [
@@ -1259,117 +1310,140 @@
         "def": 45,
         "mdef": 46
       },
-      "originalItemId": 72
+      "originalItemId": 72,
+      "wielderClass": 2
     },
     "armor-barbara-vestment": {
       "id": "armor-barbara-vestment",
       "name": "玫瑰铠甲",
-      "description": "物防+13，魔防+12。",
+      "description": "物防+13 魔防+12",
       "slot": "armor",
       "price": 620,
       "allowed": [
-        "barbara"
+        "helen"
       ],
       "bonus": {
         "def": 13,
         "mdef": 12
       },
-      "originalItemId": 64
+      "originalItemId": 64,
+      "wielderClass": 2
     },
     "armor-barbara-eden": {
       "id": "armor-barbara-eden",
       "name": "混沌铠甲",
-      "description": "物防+52，魔防+55。",
+      "description": "物防+52 魔防+55",
       "slot": "armor",
       "price": 17000,
       "allowed": [
-        "barbara"
+        "helen"
       ],
       "bonus": {
         "def": 52,
         "mdef": 55
       },
-      "originalItemId": 154
+      "originalItemId": 154,
+      "wielderClass": 2
     },
     "armor-simpe-plate": {
       "id": "armor-simpe-plate",
       "name": "尖刺铠甲",
-      "description": "物防+16，魔防+10。",
+      "description": "物防+16 魔防+10",
       "slot": "armor",
       "price": 650,
       "allowed": [
-        "simpe"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "def": 16,
         "mdef": 10
       },
-      "originalItemId": 63
+      "originalItemId": 63,
+      "wielderClass": 1
     },
     "armor-simpe-lion": {
       "id": "armor-simpe-lion",
       "name": "幻天战甲",
-      "description": "物防+60，魔防+50。",
+      "description": "物防+60 魔防+50",
       "slot": "armor",
       "price": 17500,
       "allowed": [
-        "simpe"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "def": 60,
         "mdef": 50
       },
-      "originalItemId": 153
+      "originalItemId": 153,
+      "wielderClass": 1
     },
     "armor-william-gold": {
       "id": "armor-william-gold",
       "name": "燕尾铠甲",
-      "description": "物防+22，魔防+14。",
+      "description": "物防+22 魔防+14",
       "slot": "armor",
       "price": 1250,
       "allowed": [
-        "william"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "def": 22,
         "mdef": 14
       },
-      "originalItemId": 65
+      "originalItemId": 65,
+      "wielderClass": 1
     },
     "armor-william-redeemed": {
       "id": "armor-william-redeemed",
       "name": "辉煌之战甲",
-      "description": "物防+52，魔防+42。",
+      "description": "物防+52 魔防+42",
       "slot": "armor",
       "price": 5800,
       "allowed": [
-        "william"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "def": 52,
         "mdef": 42
       },
-      "originalItemId": 71
+      "originalItemId": 71,
+      "wielderClass": 1
     },
     "armor-asura-lacquer": {
       "id": "armor-asura-lacquer",
       "name": "纯银铠甲",
-      "description": "物防+30，魔防+20。",
+      "description": "物防+30 魔防+20",
       "slot": "armor",
       "price": 2050,
       "allowed": [
-        "asura"
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
       ],
       "bonus": {
         "def": 30,
         "mdef": 20
       },
-      "originalItemId": 67
+      "originalItemId": 67,
+      "wielderClass": 1
     },
     "armor-asura-demon": {
       "id": "armor-asura-demon",
       "name": "修罗战甲",
-      "description": "物防+60，魔防+50，阿修罗专用。",
+      "description": "物防+60 魔防+50 阿修罗专用",
       "slot": "armor",
       "price": 13500,
       "allowed": [
@@ -1379,93 +1453,108 @@
         "def": 60,
         "mdef": 50
       },
-      "originalItemId": 84
+      "originalItemId": 84,
+      "wielderClass": 3
     },
     "relic-feather": {
       "id": "relic-feather",
       "name": "星耀项链",
-      "description": "速度+25%，逃跑+30%。",
+      "description": "速度+25% 逃跑+30%",
       "slot": "relic",
       "price": 6500,
       "bonus": {
         "spd_pct": 25,
         "flee": 30
       },
-      "originalItemId": 78
+      "originalItemId": 78,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-moon": {
       "id": "relic-moon",
       "name": "水晶项链",
-      "description": "魔法值上限+10%。",
+      "description": "魔法值上限+10%",
       "slot": "relic",
       "price": 1800,
       "bonus": {
         "mp_pct": 10
       },
-      "originalItemId": 74
+      "originalItemId": 74,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-ivory": {
       "id": "relic-ivory",
       "name": "生命戒指",
-      "description": "生命值上限+10%。",
+      "description": "生命值上限+10%",
       "slot": "relic",
       "price": 1650,
       "bonus": {
         "hp_pct": 10
       },
-      "originalItemId": 73
+      "originalItemId": 73,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-thorn": {
       "id": "relic-thorn",
       "name": "琥珀戒指",
-      "description": "物攻+8%。",
+      "description": "物理攻击+8%",
       "slot": "relic",
       "price": 3500,
       "bonus": {
         "atk_pct": 8
       },
-      "originalItemId": 75
+      "originalItemId": 75,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-bloodstone": {
       "id": "relic-bloodstone",
       "name": "黑骑士戒指",
-      "description": "物攻+35%，重击+25%。",
+      "description": "物攻+35% 重击+25%",
       "slot": "relic",
       "price": 10000,
       "bonus": {
         "atk_pct": 35,
         "crit": 25
       },
-      "originalItemId": 80
+      "originalItemId": 80,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-clockheart": {
       "id": "relic-clockheart",
-      "name": "暴击戒指",
-      "description": "暴击率+20。",
+      "name": "会心戒指",
+      "description": "重击+20% 闪避+20%",
       "slot": "relic",
       "price": 6500,
       "bonus": {
         "crit": 20,
         "dodge": 20
       },
-      "originalItemId": 77
+      "originalItemId": 77,
+      "wielderClass": 0,
+      "allowed": []
     },
     "relic-rose-mirror": {
       "id": "relic-rose-mirror",
       "name": "女神项链",
-      "description": "魔攻+30%，速度+50%。",
+      "description": "魔攻+30% 速度+50%",
       "slot": "relic",
       "price": 11000,
       "bonus": {
         "mag_pct": 30,
         "spd_pct": 50
       },
-      "originalItemId": 81
+      "originalItemId": 81,
+      "wielderClass": 0,
+      "allowed": []
     },
     "weapon-helen-solomon": {
       "id": "weapon-helen-solomon",
       "name": "所罗门之杖",
-      "description": "物攻+88，魔攻+105。",
+      "description": "物攻+88 魔攻+105 全属性",
       "slot": "weapon",
       "price": 13500,
       "allowed": [
@@ -1475,7 +1564,8 @@
         "atk": 88,
         "mag": 105
       },
-      "originalItemId": 53
+      "originalItemId": 53,
+      "wielderClass": 2
     },
     "orig-item-41": {
       "id": "orig-item-41",
@@ -1487,7 +1577,14 @@
         "atk": 115,
         "mag": 65
       },
-      "originalItemId": 41
+      "originalItemId": 41,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ]
     },
     "orig-item-44": {
       "id": "orig-item-44",
@@ -1499,7 +1596,17 @@
         "atk": 50,
         "mag": 35
       },
-      "originalItemId": 44
+      "originalItemId": 44,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ],
+      "elements": [
+        "fire"
+      ]
     },
     "orig-item-45": {
       "id": "orig-item-45",
@@ -1511,7 +1618,17 @@
         "atk": 42,
         "mag": 25
       },
-      "originalItemId": 45
+      "originalItemId": 45,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ],
+      "elements": [
+        "ice"
+      ]
     },
     "orig-item-46": {
       "id": "orig-item-46",
@@ -1523,7 +1640,17 @@
         "atk": 56,
         "mag": 32
       },
-      "originalItemId": 46
+      "originalItemId": 46,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ],
+      "elements": [
+        "ice"
+      ]
     },
     "orig-item-47": {
       "id": "orig-item-47",
@@ -1535,7 +1662,17 @@
         "atk": 48,
         "mag": 30
       },
-      "originalItemId": 47
+      "originalItemId": 47,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ],
+      "elements": [
+        "lightning"
+      ]
     },
     "orig-item-54": {
       "id": "orig-item-54",
@@ -1547,7 +1684,14 @@
         "atk": 28,
         "mag": 30
       },
-      "originalItemId": 54
+      "originalItemId": 54,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "fire"
+      ]
     },
     "orig-item-55": {
       "id": "orig-item-55",
@@ -1559,7 +1703,14 @@
         "atk": 39,
         "mag": 42
       },
-      "originalItemId": 55
+      "originalItemId": 55,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "fire"
+      ]
     },
     "orig-item-56": {
       "id": "orig-item-56",
@@ -1571,7 +1722,14 @@
         "atk": 30,
         "mag": 35
       },
-      "originalItemId": 56
+      "originalItemId": 56,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "ice"
+      ]
     },
     "orig-item-57": {
       "id": "orig-item-57",
@@ -1583,7 +1741,14 @@
         "atk": 42,
         "mag": 48
       },
-      "originalItemId": 57
+      "originalItemId": 57,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "ice"
+      ]
     },
     "orig-item-58": {
       "id": "orig-item-58",
@@ -1595,7 +1760,14 @@
         "atk": 32,
         "mag": 40
       },
-      "originalItemId": 58
+      "originalItemId": 58,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "lightning"
+      ]
     },
     "orig-item-59": {
       "id": "orig-item-59",
@@ -1607,7 +1779,14 @@
         "atk": 50,
         "mag": 50
       },
-      "originalItemId": 59
+      "originalItemId": 59,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ],
+      "elements": [
+        "lightning"
+      ]
     },
     "orig-item-68": {
       "id": "orig-item-68",
@@ -1619,7 +1798,11 @@
         "def": 24,
         "mdef": 26
       },
-      "originalItemId": 68
+      "originalItemId": 68,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ]
     },
     "orig-item-69": {
       "id": "orig-item-69",
@@ -1631,7 +1814,14 @@
         "def": 40,
         "mdef": 28
       },
-      "originalItemId": 69
+      "originalItemId": 69,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ]
     },
     "orig-item-76": {
       "id": "orig-item-76",
@@ -1642,7 +1832,9 @@
       "bonus": {
         "mag_pct": 8
       },
-      "originalItemId": 76
+      "originalItemId": 76,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-79": {
       "id": "orig-item-79",
@@ -1652,9 +1844,11 @@
       "price": 12500,
       "bonus": {
         "mag_pct": 50,
-        "mp": -85
+        "mp_pct": -85
       },
-      "originalItemId": 79
+      "originalItemId": 79,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-82": {
       "id": "orig-item-82",
@@ -1666,7 +1860,9 @@
         "def_pct": 15,
         "mdef_pct": 15
       },
-      "originalItemId": 82
+      "originalItemId": 82,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-85": {
       "id": "orig-item-85",
@@ -1675,15 +1871,19 @@
       "slot": "relic",
       "price": 16500,
       "bonus": {
-        "hp": 10,
-        "mp": 10,
+        "hp_pct": 10,
+        "mp_pct": 10,
         "atk_pct": 10,
         "mag_pct": 10,
         "def_pct": 2,
         "mdef_pct": 2,
         "spd_pct": 10
       },
-      "originalItemId": 85
+      "originalItemId": 85,
+      "wielderClass": 3,
+      "allowed": [
+        "asura"
+      ]
     },
     "orig-item-86": {
       "id": "orig-item-86",
@@ -1696,7 +1896,9 @@
         "def_pct": -50,
         "mdef_pct": -50
       },
-      "originalItemId": 86
+      "originalItemId": 86,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-87": {
       "id": "orig-item-87",
@@ -1707,7 +1909,9 @@
       "bonus": {
         "dodge": 45
       },
-      "originalItemId": 87
+      "originalItemId": 87,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-88": {
       "id": "orig-item-88",
@@ -1718,7 +1922,9 @@
       "bonus": {
         "crit": 80
       },
-      "originalItemId": 88
+      "originalItemId": 88,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-89": {
       "id": "orig-item-89",
@@ -1730,7 +1936,9 @@
         "def_pct": 10,
         "mdef_pct": 10
       },
-      "originalItemId": 89
+      "originalItemId": 89,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-150": {
       "id": "orig-item-150",
@@ -1742,7 +1950,9 @@
         "atk_pct": 50,
         "crit": 30
       },
-      "originalItemId": 150
+      "originalItemId": 150,
+      "wielderClass": 0,
+      "allowed": []
     },
     "orig-item-151": {
       "id": "orig-item-151",
@@ -1754,7 +1964,14 @@
         "atk": 100,
         "mag": 88
       },
-      "originalItemId": 151
+      "originalItemId": 151,
+      "wielderClass": 1,
+      "allowed": [
+        "kong",
+        "william",
+        "simpe",
+        "barbara"
+      ]
     },
     "orig-item-152": {
       "id": "orig-item-152",
@@ -1766,7 +1983,11 @@
         "atk": 65,
         "mag": 108
       },
-      "originalItemId": 152
+      "originalItemId": 152,
+      "wielderClass": 2,
+      "allowed": [
+        "helen"
+      ]
     },
     "orig-item-156": {
       "id": "orig-item-156",
@@ -1778,7 +1999,11 @@
         "def": 50,
         "mdef": 45
       },
-      "originalItemId": 156
+      "originalItemId": 156,
+      "wielderClass": 3,
+      "allowed": [
+        "asura"
+      ]
     }
   },
   "items": {
@@ -1792,7 +2017,8 @@
         "kind": "heal",
         "power": 35,
         "target": "ally"
-      }
+      },
+      "originalItemId": 6
     },
     "hi-potion": {
       "id": "hi-potion",
@@ -1804,7 +2030,8 @@
         "kind": "heal",
         "power": 70,
         "target": "ally"
-      }
+      },
+      "originalItemId": 7
     },
     "ether": {
       "id": "ether",
@@ -1816,7 +2043,8 @@
         "kind": "mana",
         "power": 30,
         "target": "ally"
-      }
+      },
+      "originalItemId": 8
     },
     "hi-ether": {
       "id": "hi-ether",
@@ -1828,19 +2056,21 @@
         "kind": "mana",
         "power": 60,
         "target": "ally"
-      }
+      },
+      "originalItemId": 9
     },
     "holy-water": {
       "id": "holy-water",
       "name": "痊愈圣水",
-      "description": "生命值完全回复。",
+      "description": "生命值完全回复",
       "category": "consumable",
       "price": 1500,
       "use": {
-        "kind": "cure",
+        "kind": "heal",
         "power": 9999,
         "target": "ally"
-      }
+      },
+      "originalItemId": 108
     },
     "revive-candle": {
       "id": "revive-candle",
@@ -1852,21 +2082,24 @@
         "kind": "revive",
         "power": 0.2,
         "target": "ally"
-      }
+      },
+      "originalItemId": 10
     },
     "bone-key": {
       "id": "bone-key",
       "name": "铁门钥匙",
-      "description": "开启城堡中的铁门。",
+      "description": "开启城堡中的铁门",
       "category": "key",
-      "price": 1
+      "price": 1,
+      "originalItemId": 21
     },
     "blood-rose": {
       "id": "blood-rose",
       "name": "炼金之书",
-      "description": "收录恶魔城中各种物品合成方法。",
+      "description": "收录恶魔城中各种物品合成方法",
       "category": "treasure",
-      "price": 0
+      "price": 0,
+      "originalItemId": 39
     },
     "orig-material-23": {
       "id": "orig-material-23",
@@ -1947,19 +2180,6 @@
       "category": "material",
       "price": 2500,
       "originalItemId": 36
-    },
-    "orig-item-108": {
-      "id": "orig-item-108",
-      "name": "痊愈圣水",
-      "description": "生命值完全回复",
-      "category": "consumable",
-      "price": 1500,
-      "use": {
-        "kind": "heal",
-        "power": 9999,
-        "target": "ally"
-      },
-      "originalItemId": 108
     },
     "orig-item-109": {
       "id": "orig-item-109",
@@ -2080,9 +2300,179 @@
       "category": "treasure",
       "price": 2500,
       "originalItemId": 30
+    },
+    "golden-potion": {
+      "id": "golden-potion",
+      "name": "金色药瓶",
+      "description": "生命值+60% 魔法值+60%",
+      "category": "consumable",
+      "price": 600,
+      "originalItemId": 11,
+      "use": {
+        "kind": "restore",
+        "hp_pct": 0.6,
+        "mp_pct": 0.6,
+        "target": "ally"
+      }
+    },
+    "divine-stone": {
+      "id": "divine-stone",
+      "name": "神石",
+      "description": "奇异的宝石，献给神将会获得神的奖励",
+      "category": "key",
+      "price": 1,
+      "originalItemId": 18
+    },
+    "wood-key": {
+      "id": "wood-key",
+      "name": "木门钥匙",
+      "description": "开启城堡中的木门",
+      "category": "key",
+      "price": 2000,
+      "originalItemId": 20
+    },
+    "magic-key": {
+      "id": "magic-key",
+      "name": "魔法门钥匙",
+      "description": "开启城堡中的魔法门",
+      "category": "key",
+      "price": 1,
+      "originalItemId": 22
+    },
+    "candle-flame": {
+      "id": "candle-flame",
+      "name": "烛台火种",
+      "description": "点亮城堡二楼长廊的烛台",
+      "category": "key",
+      "price": 0,
+      "originalItemId": 37
+    },
+    "cross": {
+      "id": "cross",
+      "name": "十字架",
+      "description": "墓地入口机关钥匙",
+      "category": "key",
+      "price": 0,
+      "originalItemId": 38
     }
   },
   "skills": {
+    "fire-tornado": {
+      "id": "fire-tornado",
+      "name": "烈焰龙卷",
+      "description": "中级炎系魔法 单体攻击",
+      "mp": 6,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "fire",
+      "power": 1.16,
+      "animation": "star",
+      "magic": true,
+      "originalSkillId": 91
+    },
+    "fire-apocalypse": {
+      "id": "fire-apocalypse",
+      "name": "炎狱启示录",
+      "description": "高级炎系魔法 单体攻击",
+      "mp": 10,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "fire",
+      "power": 1.6,
+      "animation": "star",
+      "magic": true,
+      "originalSkillId": 92
+    },
+    "vacuum-ice": {
+      "id": "vacuum-ice",
+      "name": "真空冰刺",
+      "description": "中级冰系魔法 单体攻击",
+      "mp": 6,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "ice",
+      "power": 1.1,
+      "animation": "ice",
+      "magic": true,
+      "originalSkillId": 94
+    },
+    "polar-ice": {
+      "id": "polar-ice",
+      "name": "极地冰峰",
+      "description": "高级冰系魔法 单体攻击",
+      "mp": 10,
+      "kind": "magic",
+      "target": "enemy",
+      "element": "ice",
+      "power": 1.55,
+      "animation": "ice",
+      "magic": true,
+      "originalSkillId": 95
+    },
+    "thunder-tempest": {
+      "id": "thunder-tempest",
+      "name": "雷电风暴",
+      "description": "中级雷系魔法 群体攻击",
+      "mp": 9,
+      "kind": "magic",
+      "target": "all-enemies",
+      "element": "arcane",
+      "power": 0.9,
+      "animation": "star",
+      "magic": true,
+      "originalSkillId": 97
+    },
+    "thunder-summon": {
+      "id": "thunder-summon",
+      "name": "狂雷召唤",
+      "description": "高级雷系魔法 群体攻击",
+      "mp": 15,
+      "kind": "magic",
+      "target": "all-enemies",
+      "element": "arcane",
+      "power": 1.18,
+      "animation": "star",
+      "magic": true,
+      "originalSkillId": 98
+    },
+    "holy-banishment": {
+      "id": "holy-banishment",
+      "name": "圣光灭魔弹",
+      "description": "中级光系魔法 群体攻击",
+      "mp": 8,
+      "kind": "magic",
+      "target": "all-enemies",
+      "element": "holy",
+      "power": 1.15,
+      "animation": "holy",
+      "magic": true,
+      "originalSkillId": 100
+    },
+    "holy-explosion": {
+      "id": "holy-explosion",
+      "name": "圣光大爆炸",
+      "description": "高级光系魔法 群体攻击",
+      "mp": 15,
+      "kind": "magic",
+      "target": "all-enemies",
+      "element": "holy",
+      "power": 1.45,
+      "animation": "holy",
+      "magic": true,
+      "originalSkillId": 101
+    },
+    "kong-recover": {
+      "id": "kong-recover",
+      "name": "回复术",
+      "description": "中级回复生命值 单体效果",
+      "mp": 6,
+      "kind": "heal",
+      "target": "ally",
+      "element": "star",
+      "power": 0.9,
+      "animation": "star",
+      "originalSkillId": 103
+    },
     "holy-orb": {
       "id": "holy-orb",
       "name": "圣光球",
@@ -2718,6 +3108,11 @@
           "item": "bone-key",
           "chance": 1.0,
           "amount": 1
+        },
+        {
+          "item": "golden-potion",
+          "chance": 1.0,
+          "amount": 1
         }
       ],
       "ai": {
@@ -2840,7 +3235,19 @@
         0,
         125
       ],
-      "levelSource": "custom"
+      "levelSource": "custom",
+      "drops": [
+        {
+          "item": "candle-flame",
+          "chance": 1.0,
+          "amount": 1
+        },
+        {
+          "item": "golden-potion",
+          "chance": 1.0,
+          "amount": 1
+        }
+      ]
     },
     "boss-william": {
       "id": "boss-william",
@@ -5108,7 +5515,14 @@
         127,
         128
       ],
-      "levelSource": "custom"
+      "levelSource": "custom",
+      "drops": [
+        {
+          "item": "cross",
+          "chance": 1.0,
+          "amount": 1
+        }
+      ]
     },
     "event-maid-alice": {
       "id": "event-maid-alice",
@@ -6114,7 +6528,7 @@
           "amount": 1
         },
         {
-          "item": "orig-item-108",
+          "item": "holy-water",
           "chance": 0.15,
           "amount": 1
         },
@@ -11297,5 +11711,8 @@
         "text": "——血之召唤 完——"
       }
     ]
+  },
+  "itemAliases": {
+    "orig-item-108": "holy-water"
   }
 }

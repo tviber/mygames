@@ -103,6 +103,12 @@ var _intro_panel: PanelContainer
 var _intro_kicker: Label
 var _intro_title: Label
 var _intro_subtitle: Label
+var _intro_skip_button: Button
+var _intro_skipped := false
+var _shown_enemy_uid := ""
+var _target_name: Label
+var _target_health: Label
+var _target_hp: ProgressBar
 var _result_overlay: Control
 var _result_panel: PanelContainer
 var _result_kicker: Label
@@ -228,7 +234,6 @@ func _build_combatants() -> void:
 			"dodge_bonus": int(stats.get("dodge_bonus", 0)),
 			"flee_bonus": int(stats.get("flee_bonus", 0)),
 			"statuses": {},
-			"guarding": false,
 			"color": str(hero_def.get("color", "#68b7df")),
 			"view": null,
 		})
@@ -269,7 +274,6 @@ func _build_combatants() -> void:
 			"spd": int(enemy_def.get("spd", 0)),
 			"luck": int(enemy_def.get("luck", 0)),
 			"statuses": {},
-			"guarding": false,
 			"boss": bool(enemy_def.get("boss", false)),
 			"xp": int(enemy_def.get("xp", enemy_def.get("exp", 0))),
 			"gold": int(enemy_def.get("gold", 0)),
@@ -464,8 +468,7 @@ func _start_battle_sequence() -> void:
 func _play_intro() -> void:
 	_intro_kicker.text = "强敌来袭" if is_boss_encounter else "遭遇战"
 	_intro_kicker.add_theme_color_override("font_color", ROSE if is_boss_encounter else SKY.darkened(0.3))
-	_intro_title.text = str(encounter.get("name", encounter_id))
-	_intro_subtitle.text = str(encounter.get("subtitle", "敌人挡住了去路。"))
+	_intro_subtitle.text = str(encounter.get("subtitle", ""))
 	_intro_panel.configure(
 		Color(0.30, 0.08, 0.13, 0.88) if is_boss_encounter else UIStyle.GLASS_ELEVATED,
 		Color.TRANSPARENT,
@@ -473,24 +476,45 @@ func _play_intro() -> void:
 		_px(14.0, 18.0),
 		true
 	)
+	_intro_skipped = false
 	_intro_overlay.visible = true
-	_intro_overlay.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	_intro_panel.scale = Vector2(0.88, 0.88)
-	_intro_panel.pivot_offset = _intro_panel.size * 0.5
-	var tween: Tween = create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(_intro_overlay, "modulate", Color.WHITE, 0.2 * _pacing)
-	tween.tween_property(_intro_panel, "scale", Vector2.ONE, 0.26 * _pacing).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_intro_overlay.modulate = Color.WHITE
+	for enemy in enemies:
+		var hidden_view: Control = enemy.get("view")
+		if hidden_view != null:
+			hidden_view.hide()
 	if is_boss_encounter:
 		_flash_screen(Color(1.0, 0.66, 0.7, 0.34), 0.45)
 		_shake_stage(6.0)
-		_log("强敌的威压让空气变得沉重。", "critical")
-	await _delay(1.15 if is_boss_encounter else 0.82)
-	var fade: Tween = create_tween()
-	fade.tween_property(_intro_overlay, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.22 * _pacing)
-	await _delay(0.24)
-	_intro_overlay.visible = false
-	_intro_overlay.modulate = Color.WHITE
+	for enemy in enemies:
+		if _intro_skipped:
+			break
+		var view: Control = enemy.get("view")
+		if view != null:
+			view.show()
+		_intro_title.text = "%s出现" % str(enemy.get("name", "敌人"))
+		_log(_intro_title.text, "system")
+		await _intro_beat(0.48)
+	for enemy in enemies:
+		var view: Control = enemy.get("view")
+		if view != null:
+			view.show()
+	_intro_title.text = "进入战斗"
+	_log(_intro_title.text, "system")
+	await _intro_beat(0.36)
+	_intro_overlay.hide()
+
+
+func _skip_intro() -> void:
+	_intro_skipped = true
+
+
+func _intro_beat(duration: float) -> void:
+	var remaining := duration * _pacing
+	while not _intro_skipped and remaining > 0.0:
+		var slice := minf(0.06, remaining)
+		await get_tree().create_timer(slice).timeout
+		remaining -= slice
 
 
 func _run_battle() -> void:
@@ -716,12 +740,6 @@ func _on_items_pressed() -> void:
 	_refresh_command_menu()
 
 
-func _on_guard_pressed() -> void:
-	if not _command_allowed():
-		return
-	_submit_command({"type": "guard"})
-
-
 func _on_flee_pressed() -> void:
 	if not _command_allowed():
 		return
@@ -854,6 +872,7 @@ func _cancel_target_mode(return_to_root: bool = true) -> void:
 
 func _refresh_target_highlights() -> void:
 	_clear_target_highlights()
+	_refresh_target_hp()
 	for index in range(_target_candidates.size()):
 		var uid := _target_candidates[index]
 		var unit := _unit_by_uid(uid)
@@ -893,15 +912,19 @@ func _skills_for(actor: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if actor.is_empty():
 		return result
-	var hero_def: Dictionary = DataDB.characters.get(str(actor.get("id", "")), {})
-	var unlocks: Array = hero_def.get("unlocks", [])
+	var character_id := str(actor.get("id", ""))
+	var hero_def: Dictionary = DataDB.characters.get(character_id, {})
 	var hero_level := int(actor.get("level", 1))
-	for raw_unlock in unlocks:
-		var unlock: Dictionary = raw_unlock
-		if int(unlock.get("level", 1)) > hero_level:
-			continue
+	if not is_scripted_battle and GameState.has_method("skills_for_hero"):
+		for entry in GameState.call("skills_for_hero", character_id):
+			if entry is Dictionary:
+				result.append(entry)
+			elif DataDB.skills.has(str(entry)):
+				result.append(DataDB.skills[str(entry)])
+		return result
+	for unlock in hero_def.get("unlocks", []):
 		var skill_id := str(unlock.get("skill", ""))
-		if DataDB.skills.has(skill_id):
+		if int(unlock.get("level", 1)) <= hero_level and DataDB.skills.has(skill_id):
 			result.append(DataDB.skills[skill_id])
 	return result
 
@@ -915,6 +938,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := key_event.physical_keycode
 	if key == KEY_NONE:
 		key = key_event.keycode
+	if _intro_overlay.visible and key in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_ESCAPE]:
+		_skip_intro()
+		get_viewport().set_input_as_handled()
+		return
 	if _result_overlay.visible:
 		if key == KEY_ENTER or key == KEY_KP_ENTER or key == KEY_SPACE or key == KEY_ESCAPE:
 			_dismiss_result()
@@ -954,8 +981,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_skills_pressed()
 		KEY_3:
 			_on_items_pressed()
-		KEY_4:
-			_on_guard_pressed()
 		KEY_5:
 			_on_flee_pressed()
 		_:
@@ -964,7 +989,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _tick_turn_start(unit: Dictionary) -> void:
-	unit["guarding"] = false
 	var statuses: Dictionary = unit.get("statuses", {})
 	if _status_value(unit, "burn") > 0:
 		var burn_damage := maxi(2, roundi(float(unit.get("max_hp", 1)) * 0.055))
@@ -1006,12 +1030,6 @@ func _perform_ally_command(actor: Dictionary, command: Dictionary) -> void:
 			await _perform_skill(actor, str(command.get("skill_id", "")), str(command.get("target_uid", "")))
 		"item":
 			await _perform_item(actor, str(command.get("item_id", "")), str(command.get("target_uid", "")))
-		"guard":
-			actor["guarding"] = true
-			_log("%s 摆出防御姿态。" % str(actor.get("name", "同伴")), "good")
-			_spawn_cast_aura(actor.get("view", null), SKY)
-			_refresh_ui()
-			await _delay(0.42)
 		"flee":
 			await _attempt_flee(actor)
 		_:
@@ -1025,6 +1043,7 @@ func _perform_attack(actor: Dictionary, command: Dictionary) -> void:
 		if living.is_empty():
 			return
 		target = living[0]
+	_track_enemy(target)
 	var view: Control = actor.get("view", null)
 	var target_view: Control = target.get("view", null)
 	if view != null:
@@ -1138,7 +1157,6 @@ func _resolve_revive_skill(actor: Dictionary, skill: Dictionary, target_uid: Str
 	var revived_hp := maxi(1, roundi(float(target.get("max_hp", 1)) * ratio))
 	target["hp"] = revived_hp
 	target["statuses"] = {}
-	target["guarding"] = false
 	target["death_handled"] = false
 	var view: Control = target.get("view", null)
 	if view != null:
@@ -1209,6 +1227,7 @@ func _resolve_damage_skill(actor: Dictionary, skill: Dictionary, target_uid: Str
 		actor_view.play_attack(_pacing)
 	var total_heal := 0
 	for target in targets:
+		_track_enemy(target)
 		var target_damage := 0
 		var critical := false
 		var target_view: Control = target.get("view", null)
@@ -1226,6 +1245,7 @@ func _resolve_damage_skill(actor: Dictionary, skill: Dictionary, target_uid: Str
 			target_damage += hit_amount
 			critical = critical or hit_critical
 			target["hp"] = maxi(0, int(target.get("hp", 0)) - hit_amount)
+			_refresh_target_hp()
 			if hit_amount > 0:
 				if not animation.is_empty() and animation != "slash":
 					if hit_index == 0:
@@ -1272,6 +1292,8 @@ func _resolve_damage_skill(actor: Dictionary, skill: Dictionary, target_uid: Str
 
 
 func _perform_item(actor: Dictionary, item_id: String, target_uid: String) -> void:
+	if DataDB.has_method("canonical_item_id"):
+		item_id = str(DataDB.call("canonical_item_id", item_id))
 	var item: Dictionary = DataDB.items.get(item_id, {})
 	if item.is_empty() or GameState.item_count(item_id) <= 0:
 		_log("道具数量不足。", "bad")
@@ -1301,6 +1323,9 @@ func _perform_item(actor: Dictionary, item_id: String, target_uid: String) -> vo
 	if use_kind != "revive" and int(target.get("hp", 0)) <= 0:
 		_log("倒下的同伴需要复活类道具。", "bad")
 		return
+	if use_kind == "restore" and int(target.get("hp", 0)) >= int(target.get("max_hp", 0)) and int(target.get("mp", 0)) >= int(target.get("max_mp", 0)):
+		_log("生命和魔力已经全满。", "bad")
+		return
 	GameState.spend_item(item_id)
 	_log("%s 对 %s 使用了「%s」。" % [
 		str(actor.get("name", "同伴")),
@@ -1320,6 +1345,14 @@ func _perform_item(actor: Dictionary, item_id: String, target_uid: String) -> vo
 			_log("%s 恢复了 %d 点 MP。" % [str(target.get("name", "同伴")), restore], "good")
 			if target_view != null:
 				_spawn_damage_number(target_view, restore, Color("#64bde5"), "+MP")
+		"restore":
+			var hp_amount := roundi(float(target.get("max_hp", 0)) * float(use.get("hp_pct", 0.0)))
+			var mp_amount := roundi(float(target.get("max_mp", 0)) * float(use.get("mp_pct", 0.0)))
+			var restored_hp := _heal_unit(target, hp_amount)
+			var before_mp := int(target.get("mp", 0))
+			target["mp"] = mini(int(target.get("max_mp", 0)), before_mp + mp_amount)
+			var restored_mp := int(target["mp"]) - before_mp
+			_log("%s 恢复了 %d 点生命和 %d 点魔力。" % [str(target.get("name", "同伴")), restored_hp, restored_mp], "good")
 		"revive":
 			var ratio := clampf(float(use.get("power", 0.45)), 0.1, 1.0)
 			target["hp"] = maxi(1, roundi(float(target.get("max_hp", 1)) * ratio))
@@ -1565,6 +1598,7 @@ func _apply_damage_to_unit(target: Dictionary, amount: int, critical: bool, elem
 		return
 	var was_alive := int(target.get("hp", 0)) > 0
 	target["hp"] = maxi(0, int(target.get("hp", 0)) - maxi(0, amount))
+	_track_enemy(target)
 	_show_damage_feedback(target, amount, critical, element)
 	if int(target.get("hp", 0)) <= 0 and was_alive:
 		_handle_unit_death(target)
@@ -1635,7 +1669,6 @@ func _handle_unit_death(unit: Dictionary) -> void:
 		return
 	unit["death_handled"] = true
 	unit["hp"] = 0
-	unit["guarding"] = false
 	var view: Control = unit.get("view", null)
 	if str(unit.get("kind", "")) == "enemy":
 		_log("%s 化作光点消散了。" % str(unit.get("name", "敌人")), "good")
@@ -1932,6 +1965,46 @@ func _dismiss_result() -> void:
 	result_dismissed.emit()
 
 
+func _track_enemy(unit: Dictionary) -> void:
+	var uid := str(unit.get("uid", ""))
+	for enemy in enemies:
+		if str(enemy.get("uid", "")) == uid:
+			_shown_enemy_uid = uid
+			break
+	_refresh_target_hp()
+
+
+func _refresh_target_hp() -> void:
+	if _target_hp == null:
+		return
+	var target: Dictionary = {}
+	if _command_mode == "target" and not _target_candidates.is_empty():
+		var selected := _unit_by_uid(_target_candidates[clampi(_target_index, 0, _target_candidates.size() - 1)])
+		for enemy in enemies:
+			if selected == enemy and int(enemy.get("hp", 0)) > 0:
+				target = enemy
+				_shown_enemy_uid = str(enemy.get("uid", ""))
+				break
+	if target.is_empty():
+		target = _unit_by_uid(_shown_enemy_uid)
+	if target.is_empty() or int(target.get("hp", 0)) <= 0:
+		var survivors := _living_enemies()
+		if not survivors.is_empty():
+			target = survivors[0]
+			_shown_enemy_uid = str(target.get("uid", ""))
+	if target.is_empty():
+		_target_name.text = "无目标"
+		_target_health.text = ""
+		_target_hp.value = 0
+		return
+	var hp := maxi(0, int(target.get("hp", 0)))
+	var max_hp := maxi(1, int(target.get("max_hp", 1)))
+	_target_name.text = str(target.get("name", "敌人"))
+	_target_health.text = "HP  %d / %d" % [hp, max_hp]
+	_target_hp.max_value = max_hp
+	_target_hp.value = hp
+
+
 func _refresh_ui() -> void:
 	if _ui_layer == null:
 		return
@@ -1953,6 +2026,7 @@ func _refresh_ui() -> void:
 		_refresh_party_card(_party_cards[index], allies[index])
 	_refresh_turn_chips()
 	_update_card_styles()
+	_refresh_target_hp()
 	_update_auto_button()
 
 

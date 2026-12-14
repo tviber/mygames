@@ -3,6 +3,8 @@ extends Control
 signal closed
 signal save_imported
 signal title_requested
+signal slots_requested
+signal map_requested
 
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const UILayout = preload("res://scripts/core/ui_layout.gd")
@@ -15,6 +17,7 @@ const LAYER_EQUIPMENT := "equipment"
 const LAYER_STATUS := "status"
 const LAYER_FORMATION := "formation"
 const LAYER_SYSTEM := "system"
+const LAYER_MISSIONS := "missions"
 
 const SLOT_NAMES := {
 	"weapon": "武器",
@@ -162,7 +165,14 @@ func _build_interface() -> void:
 
 	var sidebar := VBoxContainer.new()
 	sidebar.add_theme_constant_override("separation", 6)
-	sidebar_panel.add_child(sidebar)
+	var nav_scroll := ScrollContainer.new()
+	nav_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	nav_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	UIStyle.apply_scroll_theme(nav_scroll)
+	UIStyle.enable_touch_scroll(nav_scroll)
+	sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sidebar_panel.add_child(nav_scroll)
+	nav_scroll.add_child(sidebar)
 
 	var nav_defs := [
 		[LAYER_MAIN, "队伍总览", "crown"],
@@ -170,6 +180,7 @@ func _build_interface() -> void:
 		[LAYER_EQUIPMENT, "装备", "sword"],
 		[LAYER_STATUS, "状态技能", "scroll"],
 		[LAYER_FORMATION, "编队", "shield"],
+		[LAYER_MISSIONS, "任务", "scroll"],
 		[LAYER_SYSTEM, "系统", "settings"],
 	]
 	for entry in nav_defs:
@@ -185,6 +196,12 @@ func _build_interface() -> void:
 		sidebar.add_child(button)
 		_nav_buttons[key] = button
 
+	var map_button := UIStyle.make_button("地图", func() -> void: map_requested.emit(), 17)
+	map_button.custom_minimum_size.y = 44
+	sidebar.add_child(map_button)
+	var slot_button := UIStyle.make_button("换档", func() -> void: slots_requested.emit(), 17)
+	slot_button.custom_minimum_size.y = 44
+	sidebar.add_child(slot_button)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sidebar.add_child(spacer)
@@ -257,8 +274,7 @@ func _refresh() -> void:
 	var heroes := GameState.party_heroes()
 	if not heroes.is_empty() and not heroes.has(_selected_id):
 		_selected_id = str(heroes[0])
-	var current_room_data := DataDB.room(GameState.current_room)
-	var room_name := str(current_room_data.get("name", GameState.current_room))
+	var room_name := DataDB.room_display_name(GameState.current_room)
 	_header_meta.text = "%s  ·  金币 %d G  ·  探索 %d 室" % [
 		room_name,
 		GameState.gold,
@@ -280,6 +296,8 @@ func _refresh() -> void:
 			_build_formation_view()
 		LAYER_SYSTEM:
 			_build_system_view()
+		LAYER_MISSIONS:
+			_build_missions_view()
 		_:
 			_build_main_overview()
 
@@ -316,9 +334,33 @@ func _update_breadcrumb_and_back() -> void:
 		LAYER_FORMATION:
 			_breadcrumb_label.text = "主菜单  ›  编队"
 			_back_button.text = "返回主菜单"
+		LAYER_MISSIONS:
+			_breadcrumb_label.text = "主菜单  ›  任务"
+			_back_button.text = "返回主菜单"
 		LAYER_SYSTEM:
 			_breadcrumb_label.text = "主菜单  ›  系统"
 			_back_button.text = "返回主菜单"
+
+
+func _build_missions_view() -> void:
+	var ids: Array = DataDB.missions.keys()
+	ids.sort_custom(func(a, b):
+		return int(DataDB.mission(str(a)).get("order", a)) < int(DataDB.mission(str(b)).get("order", b))
+	)
+	for state in [GameState.MISSION_ACTIVE, GameState.MISSION_DONE, 0]:
+		var title := "进行中" if state == GameState.MISSION_ACTIVE else ("已完成" if state == GameState.MISSION_DONE else "未开启")
+		_content_box.add_child(UIStyle.make_heading(title, 20, UIStyle.GOLD_BRIGHT))
+		var count := 0
+		for id in ids:
+			if GameState.mission_state(str(id)) != state:
+				continue
+			count += 1
+			var text := str(DataDB.mission(str(id)).get("text", "")) if state != 0 else "???"
+			var label := UIStyle.make_body_label(text, 17, UIStyle.TEXT_MUTED if state == 0 else UIStyle.TEXT)
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_content_box.add_child(label)
+		if count == 0:
+			_content_box.add_child(UIStyle.make_body_label("暂无", 16, UIStyle.TEXT_MUTED))
 
 
 func _build_main_overview() -> void:

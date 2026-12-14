@@ -27,44 +27,8 @@ ROOMS_WALK = ROOT / "godot" / "data" / "rooms_walk.json"
 GAME_DATA = ROOT / "godot" / "data" / "game_data.json"
 OUTPUT = ROOT / "godot" / "data" / "original_chests.json"
 
-# Original consumable item id -> remake item id.  Only ids that actually appear
-# as chest loot in the scene events are listed; other ids map through
-# `originalItemId` on items/equipment below.
-ITEM_ID_MAP: dict[int, str] = {
-    6: "potion",          # 红色药瓶
-    7: "hi-potion",       # 红色大药瓶
-    8: "ether",           # 蓝色药瓶
-    9: "hi-ether",        # 蓝色大药瓶
-    10: "revive-candle",  # 绿色药瓶
-    11: "holy-water",     # 金色药瓶 (closest: full heal)
-    12: "life-fruit",     # 生命果实
-    13: "magic-fruit",    # 魔法果实
-    14: "power-fruit",    # 力量果实
-    15: "wisdom-fruit",   # 智慧果实
-    16: "speed-fruit",    # 速度果实
-    17: "courage-fruit",  # 勇气果实
-    27: "orig-book-27",   # 炎之魔法书
-    28: "orig-book-28",   # 冰之魔法书
-    29: "orig-book-29",   # 雷之魔法书
-    30: "orig-book-30",   # 光之魔法书
-    39: "blood-rose",     # 炼金之书
-}
-
-# Non-loot sprite-30 objects that merely mention 找到/获得 but are not chests
-# are filtered out by requiring item/money gain commands.  The "sealed chest"
-# variants (payment to learn a skill) are real chests; their skill payment is
-# intentionally dropped so the chest is openable in the free remake, keeping
-# the actual loot.
-
-
-def original_id_to_item(oid: int, remap: dict[int, str]) -> str | None:
-    if oid in ITEM_ID_MAP:
-        return ITEM_ID_MAP[oid]
-    return remap.get(oid)
-
-
-def parse_commands(sprite: dict[str, Any]) -> tuple[dict[str, Any], list[str], int, str]:
-    """Return (loot, labels, trigger, locked_message) for a chest sprite."""
+def parse_commands(sprite: dict[str, Any]) -> tuple[dict[str, Any], list[str], str]:
+    """Return (loot, labels, trigger) for a chest sprite."""
     commands = [str(c.get("raw", "")) for c in sprite.get("commands", [])]
     loot: dict[str, Any] = {"items": {}, "equipment": [], "gold": 0}
     labels: list[str] = []
@@ -110,14 +74,15 @@ def main() -> None:
     rooms = rooms_doc["rooms"] if "rooms" in rooms_doc else rooms_doc
     game_data = json.loads(GAME_DATA.read_text(encoding="utf-8"))
 
-    # original item id -> remake id
     remap: dict[int, str] = {}
-    for item_id, item in game_data.get("items", {}).items():
-        if "originalItemId" in item:
-            remap[int(item["originalItemId"])] = item_id
-    for equip_id, equip in game_data.get("equipment", {}).items():
-        if "originalItemId" in equip:
-            remap[int(equip["originalItemId"])] = equip_id
+    for kind in ("items", "equipment"):
+        for target_id, definition in game_data.get(kind, {}).items():
+            if "originalItemId" not in definition:
+                continue
+            oid = int(definition["originalItemId"])
+            if oid in remap:
+                raise SystemExit(f"Duplicate original item ID {oid}: {remap[oid]} / {target_id}")
+            remap[oid] = target_id
 
     # scene number -> list of room ids that use it
     scene_to_rooms: dict[int, list[str]] = {}
@@ -153,12 +118,12 @@ def main() -> None:
                 if not m:
                     continue
                 oid, qty = int(m.group(1)), int(m.group(2))
-                mapped = original_id_to_item(oid, remap)
+                mapped = remap.get(oid)
                 if mapped is None:
                     unresolved.append((scene_no, oid))
                     continue
                 if mapped in game_data.get("equipment", {}):
-                    resolved_loot["equipment"].append(mapped)
+                    resolved_loot["equipment"].extend([mapped] * qty)
                 else:
                     resolved_loot["items"][mapped] = resolved_loot["items"].get(mapped, 0) + qty
             if not resolved_loot["items"]:
@@ -226,6 +191,9 @@ def main() -> None:
     }
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
+    if unresolved:
+        raise SystemExit(f"Unresolved chest item IDs (scene, item): {sorted(set(unresolved))}")
+
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text:
             raise SystemExit("original_chests.json is stale; run without --check")
@@ -235,8 +203,6 @@ def main() -> None:
     OUTPUT.write_text(text, encoding="utf-8")
     total = sum(len(v) for v in generated.values())
     print("wrote %s: %d chests in %d rooms" % (OUTPUT.relative_to(ROOT), total, len(generated)))
-    if unresolved:
-        print("WARNING unresolved item ids:", sorted(set(unresolved)))
 
 
 if __name__ == "__main__":

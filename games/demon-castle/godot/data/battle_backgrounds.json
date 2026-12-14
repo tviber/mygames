@@ -1,0 +1,8405 @@
+{
+  "source": {
+    "scene_snapshot": "reference/scene-events.json",
+    "assets": {
+      "101": {
+        "image": "reference/battle/raw-101.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "102": {
+        "image": "reference/battle/raw-102.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "103": {
+        "image": "reference/battle/raw-103.png",
+        "crop": [
+          0,
+          8,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "104": {
+        "image": "reference/battle/raw-104.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "105": {
+        "image": "reference/battle/raw-105.png",
+        "crop": [
+          0,
+          28,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "106": {
+        "image": "reference/battle/raw-106.png",
+        "crop": [
+          0,
+          8,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "107": {
+        "image": "reference/battle/raw-107.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "108": {
+        "image": "reference/battle/raw-108.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "109": {
+        "image": "reference/battle/raw-109.png",
+        "crop": [
+          0,
+          35,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "110": {
+        "image": "reference/battle/raw-110.png",
+        "crop": [
+          0,
+          12,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      },
+      "111": {
+        "image": "reference/battle/raw-111.png",
+        "crop": [
+          0,
+          0,
+          960,
+          540
+        ],
+        "output": [
+          1920,
+          1080
+        ]
+      }
+    }
+  },
+  "scenes": {
+    "4": [
+      {
+        "kind": "fight",
+        "scene": 4,
+        "source_map": 4,
+        "ref": "hotspot:1:1",
+        "battle_map_id": 108,
+        "enemies": [
+          36
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 4,
+        "source_map": 4,
+        "ref": "random_encounter",
+        "battle_map_id": 108,
+        "enemies": [
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    ],
+    "5": [
+      {
+        "kind": "random",
+        "scene": 5,
+        "source_map": 5,
+        "ref": "random_encounter",
+        "battle_map_id": 108,
+        "enemies": [
+          10,
+          11,
+          13,
+          14
+        ]
+      }
+    ],
+    "6": [
+      {
+        "kind": "random",
+        "scene": 6,
+        "source_map": 6,
+        "ref": "random_encounter",
+        "battle_map_id": 108,
+        "enemies": [
+          10,
+          11,
+          13,
+          14
+        ]
+      }
+    ],
+    "7": [
+      {
+        "kind": "random",
+        "scene": 7,
+        "source_map": 7,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13,
+          67
+        ]
+      }
+    ],
+    "8": [
+      {
+        "kind": "random",
+        "scene": 8,
+        "source_map": 8,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13,
+          67
+        ]
+      }
+    ],
+    "9": [
+      {
+        "kind": "random",
+        "scene": 9,
+        "source_map": 9,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          21,
+          22,
+          23,
+          24,
+          67
+        ]
+      }
+    ],
+    "10": [
+      {
+        "kind": "random",
+        "scene": 10,
+        "source_map": 10,
+        "ref": "random_encounter",
+        "battle_map_id": 102,
+        "enemies": [
+          10,
+          11,
+          13,
+          15,
+          67
+        ]
+      }
+    ],
+    "11": [
+      {
+        "kind": "random",
+        "scene": 11,
+        "source_map": 11,
+        "ref": "random_encounter",
+        "battle_map_id": 102,
+        "enemies": [
+          21,
+          22,
+          23,
+          24,
+          67
+        ]
+      }
+    ],
+    "12": [
+      {
+        "kind": "random",
+        "scene": 12,
+        "source_map": 12,
+        "ref": "random_encounter",
+        "battle_map_id": 102,
+        "enemies": [
+          10,
+          11,
+          13,
+          15
+        ]
+      }
+    ],
+    "16": [
+      {
+        "kind": "fight",
+        "scene": 16,
+        "source_map": 16,
+        "ref": "sprite:0:2",
+        "battle_map_id": 104,
+        "enemies": [
+          69
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 16,
+        "source_map": 16,
+        "ref": "random_encounter",
+        "battle_map_id": 104,
+        "enemies": [
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    ],
+    "20": [
+      {
+        "kind": "random",
+        "scene": 20,
+        "source_map": 20,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "21": [
+      {
+        "kind": "random",
+        "scene": 21,
+        "source_map": 21,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "24": [
+      {
+        "kind": "random",
+        "scene": 24,
+        "source_map": 24,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13,
+          67
+        ]
+      }
+    ],
+    "27": [
+      {
+        "kind": "random",
+        "scene": 27,
+        "source_map": 27,
+        "ref": "random_encounter",
+        "battle_map_id": 106,
+        "enemies": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "28": [
+      {
+        "kind": "random",
+        "scene": 28,
+        "source_map": 28,
+        "ref": "random_encounter",
+        "battle_map_id": 106,
+        "enemies": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "29": [
+      {
+        "kind": "fight",
+        "scene": 29,
+        "source_map": 29,
+        "ref": "hotspot:1:2",
+        "battle_map_id": 106,
+        "enemies": [
+          68,
+          68
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 29,
+        "source_map": 29,
+        "ref": "random_encounter",
+        "battle_map_id": 106,
+        "enemies": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "30": [
+      {
+        "kind": "random",
+        "scene": 30,
+        "source_map": 30,
+        "ref": "random_encounter",
+        "battle_map_id": 106,
+        "enemies": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "31": [
+      {
+        "kind": "fight",
+        "scene": 31,
+        "source_map": 31,
+        "ref": "hotspot:1:1",
+        "battle_map_id": 106,
+        "enemies": [
+          20
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 31,
+        "source_map": 31,
+        "ref": "random_encounter",
+        "battle_map_id": 106,
+        "enemies": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "32": [
+      {
+        "kind": "random",
+        "scene": 32,
+        "source_map": 32,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "33": [
+      {
+        "kind": "random",
+        "scene": 33,
+        "source_map": 33,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "34": [
+      {
+        "kind": "random",
+        "scene": 34,
+        "source_map": 34,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "35": [
+      {
+        "kind": "random",
+        "scene": 35,
+        "source_map": 35,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "36": [
+      {
+        "kind": "random",
+        "scene": 36,
+        "source_map": 36,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "37": [
+      {
+        "kind": "random",
+        "scene": 37,
+        "source_map": 37,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "38": [
+      {
+        "kind": "fight",
+        "scene": 38,
+        "source_map": 38,
+        "ref": "hotspot:1:1",
+        "battle_map_id": 107,
+        "enemies": [
+          31
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 38,
+        "source_map": 38,
+        "ref": "random_encounter",
+        "battle_map_id": 107,
+        "enemies": [
+          27,
+          28,
+          29,
+          30,
+          63
+        ]
+      }
+    ],
+    "40": [
+      {
+        "kind": "fight",
+        "scene": 40,
+        "source_map": 40,
+        "ref": "hotspot:3:1",
+        "battle_map_id": 105,
+        "enemies": [
+          25,
+          26
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 40,
+        "source_map": 40,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    ],
+    "41": [
+      {
+        "kind": "random",
+        "scene": 41,
+        "source_map": 41,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    ],
+    "42": [
+      {
+        "kind": "random",
+        "scene": 42,
+        "source_map": 42,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          32,
+          33,
+          34,
+          35,
+          67
+        ]
+      }
+    ],
+    "43": [
+      {
+        "kind": "random",
+        "scene": 43,
+        "source_map": 43,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    ],
+    "44": [
+      {
+        "kind": "random",
+        "scene": 44,
+        "source_map": 44,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          32,
+          33,
+          34
+        ]
+      }
+    ],
+    "52": [
+      {
+        "kind": "random",
+        "scene": 52,
+        "source_map": 52,
+        "ref": "random_encounter",
+        "battle_map_id": 110,
+        "enemies": [
+          37,
+          38,
+          39,
+          40
+        ]
+      }
+    ],
+    "53": [
+      {
+        "kind": "random",
+        "scene": 53,
+        "source_map": 53,
+        "ref": "random_encounter",
+        "battle_map_id": 110,
+        "enemies": [
+          37,
+          38,
+          39,
+          40
+        ]
+      }
+    ],
+    "54": [
+      {
+        "kind": "random",
+        "scene": 54,
+        "source_map": 54,
+        "ref": "random_encounter",
+        "battle_map_id": 110,
+        "enemies": [
+          37,
+          38,
+          39,
+          40
+        ]
+      }
+    ],
+    "55": [
+      {
+        "kind": "fight",
+        "scene": 55,
+        "source_map": 55,
+        "ref": "hotspot:1:22",
+        "battle_map_id": 110,
+        "enemies": [
+          41,
+          42
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 55,
+        "source_map": 55,
+        "ref": "random_encounter",
+        "battle_map_id": 110,
+        "enemies": [
+          37,
+          38,
+          39,
+          40
+        ]
+      }
+    ],
+    "60": [
+      {
+        "kind": "random",
+        "scene": 60,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "61": [
+      {
+        "kind": "random",
+        "scene": 61,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "62": [
+      {
+        "kind": "random",
+        "scene": 62,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "63": [
+      {
+        "kind": "random",
+        "scene": 63,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "64": [
+      {
+        "kind": "random",
+        "scene": 64,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "65": [
+      {
+        "kind": "random",
+        "scene": 65,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "66": [
+      {
+        "kind": "random",
+        "scene": 66,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "67": [
+      {
+        "kind": "random",
+        "scene": 67,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "68": [
+      {
+        "kind": "random",
+        "scene": 68,
+        "source_map": 63,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "69": [
+      {
+        "kind": "random",
+        "scene": 69,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "70": [
+      {
+        "kind": "random",
+        "scene": 70,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "71": [
+      {
+        "kind": "random",
+        "scene": 71,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "72": [
+      {
+        "kind": "random",
+        "scene": 72,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "73": [
+      {
+        "kind": "random",
+        "scene": 73,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "74": [
+      {
+        "kind": "random",
+        "scene": 74,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "75": [
+      {
+        "kind": "random",
+        "scene": 75,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "76": [
+      {
+        "kind": "random",
+        "scene": 76,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "77": [
+      {
+        "kind": "random",
+        "scene": 77,
+        "source_map": 63,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "78": [
+      {
+        "kind": "random",
+        "scene": 78,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "79": [
+      {
+        "kind": "random",
+        "scene": 79,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "80": [
+      {
+        "kind": "random",
+        "scene": 80,
+        "source_map": 64,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "81": [
+      {
+        "kind": "random",
+        "scene": 81,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "82": [
+      {
+        "kind": "random",
+        "scene": 82,
+        "source_map": 64,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "83": [
+      {
+        "kind": "random",
+        "scene": 83,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "84": [
+      {
+        "kind": "random",
+        "scene": 84,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "85": [
+      {
+        "kind": "random",
+        "scene": 85,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "86": [
+      {
+        "kind": "random",
+        "scene": 86,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "87": [
+      {
+        "kind": "random",
+        "scene": 87,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "88": [
+      {
+        "kind": "random",
+        "scene": 88,
+        "source_map": 60,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "89": [
+      {
+        "kind": "random",
+        "scene": 89,
+        "source_map": 62,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "90": [
+      {
+        "kind": "random",
+        "scene": 90,
+        "source_map": 61,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "91": [
+      {
+        "kind": "random",
+        "scene": 91,
+        "source_map": 65,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "92": [
+      {
+        "kind": "fight",
+        "scene": 92,
+        "source_map": 66,
+        "ref": "entry:104",
+        "battle_map_id": 109,
+        "enemies": [
+          56,
+          57
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 92,
+        "source_map": 66,
+        "ref": "entry:110",
+        "battle_map_id": 109,
+        "enemies": [
+          65,
+          66
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 92,
+        "source_map": 66,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ],
+    "101": [
+      {
+        "kind": "random",
+        "scene": 101,
+        "source_map": 16,
+        "ref": "random_encounter",
+        "battle_map_id": 104,
+        "enemies": [
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    ],
+    "102": [
+      {
+        "kind": "random",
+        "scene": 102,
+        "source_map": 10,
+        "ref": "random_encounter",
+        "battle_map_id": 102,
+        "enemies": [
+          21,
+          22,
+          23,
+          24
+        ]
+      }
+    ],
+    "108": [
+      {
+        "kind": "random",
+        "scene": 108,
+        "source_map": 70,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    ],
+    "109": [
+      {
+        "kind": "random",
+        "scene": 109,
+        "source_map": 71,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          43,
+          44,
+          45,
+          46
+        ]
+      }
+    ],
+    "110": [
+      {
+        "kind": "random",
+        "scene": 110,
+        "source_map": 72,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          43,
+          44,
+          45,
+          46
+        ]
+      }
+    ],
+    "111": [
+      {
+        "kind": "random",
+        "scene": 111,
+        "source_map": 72,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          43,
+          44,
+          45,
+          46
+        ]
+      }
+    ],
+    "112": [
+      {
+        "kind": "random",
+        "scene": 112,
+        "source_map": 73,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          53,
+          54,
+          55
+        ]
+      }
+    ],
+    "113": [
+      {
+        "kind": "fight",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "sprite:3:0",
+        "battle_map_id": 111,
+        "enemies": [
+          64
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "sprite:4:0",
+        "battle_map_id": 111,
+        "enemies": [
+          64
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "sprite:5:0",
+        "battle_map_id": 111,
+        "enemies": [
+          64
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "sprite:6:0",
+        "battle_map_id": 111,
+        "enemies": [
+          64
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "sprite:7:0",
+        "battle_map_id": 111,
+        "enemies": [
+          64
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 113,
+        "source_map": 74,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          53,
+          54,
+          55
+        ]
+      }
+    ],
+    "114": [
+      {
+        "kind": "fight",
+        "scene": 114,
+        "source_map": 74,
+        "ref": "hotspot:1:1",
+        "battle_map_id": 111,
+        "enemies": [
+          47
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 114,
+        "source_map": 74,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          43,
+          44,
+          45,
+          46
+        ]
+      }
+    ],
+    "115": [
+      {
+        "kind": "fight",
+        "scene": 115,
+        "source_map": 74,
+        "ref": "hotspot:1:1",
+        "battle_map_id": 111,
+        "enemies": [
+          48
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 115,
+        "source_map": 74,
+        "ref": "random_encounter",
+        "battle_map_id": 111,
+        "enemies": [
+          43,
+          44,
+          45,
+          46
+        ]
+      }
+    ],
+    "122": [
+      {
+        "kind": "fight",
+        "scene": 122,
+        "source_map": 7,
+        "ref": "entry:20",
+        "battle_map_id": 101,
+        "enemies": [
+          58,
+          58,
+          59
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 122,
+        "source_map": 7,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "124": [
+      {
+        "kind": "fight",
+        "scene": 124,
+        "source_map": 66,
+        "ref": "entry:21",
+        "battle_map_id": 109,
+        "enemies": [
+          60
+        ]
+      },
+      {
+        "kind": "fight",
+        "scene": 124,
+        "source_map": 66,
+        "ref": "entry:53",
+        "battle_map_id": 109,
+        "enemies": [
+          61,
+          62
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 124,
+        "source_map": 66,
+        "ref": "random_encounter",
+        "battle_map_id": 101,
+        "enemies": [
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "126": [
+      {
+        "kind": "fight",
+        "scene": 126,
+        "source_map": 63,
+        "ref": "entry:1",
+        "battle_map_id": 105,
+        "enemies": [
+          70
+        ]
+      },
+      {
+        "kind": "random",
+        "scene": 126,
+        "source_map": 63,
+        "ref": "random_encounter",
+        "battle_map_id": 105,
+        "enemies": [
+          49,
+          50,
+          51,
+          52
+        ]
+      }
+    ]
+  },
+  "encounters": {
+    "gate-patrol": {
+      "original_enemy_ids": [
+        11,
+        13
+      ],
+      "rooms": {}
+    },
+    "gate-gargoyle": {
+      "original_enemy_ids": [
+        44
+      ],
+      "rooms": {}
+    },
+    "catacomb-bones": {
+      "original_enemy_ids": [
+        15,
+        15
+      ],
+      "rooms": {}
+    },
+    "catacomb-wraith": {
+      "original_enemy_ids": [
+        39
+      ],
+      "rooms": {}
+    },
+    "catacomb-depths": {
+      "original_enemy_ids": [
+        39,
+        15
+      ],
+      "rooms": {}
+    },
+    "clock-ember": {
+      "original_enemy_ids": [
+        27
+      ],
+      "rooms": {}
+    },
+    "clock-guard": {
+      "original_enemy_ids": [
+        30
+      ],
+      "rooms": {}
+    },
+    "clock-mixed": {
+      "original_enemy_ids": [
+        27,
+        30
+      ],
+      "rooms": {}
+    },
+    "gallery-mirrors": {
+      "original_enemy_ids": [
+        30,
+        39
+      ],
+      "rooms": {}
+    },
+    "gallery-wraiths": {
+      "original_enemy_ids": [
+        39,
+        39
+      ],
+      "rooms": {}
+    },
+    "library-void": {
+      "original_enemy_ids": [
+        35,
+        30
+      ],
+      "rooms": {}
+    },
+    "library-abyss": {
+      "original_enemy_ids": [
+        35,
+        35
+      ],
+      "rooms": {}
+    },
+    "throne-guards": {
+      "original_enemy_ids": [
+        30,
+        27
+      ],
+      "rooms": {}
+    },
+    "throne-void": {
+      "original_enemy_ids": [
+        35,
+        35
+      ],
+      "rooms": {}
+    },
+    "boss-bone-sentinel": {
+      "original_enemy_ids": [
+        42
+      ],
+      "rooms": {}
+    },
+    "boss-ice-apostle": {
+      "original_enemy_ids": [
+        20
+      ],
+      "rooms": {
+        "library-seal": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 31,
+              "source_map": 31,
+              "ref": "hotspot:1:1",
+              "battle_map_id": 106,
+              "enemies": [
+                20
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 31,
+          "source_map": 31,
+          "ref": "hotspot:1:1",
+          "battle_map_id": 106,
+          "enemies": [
+            20
+          ]
+        }
+      ]
+    },
+    "boss-fire-apostle": {
+      "original_enemy_ids": [
+        31
+      ],
+      "rooms": {
+        "orig-38": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 38,
+              "source_map": 38,
+              "ref": "hotspot:1:1",
+              "battle_map_id": 107,
+              "enemies": [
+                31
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 38,
+          "source_map": 38,
+          "ref": "hotspot:1:1",
+          "battle_map_id": 107,
+          "enemies": [
+            31
+          ]
+        }
+      ]
+    },
+    "boss-william": {
+      "original_enemy_ids": [
+        42,
+        41
+      ],
+      "rooms": {
+        "orig-55": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 55,
+              "source_map": 55,
+              "ref": "hotspot:1:22",
+              "battle_map_id": 110,
+              "enemies": [
+                41,
+                42
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 55,
+          "source_map": 55,
+          "ref": "hotspot:1:22",
+          "battle_map_id": 110,
+          "enemies": [
+            41,
+            42
+          ]
+        }
+      ]
+    },
+    "boss-dracula": {
+      "original_enemy_ids": [
+        56
+      ],
+      "rooms": {}
+    },
+    "graveyard-patrol": {
+      "original_enemy_ids": [
+        15,
+        15
+      ],
+      "rooms": {}
+    },
+    "castle-watch": {
+      "original_enemy_ids": [
+        15,
+        44
+      ],
+      "rooms": {}
+    },
+    "castle-mirrors": {
+      "original_enemy_ids": [
+        30,
+        39
+      ],
+      "rooms": {}
+    },
+    "castle-ember": {
+      "original_enemy_ids": [
+        27,
+        15
+      ],
+      "rooms": {}
+    },
+    "sanctuary-echoes": {
+      "original_enemy_ids": [
+        35,
+        30
+      ],
+      "rooms": {}
+    },
+    "huts-memory": {
+      "original_enemy_ids": [
+        39,
+        35
+      ],
+      "rooms": {}
+    },
+    "maze-phantoms": {
+      "original_enemy_ids": [
+        35,
+        30
+      ],
+      "rooms": {}
+    },
+    "timegate-echoes": {
+      "original_enemy_ids": [
+        35,
+        35
+      ],
+      "rooms": {}
+    },
+    "variants-trial": {
+      "original_enemy_ids": [
+        30,
+        27
+      ],
+      "rooms": {}
+    },
+    "catacomb-bats": {
+      "original_enemy_ids": [
+        29,
+        29
+      ],
+      "rooms": {}
+    },
+    "catacomb-frost": {
+      "original_enemy_ids": [
+        null,
+        29
+      ],
+      "rooms": {}
+    },
+    "clocktower-flames": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "gallery-blood-guard": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "library-construct": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "maze-reapers": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "timegate-vanguard": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "timegate-trial": {
+      "original_enemy_ids": [
+        null,
+        null
+      ],
+      "rooms": {}
+    },
+    "orig-entry-outer-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {}
+    },
+    "orig-entry-outer-b": {
+      "original_enemy_ids": [
+        13,
+        14
+      ],
+      "rooms": {}
+    },
+    "orig-hall1-a": {
+      "original_enemy_ids": [
+        11,
+        12
+      ],
+      "rooms": {}
+    },
+    "orig-hall1-b": {
+      "original_enemy_ids": [
+        10,
+        13
+      ],
+      "rooms": {}
+    },
+    "orig-hall1-bone-a": {
+      "original_enemy_ids": [
+        15,
+        10
+      ],
+      "rooms": {}
+    },
+    "orig-hall1-bone-b": {
+      "original_enemy_ids": [
+        11,
+        13
+      ],
+      "rooms": {}
+    },
+    "orig-hall2-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {}
+    },
+    "orig-hall2-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {}
+    },
+    "orig-water-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {}
+    },
+    "orig-water-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {}
+    },
+    "orig-tower-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {}
+    },
+    "orig-tower-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {}
+    },
+    "orig-armor-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {}
+    },
+    "orig-armor-b": {
+      "original_enemy_ids": [
+        34,
+        35
+      ],
+      "rooms": {}
+    },
+    "orig-tomb-a": {
+      "original_enemy_ids": [
+        37,
+        38
+      ],
+      "rooms": {}
+    },
+    "orig-tomb-b": {
+      "original_enemy_ids": [
+        39,
+        40
+      ],
+      "rooms": {}
+    },
+    "orig-maze-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {}
+    },
+    "orig-maze-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {}
+    },
+    "orig-sky-a": {
+      "original_enemy_ids": [
+        43,
+        44
+      ],
+      "rooms": {}
+    },
+    "orig-sky-b": {
+      "original_enemy_ids": [
+        45,
+        46
+      ],
+      "rooms": {}
+    },
+    "orig-abyss-a": {
+      "original_enemy_ids": [
+        53,
+        54
+      ],
+      "rooms": {}
+    },
+    "orig-abyss-b": {
+      "original_enemy_ids": [
+        55,
+        54
+      ],
+      "rooms": {}
+    },
+    "prologue-dracula-twin": {
+      "original_enemy_ids": [
+        62,
+        61
+      ],
+      "rooms": {},
+      "battle_map_id": 109,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 124,
+          "source_map": 66,
+          "ref": "entry:53",
+          "battle_map_id": 109,
+          "enemies": [
+            61,
+            62
+          ]
+        }
+      ]
+    },
+    "orig-map-4-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {
+        "throne-hall": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 4,
+              "source_map": 4,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 4,
+          "source_map": 4,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-4-b": {
+      "original_enemy_ids": [
+        34,
+        35
+      ],
+      "rooms": {
+        "throne-hall": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 4,
+              "source_map": 4,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 4,
+          "source_map": 4,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-5-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "orig-5": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 5,
+              "source_map": 5,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                10,
+                11,
+                13,
+                14
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 5,
+          "source_map": 5,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            10,
+            11,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "orig-map-5-b": {
+      "original_enemy_ids": [
+        13,
+        14
+      ],
+      "rooms": {
+        "orig-5": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 5,
+              "source_map": 5,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                10,
+                11,
+                13,
+                14
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 5,
+          "source_map": 5,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            10,
+            11,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "orig-map-6-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "orig-6": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 6,
+              "source_map": 6,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                10,
+                11,
+                13,
+                14
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 6,
+          "source_map": 6,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            10,
+            11,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "orig-map-6-b": {
+      "original_enemy_ids": [
+        13,
+        14
+      ],
+      "rooms": {
+        "orig-6": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 6,
+              "source_map": 6,
+              "ref": "random_encounter",
+              "battle_map_id": 108,
+              "enemies": [
+                10,
+                11,
+                13,
+                14
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 6,
+          "source_map": 6,
+          "ref": "random_encounter",
+          "battle_map_id": 108,
+          "enemies": [
+            10,
+            11,
+            13,
+            14
+          ]
+        }
+      ]
+    },
+    "orig-map-7-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "gate-hall": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 7,
+              "source_map": 7,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 122,
+              "source_map": 7,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 7,
+          "source_map": 7,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 122,
+          "source_map": 7,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-7-b": {
+      "original_enemy_ids": [
+        12,
+        13
+      ],
+      "rooms": {
+        "gate-hall": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 7,
+              "source_map": 7,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 122,
+              "source_map": 7,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 7,
+          "source_map": 7,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 122,
+          "source_map": 7,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-8-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "clock-gears": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 8,
+              "source_map": 8,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 8,
+          "source_map": 8,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-8-b": {
+      "original_enemy_ids": [
+        12,
+        13
+      ],
+      "rooms": {
+        "clock-gears": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 8,
+              "source_map": 8,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 8,
+          "source_map": 8,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-9-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {
+        "clock-stairs": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 9,
+              "source_map": 9,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                21,
+                22,
+                23,
+                24,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 9,
+          "source_map": 9,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            21,
+            22,
+            23,
+            24,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-9-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {
+        "clock-stairs": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 9,
+              "source_map": 9,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                21,
+                22,
+                23,
+                24,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 9,
+          "source_map": 9,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            21,
+            22,
+            23,
+            24,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-10-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "clock-bell": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 10,
+              "source_map": 10,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                10,
+                11,
+                13,
+                15,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 10,
+          "source_map": 10,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            10,
+            11,
+            13,
+            15,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-10-b": {
+      "original_enemy_ids": [
+        13,
+        15
+      ],
+      "rooms": {
+        "clock-bell": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 10,
+              "source_map": 10,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                10,
+                11,
+                13,
+                15,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 10,
+          "source_map": 10,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            10,
+            11,
+            13,
+            15,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-11-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {
+        "clock-bridge": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 11,
+              "source_map": 11,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                21,
+                22,
+                23,
+                24,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 11,
+          "source_map": 11,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            21,
+            22,
+            23,
+            24,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-11-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {
+        "clock-bridge": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 11,
+              "source_map": 11,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                21,
+                22,
+                23,
+                24,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 11,
+          "source_map": 11,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            21,
+            22,
+            23,
+            24,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-12-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "clock-sanctum": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 12,
+              "source_map": 12,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                10,
+                11,
+                13,
+                15
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 12,
+          "source_map": 12,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            10,
+            11,
+            13,
+            15
+          ]
+        }
+      ]
+    },
+    "orig-map-12-b": {
+      "original_enemy_ids": [
+        13,
+        15
+      ],
+      "rooms": {
+        "clock-sanctum": {
+          "battle_map_id": 102,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 12,
+              "source_map": 12,
+              "ref": "random_encounter",
+              "battle_map_id": 102,
+              "enemies": [
+                10,
+                11,
+                13,
+                15
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 102,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 12,
+          "source_map": 12,
+          "ref": "random_encounter",
+          "battle_map_id": 102,
+          "enemies": [
+            10,
+            11,
+            13,
+            15
+          ]
+        }
+      ]
+    },
+    "orig-map-16-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {
+        "catacomb-vault": {
+          "battle_map_id": 104,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 16,
+              "source_map": 16,
+              "ref": "random_encounter",
+              "battle_map_id": 104,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 101,
+              "source_map": 16,
+              "ref": "random_encounter",
+              "battle_map_id": 104,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 104,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 16,
+          "source_map": 16,
+          "ref": "random_encounter",
+          "battle_map_id": 104,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 101,
+          "source_map": 16,
+          "ref": "random_encounter",
+          "battle_map_id": 104,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-16-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {
+        "catacomb-vault": {
+          "battle_map_id": 104,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 16,
+              "source_map": 16,
+              "ref": "random_encounter",
+              "battle_map_id": 104,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 101,
+              "source_map": 16,
+              "ref": "random_encounter",
+              "battle_map_id": 104,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 104,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 16,
+          "source_map": 16,
+          "ref": "random_encounter",
+          "battle_map_id": 104,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 101,
+          "source_map": 16,
+          "ref": "random_encounter",
+          "battle_map_id": 104,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-20-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "orig-20": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 20,
+              "source_map": 20,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 20,
+          "source_map": 20,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-20-b": {
+      "original_enemy_ids": [
+        12,
+        13
+      ],
+      "rooms": {
+        "orig-20": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 20,
+              "source_map": 20,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 20,
+          "source_map": 20,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-21-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "orig-21": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 21,
+              "source_map": 21,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 21,
+          "source_map": 21,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-21-b": {
+      "original_enemy_ids": [
+        12,
+        13
+      ],
+      "rooms": {
+        "orig-21": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 21,
+              "source_map": 21,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 21,
+          "source_map": 21,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ]
+    },
+    "orig-map-24-a": {
+      "original_enemy_ids": [
+        10,
+        11
+      ],
+      "rooms": {
+        "gallery-rest": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 24,
+              "source_map": 24,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 24,
+          "source_map": 24,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-24-b": {
+      "original_enemy_ids": [
+        12,
+        13
+      ],
+      "rooms": {
+        "gallery-rest": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 24,
+              "source_map": 24,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                10,
+                11,
+                12,
+                13,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 24,
+          "source_map": 24,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            10,
+            11,
+            12,
+            13,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-27-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {
+        "library-atrium": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 27,
+              "source_map": 27,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 27,
+          "source_map": 27,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-27-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {
+        "library-atrium": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 27,
+              "source_map": 27,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 27,
+          "source_map": 27,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-28-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {
+        "library-stacks": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 28,
+              "source_map": 28,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 28,
+          "source_map": 28,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-28-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {
+        "library-stacks": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 28,
+              "source_map": 28,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 28,
+          "source_map": 28,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-29-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {
+        "library-archive": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 29,
+              "source_map": 29,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 29,
+          "source_map": 29,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-29-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {
+        "library-archive": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 29,
+              "source_map": 29,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 29,
+          "source_map": 29,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-30-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {
+        "library-observatory": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 30,
+              "source_map": 30,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 30,
+          "source_map": 30,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-30-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {
+        "library-observatory": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 30,
+              "source_map": 30,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 30,
+          "source_map": 30,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-31-a": {
+      "original_enemy_ids": [
+        16,
+        17
+      ],
+      "rooms": {
+        "library-seal": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 31,
+              "source_map": 31,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 31,
+          "source_map": 31,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-31-b": {
+      "original_enemy_ids": [
+        18,
+        19
+      ],
+      "rooms": {
+        "library-seal": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 31,
+              "source_map": 31,
+              "ref": "random_encounter",
+              "battle_map_id": 106,
+              "enemies": [
+                16,
+                17,
+                18,
+                19
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 31,
+          "source_map": 31,
+          "ref": "random_encounter",
+          "battle_map_id": 106,
+          "enemies": [
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      ]
+    },
+    "orig-map-32-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-32": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 32,
+              "source_map": 32,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 32,
+          "source_map": 32,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-32-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-32": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 32,
+              "source_map": 32,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 32,
+          "source_map": 32,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-33-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-33": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 33,
+              "source_map": 33,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 33,
+          "source_map": 33,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-33-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-33": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 33,
+              "source_map": 33,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 33,
+          "source_map": 33,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-34-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-34": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 34,
+              "source_map": 34,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 34,
+          "source_map": 34,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-34-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-34": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 34,
+              "source_map": 34,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 34,
+          "source_map": 34,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-35-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-35": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 35,
+              "source_map": 35,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 35,
+          "source_map": 35,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-35-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-35": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 35,
+              "source_map": 35,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 35,
+          "source_map": 35,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-36-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-36": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 36,
+              "source_map": 36,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 36,
+          "source_map": 36,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-36-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-36": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 36,
+              "source_map": 36,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 36,
+          "source_map": 36,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-37-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-37": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 37,
+              "source_map": 37,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 37,
+          "source_map": 37,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-37-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-37": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 37,
+              "source_map": 37,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 37,
+          "source_map": 37,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-38-a": {
+      "original_enemy_ids": [
+        27,
+        28
+      ],
+      "rooms": {
+        "orig-38": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 38,
+              "source_map": 38,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 38,
+          "source_map": 38,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-38-b": {
+      "original_enemy_ids": [
+        29,
+        30
+      ],
+      "rooms": {
+        "orig-38": {
+          "battle_map_id": 107,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 38,
+              "source_map": 38,
+              "ref": "random_encounter",
+              "battle_map_id": 107,
+              "enemies": [
+                27,
+                28,
+                29,
+                30,
+                63
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 107,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 38,
+          "source_map": 38,
+          "ref": "random_encounter",
+          "battle_map_id": 107,
+          "enemies": [
+            27,
+            28,
+            29,
+            30,
+            63
+          ]
+        }
+      ]
+    },
+    "orig-map-40-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {
+        "orig-40": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 40,
+              "source_map": 40,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 40,
+          "source_map": 40,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-40-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {
+        "orig-40": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 40,
+              "source_map": 40,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 40,
+          "source_map": 40,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-41-a": {
+      "original_enemy_ids": [
+        21,
+        22
+      ],
+      "rooms": {
+        "orig-41": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 41,
+              "source_map": 41,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 41,
+          "source_map": 41,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-41-b": {
+      "original_enemy_ids": [
+        23,
+        24
+      ],
+      "rooms": {
+        "orig-41": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 41,
+              "source_map": 41,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                21,
+                22,
+                23,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 41,
+          "source_map": 41,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            21,
+            22,
+            23,
+            24
+          ]
+        }
+      ]
+    },
+    "orig-map-42-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {
+        "orig-42": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 42,
+              "source_map": 42,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 42,
+          "source_map": 42,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-42-b": {
+      "original_enemy_ids": [
+        34,
+        35
+      ],
+      "rooms": {
+        "orig-42": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 42,
+              "source_map": 42,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35,
+                67
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 42,
+          "source_map": 42,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35,
+            67
+          ]
+        }
+      ]
+    },
+    "orig-map-43-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {
+        "orig-43": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 43,
+              "source_map": 43,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 43,
+          "source_map": 43,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-43-b": {
+      "original_enemy_ids": [
+        34,
+        35
+      ],
+      "rooms": {
+        "orig-43": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 43,
+              "source_map": 43,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 43,
+          "source_map": 43,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-44-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {
+        "orig-44": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 44,
+              "source_map": 44,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 44,
+          "source_map": 44,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34
+          ]
+        }
+      ]
+    },
+    "orig-map-44-b": {
+      "original_enemy_ids": [
+        33,
+        34
+      ],
+      "rooms": {
+        "orig-44": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 44,
+              "source_map": 44,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 44,
+          "source_map": 44,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34
+          ]
+        }
+      ]
+    },
+    "orig-map-52-a": {
+      "original_enemy_ids": [
+        37,
+        38
+      ],
+      "rooms": {
+        "orig-52": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 52,
+              "source_map": 52,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 52,
+          "source_map": 52,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-52-b": {
+      "original_enemy_ids": [
+        39,
+        40
+      ],
+      "rooms": {
+        "orig-52": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 52,
+              "source_map": 52,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 52,
+          "source_map": 52,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-53-a": {
+      "original_enemy_ids": [
+        37,
+        38
+      ],
+      "rooms": {
+        "orig-53": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 53,
+              "source_map": 53,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 53,
+          "source_map": 53,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-53-b": {
+      "original_enemy_ids": [
+        39,
+        40
+      ],
+      "rooms": {
+        "orig-53": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 53,
+              "source_map": 53,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 53,
+          "source_map": 53,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-54-a": {
+      "original_enemy_ids": [
+        37,
+        38
+      ],
+      "rooms": {
+        "orig-54": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 54,
+              "source_map": 54,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 54,
+          "source_map": 54,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-54-b": {
+      "original_enemy_ids": [
+        39,
+        40
+      ],
+      "rooms": {
+        "orig-54": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 54,
+              "source_map": 54,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 54,
+          "source_map": 54,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-55-a": {
+      "original_enemy_ids": [
+        37,
+        38
+      ],
+      "rooms": {
+        "orig-55": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 55,
+              "source_map": 55,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 55,
+          "source_map": 55,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-55-b": {
+      "original_enemy_ids": [
+        39,
+        40
+      ],
+      "rooms": {
+        "orig-55": {
+          "battle_map_id": 110,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 55,
+              "source_map": 55,
+              "ref": "random_encounter",
+              "battle_map_id": 110,
+              "enemies": [
+                37,
+                38,
+                39,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 110,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 55,
+          "source_map": 55,
+          "ref": "random_encounter",
+          "battle_map_id": 110,
+          "enemies": [
+            37,
+            38,
+            39,
+            40
+          ]
+        }
+      ]
+    },
+    "orig-map-60-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "throne-antechamber": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 60,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 64,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 65,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 67,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 70,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 73,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 79,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 81,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 84,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 88,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 60,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 64,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 65,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 67,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 70,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 73,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 79,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 81,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 84,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 88,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-60-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "throne-antechamber": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 60,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 64,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 65,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 67,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 70,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 73,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 79,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 81,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 84,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 88,
+              "source_map": 60,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 60,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 64,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 65,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 67,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 70,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 73,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 79,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 81,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 84,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 88,
+          "source_map": 60,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-61-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-61": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 61,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 66,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 71,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 74,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 78,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 85,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 87,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 90,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 61,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 66,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 71,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 74,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 78,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 85,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 87,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 90,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-61-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-61": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 61,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 66,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 71,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 74,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 78,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 85,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 87,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 90,
+              "source_map": 61,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 61,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 66,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 71,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 74,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 78,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 85,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 87,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 90,
+          "source_map": 61,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-62-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-62": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 62,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 63,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 69,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 72,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 75,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 76,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 83,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 86,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 89,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 62,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 63,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 69,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 72,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 75,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 76,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 83,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 86,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 89,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-62-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-62": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 62,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 63,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 69,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 72,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 75,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 76,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 83,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 86,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 89,
+              "source_map": 62,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 62,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 63,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 69,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 72,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 75,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 76,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 83,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 86,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 89,
+          "source_map": 62,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-63-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-63": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 68,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 77,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 126,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 68,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 77,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 126,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-63-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-63": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 68,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 77,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 126,
+              "source_map": 63,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 68,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 77,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 126,
+          "source_map": 63,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-64-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-64": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 80,
+              "source_map": 64,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 82,
+              "source_map": 64,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 80,
+          "source_map": 64,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 82,
+          "source_map": 64,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-64-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-64": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 80,
+              "source_map": 64,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 82,
+              "source_map": 64,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 80,
+          "source_map": 64,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 82,
+          "source_map": 64,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-65-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-65": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 91,
+              "source_map": 65,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 91,
+          "source_map": 65,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-65-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-65": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 91,
+              "source_map": 65,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 91,
+          "source_map": 65,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-66-a": {
+      "original_enemy_ids": [
+        49,
+        50
+      ],
+      "rooms": {
+        "orig-66": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 92,
+              "source_map": 66,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 92,
+          "source_map": 66,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-66-b": {
+      "original_enemy_ids": [
+        51,
+        52
+      ],
+      "rooms": {
+        "orig-66": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 92,
+              "source_map": 66,
+              "ref": "random_encounter",
+              "battle_map_id": 105,
+              "enemies": [
+                49,
+                50,
+                51,
+                52
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 92,
+          "source_map": 66,
+          "ref": "random_encounter",
+          "battle_map_id": 105,
+          "enemies": [
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      ]
+    },
+    "orig-map-70-a": {
+      "original_enemy_ids": [
+        32,
+        33
+      ],
+      "rooms": {
+        "orig-70": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 108,
+              "source_map": 70,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 108,
+          "source_map": 70,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-70-b": {
+      "original_enemy_ids": [
+        34,
+        35
+      ],
+      "rooms": {
+        "orig-70": {
+          "battle_map_id": 101,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 108,
+              "source_map": 70,
+              "ref": "random_encounter",
+              "battle_map_id": 101,
+              "enemies": [
+                32,
+                33,
+                34,
+                35
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 108,
+          "source_map": 70,
+          "ref": "random_encounter",
+          "battle_map_id": 101,
+          "enemies": [
+            32,
+            33,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    "orig-map-71-a": {
+      "original_enemy_ids": [
+        43,
+        44
+      ],
+      "rooms": {
+        "orig-71": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 109,
+              "source_map": 71,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 109,
+          "source_map": 71,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        }
+      ]
+    },
+    "orig-map-71-b": {
+      "original_enemy_ids": [
+        45,
+        46
+      ],
+      "rooms": {
+        "orig-71": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 109,
+              "source_map": 71,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 109,
+          "source_map": 71,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        }
+      ]
+    },
+    "orig-map-72-a": {
+      "original_enemy_ids": [
+        43,
+        44
+      ],
+      "rooms": {
+        "orig-72": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 110,
+              "source_map": 72,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 111,
+              "source_map": 72,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 110,
+          "source_map": 72,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 111,
+          "source_map": 72,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        }
+      ]
+    },
+    "orig-map-72-b": {
+      "original_enemy_ids": [
+        45,
+        46
+      ],
+      "rooms": {
+        "orig-72": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 110,
+              "source_map": 72,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            },
+            {
+              "kind": "random",
+              "scene": 111,
+              "source_map": 72,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                43,
+                44,
+                45,
+                46
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 110,
+          "source_map": 72,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        },
+        {
+          "kind": "random",
+          "scene": 111,
+          "source_map": 72,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            43,
+            44,
+            45,
+            46
+          ]
+        }
+      ]
+    },
+    "orig-map-73-a": {
+      "original_enemy_ids": [
+        53,
+        54
+      ],
+      "rooms": {
+        "orig-73": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 112,
+              "source_map": 73,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                53,
+                54,
+                55
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 112,
+          "source_map": 73,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    "orig-map-73-b": {
+      "original_enemy_ids": [
+        54,
+        55
+      ],
+      "rooms": {
+        "orig-73": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 112,
+              "source_map": 73,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                53,
+                54,
+                55
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 112,
+          "source_map": 73,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    "orig-map-74-a": {
+      "original_enemy_ids": [
+        53,
+        54
+      ],
+      "rooms": {
+        "orig-74": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                53,
+                54,
+                55
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    "orig-map-74-b": {
+      "original_enemy_ids": [
+        54,
+        55
+      ],
+      "rooms": {
+        "orig-74": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "random",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "random_encounter",
+              "battle_map_id": 111,
+              "enemies": [
+                53,
+                54,
+                55
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "random",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "random_encounter",
+          "battle_map_id": 111,
+          "enemies": [
+            53,
+            54,
+            55
+          ]
+        }
+      ]
+    },
+    "prologue-hall-mobs": {
+      "original_enemy_ids": [
+        58,
+        59,
+        58
+      ],
+      "rooms": {},
+      "battle_map_id": 101,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 122,
+          "source_map": 7,
+          "ref": "entry:20",
+          "battle_map_id": 101,
+          "enemies": [
+            58,
+            58,
+            59
+          ]
+        }
+      ]
+    },
+    "prologue-dracula-solo": {
+      "original_enemy_ids": [
+        60
+      ],
+      "rooms": {},
+      "battle_map_id": 109,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 124,
+          "source_map": 66,
+          "ref": "entry:21",
+          "battle_map_id": 109,
+          "enemies": [
+            60
+          ]
+        }
+      ]
+    },
+    "event-demon-cross": {
+      "original_enemy_ids": [
+        36
+      ],
+      "rooms": {
+        "throne-hall": {
+          "battle_map_id": 108,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 4,
+              "source_map": 4,
+              "ref": "hotspot:1:1",
+              "battle_map_id": 108,
+              "enemies": [
+                36
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 108,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 4,
+          "source_map": 4,
+          "ref": "hotspot:1:1",
+          "battle_map_id": 108,
+          "enemies": [
+            36
+          ]
+        }
+      ]
+    },
+    "event-maid-alice": {
+      "original_enemy_ids": [
+        67
+      ],
+      "rooms": {}
+    },
+    "event-ice-demons": {
+      "original_enemy_ids": [
+        68,
+        68
+      ],
+      "rooms": {
+        "library-archive": {
+          "battle_map_id": 106,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 29,
+              "source_map": 29,
+              "ref": "hotspot:1:2",
+              "battle_map_id": 106,
+              "enemies": [
+                68,
+                68
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 106,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 29,
+          "source_map": 29,
+          "ref": "hotspot:1:2",
+          "battle_map_id": 106,
+          "enemies": [
+            68,
+            68
+          ]
+        }
+      ]
+    },
+    "event-fire-spirits": {
+      "original_enemy_ids": [
+        25,
+        26
+      ],
+      "rooms": {
+        "orig-40": {
+          "battle_map_id": 105,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 40,
+              "source_map": 40,
+              "ref": "hotspot:3:1",
+              "battle_map_id": 105,
+              "enemies": [
+                25,
+                26
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 40,
+          "source_map": 40,
+          "ref": "hotspot:3:1",
+          "battle_map_id": 105,
+          "enemies": [
+            25,
+            26
+          ]
+        }
+      ]
+    },
+    "event-time-gate-guardians": {
+      "original_enemy_ids": [
+        47,
+        48
+      ],
+      "rooms": {}
+    },
+    "boss-dracula-twin": {
+      "original_enemy_ids": [
+        57,
+        56
+      ],
+      "rooms": {
+        "orig-66": {
+          "battle_map_id": 109,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 92,
+              "source_map": 66,
+              "ref": "entry:104",
+              "battle_map_id": 109,
+              "enemies": [
+                56,
+                57
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 109,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 92,
+          "source_map": 66,
+          "ref": "entry:104",
+          "battle_map_id": 109,
+          "enemies": [
+            56,
+            57
+          ]
+        }
+      ]
+    },
+    "boss-dracula-ultimate": {
+      "original_enemy_ids": [
+        65,
+        66
+      ],
+      "rooms": {},
+      "battle_map_id": 109,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 92,
+          "source_map": 66,
+          "ref": "entry:110",
+          "battle_map_id": 109,
+          "enemies": [
+            65,
+            66
+          ]
+        }
+      ]
+    },
+    "event-dread-lord": {
+      "original_enemy_ids": [
+        64
+      ],
+      "rooms": {
+        "orig-74": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "sprite:3:0",
+              "battle_map_id": 111,
+              "enemies": [
+                64
+              ]
+            },
+            {
+              "kind": "fight",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "sprite:4:0",
+              "battle_map_id": 111,
+              "enemies": [
+                64
+              ]
+            },
+            {
+              "kind": "fight",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "sprite:5:0",
+              "battle_map_id": 111,
+              "enemies": [
+                64
+              ]
+            },
+            {
+              "kind": "fight",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "sprite:6:0",
+              "battle_map_id": 111,
+              "enemies": [
+                64
+              ]
+            },
+            {
+              "kind": "fight",
+              "scene": 113,
+              "source_map": 74,
+              "ref": "sprite:7:0",
+              "battle_map_id": 111,
+              "enemies": [
+                64
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "sprite:3:0",
+          "battle_map_id": 111,
+          "enemies": [
+            64
+          ]
+        },
+        {
+          "kind": "fight",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "sprite:4:0",
+          "battle_map_id": 111,
+          "enemies": [
+            64
+          ]
+        },
+        {
+          "kind": "fight",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "sprite:5:0",
+          "battle_map_id": 111,
+          "enemies": [
+            64
+          ]
+        },
+        {
+          "kind": "fight",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "sprite:6:0",
+          "battle_map_id": 111,
+          "enemies": [
+            64
+          ]
+        },
+        {
+          "kind": "fight",
+          "scene": 113,
+          "source_map": 74,
+          "ref": "sprite:7:0",
+          "battle_map_id": 111,
+          "enemies": [
+            64
+          ]
+        }
+      ]
+    },
+    "event-demon-angel": {
+      "original_enemy_ids": [
+        70
+      ],
+      "rooms": {},
+      "battle_map_id": 105,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 126,
+          "source_map": 63,
+          "ref": "entry:1",
+          "battle_map_id": 105,
+          "enemies": [
+            70
+          ]
+        }
+      ]
+    },
+    "event-time-gate-duke": {
+      "original_enemy_ids": [
+        47
+      ],
+      "rooms": {
+        "orig-74": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 114,
+              "source_map": 74,
+              "ref": "hotspot:1:1",
+              "battle_map_id": 111,
+              "enemies": [
+                47
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 114,
+          "source_map": 74,
+          "ref": "hotspot:1:1",
+          "battle_map_id": 111,
+          "enemies": [
+            47
+          ]
+        }
+      ]
+    },
+    "event-time-gate-dragon": {
+      "original_enemy_ids": [
+        48
+      ],
+      "rooms": {
+        "orig-74": {
+          "battle_map_id": 111,
+          "evidence": [
+            {
+              "kind": "fight",
+              "scene": 115,
+              "source_map": 74,
+              "ref": "hotspot:1:1",
+              "battle_map_id": 111,
+              "enemies": [
+                48
+              ]
+            }
+          ]
+        }
+      },
+      "battle_map_id": 111,
+      "evidence": [
+        {
+          "kind": "fight",
+          "scene": 115,
+          "source_map": 74,
+          "ref": "hotspot:1:1",
+          "battle_map_id": 111,
+          "enemies": [
+            48
+          ]
+        }
+      ]
+    }
+  },
+  "areas": {
+    "castle": {
+      "101": [
+        20,
+        21,
+        42,
+        43,
+        44
+      ],
+      "108": [
+        5,
+        6
+      ]
+    },
+    "catacomb": {
+      "104": [
+        16,
+        101
+      ],
+      "110": [
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    "clocktower": {
+      "101": [
+        8,
+        9
+      ],
+      "102": [
+        10,
+        11,
+        12,
+        102
+      ],
+      "107": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "gallery": {
+      "101": [
+        24
+      ]
+    },
+    "gate": {
+      "101": [
+        7,
+        122
+      ]
+    },
+    "library": {
+      "106": [
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    "maze": {
+      "101": [
+        124
+      ],
+      "105": [
+        61,
+        62,
+        63,
+        66,
+        68,
+        69,
+        71,
+        72,
+        74,
+        75,
+        76,
+        77,
+        78,
+        80,
+        82,
+        83,
+        85,
+        86,
+        87,
+        89,
+        90,
+        91,
+        92,
+        126
+      ]
+    },
+    "sanctuary": {
+      "105": [
+        40,
+        41
+      ]
+    },
+    "throne": {
+      "105": [
+        60,
+        64,
+        65,
+        67,
+        70,
+        73,
+        79,
+        81,
+        84,
+        88
+      ],
+      "108": [
+        4
+      ]
+    },
+    "timegate": {
+      "101": [
+        108
+      ],
+      "111": [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115
+      ]
+    }
+  },
+  "unmapped": {
+    "gate-patrol": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "gate-gargoyle": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "catacomb-bones": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "catacomb-wraith": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "catacomb-depths": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "clock-ember": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "clock-guard": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "clock-mixed": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "gallery-mirrors": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "gallery-wraiths": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "library-void": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": [
+        "library-observatory"
+      ]
+    },
+    "library-abyss": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "throne-guards": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "throne-void": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "boss-bone-sentinel": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "boss-dracula": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "graveyard-patrol": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "castle-watch": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "castle-mirrors": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "castle-ember": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "sanctuary-echoes": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "huts-memory": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "maze-phantoms": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "timegate-echoes": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "variants-trial": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "catacomb-bats": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "catacomb-frost": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "clocktower-flames": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "gallery-blood-guard": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "library-construct": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "maze-reapers": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "timegate-vanguard": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "timegate-trial": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "one or more runtime enemies has no original fighter ID",
+      "rooms_without_match": []
+    },
+    "orig-entry-outer-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-entry-outer-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall1-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall1-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall1-bone-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall1-bone-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall2-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-hall2-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-water-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-water-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-tower-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-tower-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-armor-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-armor-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-tomb-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-tomb-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-maze-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-maze-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-sky-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-sky-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-abyss-a": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "orig-abyss-b": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    },
+    "event-maid-alice": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": [
+        "catacomb-vault"
+      ]
+    },
+    "event-time-gate-guardians": {
+      "fallback": "options.background, then runtime area's legacy backdrop",
+      "reason": "no source fight/roster explicitly matches every known room",
+      "rooms_without_match": []
+    }
+  }
+}

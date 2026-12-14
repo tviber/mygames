@@ -21,6 +21,10 @@ var _stock_list: VBoxContainer
 var _feedback: Label
 var _room_id := ""
 var _shop_mode := "all"
+var _shop_ref := ""
+var _scene_id := -1
+var _selling := false
+var _mode_button: Button
 
 
 func _ready() -> void:
@@ -30,10 +34,13 @@ func _ready() -> void:
 	_build_interface()
 
 
-func open_shop(room_id: String = "", shop_mode: String = "all", title_text: String = "") -> void:
+func open_shop(room_id: String = "", shop_mode: String = "all", title_text: String = "", shop_ref: String = "") -> void:
 	_room_id = room_id
 	if _room_id.is_empty():
 		_room_id = GameState.current_room
+	_scene_id = DataDB.shop_scene_for_room(_room_id)
+	_shop_ref = shop_ref
+	_selling = false
 	_shop_mode = shop_mode if not shop_mode.is_empty() else "all"
 	if _title_label != null:
 		if not title_text.is_empty():
@@ -89,6 +96,14 @@ func _build_interface() -> void:
 	var gold_row := HBoxContainer.new()
 	gold_row.add_theme_constant_override("separation", 5)
 	header.add_child(gold_row)
+	_mode_button = Button.new()
+	_mode_button.custom_minimum_size = Vector2(64, 44)
+	_mode_button.pressed.connect(func() -> void:
+		_selling = not _selling
+		_feedback.text = ""
+		_refresh()
+	)
+	header.add_child(_mode_button)
 	gold_row.add_child(UIStyle.make_icon("coins", 20, UIStyle.GOLD))
 	_gold_label = UIStyle.make_label("0 G", 18, UIStyle.GOLD)
 	gold_row.add_child(_gold_label)
@@ -135,6 +150,10 @@ func _build_interface() -> void:
 func _refresh() -> void:
 	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
 	UIStyle.clear_children(_stock_list)
+	_mode_button.text = "购买" if _selling else "卖出"
+	if _selling:
+		_refresh_sell_rows()
+		return
 	var stock := _shop_stock()
 	var item_ids: Array = [] if _shop_mode == "equipment" else stock.get("items", [])
 	var equipment_ids: Array = [] if _shop_mode == "items" else stock.get("equipment", [])
@@ -158,15 +177,14 @@ func _add_item_row(item_id: String) -> void:
 	var item_def: Dictionary = DataDB.items.get(item_id, {})
 	if item_def.is_empty():
 		return
-	var price := DataDB.shop_price_for_room(_room_id, "item", item_id)
-	if price < 0:
-		price = int(item_def.get("price", 0))
+	var entry := _entry("item", item_id)
+	var price := int(entry.get("price", 0))
 	_add_stock_row(
 		item_id,
 		str(item_def.get("name", item_id)),
 		str(item_def.get("description", "")),
 		price,
-		Callable(self, "_buy_item").bind(item_id)
+		Callable(self, "_buy_item").bind(item_id), _stock_button(entry), _sold_out(entry)
 	)
 
 
@@ -174,9 +192,8 @@ func _add_equipment_row(equipment_id: String) -> void:
 	var equipment_def: Dictionary = DataDB.equipment.get(equipment_id, {})
 	if equipment_def.is_empty():
 		return
-	var price := DataDB.shop_price_for_room(_room_id, "equipment", equipment_id)
-	if price < 0:
-		price = int(equipment_def.get("price", 0))
+	var entry := _entry("equipment", equipment_id)
+	var price := int(entry.get("price", 0))
 	var eq_desc := _bonus_text(equipment_def.get("bonus", {}), str(equipment_def.get("slot", "")))
 	if eq_desc.is_empty():
 		eq_desc = str(equipment_def.get("description", ""))
@@ -185,11 +202,11 @@ func _add_equipment_row(equipment_id: String) -> void:
 		str(equipment_def.get("name", equipment_id)),
 		eq_desc,
 		price,
-		Callable(self, "_buy_equipment").bind(equipment_id)
+		Callable(self, "_buy_equipment").bind(equipment_id), _stock_button(entry), _sold_out(entry)
 	)
 
 
-func _add_stock_row(icon_id: String, title_value: String, description: String, price: int, buy_action: Callable) -> void:
+func _add_stock_row(icon_id: String, title_value: String, description: String, price: int, buy_action: Callable, caption: String = "购买", disabled: bool = false) -> void:
 	var row_panel := PanelContainer.new()
 	row_panel.custom_minimum_size = Vector2(0, 50)
 	var row_style := UIStyle.row_style(
@@ -223,7 +240,8 @@ func _add_stock_row(icon_id: String, title_value: String, description: String, p
 	price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(price_label)
 	var buy_button := Button.new()
-	buy_button.text = "购买"
+	buy_button.text = caption
+	buy_button.disabled = disabled
 	buy_button.custom_minimum_size = Vector2(92, 44)
 	buy_button.add_theme_font_size_override("font_size", 20)
 	UIStyle.apply_button_icon(buy_button, "bag", 18)
@@ -231,43 +249,107 @@ func _add_stock_row(icon_id: String, title_value: String, description: String, p
 	row.add_child(buy_button)
 
 
+func _entry(kind: String, id: String) -> Dictionary:
+	var key := "equipment_entries" if kind == "equipment" else "item_entries"
+	for row in _shop_stock().get(key, []):
+		if str(row.get("target_id", "")) == id:
+			return row
+	return {}
+
+
+func _limit_key(entry: Dictionary) -> String:
+	return "shop-purchase:%s:%d" % [entry.get("shop_ref", ""), int(entry.get("original_item_id", 0))]
+
+
+func _remaining(entry: Dictionary) -> int:
+	var limit := int(entry.get("limit", 0))
+	return limit - int(GameState.flags.get(_limit_key(entry), 0)) if limit > 0 else -1
+
+
+func _sold_out(entry: Dictionary) -> bool:
+	return int(entry.get("limit", 0)) > 0 and _remaining(entry) <= 0
+
+
+func _stock_button(entry: Dictionary) -> String:
+	if _sold_out(entry):
+		return "售罄"
+	if int(entry.get("limit", 0)) > 0:
+		return "限购 %d" % _remaining(entry)
+	return "购买"
+
+
 func _buy_item(item_id: String) -> void:
-	var item_def: Dictionary = DataDB.items.get(item_id, {})
-	if item_def.is_empty():
-		return
-	var price := DataDB.shop_price_for_room(_room_id, "item", item_id)
-	if price < 0:
-		price = int(item_def.get("price", 0))
-	if GameState.gold < price:
-		_set_feedback("金币不足，还差 %d G。" % maxi(price - GameState.gold, 0), false)
-		return
-	GameState.gold -= price
-	GameState.inventory[item_id] = int(GameState.inventory.get(item_id, 0)) + 1
-	GameState.state_changed.emit()
-	GameState.save_game()
-	var message := "购买了 %s。" % str(item_def.get("name", item_id))
-	_set_feedback(message, true)
-	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
-	purchase_made.emit(message)
+	_buy("item", item_id)
 
 
 func _buy_equipment(equipment_id: String) -> void:
-	var equipment_def: Dictionary = DataDB.equipment.get(equipment_id, {})
-	if equipment_def.is_empty():
+	_buy("equipment", equipment_id)
+
+
+func _buy(kind: String, id: String) -> void:
+	var entry := _entry(kind, id)
+	if entry.is_empty() or DataDB.shop_scene_for_room(_room_id) != _scene_id:
 		return
-	var price := DataDB.shop_price_for_room(_room_id, "equipment", equipment_id)
+	if _sold_out(entry):
+		_set_feedback("该店的限购商品已售罄。", false)
+		return
+	var price := DataDB.shop_price_for_room(_room_id, kind, id, _scene_id, _shop_ref)
 	if price < 0:
-		price = int(equipment_def.get("price", 0))
-	if GameState.gold < price:
-		_set_feedback("金币不足，还差 %d G。" % maxi(price - GameState.gold, 0), false)
 		return
+	if GameState.gold < price:
+		_set_feedback("金币不足，还差 %d G。" % (price - GameState.gold), false)
+		return
+	var bag := GameState.equipment_bag if kind == "equipment" else GameState.inventory
 	GameState.gold -= price
-	GameState.equipment_bag[equipment_id] = int(GameState.equipment_bag.get(equipment_id, 0)) + 1
+	bag[id] = int(bag.get(id, 0)) + 1
+	if int(entry.get("limit", 0)) > 0:
+		var flag := _limit_key(entry)
+		GameState.flags[flag] = int(GameState.flags.get(flag, 0)) + 1
+	var catalog := DataDB.equipment if kind == "equipment" else DataDB.items
+	_commit_trade("购买了 %s。" % str(catalog.get(id, {}).get("name", id)))
+
+
+func _refresh_sell_rows() -> void:
+	for kind in ["item", "equipment"]:
+		var bag := GameState.equipment_bag if kind == "equipment" else GameState.inventory
+		var catalog := DataDB.equipment if kind == "equipment" else DataDB.items
+		for raw_id in bag:
+			var id := str(raw_id)
+			var d: Dictionary = catalog.get(id, {})
+			var price := _sell_price(d)
+			if int(bag[id]) <= 0 or price <= 0:
+				continue
+			_add_stock_row(id, str(d.get("name", id)), "持有 %d 件" % int(bag[id]), price,
+				Callable(self, "_sell").bind(kind, id), "卖出")
+	if _stock_list.get_child_count() == 0:
+		_stock_list.add_child(UIStyle.make_label("背包没有可卖的物品。", 18, UIStyle.TEXT_MUTED))
+
+
+func _sell_price(definition: Dictionary) -> int:
+	if int(definition.get("originalItemId", -1)) in [18, 20, 21, 22, 37, 38, 39]:
+		return 0
+	return int(definition.get("price", 0)) >> 1
+
+
+func _sell(kind: String, id: String) -> void:
+	if _shop_stock().is_empty() or DataDB.shop_scene_for_room(_room_id) != _scene_id:
+		return
+	var bag := GameState.equipment_bag if kind == "equipment" else GameState.inventory
+	var catalog := DataDB.equipment if kind == "equipment" else DataDB.items
+	var definition: Dictionary = catalog.get(id, {})
+	var price := _sell_price(definition)
+	if int(bag.get(id, 0)) <= 0 or price <= 0:
+		return
+	bag[id] = int(bag[id]) - 1
+	GameState.gold += price
+	_commit_trade("卖出了 %s。" % str(definition.get("name", id)))
+
+
+func _commit_trade(message: String) -> void:
 	GameState.state_changed.emit()
 	GameState.save_game()
-	var message := "购买了装备：%s。" % str(equipment_def.get("name", equipment_id))
+	_refresh()
 	_set_feedback(message, true)
-	_gold_label.text = "%d G" % maxi(GameState.gold, 0)
 	purchase_made.emit(message)
 
 
@@ -280,19 +362,7 @@ func _set_feedback(message: String, success: bool) -> void:
 
 
 func _shop_stock() -> Dictionary:
-	if not _room_id.is_empty():
-		var room_stock := DataDB.shop_stock_for_room(_room_id)
-		if not room_stock.is_empty():
-			return room_stock
-	var direct_value: Variant = DataDB.get("shopStock")
-	if direct_value is Dictionary:
-		var direct: Dictionary = direct_value
-		return direct
-	var data_value: Variant = DataDB.data.get("shopStock", {})
-	if data_value is Dictionary:
-		var from_data: Dictionary = data_value
-		return from_data
-	return {}
+	return DataDB.shop_stock_for_room(_room_id, _scene_id, _shop_ref)
 
 
 func _bonus_text(bonus_value: Variant, slot: String = "") -> String:

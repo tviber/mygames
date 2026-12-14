@@ -233,6 +233,8 @@ func _rebuild_markers() -> void:
 				continue
 			var interactable: Dictionary = raw_interactable
 			var type_value := str(interactable.get("type", ""))
+			if type_value == "npc" and not DataDB.npc_active(exp.current_room_id, interactable):
+				continue
 			if type_value == "search":
 				var search_value: Variant = interactable.get("search", exp.room.get("search", {}))
 				if search_value is Dictionary:
@@ -256,6 +258,30 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 	prop_root.position = exp._tile_center(tile)
 	exp._marker_layer.add_child(prop_root)
 	match type_value:
+		"npc":
+			var art := int(data.get("art", 0))
+			var service := str(data.get("service", ""))
+			var tint: Color = {17: Color("9fa6ff"), 18: Color("81e8af"), 19: Color("ffbd79"),
+				20: Color("f086bd")}.get(art, Color("bde2f7"))
+			var halo := _make_ellipse(20.0, 7.0, Color(tint, 0.40))
+			halo.position.y = 12
+			prop_root.add_child(halo)
+			var texture_path := "res://assets/characters/npc/fairy_heal.png"
+			if art in [17, 18, 19, 20] and ResourceLoader.exists(texture_path):
+				var fairy := Sprite2D.new()
+				fairy.texture = load(texture_path)
+				fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+				fairy.region_enabled = true
+				fairy.region_rect = Rect2(0, 60, 18, 30)
+				fairy.position.y = -18
+				fairy.scale = Vector2(2.3, 2.3)
+				fairy.modulate = tint
+				prop_root.add_child(fairy)
+				exp._animated_props.append({"node": fairy, "base_y": -18.0, "amp": 3.0, "speed": 3.0, "phase": phase})
+			else:
+				var light := _make_diamond(12.0 if service == "heal" else 9.0, tint)
+				light.position.y = -12
+				prop_root.add_child(light)
 		"heal_npc":
 			var aura := _make_ellipse(28.0, 11.0, Color(0.55, 0.96, 0.78, 0.42))
 			aura.position = Vector2(0.0, 18.0)

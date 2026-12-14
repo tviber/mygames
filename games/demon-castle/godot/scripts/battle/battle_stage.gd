@@ -12,6 +12,7 @@ var area_id := "gate"
 var stage_texture: Texture2D = null
 var _stage_path := ""
 var _time := 0.0
+var _is_original_map := false
 
 
 func setup(area: String, background_path: String = "") -> void:
@@ -23,6 +24,7 @@ func setup(area: String, background_path: String = "") -> void:
 		if loaded is Texture2D:
 			stage_texture = loaded as Texture2D
 			_stage_path = background_path
+			_is_original_map = background_path.get_file().begins_with("battle-")
 	queue_redraw()
 
 
@@ -39,6 +41,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var view_size: Vector2 = size
 	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		return
+
+	if _is_original_map and stage_texture != null:
+		var native := stage_texture.get_size()
+		var cover_scale := maxf(view_size.x / native.x, view_size.y / native.y)
+		var cover := native * cover_scale
+		draw_texture_rect(stage_texture, Rect2((view_size - cover) * 0.5, cover), false)
 		return
 
 	var accent := _area_accent()

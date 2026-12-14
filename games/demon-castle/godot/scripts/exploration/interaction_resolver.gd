@@ -5,6 +5,8 @@ extends RefCounted
 # opening and boss/battle dispatch stay on the exploration host; this module
 # forwards to it through thin delegators.
 
+const NPC_OVERLAY = preload("res://scripts/exploration/npc_service_overlay.gd")
+
 var exp
 
 
@@ -23,11 +25,10 @@ func _try_interact() -> void:
 
 
 func _execute_interaction(interaction: Dictionary) -> void:
-	var director: Node = exp.get_node_or_null("/root/MissionDirector") if exp is Node else null
-	if director != null and director.has_method("on_interact"):
-		director.call("on_interact", exp.current_room_id, interaction)
 	var type_value := str(interaction.get("type", ""))
 	match type_value:
+		"npc":
+			_interact_npc(interaction)
 		"boss":
 			exp._trigger_boss(interaction)
 		"search":
@@ -54,110 +55,96 @@ func _execute_interaction(interaction: Dictionary) -> void:
 			exp._hud.show_toast("这里没有反应。", "sky", 1.2)
 
 
+func _interact_npc(interaction: Dictionary) -> void:
+	var director: Node = exp.get_node_or_null("/root/MissionDirector")
+	if director == null or not exp._can_open_overlay():
+		return
+	var npc: Dictionary = director.call("on_interact", exp.current_room_id, interaction)
+	if npc.is_empty():
+		return
+	match str(npc.get("service", "")):
+		"shop":
+			exp._open_shop({"data": npc})
+		"prayer":
+			exp._open_prayer(npc.get("prayer_refs", []))
+		_:
+			var overlay := NPC_OVERLAY.new()
+			var host: Node = exp
+			overlay.closed.connect(host._on_overlay_closed)
+			overlay.service_committed.connect(_on_npc_service)
+			host._open_overlay(overlay)
+			overlay.show_npc(npc)
+
+
+func _on_npc_service(result: Dictionary) -> void:
+	if bool(result.get("rested", false)):
+		exp._on_prayer_rested()
+	exp._rebuild_markers()
+	exp._hud.refresh_world_hud(exp.room)
+	if result.has("destination_room"):
+		var host: Node = exp
+		host.call_deferred("_teleport_original_service", result)
+
+
 func _find_interaction_near_tile(tile: Vector2i) -> Dictionary:
-	var check_tiles := [
-		tile,
-		tile + Vector2i.UP,
-		tile + Vector2i.DOWN,
-		tile + Vector2i.LEFT,
-		tile + Vector2i.RIGHT,
+	# Exact taps win over nearby candidates. Paired fairies and shrine pieces
+	# are often on adjacent cells, so list order is not a reliable hit test.
+	var check_tiles: Array[Vector2i] = [
+		tile, tile + Vector2i.UP, tile + Vector2i.DOWN,
+		tile + Vector2i.LEFT, tile + Vector2i.RIGHT,
 	]
+	for check_tile in check_tiles:
+		var match := _interaction_at(check_tile)
+		if not match.is_empty():
+			return match
+	return {}
+
+
+func _interaction_at(tile: Vector2i) -> Dictionary:
 	if exp._boss_event_active():
-		var event_tile = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
-		if check_tiles.has(event_tile):
-			var event_value: Variant = exp.room.get("event", {})
-			if event_value is Dictionary:
-				return {"type": "boss", "event": event_value, "tile": event_tile}
-	var interactables_value: Variant = exp.room.get("interactables", [])
-	if interactables_value is Array:
-		for raw_interactable in (interactables_value as Array):
-			if not (raw_interactable is Dictionary):
-				continue
-			var interactable: Dictionary = raw_interactable
-			var it_tile = exp._tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
-			if not check_tiles.has(it_tile):
-				continue
-			var type_value := str(interactable.get("type", ""))
-			if type_value == "search":
-				var s_val: Variant = interactable.get("search", exp.room.get("search", {}))
-				if s_val is Dictionary:
-					var sid := str((s_val as Dictionary).get("id", ""))
-					if not sid.is_empty() and bool(GameState.flags.get("searched_" + sid, false)):
-						continue
-			elif type_value == "chest":
-				var c_val: Variant = interactable.get("chest", {})
-				if c_val is Dictionary:
-					var c_flag := str((c_val as Dictionary).get("flag", ""))
-					if c_flag.is_empty():
-						c_flag = str((c_val as Dictionary).get("id", ""))
-					if not c_flag.is_empty() and bool(GameState.flags.get(c_flag, false)):
-						continue
-			elif type_value == "battle":
-				var near_flag := str(interactable.get("flag", ""))
-				if not near_flag.is_empty() and bool(GameState.flags.get(near_flag, false)):
+		var event_tile: Vector2i = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
+		var event_value: Variant = exp.room.get("event", {})
+		if tile == event_tile and event_value is Dictionary:
+			return {"type": "boss", "event": event_value, "tile": tile}
+	for candidate in exp.room.get("interactables", []):
+		if not candidate is Dictionary:
+			continue
+		if tile != exp._tile_from_array(candidate.get("tile", []), Vector2i(-1, -1)):
+			continue
+		var type_value := str(candidate.get("type", ""))
+		var flag := ""
+		match type_value:
+			"npc":
+				if not DataDB.npc_active(exp.current_room_id, candidate):
 					continue
-			return {"type": type_value, "data": interactable, "tile": it_tile}
+			"search":
+				var value: Variant = candidate.get("search", exp.room.get("search", {}))
+				if not value is Dictionary:
+					continue
+				var id := str(value.get("id", ""))
+				if not id.is_empty():
+					flag = "searched_" + id
+			"chest":
+				var value: Variant = candidate.get("chest", {})
+				if not value is Dictionary:
+					continue
+				flag = str(value.get("flag", value.get("id", "")))
+			"battle":
+				flag = str(candidate.get("flag", ""))
+		if not flag.is_empty() and GameState.flags.get(flag, false):
+			continue
+		return {"type": type_value, "data": candidate, "tile": tile}
 	return {}
 
 
 func _find_nearby_interaction() -> Dictionary:
-	var search_tiles := [
-		exp.player_tile,
-		exp.player_tile + Vector2i.UP,
-		exp.player_tile + Vector2i.DOWN,
-		exp.player_tile + Vector2i.LEFT,
-		exp.player_tile + Vector2i.RIGHT,
-	]
+	# For keyboard interaction the boss keeps precedence within reach.
 	if exp._boss_event_active():
-		var event_tile = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
-		if search_tiles.has(event_tile):
-			var event_value: Variant = exp.room.get("event", {})
-			if event_value is Dictionary:
-				var event_data: Dictionary = event_value
-				return {
-					"type": "boss",
-					"event": event_data,
-					"tile": event_tile,
-				}
-	var interactables_value: Variant = exp.room.get("interactables", [])
-	if interactables_value is Array:
-		var interactables: Array = interactables_value
-		for raw_interactable in interactables:
-			if not (raw_interactable is Dictionary):
-				continue
-			var interactable: Dictionary = raw_interactable
-			var interactable_tile = exp._tile_from_array(interactable.get("tile", []), Vector2i(-1, -1))
-			if not search_tiles.has(interactable_tile):
-				continue
-			var type_value := str(interactable.get("type", ""))
-			if type_value == "search":
-				var search_value: Variant = interactable.get("search", exp.room.get("search", {}))
-				if not (search_value is Dictionary):
-					continue
-				var search_data: Dictionary = search_value
-				var search_id := str(search_data.get("id", ""))
-				if bool(GameState.flags.get("searched_" + search_id, false)):
-					continue
-			elif type_value == "chest":
-				var chest_value: Variant = interactable.get("chest", {})
-				if not (chest_value is Dictionary):
-					continue
-				var chest_data: Dictionary = chest_value
-				var chest_flag := str(chest_data.get("flag", ""))
-				if chest_flag.is_empty():
-					chest_flag = str(chest_data.get("id", ""))
-				if bool(GameState.flags.get(chest_flag, false)):
-					continue
-			elif type_value == "battle":
-				var nearby_flag := str(interactable.get("flag", ""))
-				if not nearby_flag.is_empty() and bool(GameState.flags.get(nearby_flag, false)):
-					continue
-			return {
-				"type": type_value,
-				"data": interactable,
-				"tile": interactable_tile,
-			}
-	return {}
+		var tile: Vector2i = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
+		var delta: Vector2i = tile - exp.player_tile
+		if absi(delta.x) + absi(delta.y) <= 1:
+			return _interaction_at(tile)
+	return _find_interaction_near_tile(exp.player_tile)
 
 
 func _interact_search(interaction: Dictionary) -> void:

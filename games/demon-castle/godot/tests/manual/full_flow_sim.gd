@@ -23,11 +23,11 @@ extends Node
 # SIM_ASSIST=1 never changes game code.  It records each shortcut in the
 # report's `assumptions` array: level top-ups, missing story recruits, direct
 # entry into rooms whose only door is physically blocked by another exit tile,
-# and starting boss battles through `_start_battle` when main.gd:440's
-# `encounter_variants ... or []` expression throws and prevents the event from
-# starting.  The underlying bugs are still reported as SIM_ISSUE blockers.
+# and starting boss battles through `_start_battle` if the world interaction
+# fails. The underlying failures are still reported as SIM_ISSUE blockers.
 #
 # Control environment variables:
+#   SIM_SEED         optional nonzero seed for repeatable random choices
 #   SIM_TIME_SCALE   default 20.0
 #   SIM_MAX_SECONDS  default 240
 #   SIM_ASSIST       default 0  (1 = recover missing story recruits / top up
@@ -63,6 +63,8 @@ var _state_out := ""
 var _started_from_state := false
 var _sweep := false
 var _roster_mode := ""
+var _seed_value := 0
+var _npc_attempts: Dictionary = {}
 
 var _original_save: Variant = null
 var _had_save := false
@@ -107,6 +109,7 @@ var _death_counts_by_room: Dictionary = {}
 var _stuck: Variant = null
 
 var _exit_cache_hits: Dictionary = {}
+var _first_route_exit: Dictionary = {}
 var _farm_active := false
 var _farm_goal_level := 0
 var _farm_room := ""
@@ -140,6 +143,9 @@ func _ready() -> void:
 	_state_out = OS.get_environment("SIM_STATE_OUT").strip_edges()
 	_sweep = OS.get_environment("SIM_SWEEP") == "1"
 	_roster_mode = OS.get_environment("SIM_ROSTER").strip_edges()
+	_seed_value = int(OS.get_environment("SIM_SEED"))
+	if _seed_value != 0:
+		seed(_seed_value)
 	call_deferred("_run")
 
 
@@ -176,10 +182,17 @@ func _run() -> void:
 		await get_tree().process_frame
 
 	_phases = [
-		{"key": "gate_hall", "label": "抵达失落前厅", "room": "gate-hall"},
+		{"key": "gate_hall", "label": "抵达一层前厅", "room": "gate-hall"},
+		{"key": "fairy_escort", "label": "一层卧室接受精灵委托", "room": "catacomb-ossuary", "npc": "npc-s015-01", "flags": ["original-event-12"]},
+		{"key": "wood_key", "label": "藏书馆护送奖励", "room": "gallery-portrait-hall", "flags": ["original-event-13"], "item": 20},
 		{"key": "ice_apostle", "label": "冰魔使徒", "room": "library-seal", "event": true, "need_level": 9, "farm_room": "orig-44", "flags": ["sigilIce"]},
+		{"key": "water_rescue", "label": "水牢解救芭芭拉", "room": "library-seal", "npc": "npc-s031-02", "flags": ["original-event-37"]},
 		{"key": "fire_apostle", "label": "炎魔使徒", "room": "orig-38", "event": true, "need_level": 13, "farm_room": "orig-34", "flags": ["sigilFire"]},
+		{"key": "light_candles", "label": "二层中廊使用烛台火种", "room": "orig-42", "flags": ["original-event-58"]},
+		{"key": "cross_reward", "label": "后庭墓地获取十字架", "room": "throne-hall", "event": true, "need_level": 14, "flags": ["demonCrossDefeated"]},
+		{"key": "open_tomb", "label": "墓穴入口使用十字架", "room": "throne-hall", "npc": "npc-s004-00", "flags": ["original-event-66"]},
 		{"key": "william", "label": "被操控的威廉", "room": "orig-55", "event": true, "need_level": 16, "farm_room": "orig-53", "flags": ["sigilDawn"]},
+		{"key": "magic_key", "label": "忆之小屋取得魔法钥匙", "room": "orig-50", "flags": ["original-event-74"], "item": 22},
 		{"key": "asura", "label": "阿修罗加入", "room": "library-observatory", "event": true, "need_level": 16, "farm_room": "library-stacks", "flags": ["asuraJoined"]},
 		{"key": "dracula", "label": "魔王德古拉", "room": "orig-66", "event": true, "need_level": 16, "farm_room": "orig-64", "flags": ["draculaDefeated"]},
 		{"key": "time_gate", "label": "时空之门守卫", "room": "orig-74", "event": true, "need_level": 25, "farm_room": "orig-72", "flags": ["timeGateDukeDefeated"]},
@@ -201,6 +214,7 @@ func _run() -> void:
 	_checkpoint("boot", {
 		"time_scale": _time_scale,
 		"assist": _assist,
+		"seed": _seed_value,
 		"max_seconds": _max_seconds,
 		"save_backed_up": _had_save,
 		"started_from_state": _started_from_state,
@@ -269,10 +283,7 @@ func _tick() -> void:
 	if world._overlay_open:
 		# The harness never expects to open menus except the one explicit prayer
 		# teleport probe; close anything left open rather than hanging.
-		if world._active_overlay != null and is_instance_valid(world._active_overlay):
-			world._active_overlay.queue_free()
-		world._active_overlay = null
-		world._overlay_open = false
+		world._close_overlay()
 		return
 	if world._transitioning or world._moving or world._paused:
 		return
@@ -307,6 +318,12 @@ func _tick() -> void:
 		_advance_phase()
 		return
 
+	if (phase.has("npc") or bool(phase.get("event", false))) and current_room != phase_room and _phase_flags_ok(phase):
+		_checkpoint("phase_done", {"key": str(phase["key"]), "room": current_room, "chapter": GameState.chapter})
+		_advance_phase()
+		return
+	if not _assist and await _rest_at_nearby_altar():
+		return
 	if _farm_active:
 		await _farm_step(phase)
 		return
@@ -334,6 +351,17 @@ func _tick() -> void:
 
 	if current_room == phase_room:
 		var flags_ok := _phase_flags_ok(phase)
+		if phase.has("item"):
+			var target := str(DataDB.original_item_target(phase["item"]).get("target_id", ""))
+			flags_ok = flags_ok and not target.is_empty() and GameState.item_count(target) > 0
+		if not flags_ok and phase.has("npc"):
+			await _visit_source_npc(str(phase["npc"]))
+			return
+		if not flags_ok and not bool(phase.get("event", false)) and phase.has("flags"):
+			_add_issue("blocker", "source_reward_missing", "%s 未结算原作进度 %s" % [phase_room, str(phase.get("flags", []))])
+			_mark_stuck("source_reward_missing", phase_room)
+			_finish("partial")
+			return
 		if bool(phase.get("event", false)) and not flags_ok:
 			# Room reached but event flag did not settle: retry or report.
 			var ev := _room_event(current_room)
@@ -347,7 +375,8 @@ func _tick() -> void:
 				await _engage_room_event(current_room, ev)
 				return
 			_add_issue("high", "event_flag_missing", "%s 已抵达但缺少剧情 flag：%s" % [phase_room, str(phase.get("flags", []))])
-			_advance_phase()
+			_mark_stuck("event_flag_missing", phase_room)
+			_finish("partial")
 			return
 		_checkpoint("phase_done", {
 			"key": str(phase.get("key", "")),
@@ -364,6 +393,95 @@ func _tick() -> void:
 		return
 
 	await _route_to_room(phase_room)
+
+
+func _rest_at_nearby_altar() -> bool:
+	var snapshot := _party_snapshot()
+	var need_rest := false
+	for hero_id in GameState.active_heroes():
+		var hp := _dictionary_number(snapshot, hero_id, "hp")
+		var max_hp := _dictionary_number(snapshot, hero_id, "max_hp")
+		var mp := _dictionary_number(snapshot, hero_id, "mp")
+		var max_mp := _dictionary_number(snapshot, hero_id, "max_mp")
+		if (max_hp > 0 and hp <= max_hp * 0.55) or (max_mp > 0 and mp <= max_mp * 0.25):
+			need_rest = true
+			break
+	if not need_rest:
+		return false
+	var world = _main.world
+	for marker in world.room.get("interactables", []):
+		if str(marker.get("type", "")) != "prayer":
+			continue
+		var altar := _tile_from_array(marker.get("tile", []), Vector2i(-1, -1))
+		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var stand: Vector2i = altar + direction
+			var interact: Dictionary = world._find_interaction_near_tile(stand)
+			if not _tile_walkable(world.room, stand) or str(interact.get("type", "")) != "prayer" or interact.get("tile") != altar:
+				continue
+			if world.player_tile != stand:
+				if _find_tile_path(world.room, world.player_tile, stand, false, true).is_empty():
+					continue
+				await _walk_to_tile(stand, "natural_altar")
+				return true
+			world._try_interact()
+			await get_tree().process_frame
+			var overlay: Variant = world._active_overlay
+			if overlay == null or not overlay.has_method("_rest_party") or not overlay.has_method("close_prayer"):
+				if world._overlay_open:
+					world._close_overlay()
+				return false
+			overlay._rest_party()
+			overlay.close_prayer()
+			_checkpoint("natural_altar_rest", {"room": str(world.current_room_id), "before": snapshot, "after": _party_snapshot()})
+			return true
+	return false
+
+
+func _dictionary_number(snapshot: Dictionary, hero_id: Variant, key: String) -> int:
+	return int(snapshot.get(str(hero_id), {}).get(key, 0))
+
+
+func _visit_source_npc(npc_id: String) -> void:
+	var world = _main.world
+	var candidates: Array[Vector2i] = []
+	for entry in world.room.get("interactables", []):
+		if str(entry.get("id", "")) != npc_id:
+			continue
+		var tile := _tile_from_array(entry.get("tile", []), Vector2i(-1, -1))
+		for side in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var stand: Vector2i = tile + side
+			var match_at: Dictionary = world._find_interaction_near_tile(stand)
+			if str(match_at.get("data", {}).get("id", "")) == npc_id:
+				candidates.append(stand)
+	var reachable: Array[Vector2i] = []
+	for stand in candidates:
+		if stand == world.player_tile or not _find_tile_path(world.room, world.player_tile, stand, false, true).is_empty():
+			reachable.append(stand)
+	if reachable.is_empty():
+		_add_issue("blocker", "source_npc_unreachable", "%s 的原作角色当前不可交互" % npc_id)
+		_mark_stuck("source_npc_unreachable", npc_id)
+		_finish("partial")
+		return
+	if not reachable.has(world.player_tile):
+		await _walk_to_tile(reachable[0], "source_npc")
+		return
+	var tries := int(_npc_attempts.get(npc_id, 0)) + 1
+	_npc_attempts[npc_id] = tries
+	if tries > 3:
+		_add_issue("blocker", "source_npc_no_progress", "%s 交互未推进原作事件" % npc_id)
+		_mark_stuck("source_npc_no_progress", npc_id)
+		_finish("partial")
+		return
+	world._try_interact()
+	await get_tree().process_frame
+	var overlay: Variant = world._active_overlay
+	if overlay == null or not overlay.has_method("_select") or str(overlay.get("_npc").get("id", "")) != npc_id:
+		return
+	overlay._select(0)
+	_checkpoint("source_npc_choice", {"id": npc_id, "choice_index": 0, "scene": GameState.current_original_scene})
+	if is_instance_valid(overlay) and world._overlay_open:
+		overlay._close()
+	await get_tree().process_frame
 
 
 func _advance_phase() -> void:
@@ -573,11 +691,9 @@ func _drive_battle_command(battle) -> void:
 	var actor: Dictionary = battle._active_ally()
 	if actor.is_empty():
 		return
-	var actor_id := str(actor.get("id", ""))
 	var actor_uid := str(actor.get("uid", ""))
-	var actor_level := int(actor.get("level", 1))
 	var mp := int(actor.get("mp", 0))
-	var skills := _hero_skills(actor_id, actor_level)
+	var skills: Array = battle._skills_for(actor)
 	var living: Array = battle._living_enemies()
 	var round_number := int(battle.round_number)
 	if _battle_policy_round != round_number:
@@ -1033,7 +1149,7 @@ func _tick_game_over() -> void:
 	var phase_index_ok := _phase_index < _phases.size()
 	var phase_room := str(_phases[_phase_index].get("room", "")) if phase_index_ok else ""
 	var phase_is_boss := phase_index_ok and bool(_phases[_phase_index].get("event", false)) and room == phase_room
-	if phase_is_boss and count >= 2 and _party_max_level() >= 25 and _party_min_level() >= 25:
+	if _assist and phase_is_boss and count >= 2 and _party_max_level() >= 25 and _party_min_level() >= 25:
 		if not bool(_boss_prepared_rooms.get(room, false)):
 			# Distinguish "the boss is impossible" from "the route did not
 			# collect enough gear".  A prepared retry uses every equipment
@@ -1106,7 +1222,8 @@ func _tick_ending() -> void:
 			_checkpoint("postgame_resume", {"chapter": GameState.chapter, "room": str(GameState.current_room)})
 		else:
 			_add_issue("high", "postgame_save_missing", "结局后没有可继续的存档")
-			_finish("completed")
+			_mark_stuck("postgame_save_missing", "ending reached, but no save can resume the time-gate milestone")
+			_finish("partial")
 		return
 	if _sweep and _phase_index < _phases.size() and _ending_resumes < 3:
 		# The time gate finale replays the ending; when sweep phases remain,
@@ -1122,6 +1239,11 @@ func _tick_ending() -> void:
 				"room": str(GameState.current_room),
 				"resume_index": _ending_resumes,
 			})
+			return
+	for phase in _phases:
+		if not bool(phase.get("sweep", false)) and not _phase_flags_ok(phase):
+			_mark_stuck("ending_before_milestone", str(phase.get("key", "")))
+			_finish("partial")
 			return
 	_finish("completed")
 
@@ -1183,7 +1305,7 @@ func _route_to_room(target_room: String) -> void:
 		_finish("partial")
 		return
 	var next_room := str(path[1]) if path.size() > 1 else target_room
-	var exit_data := _choose_exit(str(world.current_room_id), next_room)
+	var exit_data := _first_route_exit if not _first_route_exit.is_empty() else _choose_exit(str(world.current_room_id), next_room)
 	var phase_target := target_room == phase_room
 	if exit_data.is_empty():
 		if phase_is_sweep:
@@ -1262,7 +1384,7 @@ func _walk_through_exit(exit_data: Dictionary, expected_room: String) -> void:
 			_mark_stuck("exit_tile_unreachable", "%s tile=%s" % [from_room, str(exit_data.get("tile", []))])
 		_finish("partial")
 		return
-	var exit_dir := _norm_dir(str(exit_data.get("direction", "")))
+	var exit_dir: String = world._exit_step_direction(exit_data)
 	# If an arrival tile happened to be an exit trigger, step inside and back so
 	# the engine, not the harness, owns the transition.
 	if world.player_tile == target_tile:
@@ -1425,47 +1547,77 @@ func _route_next_step_tokens() -> void:
 
 
 func _room_bfs(from_room: String, target_room: String) -> Array[String]:
+	_first_route_exit = {}
 	if from_room == target_room:
 		return [from_room]
-	var queue: Array[String] = [from_room]
-	var parent: Dictionary = {from_room: ""}
+	var starting_scene := _routing_scene(from_room)
+	var first := "%s:%d" % [from_room, starting_scene]
+	var queue: Array[Dictionary] = [{"room": from_room, "scene": starting_scene, "key": first}]
+	var parent: Dictionary = {first: {}}
 	var head := 0
 	while head < queue.size():
-		var room := queue[head]
+		var state: Dictionary = queue[head]
 		head += 1
-		var room_data: Dictionary = DataDB.room(room)
-		var exits_value: Variant = room_data.get("exits", [])
-		if not (exits_value is Array):
-			continue
-		for raw_exit in exits_value:
+		var room := str(state["room"])
+		var scene := int(state["scene"])
+		for raw_exit in DataDB.room(room).get("exits", []):
 			if not (raw_exit is Dictionary):
 				continue
-			var exit_data: Dictionary = raw_exit
+			var exit_data := _effective_exit(room, raw_exit, scene)
 			var next := str(exit_data.get("room", ""))
-			if next.is_empty() or next == room or parent.has(next):
+			if next.is_empty() or DataDB.room(next).is_empty() or not _exit_usable(room, exit_data, false, head != 1):
 				continue
-			if not _exit_usable(room, exit_data):
+			var next_scene := int(exit_data.get("originalTargetScene", exit_data.get("target_scene", -1)))
+			if next_scene <= 0:
+				next_scene = _routing_scene(next, false)
+			var next_key := "%s:%d" % [next, next_scene]
+			if parent.has(next_key):
 				continue
-			if DataDB.room(next).is_empty():
-				continue
-			parent[next] = room
+			parent[next_key] = {"from": state["key"], "room": room, "exit": exit_data}
 			if next == target_room:
 				var path: Array[String] = [next]
-				var cursor := room
-				while not cursor.is_empty():
-					path.push_front(cursor)
-					cursor = str(parent.get(cursor, ""))
+				var edge: Dictionary = parent[next_key]
+				while not edge.is_empty():
+					path.push_front(str(edge["room"]))
+					_first_route_exit = edge["exit"]
+					edge = parent[edge["from"]]
 				return path
-			queue.append(next)
+			queue.append({"room": next, "scene": next_scene, "key": next_key})
 	return []
 
 
+func _routing_scene(room_id: String, use_current: bool = true) -> int:
+	if use_current and room_id == GameState.current_room and GameState.current_original_scene > 0:
+		return GameState.current_original_scene
+	var detected := int(DataDB.active_scene_for_room(room_id))
+	return detected if detected > 0 else int(DataDB.room(room_id).get("primary_scene", -1))
+
+
 func _exit_requirement_ok(exit_data: Dictionary) -> bool:
-	var req_value: Variant = exit_data.get("requires", {})
-	var req: Dictionary = req_value if req_value is Dictionary else {}
-	if req.is_empty():
+	if not bool(GameState.meets_requirement(exit_data.get("requires", {})).get("ok", false)):
+		return false
+	var unlock: Dictionary = exit_data.get("unlock", {})
+	var flag := str(unlock.get("flag", ""))
+	var trigger := int(unlock.get("originalTrigger", -1))
+	if bool(GameState.flags.get(flag, false)) or (trigger >= 0 and bool(GameState.flags.get("original-event-%d" % trigger, false))):
 		return true
-	return bool(GameState.meets_requirement(req).get("ok", false))
+	return unlock.is_empty() or bool(GameState.meets_requirement(unlock.get("requires", {})).get("ok", false))
+
+
+func _effective_exit(from_room: String, raw_exit: Dictionary, scene: int = -1) -> Dictionary:
+	var world = _main.world if _main != null else null
+	if scene < 0:
+		scene = _routing_scene(from_room)
+	if world != null and is_instance_valid(world) and str(world.current_room_id) == from_room and scene == _routing_scene(from_room):
+		return world._resolve_original_portal(raw_exit)
+	if bool(raw_exit.get("sceneSpecific", false)) and int(raw_exit.get("originalSourceScene", -1)) != scene:
+		return {}
+	for route in raw_exit.get("originalRoutes", []):
+		if int(route.get("originalSourceScene", -1)) != scene:
+			continue
+		if world != null and world._portal_guards_match(route.get("guards", [])):
+			return raw_exit.merged(route, true)
+	return {} if bool(raw_exit.get("routeRequired", false)) else raw_exit
 
 
 func _choose_exit(from_room: String, target_room: String) -> Dictionary:
@@ -1476,7 +1628,7 @@ func _choose_exit(from_room: String, target_room: String) -> Dictionary:
 	for raw_exit in exits_value:
 		if not (raw_exit is Dictionary):
 			continue
-		var exit_data: Dictionary = raw_exit
+		var exit_data := _effective_exit(from_room, raw_exit)
 		if str(exit_data.get("room", "")) == target_room and _exit_usable(from_room, exit_data):
 			return exit_data
 	return {}
@@ -1679,7 +1831,7 @@ func _exit_usable(room_id: String, exit_data: Dictionary, ignore_requirement: bo
 		if _exit_cache_hits.has(room_id):
 			for raw in _exit_cache_hits[room_id]:
 				var cached: Dictionary = raw
-				if str(cached.get("room", "")) == str(exit_data.get("room", "")):
+				if str(cached.get("room", "")) == str(exit_data.get("room", "")) and cached.get("tile") == exit_data.get("tile"):
 					return bool(cached.get("ok", false))
 	if start.x < 0:
 		return false
@@ -1699,7 +1851,7 @@ func _exit_usable(room_id: String, exit_data: Dictionary, ignore_requirement: bo
 	if not is_current:
 		if not _exit_cache_hits.has(room_id):
 			_exit_cache_hits[room_id] = []
-		_exit_cache_hits[room_id].append({"room": str(exit_data.get("room", "")), "ok": ok})
+		_exit_cache_hits[room_id].append({"room": str(exit_data.get("room", "")), "tile": exit_data.get("tile"), "ok": ok})
 	return ok
 
 
@@ -1863,6 +2015,10 @@ func _update_boss_watch() -> void:
 	_add_issue("blocker", "boss_encounter_resolver_crash", "%s 的 Boss 事件 %s 交互后未进入战斗（_resolve_boss_encounter / boss 事件分发失效）" % [
 		room_id, str(event_data.get("id", ""))
 	])
+	if not _assist:
+		_mark_stuck("boss_event_no_battle", room_id)
+		_finish("partial")
+		return
 	_assumptions.append({
 		"kind": "boss_event_workaround",
 		"room": room_id,
@@ -2104,6 +2260,21 @@ func _respawn_farm_room() -> void:
 	if world == null or not is_instance_valid(world):
 		return
 	var room_data: Dictionary = DataDB.room(_farm_room)
+	if not _assist:
+		# A real respawn requires a walkable round trip. Never rebuild the map
+		# in place in a natural acceptance run.
+		for raw in room_data.get("exits", []):
+			var door := _effective_exit(_farm_room, raw)
+			var next := str(door.get("room", ""))
+			if next.is_empty() or next == _farm_room or not _exit_usable(_farm_room, door):
+				continue
+			if not _room_bfs(next, _farm_room).is_empty():
+				await _walk_through_exit(door, next)
+				return
+		_add_issue("blocker", "farm_no_round_trip", "%s 刷怪区域没有可步行返回的出口" % _farm_room)
+		_mark_stuck("farm_no_round_trip", _farm_room)
+		_finish("partial")
+		return
 	var spawn := _tile_from_array(room_data.get("spawn_tile", [0, 0]), Vector2i(0, 0))
 	world._activate_room(_farm_room, spawn, "down", false, false, false, false)
 	var already_logged := false
@@ -2193,7 +2364,7 @@ func _farm_step(phase: Dictionary) -> void:
 		# Re-enter the farming room through the engine's own room builder.  This
 		# is a deliberate harness shortcut to respawn visible monsters without
 		# paying for a round trip on every wave.
-		_respawn_farm_room()
+		await _respawn_farm_room()
 		return
 	var nearest: Dictionary = {}
 	var best := 9999
@@ -2215,8 +2386,9 @@ func _farm_step(phase: Dictionary) -> void:
 	var target: Vector2i = target_value if target_value is Vector2i else Vector2i(-1, -1)
 	if target.x < 0:
 		return
-	if world.player_tile.distance_squared_to(target) <= 2:
-		# Adjacent enough; the proximity check in exploration will fire.
+	if world.player_tile == target:
+		# Current contact rule is same tile only; don't idle at neighboring cells.
+		world._check_roam_contact()
 		await get_tree().process_frame
 		return
 	var path := _find_tile_path(world.room, world.player_tile, target)
@@ -2226,7 +2398,7 @@ func _farm_step(phase: Dictionary) -> void:
 		_farm_wait_frames += 1
 		if _farm_wait_frames >= 240:
 			_farm_wait_frames = 0
-			_respawn_farm_room()
+			await _respawn_farm_room()
 		await get_tree().process_frame
 		return
 	_farm_wait_frames = 0
