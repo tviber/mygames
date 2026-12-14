@@ -7,7 +7,7 @@ const SCENE_FIXTURES := [
 		"flags": {"original-event-36": true, "iceApostleDefeated": true}},
 ]
 const QUICK_ROOMS := {
-	"正门 · 免费回复": "gate-bailey", "一层 · 木门": "clock-gears",
+	"正门 · 回复": "gate-bailey", "一层 · 木门": "clock-gears",
 	"藏书馆 · 任务": "gallery-portrait-hall", "水牢 · 救援": "library-seal",
 	"忆之小屋 · 商店": "orig-50", "后庭墓地 · 十字架": "throne-hall",
 	"炼金室 · 强化": "gallery-mirror-hall", "魔法试验室 · 合成": "orig-46",

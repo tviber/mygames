@@ -52,23 +52,25 @@ func _interact_npc(interaction: Dictionary) -> void:
 	var npc: Dictionary = director.call("on_interact", exp.current_room_id, interaction)
 	if npc.is_empty():
 		return
-	# These chests use the mission script rather than generic apply_loot.
-	# Only auto-run a single free, non-choice script. Never auto-pick an answer.
+	# Light columns and scripted pickups run on a bump, never on proximity.
+	# Don't auto-pick a choice or charge for a service.
 	var chest: Dictionary = interaction.get("data", {}).get("chest", {})
-	if not chest.is_empty():
+	var light_column: bool = npc.get("service") == "heal"
+	if light_column or npc.has("book_tile") or not chest.is_empty():
 		var options: Array = director.service_options(npc["id"])
 		if (
 			options.size() == 1 and options[0].get("action") == "script"
 			and int(options[0].get("choice", -1)) < 0 and int(options[0].get("cost", 0)) == 0
 		):
 			var result: Dictionary = director.commit_npc(npc["id"], 0)
-			var message := str(result.get("message", "")).replace("(", "").replace(")", "")
 			if result.get("ok", false):
 				_on_npc_service(result)
 				AudioManager.play_sfx("confirm")
-				if message.is_empty():
+			if not light_column:
+				var message := str(result.get("message", "")).replace("(", "").replace(")", "")
+				if message.is_empty() and result.get("ok", false):
 					message = str(chest.get("label", ""))
-			_show_find(chest, message)
+				_show_find(chest, message)
 			return
 	match str(npc.get("service", "")):
 		"shop":
@@ -199,7 +201,7 @@ func _interact_chest(interaction: Dictionary) -> void:
 
 
 func _show_find(chest: Dictionary, message: String) -> void:
-	var title := "发现物品" if chest.get("hidden", false) else "宝箱"
+	var title := "发现物品" if chest.is_empty() or chest.get("hidden", false) else "宝箱"
 	exp._hud.set_controls_enabled(false)
 	exp._hud.show_message(title, message, "gold")
 

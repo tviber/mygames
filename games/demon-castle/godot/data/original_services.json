@@ -1454,7 +1454,7 @@
           "action": "save"
         },
         {
-          "label": "回复 · 免费",
+          "label": "回复",
           "action": "heal",
           "cost": 0
         }
@@ -4395,7 +4395,8 @@
           "raw": "trigger 22"
         }
       ],
-      "hide_if_event": 22
+      "hide_if_event": 22,
+      "book_tile": 109
     },
     "npc-s025-06": {
       "id": "npc-s025-06",
@@ -4898,7 +4899,7 @@
           "cost": 50
         },
         {
-          "label": "传送 · 免费",
+          "label": "传送",
           "action": "teleport",
           "scene": 8,
           "cost": 0
@@ -5035,7 +5036,7 @@
           "cost": 150
         },
         {
-          "label": "传送 · 免费",
+          "label": "传送",
           "action": "teleport",
           "scene": 104,
           "cost": 0
@@ -5725,7 +5726,8 @@
           "raw": "trigger 39"
         }
       ],
-      "hide_if_event": 39
+      "hide_if_event": 39,
+      "book_tile": 60
     },
     "npc-s040-05": {
       "id": "npc-s040-05",
@@ -6448,7 +6450,8 @@
           "raw": "trigger 64"
         }
       ],
-      "hide_if_event": 64
+      "hide_if_event": 64,
+      "book_tile": 109
     },
     "npc-s046-00": {
       "id": "npc-s046-00",
@@ -6517,6 +6520,8 @@
           "raw": "trigger 79"
         }
       ],
+      "book_tile": 109,
+      "hide_if_event": 79,
       "once": true
     },
     "npc-s046-01": {
@@ -10054,7 +10059,12 @@
           ],
           "raw": "asave"
         }
-      ]
+      ],
+      "visual_tile": [
+        5,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s051-07": {
       "id": "npc-s051-07",
@@ -11210,7 +11220,12 @@
           ],
           "raw": "asave"
         }
-      ]
+      ],
+      "visual_tile": [
+        14,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s051-13": {
       "id": "npc-s051-13",
@@ -12396,6 +12411,11 @@
           "raw": "info 奖励(混沌铠甲"
         }
       ],
+      "visual_tile": [
+        26,
+        5
+      ],
+      "visual_art": 19,
       "requires_event": 114
     },
     "npc-s051-15": {
@@ -12843,7 +12863,7 @@
           "cost": 300
         },
         {
-          "label": "传送 · 免费",
+          "label": "传送",
           "action": "teleport",
           "scene": 106,
           "cost": 0

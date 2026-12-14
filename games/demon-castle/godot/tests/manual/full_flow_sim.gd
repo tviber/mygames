@@ -124,7 +124,6 @@ var _farm_last_lvl := 0
 var _ending_seen := false
 var _postgame_resumed := false
 var _ending_resumes := 0
-var _gate_hall_checked := false
 var _prayer_check_done := false
 var _step_timeout_count := 0
 var _battle_policy_round := -1
@@ -281,8 +280,7 @@ func _tick() -> void:
 		world._hud.close_message(true)
 		return
 	if world._overlay_open:
-		# The harness never expects to open menus except the one explicit prayer
-		# teleport probe; close anything left open rather than hanging.
+		# Close an unexpected overlay rather than getting stuck.
 		world._close_overlay()
 		return
 	if world._transitioning or world._moving or world._paused:
@@ -322,18 +320,10 @@ func _tick() -> void:
 		_checkpoint("phase_done", {"key": str(phase["key"]), "room": current_room, "chapter": GameState.chapter})
 		_advance_phase()
 		return
-	if not _assist and await _rest_at_nearby_altar():
+	if not _assist and await _rest_at_nearby_light():
 		return
 	if _farm_active:
 		await _farm_step(phase)
-		return
-
-	# Gates / repairs: if a previous mandatory flag is missing, keep routing.
-	if phase_room == "gate-hall" and current_room == "gate-hall" and not _gate_hall_checked:
-		_gate_hall_checked = true
-		await _probe_prayer_teleport()
-		_checkpoint("phase_done", {"key": "gate_hall", "chapter": GameState.chapter})
-		_advance_phase()
 		return
 
 	var event_data: Dictionary = {}
@@ -395,7 +385,7 @@ func _tick() -> void:
 	await _route_to_room(phase_room)
 
 
-func _rest_at_nearby_altar() -> bool:
+func _rest_at_nearby_light() -> bool:
 	var snapshot := _party_snapshot()
 	var need_rest := false
 	for hero_id in GameState.active_heroes():
@@ -410,7 +400,7 @@ func _rest_at_nearby_altar() -> bool:
 		return false
 	var world = _main.world
 	for marker in world.room.get("interactables", []):
-		if str(marker.get("type", "")) != "prayer":
+		if marker.get("service") != "heal" or not DataDB.npc_active(world.current_room_id, marker):
 			continue
 		var altar := _tile_from_array(marker.get("tile", []), Vector2i(-1, -1))
 		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
@@ -420,18 +410,14 @@ func _rest_at_nearby_altar() -> bool:
 			if world.player_tile != stand:
 				if _find_tile_path(world.room, world.player_tile, stand, false, true).is_empty():
 					continue
-				await _walk_to_tile(stand, "natural_altar")
+				await _walk_to_tile(stand, "natural_light")
 				return true
 			world._try_step(world._direction_from_delta(Vector2(altar - stand)))
 			await get_tree().process_frame
-			var overlay: Variant = world._active_overlay
-			if overlay == null or not overlay.has_method("_rest_party") or not overlay.has_method("close_prayer"):
-				if world._overlay_open:
-					world._close_overlay()
+			var after := _party_snapshot()
+			if after == snapshot:
 				return false
-			overlay._rest_party()
-			overlay.close_prayer()
-			_checkpoint("natural_altar_rest", {"room": str(world.current_room_id), "before": snapshot, "after": _party_snapshot()})
+			_checkpoint("natural_light_rest", {"room": str(world.current_room_id), "before": snapshot, "after": after})
 			return true
 	return false
 
@@ -2633,22 +2619,6 @@ func _check_chapter_ceiling() -> void:
 		_add_issue("high", "chapter_overshoot", "当前章节 %d 超过剧情上限 %d+1（flags=%s）" % [
 			GameState.chapter, ceiling, str(_story_flags())
 		])
-
-
-func _probe_prayer_teleport() -> void:
-	var world = _main.world
-	if world == null or not is_instance_valid(world):
-		return
-	var before := GameState.chapter
-	var room_before := str(world.current_room_id)
-	# `allow_chapter_advance=false` is the property under test.
-	world._on_prayer_teleport(room_before)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if GameState.chapter != before:
-		_add_issue("high", "prayer_teleport_chapter", "祈祷传送从 %d 章跳到 %d 章" % [before, GameState.chapter])
-	else:
-		_checkpoint("prayer_teleport_ok", {"room": room_before, "chapter": before})
 
 
 # ---------------------------------------------------------------------------

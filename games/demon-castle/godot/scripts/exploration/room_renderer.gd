@@ -237,6 +237,10 @@ func _rebuild_markers() -> void:
 		if child == exp._boss_marker:
 			continue
 		child.queue_free()
+		# A same-room refresh must not rename the replacement door: the
+		# opening tween finds it by its persistent lock flag.
+		if child is LockedDoor:
+			exp._marker_layer.remove_child(child)
 	var interactables_value: Variant = exp.room.get("interactables", [])
 	if interactables_value is Array:
 		var interactables: Array = interactables_value
@@ -248,11 +252,15 @@ func _rebuild_markers() -> void:
 			var type_value := str(interactable.get("type", ""))
 			if type_value == "npc":
 				var active := DataDB.npc_active(exp.current_room_id, interactable)
-				if interactable.has("chest") and (active or DataDB.chest_opened(interactable)):
+				# An active map overlay supersedes even the hidden chest alias
+				# generated for scene 46. Its bare tabletop remains after pickup.
+				if active and interactable.has("book_tile"):
+					type_value = "book"
+				elif interactable.has("chest") and (active or DataDB.chest_opened(interactable)):
 					type_value = "chest"
 				elif not active:
 					continue
-			if type_value == "search" or interactable.get("chest", {}).get("hidden", false):
+			if type_value == "search" or (type_value == "chest" and interactable.get("chest", {}).get("hidden", false)):
 				continue
 			if type_value == "battle":
 				var battle_flag := str(interactable.get("flag", ""))
@@ -269,22 +277,45 @@ func _rebuild_markers() -> void:
 func _rebuild_lock_markers() -> void:
 	for raw in exp.room.get("exits", []):
 		var portal: Dictionary = exp._resolve_original_portal(raw)
-		var lock: Dictionary = portal.get("unlock", {})
-		var flag := str(lock.get("flag", ""))
-		if not flag.begins_with("door-") or exp._door_is_open(lock):
-			continue
-		var kind := flag.get_slice("-", 1)
-		if kind not in ["wood", "iron", "magic"] or portal.get("direction") != "north":
-			continue
-		var tile: Vector2i = exp._tile_from_array(portal["tile"], Vector2i.ZERO)
-		var door := LockedDoor.new()
-		door.name = flag
-		door.position = exp._tile_center(tile) - Vector2(32, 32)
-		door.kind = kind
-		door.width = 64 * maxi(1, portal.get("tiles", []).size())
-		# The bell corridor has a shorter arch than the other north doors.
-		door.height = 64 if flag == "door-magic-7" else 128
+		if portal.has("unlock"):
+			_add_door(portal, portal["unlock"])
+	for lock in exp.room.get("walk_locks", []):
+		_add_door(lock, lock)
+	var seal: Dictionary = exp.room.get("sealed_door", {})
+	if not seal.is_empty() and DataDB.active_scene_for_room(exp.current_room_id) in PackedInt32Array(seal["scenes"]):
+		_add_door(seal, seal)
+
+
+func _add_door(location: Dictionary, lock: Dictionary) -> void:
+	if not lock.has("doorFrames") or exp._door_is_open(lock):
+		return
+	var tile: Vector2i = exp._tile_from_array(location["tile"], Vector2i.ZERO)
+	var door := LockedDoor.new()
+	door.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	door.name = lock.get("flag", "SealedDoor")
+	door.rows = lock["doorFrames"]
+	if location.has("unlock"):
+		door.columns = maxi(1, location.get("tiles", []).size())
+	door.position = Vector2(tile.x, tile.y + 1) * exp.tile_size
+	door.scale = Vector2.ONE * exp.tile_size
+	exp._marker_layer.add_child(door)
+
+
+func open_door(flag: String) -> void:
+	var door := exp._marker_layer.get_node_or_null(flag) as LockedDoor
+	if flag.begins_with("door-cross-"):
+		# A seal, not a gate drawn across the cemetery path.
+		door = LockedDoor.new()
+		door.position = exp._tile_center(exp.player_tile + exp._direction_vector(exp.player_direction))
+		door.scale = Vector2.ONE * exp.tile_size
 		exp._marker_layer.add_child(door)
+	if door == null:
+		return
+	var tween: Tween = exp.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(door, "lift", 1.0, 0.34)
+	await tween.finished
+	if is_instance_valid(door):
+		door.queue_free()
 
 
 func _fairy_texture(art: int) -> Texture2D:
@@ -333,56 +364,25 @@ func _add_fairy(root: Node2D, art: int, phase: float, base_y: float = -14.0) -> 
 
 func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase: float) -> void:
 	var art := int(data.get("visual_art", data.get("art", 0)))
-	var service := str(data.get("service", ""))
-	if type_value == "npc" and art in [30, 42] and service in ["task", "gift"]:
+	if type_value == "npc" and art in [30, 42]:
 		return # Invisible scenery hotspots have no world sprite.
 	var prop_root := Node2D.new()
 	prop_root.position = exp._tile_center(exp._tile_from_array(data.get("visual_tile", []), tile))
 	exp._marker_layer.add_child(prop_root)
 	match type_value:
+		"book":
+			var book := TableBook.new()
+			book.name = "MagicBook"
+			book.green = int(data["book_tile"]) == 60
+			book.scale = Vector2(4, 4)
+			prop_root.add_child(book)
 		"npc":
 			if FAIRY_PALETTES.has(art):
 				_add_fairy(prop_root, art, phase)
 			else:
-				var light := _make_diamond(12.0 if service == "heal" else 9.0, Color("bde2f7"))
+				var light := _make_diamond(9.0, Color("bde2f7"))
 				light.position.y = -12
 				prop_root.add_child(light)
-		"heal_npc":
-			_add_fairy(prop_root, 17 if data.get("sprite") == "fairy_guide" else 18, phase)
-		"prayer":
-			var visual_kind := str(data.get("visual", "shrine"))
-			if visual_kind == "mirror":
-				# Subtle sacred shimmer over the original glowing blue mirror in Memory Hut
-				var m_off_y := float(data.get("visual_offset_y", 0.0))
-				var mirror_glow := _make_ellipse(30.0, 14.0, Color(0.55, 0.86, 1.0, 0.34))
-				mirror_glow.position = Vector2(0.0, m_off_y + 6.0)
-				prop_root.add_child(mirror_glow)
-				var spark := _make_diamond(10.0, Color(0.86, 0.97, 1.0, 0.92))
-				spark.position = Vector2(0.0, m_off_y - 10.0)
-				prop_root.add_child(spark)
-				exp._animated_props.append({"node": spark, "base_y": m_off_y - 10.0, "amp": 3.5, "speed": 2.8, "phase": phase})
-			else:
-				var halo := _make_ellipse(30.0, 12.0, Color(0.54, 0.78, 0.96, 0.42))
-				halo.position = Vector2(0.0, 18.0)
-				prop_root.add_child(halo)
-				var shadow := _make_ellipse(22.0, 8.0, Color(0.0, 0.0, 0.0, 0.45))
-				shadow.position = Vector2(0.0, 18.0)
-				prop_root.add_child(shadow)
-				var shrine_path := "res://assets/characters/npc/prayer_shrine.png"
-				if ResourceLoader.exists(shrine_path):
-					var shrine_sprite := Sprite2D.new()
-					shrine_sprite.texture = load(shrine_path)
-					shrine_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-					shrine_sprite.centered = true
-					shrine_sprite.scale = Vector2(2.2, 2.2)
-					shrine_sprite.position = Vector2(0.0, -24.0)
-					prop_root.add_child(shrine_sprite)
-					exp._animated_props.append({"node": shrine_sprite, "base_y": -24.0, "amp": 2.5, "speed": 2.4, "phase": phase})
-				else:
-					var crystal := _make_diamond(20.0, UIStyle.STEEL_SOFT)
-					crystal.position = Vector2(0.0, -14.0)
-					prop_root.add_child(crystal)
-					exp._animated_props.append({"node": crystal, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
 		"shop":
 			if str(data.get("sprite", "")).begins_with("fairy_"):
 				_add_fairy(prop_root, 19, phase, float(data.get("visual_offset_y", -14.0)))
@@ -483,31 +483,58 @@ func _render_chest(prop_root: Node2D, data: Dictionary, phase: float) -> void:
 
 
 
-# The room backgrounds bake in an empty arch. Fill only its recessed
-# opening, leaving the frame and threshold intact until the lock is opened.
+# Each cell fills one map tile. Rows are ordered from lintel to threshold
+# as in the scene's sprite-30 placements, including the two-wide gate.
 class LockedDoor extends Node2D:
-	var kind: String
-	var width: int
-	var height: int
+	const SHEET := preload("res://assets/props/door_panels.png")
+	const CELL := 24
+	# One-based source frame -> local panel (wood, bars, crest,
+	# lintel, magic, final seal). The two iron styles share a crest.
+	const PANEL := {4: 0, 9: 1, 5: 2, 10: 2, 6: 3, 7: 4, 8: 5}
+	var rows: Array = []
+	var columns := 1
+	var lift := 0.0:
+		set(value):
+			lift = value
+			queue_redraw()
 
 	func _draw() -> void:
-		var plank: Color = {"wood": Color("8f4c29"), "iron": Color("526482"), "magic": Color("61499c")}[kind]
-		var trim := Color("91ebff") if kind == "magic" else Color("e5b95c")
-		var edge := Color("241826")
-		draw_rect(Rect2(0, -height, width, height), edge)
-		for x in range(0, width, 16):
-			draw_rect(Rect2(x + 2, 2 - height, 14, height - 4), plank.darkened(0.12 if x % 32 else 0.0))
-			draw_rect(Rect2(x + 2, 4 - height, 2, height - 8), plank.lightened(0.22))
-			draw_rect(Rect2(x + 12, 4 - height, 4, height - 8), plank.darkened(0.32))
-		for y in [12 - height, -20]:
-			draw_rect(Rect2(0, y - 2, width, 12), edge)
-			draw_rect(Rect2(0, y, width, 8), Color("52445a"))
-			draw_rect(Rect2(0, y, width, 2), Color("998c96"))
-			for x in range(6, width, 16):
-				draw_rect(Rect2(x, y + 2, 4, 4), trim)
-		var center := Vector2(width, -height) * 0.5
-		draw_rect(Rect2(center - Vector2(12, 12), Vector2(24, 24)), edge)
-		draw_rect(Rect2(center - Vector2(10, 10), Vector2(20, 20)), trim.darkened(0.3))
-		draw_rect(Rect2(center - Vector2(8, 8), Vector2(16, 16)), trim)
-		draw_rect(Rect2(center - Vector2(4, 6), Vector2(8, 8)), edge)
-		draw_rect(Rect2(center - Vector2(2, 0), Vector2(4, 6)), edge)
+		if rows.is_empty():
+			var glow := Color(1.0, 0.88, 0.58, 1.0 - lift)
+			draw_rect(Rect2(-0.06, -0.48 - lift, 0.12, 0.94), glow)
+			draw_rect(Rect2(-0.32 - lift, -0.19, 0.64 + lift * 2, 0.12), glow)
+			return
+		# Retract into the wall. Clip the uppermost visible panel at the
+		# lintel instead of scaling the whole door or painting over the arch.
+		var rise := roundf(lift * rows.size() * CELL) / CELL
+		for y in rows.size():
+			var clipped := clampf(rise - y, 0.0, 1.0)
+			if clipped >= 1.0:
+				continue
+			var src := Rect2(PANEL[int(rows[y])] * CELL, clipped * CELL, CELL, (1.0 - clipped) * CELL)
+			for x in columns:
+				var dst := Rect2(x, y - rows.size() - rise + clipped, 1.0, 1.0 - clipped)
+				draw_texture_rect_region(SHEET, dst, src)
+
+
+# A closed, gilt-edged volume at the same 16px grid as the tabletop books.
+class TableBook extends Node2D:
+	var green := false
+
+	func _draw() -> void:
+		draw_rect(Rect2(-7, -5, 15, 13), Color("130e1b88"))
+		draw_rect(Rect2(-7, -6, 14, 13), Color("231326"))
+		draw_rect(Rect2(-6, -7, 12, 14), Color("133730" if green else "521221"))
+		draw_rect(Rect2(-6, 5, 12, 1), Color("196346" if green else "aa2725"))
+		draw_rect(Rect2(-4, 3, 10, 2), Color("b37841"))
+		draw_rect(Rect2(-3, 3, 8, 1), Color("ffedac"))
+		draw_rect(Rect2(-5, -7, 11, 9), Color("125232" if green else "95181b"))
+		draw_rect(Rect2(-4, -6, 9, 7), Color("1a7841" if green else "b1261e"))
+		draw_rect(Rect2(-6, -5, 1, 9), Color("44a966" if green else "ed4831"))
+		draw_rect(Rect2(-5, -7, 11, 1), Color("49ad63" if green else "e6522b"))
+		var gold := Color("ffcf62")
+		draw_rect(Rect2(-3, -5, 7, 2), Color("682020"))
+		draw_rect(Rect2(-2, -5, 5, 1), gold)
+		for x in [-2, 0, 2]:
+			draw_rect(Rect2(x, -2, 1, 1), gold)
+		draw_rect(Rect2(-4, 0, 9, 1), gold)

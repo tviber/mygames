@@ -34,16 +34,28 @@ func _ready() -> void:
 	var shutter := SHUTTER.new()
 	add_child(shutter)
 	var viewport_size := get_viewport_rect().size
-	for coverage in [0.0, 0.5, 1.0]:
-		shutter.coverage = coverage
-		var bottom := 0.0
-		var width := ceilf(viewport_size.x * float(coverage))
-		for i in shutter._strips.size():
-			var strip: ColorRect = shutter._strips[i]
-			_check(strip.size.x == width and strip.position.y == bottom, "slats must travel horizontally")
-			_check(strip.position.x == (0.0 if i % 2 == 0 else viewport_size.x - width), "slat edge")
-			bottom = strip.position.y + strip.size.y
-		_check(bottom == ceilf(viewport_size.y), "gap at bottom of shutter")
+	for revealing in [false, true]:
+		shutter._revealing = revealing
+		for amount in [0.0, 0.5, 1.0]:
+			shutter.coverage = amount
+			var previous_right := 0.0
+			for i in shutter._strips.size():
+				var strip: ColorRect = shutter._strips[i]
+				var right := ceilf(viewport_size.x * (i + 1) / shutter.STRIPS)
+				_check(strip.position.y == 0 and strip.size.y == ceilf(viewport_size.y), "slat not full height")
+				if revealing:
+					_check(strip.position.x + strip.size.x == right, "reveal must uncover from left")
+				else:
+					_check(strip.position.x == previous_right, "cover must start on left")
+				if amount == 0.5:
+					_check(strip.size.x > 0 and strip.size.x < right - previous_right, "no visible stripes")
+				else:
+					_check(strip.size.x == (right - previous_right) * amount, "seam at shutter endpoint")
+				previous_right = right
+			if amount == 0.5:
+				var first := shutter._strips.front() as ColorRect
+				var last := shutter._strips.back() as ColorRect
+				_check(first.size.x < last.size.x if revealing else first.size.x > last.size.x, "wave must sweep left to right")
 	if not _failed:
 		print("FAIRY_SHUTTER_SMOKE_OK")
 	get_tree().quit(1 if _failed else 0)

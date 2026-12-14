@@ -26,6 +26,9 @@ func _run() -> void:
 		ok = bool(result["passed"]) and ok
 	var feedback_cases := {
 		"escort-library-wood-door": "run", "hut-vendors": "run_hut", "hidden-reward": "run_hidden_reward",
+		"healing-light": "run_healing_light",
+		"original-table-book": "run_original_book", "original-foyer": "run_original_foyer",
+		"magic-door-first-open": "run_magic_door",
 	}
 	for id in feedback_cases:
 		if only not in ["", "feedback", id]:

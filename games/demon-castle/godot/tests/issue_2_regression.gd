@@ -124,6 +124,7 @@ func _doors() -> void:
 			_check(not _step_into_lock(door), "wood door opened without its key")
 			_check(GameState.flags == before and GameState.inventory == bag, "blocked door changed flags or inventory")
 			GameState.inventory[wood_key] = 1
+		await _open_door(door, "木门已打开。")
 		_check(_step_into_lock(door), "wood key failed at " + flag)
 		_check(bool(GameState.flags.get(flag, false)) and GameState.item_count(wood_key) == 1, "wood lock did not persist or consumed reusable key")
 		await _settle_world()
@@ -141,12 +142,39 @@ func _doors() -> void:
 	var before: Dictionary = GameState.flags.duplicate(true)
 	_check(not _step_into_lock(door) and GameState.flags == before, "cross door opened or set flags without a cross")
 	GameState.inventory[cross] = 1
+	var invalid := door.duplicate(true)
+	invalid["arrival_tile"] = [-1, -1]
+	_check(not _world._portal_passable(invalid) and GameState.item_count(cross) == 1 and GameState.flags == before,
+		"bad destination consumed the cross or changed flags")
+	await _open_door(door, "封印已解除。")
 	_check(_step_into_lock(door) and GameState.item_count(cross) == 0 and bool(GameState.flags.get("door-cross-66", false)), "cross door did not consume exactly one cross and persist its trigger")
 	await _settle_world()
 	_check(GameState.save_game() and GameState.load_game(), "couldn't round-trip cross door")
 	await _stand_at_lock(str(fixture["room"]), door)
 	_check(_step_into_lock(door) and GameState.item_count(cross) == 0, "saved cross door required another cross")
 	await _settle_world()
+
+	# The tower gate fills two walkable cells, including the approach from above.
+	GameState.inventory.erase("bone-key")
+	_world._activate_room("orig-32", Vector2i(8, 9), "down", false, false, false, false)
+	await get_tree().process_frame
+	_world._try_step("down")
+	_check(not _world._moving and _world._marker_layer.has_node("door-iron-6"), "tower gate missing on reverse approach")
+	_world._activate_room("orig-32", Vector2i(8, 12), "up", false, false, false, false)
+	await get_tree().process_frame
+	_world._try_step("up")
+	_check(not _world._moving, "tower gate did not stop the forward approach")
+	GameState.inventory["bone-key"] = 1
+	_world._try_step("up")
+	_check(GameState.player_tile == Vector2i(8, 12) and _world._hud.is_message_open()
+		and _world._hud._message_body.text == "铁门已打开。", "internal gate skipped opening dialog")
+	_world._hud.close_message()
+	_check(_world._transitioning, "tower gate lost its animation after rebuilding markers")
+	await _settle_world()
+	_world._try_step("up")
+	await _settle_world()
+	_check(GameState.player_tile == Vector2i(8, 11) and GameState.item_count("bone-key") == 1
+		and not _world._marker_layer.has_node("door-iron-6"), "internal gate remained blocked or consumed key")
 
 	var time_fixture := _lock_fixture("door-magic-83")
 	_check(not time_fixture.is_empty(), "late original magic door missing")
@@ -159,11 +187,34 @@ func _doors() -> void:
 		await _stand_at_lock(str(time_fixture["room"]), late_door)
 		_check(_world._is_tile_walkable_in(_world.room, target),
 			"a blocking prop still covers the Time Gate magic door")
+		await _open_door(late_door, "魔法门已打开。")
 		_world._try_step(str(late_door.get("direction", "up")))
 		await get_tree().create_timer(0.65).timeout
 		await _settle_world()
 		_check(_world.current_room_id == "orig-71" and GameState.item_count(original_magic) == 1,
 			"physically crossing the scene-108 magic door failed or consumed the key")
+
+
+func _open_door(door: Dictionary, message: String) -> void:
+	var origin := GameState.current_room
+	var approach := GameState.player_tile
+	var steps := GameState.steps_taken
+	var flag := str(door["unlock"]["flag"])
+	var direction: String = _world._exit_step_direction(door)
+	var action := "move_" + direction
+	Input.action_press(action)
+	_world._try_step(direction, true)
+	_check(_world._hud.is_message_open() and _world._hud._message_body.text == message, "wrong door dialog: " + flag)
+	_check(not _world._moving and not _world._transitioning and not _step_into_lock(door), "early crossing: " + flag)
+	_world._hud.close_message(true)
+	_check(_world._transitioning and not _world._can_accept_world_input(), "missing opening animation: " + flag)
+	await _settle_world()
+	await get_tree().process_frame
+	_check(not _world._moving and origin == GameState.current_room and approach == GameState.player_tile and steps == GameState.steps_taken,
+		"holding the direction crossed the newly opened door: " + flag)
+	_check(not _world._marker_layer.has_node(flag), "open door still visible: " + flag)
+	Input.action_release(action)
+	await get_tree().process_frame
 
 
 func _stand_at_lock(room_id: String, door: Dictionary) -> void:

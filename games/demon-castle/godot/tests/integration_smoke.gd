@@ -289,7 +289,11 @@ func _check_original_services() -> void:
 		var has_heal_npc := false
 		for raw_item in DataDB.room(heal_room_id).get("interactables", []):
 			if raw_item is Dictionary and raw_item.get("type") == "npc" and raw_item.get("service") == "heal-save":
-				has_heal_npc = true
+				for option in DataDB.original_npc(raw_item["id"]).get("options", []):
+					if option.get("action") == "heal":
+						var cost := int(option.get("cost", 0))
+						has_heal_npc = cost > 0
+						_check(option.get("label") == "回复 · %d G" % cost, heal_room_id + " must show the healing price")
 		_check(has_heal_npc, heal_room_id + " is missing paid heal_npc interactable")
 	var has_maze_switch := false
 	for raw_item in DataDB.room("orig-61").get("interactables", []):
@@ -474,6 +478,7 @@ func _check_new_ux_and_original_fidelity() -> void:
 			for option in DataDB.original_npc("npc-s002-01").get("options", []):
 				if option.get("action") == "heal" and int(option.get("cost", -1)) == 0:
 					bailey_fairy = true
+					_check(option.get("label") == "回复", "Free healing should say just 回复")
 	_check(bailey_fairy, "gate-bailey should have the original free healing/save fairy")
 	_check(bailey.get("event", {}).is_empty(), "gate-bailey should NOT have a blocking boss event")
 	for raw_exit in bailey.get("exits", []):

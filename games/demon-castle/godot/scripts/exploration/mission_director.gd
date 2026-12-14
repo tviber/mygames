@@ -204,7 +204,7 @@ func _resolve(scene: int, source_ref: String, commands: Array, context: Dictiona
 				if args.size() >= 3 and not str(args[2]).is_valid_int():
 					dialogue.append(str(args[2]))
 			"info":
-				if args.size() > 0 and str(args[0]).contains("获得"):
+				if args.size() > 0 and (str(args[0]).contains("获得") or str(args[0]).begins_with("找到")):
 					dialogue.append(str(args[0]))
 			"item":
 				if args.size() != 2:

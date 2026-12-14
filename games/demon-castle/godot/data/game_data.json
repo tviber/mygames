@@ -110,17 +110,9 @@
     }
   },
   "prayerRooms": [
-    "catacomb-chapel",
-    "clock-bridge",
-    "gallery-rest",
-    "gate-hall",
-    "library-atrium",
     "orig-39",
-    "orig-40",
-    "orig-41",
     "orig-50",
-    "orig-51",
-    "throne-antechamber"
+    "orig-51"
   ],
   "shopStock": {
     "items": [

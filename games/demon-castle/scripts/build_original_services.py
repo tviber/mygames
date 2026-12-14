@@ -63,10 +63,14 @@ def get_options(scene, p, service):
     if (scene, n) == (46, 3):
         return [free_start(p, f"{label}宝石 ×5", i) for i, label in enumerate("红黄蓝绿紫黑")]
     if service == "heal-save":
-        ops = [{"label": "保存", "action": "save"}, {"label": f"回复 · {COSTS[scene]} G" if COSTS[scene] else "回复 · 免费", "action": "heal", "cost": COSTS[scene]}]
+        cost = COSTS[scene]
+        ops = [
+            {"label": "保存", "action": "save"},
+            {"label": f"回复 · {cost} G" if cost else "回复", "action": "heal", "cost": cost},
+        ]
         if scene != 2:
             target = {31: 8, 32: 104, 53: 106}[scene]
-            ops.append({"label": "传送 · 免费", "action": "teleport", "scene": target, "cost": 0})
+            ops.append({"label": "传送", "action": "teleport", "scene": target, "cost": 0})
         return ops
     if service in ("shop", "prayer", "dialogue"):
         return []
@@ -102,8 +106,23 @@ def sprite_page(scene, sprite, service):
             guard = re.fullmatch(r"(!?)event\[(\d+)\]", "&".join(cmd["guards"]))
             if guard:
                 page["show_if_event" if guard[1] else "hide_if_event"] = int(guard[2])
-    if service == "shop" and int(sprite["sprite"]) == 30:
-        # The shop command belongs to the front of the counter. Its fairy
+    # A book is a temporary map tile, not an attribute of sprite art 42.
+    # Match both halves of the swap. This includes the alchemy book (art 30)
+    # but excludes gifts found by searching static shelves and furniture.
+    if service == "gift":
+        cell = ["0", str(sprite["x"]), str(sprite["y"])]
+        for cmd in scene["script"]["commands"]:
+            if cmd["op"] != "map" or cmd["args"][1:4] != cell:
+                continue
+            guard = re.fullmatch(r"!event\[(\d+)\]", "&".join(cmd["guards"]))
+            if guard and any(
+                c["op"] == "map" and c["args"][1:4] == cell and c["guards"] == cmd["guards"]
+                and (cmd["args"][4], c["args"][4]) in {("109", "55"), ("60", "65")}
+                for c in sprite["commands"]
+            ):
+                page.update(book_tile=int(cmd["args"][4]), hide_if_event=int(guard[1]))
+    if service in ("shop", "prayer") and int(sprite["sprite"]) == 30:
+        # The service command belongs to the front of the counter. Its fairy
         # has no commands and stands two tiles behind that interaction.
         for actor in scene["sprites"]:
             if (int(actor["sprite"]), actor["x"], actor["y"]) == (19, sprite["x"], sprite["y"] - 2):
@@ -232,16 +251,11 @@ def place(doc, services):
         scenes[npc["scene"]].append(npc)
     ref_chests = contents(DATA/"original_chests.json")["rooms"]
     for rid, room in doc["rooms"].items():
-        base = [v for v in room.get("interactables", []) if v.get("type") != "npc"]
+        # Only source-backed actors may offer services. Old room-level
+        # healer/altar placeholders otherwise survive in scenes without an NPC.
+        base = [v for v in room.get("interactables", [])
+                if v.get("type") not in {"npc", "heal_npc", "prayer", "shop", "synthesis"}]
         assigned = [npc for n in room["source_scenes"] for npc in scenes[n]]
-        scopes = {npc["service"] for npc in assigned}
-        legacy = {"shop": "shop", "heal_npc": "heal-save", "synthesis": "synthesis"}
-        base = [v for v in base if legacy.get(v.get("type")) not in scopes]
-        # Preserve legacy prayer markers where they still offer a sanctuary, but original
-        # prayer shrines and hut rest/save take over their legacy spot.
-        # The old bridge altar occupied the only landing in front of scene 40.
-        if rid in ("orig-39", "orig-50", "orig-51", "clock-bridge"):
-            base = [v for v in base if v.get("type") != "prayer"]
         if any(p["scene"] == 113 and p["service"] == "task" for p in assigned):
             base = [v for v in base if not v.get("chest", {}).get("id", "").startswith("time-gate-chest-")]
         room["interactables"] = base
@@ -317,6 +331,8 @@ def place(doc, services):
             base.append({"type":"npc","id":npc["id"],"label":npc["label"],"tile":list(tile),
                          "scene":npc["scene"],"source_ref":npc["source_ref"],"art":npc["art"],
                          "service":npc["service"],"source":"original_services"})
+            if "book_tile" in npc:
+                base[-1]["book_tile"] = npc["book_tile"]
             if "visual_tile" in npc:
                 base[-1].update(visual_tile=npc["visual_tile"], visual_art=npc["visual_art"])
     return doc

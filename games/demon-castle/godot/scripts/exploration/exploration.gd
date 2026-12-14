@@ -92,6 +92,7 @@ var _stick_direction := ""
 var _stick_moved := false
 var _continuous_step := false
 var _blocked_direction := ""
+var _opening_door := ""
 
 
 func _ready() -> void:
@@ -164,6 +165,7 @@ func refresh_room() -> void:
 	if not _ready_complete:
 		return
 	_cancel_virtual_stick()
+	_opening_door = ""
 	if _hud.is_message_open():
 		_hud.close_message(false)
 	if _active_overlay != null:
@@ -778,15 +780,17 @@ func _opposite_direction(direction: String) -> String:
 
 
 func _allows_walk_lock(tile: Vector2i) -> bool:
-	for raw_lock in room.get("walk_locks", []):
-		var lock: Dictionary = _dictionary_value(raw_lock)
-		if tile == _tile_from_array(lock.get("tile", []), Vector2i(-1, -1)):
-			if not _resolve_exit_unlock({"unlock": lock}):
-				return false
-	# A rejected exit must not move the player onto (or behind) the threshold.
-	# Commit costs only once the destination has also been verified.
+	# Check the route before spending anything. A first unlock consumes the
+	# attempted step, not the threshold tile; landing occurs on the next input.
 	var portal := _chosen_exit_at(tile, player_direction)
-	return portal.is_empty() or (_exit_requirements_met(portal) and _resolve_exit_unlock(portal, true))
+	if not portal.is_empty() and not _portal_passable(portal):
+		return false
+	for raw_lock in room.get("walk_locks", []):
+		var lock := _dictionary_value(raw_lock)
+		if _exit_matches_tile(lock, tile):
+			if not _lock_passable(lock):
+				return false
+	return true
 
 
 func _door_is_open(unlock: Dictionary) -> bool:
@@ -798,8 +802,7 @@ func _door_is_open(unlock: Dictionary) -> bool:
 	)
 
 
-func _resolve_exit_unlock(exit_data: Dictionary, check_only: bool = false) -> bool:
-	var unlock := _dictionary_value(exit_data.get("unlock", {}))
+func _lock_passable(unlock: Dictionary) -> bool:
 	if unlock.is_empty() or _door_is_open(unlock):
 		return true
 	var unlock_requirement := _dictionary_value(unlock.get("requires", {}))
@@ -817,9 +820,10 @@ func _resolve_exit_unlock(exit_data: Dictionary, check_only: bool = false) -> bo
 			"rose", 2.8
 		)
 		return false
-	if check_only:
-		return true
 	var unlock_flag := str(unlock.get("flag", ""))
+	# Darkness and the broken bridge are conditions, not one-time doors.
+	if unlock_flag.is_empty():
+		return true
 	var trigger := int(unlock.get("originalTrigger", -1))
 	var event_flag := "original-event-%d" % trigger if trigger >= 0 else ""
 	var director := _mission_director()
@@ -836,10 +840,12 @@ func _resolve_exit_unlock(exit_data: Dictionary, check_only: bool = false) -> bo
 	if not event_flag.is_empty():
 		GameState.flags[event_flag] = true
 	GameState.state_changed.emit()
-	var open_message := str(unlock.get("message", ""))
-	if not open_message.is_empty():
-		_hud.show_toast(open_message, "gold", 2.4)
-	return true
+	_gameState_autosave_if_needed(true)
+	_opening_door = unlock_flag
+	var message := str(unlock.get("message", "门已打开。"))
+	_hud.show_message(DataDB.room_display_name(current_room_id), message, "gold")
+	_refresh_control_state()
+	return false
 
 
 func _portal_guards_match(guards: Array) -> bool:
@@ -924,24 +930,25 @@ func _exit_requirements_met(chosen_exit: Dictionary) -> bool:
 	return true
 
 
+func _portal_passable(portal: Dictionary) -> bool:
+	if not _exit_requirements_met(portal):
+		return false
+	var destination := DataDB.room(str(portal.get("room", "")))
+	var arrival := _tile_from_array(portal.get("arrival_tile", []), Vector2i(-1, -1))
+	if destination.is_empty() or not _is_tile_walkable_in(destination, arrival):
+		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
+		return false
+	return _lock_passable(_dictionary_value(portal.get("unlock", {})))
+
+
 func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
+	if _transitioning or _hud.is_message_open():
+		return false
 	var chosen_exit := _chosen_exit_at(tile, step_direction)
-	if chosen_exit.is_empty() or not _exit_requirements_met(chosen_exit):
+	if chosen_exit.is_empty() or not _portal_passable(chosen_exit):
 		return false
-	var target_room_id := str(chosen_exit.get("room", ""))
-	if target_room_id.is_empty() or DataDB.room(target_room_id).is_empty():
-		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
-		return false
-	# The stored interior tile distinguishes multiple doors to the same map.
-	# It was checked against the source scene's reciprocal landing.
-	var arrival_tile := _tile_from_array(
-		chosen_exit.get("arrival_tile", []), Vector2i(-1, -1)
-	)
-	if not _is_tile_walkable_in(DataDB.room(target_room_id), arrival_tile):
-		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
-		return false
-	if not _resolve_exit_unlock(chosen_exit):
-		return false
+	var target_room_id := str(chosen_exit["room"])
+	var arrival_tile := _tile_from_array(chosen_exit["arrival_tile"], Vector2i(-1, -1))
 	var travel_direction := _exit_step_direction(chosen_exit)
 	if travel_direction.is_empty():
 		travel_direction = _normalize_direction(str(chosen_exit.get("direction", player_direction)))
@@ -1252,6 +1259,14 @@ func _on_prayer_teleport(room_id: String) -> void:
 
 
 func _on_message_closed() -> void:
+	if not _opening_door.is_empty():
+		var flag := _opening_door
+		_opening_door = ""
+		_transitioning = true
+		await _room_renderer.open_door(flag)
+		# Ignore movement held or re-pressed while the door was opening.
+		_blocked_direction = _held_move_direction()
+		_transitioning = false
 	_refresh_control_state()
 
 

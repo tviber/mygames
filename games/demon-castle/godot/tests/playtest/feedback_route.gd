@@ -99,7 +99,10 @@ func _story(screenshots: String) -> void:
 		return
 	if not await _walk("DDDDDDDDDDDDDDLLLLLLLLUUUUUUULLLU", "clock-gears", 8, 7, 39):
 		return
-	if not await _walk("U".repeat(33), "clock-bell", 10, 25, 12):
+	if not await _walk("U".repeat(32), "clock-gears", 8, 7, 7):
+		return
+	await _first_open_holding_up(screenshots)
+	if failed or not await _walk("U", "clock-bell", 10, 25, 12):
 		return
 	if not _expect("door opens with key and does not consume it", bool(GameState.flags.get("door-wood-14", false)) and GameState.item_count("wood-key") == 1):
 		return
@@ -274,3 +277,115 @@ func _shot_blinds(path: String) -> void:
 				return
 		await host.get_tree().process_frame
 	_expect("capture blinds during movement", false)
+
+func _first_open_holding_up(screenshots: String) -> void:
+	host._key(KEY_UP, true)
+	Input.flush_buffered_events()
+	await host.get_tree().process_frame
+	_expect("successful first bump stays by the closed door and opens a named message",
+		_where("clock-gears", 8, 7, 7) and await _message_contains("木门已打开"))
+	_expect("unlock has spent no reusable key", GameState.item_count("wood-key") == 1)
+	await _shot(screenshots, "feedback-wood-door-opening")
+	await _dismiss()
+	if not screenshots.is_empty() and DisplayServer.get_name() != "headless":
+		await host.get_tree().create_timer(0.12).timeout
+		await _shot(screenshots, "feedback-wood-door-animation")
+	await host.get_tree().create_timer(0.6).timeout
+	_expect("holding up through the unlock message never walks through", _where("clock-gears", 8, 7, 7))
+	host._key(KEY_UP, false)
+	Input.flush_buffered_events()
+	await host.get_tree().process_frame
+
+func _message_contains(content: String) -> bool:
+	var deadline := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < deadline:
+		if world._hud.is_message_open() and str(world._hud._message_body.text).contains(content):
+			return true
+		await host.get_tree().process_frame
+	return false
+
+func run_healing_light(runner: Node, screenshots: String) -> Dictionary:
+	host = runner
+	GameState.new_game()
+	GameState.enter_room("orig-50", Vector2i(5, 5), false, 50)
+	await _boot()
+	if _expect("fixture below original light column", await _ready() and _where("orig-50", 50, 5, 5)):
+		var gold := GameState.gold
+		var max_hp := int(GameState.effective_hero_stats_for("kong", GameState.party["kong"])["hp"])
+		GameState.party["kong"]["hp"] = 1
+		GameState.party["kong"]["mp"] = 0
+		await host.get_tree().process_frame
+		_expect("being next to the column does not heal", int(GameState.party["kong"]["hp"]) == 1)
+		await _tap(KEY_UP)
+		_expect("directional touch restores HP without overlay or cost",
+			int(GameState.party["kong"]["hp"]) == max_hp and GameState.gold == gold
+			and not world._overlay_open and not world._hud.is_message_open())
+		await _shot(screenshots, "feedback-light-restored")
+	main.queue_free()
+	await host.get_tree().process_frame
+	return {"id": "healing-light", "group": "feedback", "fixture": ["orig-50", 50, 5, 5],
+		"fixture_flags": [], "steps": rows, "passed": not failed}
+
+func run_original_book(runner: Node, screenshots: String) -> Dictionary:
+	host = runner
+	GameState.new_game()
+	GameState.enter_room("gallery-portrait-hall", Vector2i(20, 23), false, 25)
+	await _boot()
+	if _expect("table-side fixture", await _ready() and _where("gallery-portrait-hall", 25, 20, 23)):
+		var item := str(DataDB.original_item_target(27).get("target_id", ""))
+		_expect("source sprite 42 renders one actual book on the table",
+			world._marker_layer.find_children("MagicBook", "Node2D", true, false).size() == 1)
+		await _shot(screenshots, "feedback-visible-fire-book")
+		await _tap(KEY_LEFT)
+		_expect("side approach grants source item 27 and trigger 22", not item.is_empty() and
+			GameState.item_count(item) == 1 and bool(GameState.flags.get("original-event-22", false)))
+		await _dismiss()
+		await host.get_tree().process_frame
+		_expect("picked-up book is no longer visible", world._marker_layer.find_children("MagicBook", "Node2D", true, false).is_empty())
+		await _tap(KEY_LEFT)
+		_expect("no repeat book reward", GameState.item_count(item) == 1)
+	main.queue_free()
+	await host.get_tree().process_frame
+	return {"id": "original-table-book", "group": "feedback", "fixture": ["gallery-portrait-hall", 25, 20, 23],
+		"fixture_flags": [], "steps": rows, "passed": not failed}
+
+func run_original_foyer(runner: Node, screenshots: String) -> Dictionary:
+	host = runner
+	GameState.new_game()
+	GameState.flags["original-event-96"] = true
+	GameState.enter_room("gate-hall", Vector2i(20, 9), false, 7)
+	await _boot()
+	if _expect("foyer fixture", await _ready() and _where("gate-hall", 7, 20, 9)):
+		var removed := true
+		for tile in [Vector2i(19, 11), Vector2i(23, 9)]:
+			removed = removed and world._interaction_at(tile).is_empty()
+			for marker in world._marker_layer.get_children():
+				if marker is Node2D and marker.position.is_equal_approx(world._tile_center(tile)):
+					removed = removed and marker.get_child_count() == 0
+		_expect("invented foyer healing fairy and shrine are not drawn or interactive", removed)
+		await _shot(screenshots, "feedback-foyer")
+	main.queue_free()
+	await host.get_tree().process_frame
+	return {"id": "original-foyer", "group": "feedback", "fixture": ["gate-hall", 7, 20, 9],
+		"fixture_flags": ["original-event-96"], "steps": rows, "passed": not failed}
+
+func run_magic_door(runner: Node, screenshots: String) -> Dictionary:
+	host = runner
+	GameState.new_game()
+	GameState.enter_room("clock-bell", Vector2i(12, 9), false, 10)
+	GameState.inventory["magic-key"] = 1
+	await _boot()
+	if _expect("magic door key fixture", await _ready() and _where("clock-bell", 10, 12, 9)):
+		await _shot(screenshots, "feedback-magic-door-locked")
+		await _tap(KEY_UP)
+		_expect("first touch is a named magic-door message without crossing",
+			_where("clock-bell", 10, 12, 9) and await _message_contains("魔法门已打开"))
+		_expect("unlock is recorded with reusable magic key", GameState.item_count("magic-key") == 1
+			and bool(GameState.flags.get("door-magic-7", false)))
+		await _dismiss()
+		if _expect("opening animation returns input", await _ready()):
+			await _walk("U", "orig-49", 49, 6, 20)
+	main.queue_free()
+	await host.get_tree().process_frame
+	return {"id": "magic-door-first-open", "group": "feedback", "fixture": ["clock-bell", 10, 12, 9],
+		"fixture_flags": [], "fixture_items": {"magic-key": 1}, "steps": rows, "passed": not failed}

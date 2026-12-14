@@ -83,24 +83,28 @@ func _ready() -> void:
 	if _exploration._overlay_open or _exploration.player_tile != shop_stand:
 		_fail("Holding a direction re-opened a dismissed shop")
 		return
-	# 数据迁移后 safe 房间（含 gate-hall 失落前厅）不再刷明雷；把明雷生成
-	# 断言迁移到有随机遭遇表的战斗房间 orig-5 验证，随后回到 gate-hall 验证
-	# 祈祷/休息/传送 overlay（测试意图不变，仅房间随数据设计调整）。
 	_exploration.setup("orig-5", Vector2i(30, 14), "down")
 	await get_tree().create_timer(0.25).timeout
 	if _exploration._roam_monsters.size() < 2:
 		_fail("orig-5 combat room did not spawn roaming monsters")
 		return
-	_exploration.setup("gate-hall", Vector2i(23, 8), "down")
-	await get_tree().create_timer(0.25).timeout
-	# The foyer's first visit may show an original mission prompt.
-	# Confirm it before interacting with the altar next to the fixture.
-	if _exploration._hud.is_message_open():
-		_exploration._hud.close_message()
-	_exploration._try_step("down")
+	# The stone oracle, not the removed foyer placeholder, owns this overlay.
+	var prior_chapter := GameState.chapter
+	GameState.chapter = GameState.room_chapter("orig-50")
+	_exploration._activate_room("orig-51", Vector2i(5, 8), "up", false, false, false, false, 51)
 	await get_tree().process_frame
-	if not _exploration._overlay_open:
-		_fail("Prayer overlay did not open from an adjacent tile")
+	if _exploration._marker_layer.find_children("Fairy19", "Sprite2D", true, false).size() != 3:
+		_fail("Scene 51 prayer counters should have three orange attendants")
+		return
+	_exploration._activate_room("orig-39", Vector2i(8, 8), "up", false, false, false, false, 39)
+	await get_tree().process_frame
+	_exploration._try_step("up")
+	await get_tree().process_frame
+	if not _exploration._overlay_open or _exploration._active_overlay._prayer_refs != ["scene-39-stone-oracle"]:
+		_fail("Approaching the scene 39 statue should open its original prayer")
+		return
+	if "gate-hall" in DataDB.data.prayerRooms or "orig-50" not in DataDB.data.prayerRooms:
+		_fail("The hut should be a teleport destination but the foyer should not")
 		return
 	var prayer = _exploration._active_overlay
 	GameState.party["kong"]["hp"] = 1
@@ -110,9 +114,10 @@ func _ready() -> void:
 		_fail("Prayer rest did not restore the party")
 		return
 	prayer.call("_save_game")
-	prayer.call("_teleport", "gate-approach")
+	prayer.call("_teleport", "orig-50")
 	await get_tree().create_timer(0.35).timeout
-	if _exploration.current_room_id != "gate-approach":
+	GameState.chapter = prior_chapter
+	if _exploration.current_room_id != "orig-50":
 		_fail("Prayer teleport did not rebuild the destination room")
 		return
 	# Scene 13: a bookshelf and a bed, not two treasure chests. A tap from
@@ -162,16 +167,31 @@ func _ready() -> void:
 	if _chest_art_at(gift) != ["chest_open.png"] or not _exploration._interaction_at(gift).is_empty():
 		_fail("Opened scripted chest must change art and stop dispensing loot")
 		return
-	_exploration._activate_room("orig-46", Vector2i(9, 7), "left", false, false, false, false, 46)
-	await get_tree().process_frame
-	if not _chest_art_at(Vector2i(8, 7)).is_empty():
-		_fail("The hidden alchemy book must not get chest art")
-		return
-	_exploration._try_step("left")
-	if not GameState.flags.get("original-event-79", false) or not _exploration._hud.is_message_open():
-		_fail("The hidden book should keep its mission effect")
-		return
-	_exploration._hud.close_message(true)
+	# Scene 25 has a dedicated keyboard route. Check the other three
+	# source tile swaps, including the art-30 alchemy book, with the same input.
+	for fixture in [
+		[40, Vector2i(14, 8), "down", 28, 39],
+		[45, Vector2i(16, 11), "left", 29, 64],
+		[46, Vector2i(9, 7), "left", 39, 79],
+	]:
+		var scene: int = fixture[0]
+		var item_id := str(DataDB.original_item_target(fixture[3]).get("target_id", ""))
+		var prior := GameState.item_count(item_id)
+		_exploration._activate_room("orig-%d" % scene, fixture[1], fixture[2], false, false, false, false, scene)
+		await get_tree().process_frame
+		var books: Array = _exploration._marker_layer.find_children("MagicBook", "Node2D", true, false)
+		if books.size() != 1 or books[0].green != (scene == 40):
+			_fail("Scene %d should show one book with the correct cover" % scene)
+			return
+		_exploration._try_step(fixture[2])
+		await get_tree().process_frame
+		if (not GameState.flags.get("original-event-%d" % fixture[4], false)
+			or not _exploration._hud.is_message_open() or _exploration.player_tile != fixture[1]
+			or GameState.item_count(item_id) != prior + 1
+			or not _exploration._marker_layer.find_children("MagicBook", "Node2D", true, false).is_empty()):
+			_fail("Scene %d should remove the book after a single collection" % scene)
+			return
+		_exploration._hud.close_message(true)
 	_exploration.set_world_paused(true)
 	var paused_tile: Vector2i = _exploration.player_tile
 	_exploration._try_step("down")
@@ -239,7 +259,9 @@ func _ready() -> void:
 	await get_tree().create_timer(0.25).timeout
 	_exploration.set_world_paused(false)
 	_exploration._try_step(exit_direction)
-	await get_tree().create_timer(0.35).timeout
+	var deadline := Time.get_ticks_msec() + 2000
+	while (_exploration._moving or _exploration._transitioning) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
 	if _exploration.current_room_id != "gate-bailey":
 		_fail("Open exit did not transition through GameState.enter_room")
 		return
