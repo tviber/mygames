@@ -36,6 +36,8 @@ var _map_button: Button
 var _room: Dictionary = {}
 var _banner_tween: Tween
 var _toast_tween: Tween
+var _toast_queue: Array[Dictionary] = []
+var _toast_showing := false
 var _flash_tween: Tween
 var _heal_tween: Tween
 var _stick_base: Control
@@ -75,8 +77,14 @@ func show_room_banner(room: Dictionary) -> void:
 func show_toast(message: String, tone: String = "gold", duration: float = 2.4) -> void:
 	if message.is_empty():
 		return
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
+	if _toast_showing:
+		_toast_queue.append({"message": message, "tone": tone, "duration": duration})
+		return
+	_show_toast_now(message, tone, duration)
+
+
+func _show_toast_now(message: String, tone: String, duration: float) -> void:
+	_toast_showing = true
 	_toast_label.text = message
 	_toast_panel.add_theme_stylebox_override("panel", _toast_style(tone))
 	_toast_label.add_theme_color_override("font_color", _toast_text_color(tone))
@@ -667,3 +675,7 @@ func _hide_banner() -> void:
 
 func _hide_toast() -> void:
 	_toast_panel.visible = false
+	_toast_showing = false
+	if not _toast_queue.is_empty():
+		var next: Dictionary = _toast_queue.pop_front()
+		_show_toast_now(str(next["message"]), str(next["tone"]), float(next["duration"]))

@@ -119,3 +119,24 @@
 - i18n、包体压缩、Variant 类型化未做。
 - 复查首次导入的字体加载顺序及 headless 退出时的资源释放。
 - `swordcraft-2-plus`、`godot-pure`、`skills/`、`.security/` 不纳入恶魔城提交。
+
+## 2026-12-14 Issue #2 下一轮整改
+
+### 修复
+
+- 原作互动点与战斗按 `originalSourceScene` 过滤，避免同一张背景图映射多个原作场景时跨场景重复注入；宝箱生成器以「场景 + 坐标」去重，保留时空门场景变体的独立宝箱。
+- 原作服务数据补齐场景 40 的冰魔法书来源；`orig-74` 的五个恐惧领主、龙骑士和公爵战斗绑定具体原作场景及触发点。图书馆长桌房门需先将炼金书放回书架事件（`original-event-80`）才能开启。
+- 精灵存档服务写入当前存档槽；入场任务提示通过 HUD 显示；HUD 提示排队，避免同时触发时互相覆盖。
+- NPC 条件对白遵循原作事件条件和 `halt` 控制，避免获救提示与后续兜底对白重复显示。战斗触发记录来源场景与触发点。
+- 扩展 Issue #2 回归，覆盖场景特定宝箱/互动点、精灵存档、冰书服务、条件对白、入场提示、HUD 队列和炼金书密室门。测试副本使用唯一项目名与临时目录，不接触玩家存档。
+- 新增无辅助视频流程模拟，覆盖序章、入口补给、存档精灵、护送任务、密室门、图书馆提示和火焰书任务。
+
+### 验证
+
+- `python3 scripts/build_original_services.py --check --place`：107 条原作 NPC 记录、12 组商店。
+- `python3 scripts/build_original_chests.py --check`：`CHEST CHECK OK`。
+- `python3 scripts/validate_game_content.py --strict`：`VALIDATION OK errors=0 warnings=0`；67 房可达 66 房。
+- `python3 scripts/normalize_room_portals.py --check`：`PORTAL CHECK OK (0 problems)`。
+- Godot 4.7.2 隔离回归 `issue_2_regression.tscn`、`integration_smoke.tscn` 均通过（`ISSUE_2_REGRESSION_OK`、`INTEGRATION_OK`）。
+- 无辅助视频流程模拟运行至 15:23 检查点：`VIDEO_FLOW_CHECKPOINT_OK`，`SIM_RESULT` 为 `completed`、`issues=[]`、`assumptions=[]`。此检查点到达后停止，未覆盖后续完整通关路线。
+- Godot 首次导入会先输出字体缓存缺失提示，随后资产导入正常完成；headless 退出仍有 RID/ObjectDB 清理告警。

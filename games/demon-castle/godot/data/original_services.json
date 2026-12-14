@@ -5653,6 +5653,64 @@
         }
       ]
     },
+    "npc-s040-04": {
+      "id": "npc-s040-04",
+      "source": "reference/scene-events.json",
+      "scene": 40,
+      "sprite_index": 4,
+      "source_ref": "sprite:4",
+      "source_tile": [
+        14,
+        9
+      ],
+      "art": 42,
+      "label": "调查",
+      "lines": [],
+      "service": "gift",
+      "cost": 0,
+      "shop_ref": "",
+      "prayer_refs": [],
+      "options": [
+        {
+          "label": "领取",
+          "action": "script",
+          "choice": -1
+        }
+      ],
+      "commands": [
+        {
+          "op": "info",
+          "args": [
+            "找到(冰之魔法书"
+          ],
+          "guards": [
+            "!event[39]"
+          ],
+          "raw": "info 找到(冰之魔法书"
+        },
+        {
+          "op": "item",
+          "args": [
+            "28",
+            "1"
+          ],
+          "guards": [
+            "!event[39]"
+          ],
+          "raw": "item 28 1"
+        },
+        {
+          "op": "trigger",
+          "args": [
+            "39"
+          ],
+          "guards": [
+            "!event[39]"
+          ],
+          "raw": "trigger 39"
+        }
+      ]
+    },
     "npc-s040-05": {
       "id": "npc-s040-05",
       "source": "reference/scene-events.json",

@@ -62,7 +62,12 @@ func show_npc(npc: Dictionary) -> void:
 func _intro_text(npc: Dictionary) -> String:
 	var initial: Array[String] = []
 	for cmd in npc.get("commands", []):
-		if not cmd.get("guards", []).is_empty() or str(cmd.get("op", "")) != "say":
+		if not _intro_guards_match(cmd.get("guards", [])):
+			continue
+		var op := str(cmd.get("op", ""))
+		if op == "halt":
+			break
+		if op != "say":
 			continue
 		var args: Array = cmd.get("args", [])
 		if args.size() >= 3 and not str(args[2]).is_valid_int():
@@ -71,6 +76,24 @@ func _intro_text(npc: Dictionary) -> String:
 		for line in npc.get("lines", []):
 			initial.append(str(line))
 	return "\n".join(initial) if not initial.is_empty() else "请选择。"
+
+
+func _intro_guards_match(raw_guards: Array) -> bool:
+	for raw_guard in raw_guards:
+		for raw_term in str(raw_guard).split("&", false):
+			var term := str(raw_term)
+			if term.contains("=") or term.begins_with("item[") or term.begins_with("money<"):
+				return false
+			var negated := term.begins_with("!")
+			if negated:
+				term = term.substr(1)
+			if not term.begins_with("event[") or not term.ends_with("]"):
+				return false
+			var event_id := int(term.trim_prefix("event[").trim_suffix("]"))
+			var active := bool(GameState.flags.get("original-event-%d" % event_id, false))
+			if active == negated:
+				return false
+	return true
 
 
 func _button(label: String) -> Button:

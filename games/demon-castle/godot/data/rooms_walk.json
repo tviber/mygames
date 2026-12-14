@@ -11645,7 +11645,13 @@
           ],
           "originalSourceScene": 25,
           "originalTargetScene": 26,
-          "originalCommand": "hotspot:1:0"
+          "originalCommand": "hotspot:1:0",
+          "requires": {
+            "flags": [
+              "original-event-80"
+            ]
+          },
+          "lockedMessage": "书架深处的封印尚未解除。"
         }
       ],
       "transitions": [
@@ -19247,6 +19253,20 @@
             11
           ],
           "label": "祈祷与传送"
+        },
+        {
+          "type": "npc",
+          "id": "npc-s040-04",
+          "label": "调查",
+          "tile": [
+            14,
+            9
+          ],
+          "scene": 40,
+          "source_ref": "sprite:4",
+          "art": 42,
+          "service": "gift",
+          "source": "original_services"
         },
         {
           "type": "npc",
@@ -35205,7 +35225,9 @@
           "label": "挑战黑龙骑士",
           "encounter": "event-time-gate-dragon",
           "id": "time-gate-dragon-knight",
-          "flag": "timeGateKnightDefeated"
+          "flag": "timeGateKnightDefeated",
+          "originalSourceScene": 115,
+          "source_ref": "hotspot:1"
         },
         {
           "type": "battle",
@@ -35216,7 +35238,9 @@
           "label": "挑战德拉雷德",
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-1",
-          "flag": "defeatedDreadLord"
+          "flag": "defeatedDreadLord",
+          "originalSourceScene": 113,
+          "source_ref": "sprite:4"
         },
         {
           "type": "battle",
@@ -35227,7 +35251,9 @@
           "label": "挑战德拉雷德",
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-2",
-          "flag": "defeatedDreadLord"
+          "flag": "defeatedDreadLord",
+          "originalSourceScene": 113,
+          "source_ref": "sprite:5"
         },
         {
           "type": "battle",
@@ -35238,7 +35264,9 @@
           "label": "挑战德拉雷德",
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-3",
-          "flag": "defeatedDreadLord"
+          "flag": "defeatedDreadLord",
+          "originalSourceScene": 113,
+          "source_ref": "sprite:3"
         },
         {
           "type": "battle",
@@ -35249,7 +35277,9 @@
           "label": "挑战德拉雷德",
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-4",
-          "flag": "defeatedDreadLord"
+          "flag": "defeatedDreadLord",
+          "originalSourceScene": 113,
+          "source_ref": "sprite:6"
         },
         {
           "type": "battle",
@@ -35260,7 +35290,9 @@
           "label": "挑战德拉雷德",
           "encounter": "event-dread-lord",
           "id": "time-gate-dread-lord-5",
-          "flag": "defeatedDreadLord"
+          "flag": "defeatedDreadLord",
+          "originalSourceScene": 113,
+          "source_ref": "sprite:7"
         },
         {
           "type": "npc",
@@ -35349,7 +35381,9 @@
             "hi-potion": 2,
             "hi-ether": 2
           }
-        }
+        },
+        "originalSourceScene": 114,
+        "source_ref": "hotspot:1"
       },
       "randomEncounter": {
         "records": [

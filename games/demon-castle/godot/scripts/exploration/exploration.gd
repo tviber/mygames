@@ -1068,6 +1068,8 @@ func _trigger_boss(interaction: Dictionary) -> void:
 	_transitioning = true
 	_hud.set_controls_enabled(false)
 	var payload := event_data.duplicate(true)
+	payload["source_scene"] = DataDB.active_scene_for_room(current_room_id)
+	payload["source_ref"] = str(event_data.get("source_ref", ""))
 	_hud.play_encounter_flash(Color("d95b65"), func() -> void:
 		if not is_inside_tree():
 			return
@@ -1095,6 +1097,8 @@ func _trigger_battle_interaction(interaction: Dictionary) -> void:
 		"reward": _dictionary_value(data.get("reward", {})),
 		"pre": str(data.get("pre", "")),
 		"post": str(data.get("post", "")),
+		"source_scene": DataDB.active_scene_for_room(current_room_id),
+		"source_ref": str(data.get("source_ref", "")),
 	}
 	_hud.play_encounter_flash(Color("d95b65"), func() -> void:
 		if not is_inside_tree():
@@ -1110,7 +1114,10 @@ func _mission_director() -> Node:
 func _notify_mission_enter_room(room_id: String) -> void:
 	var director := _mission_director()
 	if director != null and director.has_method("on_enter_room"):
-		director.call("on_enter_room", room_id)
+		var result: Dictionary = director.call("on_enter_room", room_id)
+		var message := str(result.get("message", ""))
+		if bool(result.get("ok", false)) and not message.is_empty():
+			_hud.show_message(DataDB.room_display_name(room_id), message, "gold")
 
 
 func _open_map() -> void:

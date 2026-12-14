@@ -47,6 +47,9 @@ func commit_npc(npc_id: String, option_index: int) -> Dictionary:
 	var cost := int(option.get("cost", 0))
 	if GameState.gold < cost:
 		return _failure("金币不足，需要 %d G。" % cost)
+	if str(npc.get("service", "")) == "save":
+		var saved := GameState.save_game()
+		return {"ok": saved, "message": "进度已保存。" if saved else "保存失败，请重试。"}
 	if action == "save":
 		return {"ok": GameState.save_game(), "message": "存档。"}
 	if action == "heal":

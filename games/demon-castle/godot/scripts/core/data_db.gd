@@ -56,7 +56,30 @@ func _load_json(path: String) -> Dictionary:
 
 
 func room(room_id: String) -> Dictionary:
-	return rooms_walk.get(room_id, {})
+	var raw: Variant = rooms_walk.get(room_id, {})
+	if not (raw is Dictionary):
+		return {}
+	var room_data: Dictionary = raw.duplicate(true)
+	if room_id != GameState.current_room:
+		return room_data
+	var active_scene := active_scene_for_room(room_id)
+	var interactables: Array = []
+	for value in room_data.get("interactables", []):
+		if not (value is Dictionary):
+			continue
+		var source_scene := int(value.get(
+			"originalSourceScene", value.get("source_scene", value.get("scene", -1))
+		))
+		if source_scene > 0 and source_scene != active_scene:
+			continue
+		interactables.append(value)
+	room_data["interactables"] = interactables
+	var event: Variant = room_data.get("event", {})
+	if event is Dictionary and not (event as Dictionary).is_empty():
+		var event_scene := int((event as Dictionary).get("originalSourceScene", -1))
+		if event_scene > 0 and event_scene != active_scene:
+			room_data["event"] = {}
+	return room_data
 
 
 func room_display_name(room_id: String) -> String:
@@ -194,7 +217,8 @@ func _scene_in_room(room_data: Dictionary, scene_id: int) -> bool:
 
 
 func active_scene_for_room(room_id: String) -> int:
-	var room_data := room(room_id)
+	var raw_room: Variant = rooms_walk.get(room_id, {})
+	var room_data: Dictionary = raw_room if raw_room is Dictionary else {}
 	var source_scenes: Array = room_data.get("source_scenes", [])
 	# Stored scene is valid only for the actual current room and only if
 	# that source scene belongs to the room's canonical map.
@@ -346,6 +370,7 @@ func _apply_original_chest_interactables() -> void:
 			# tile (e.g. the two final time-gate chests already have search
 			# points).  Those keep their existing presentation.
 			var occupied := false
+			var chest_scene := int(chest.get("originalSourceScene", -1))
 			for raw_other in interactables:
 				if not (raw_other is Dictionary):
 					continue
@@ -353,10 +378,14 @@ func _apply_original_chest_interactables() -> void:
 				if not (other_tile_value is Array):
 					continue
 				var other_tile: Array = other_tile_value
+				var other_scene := int(raw_other.get(
+					"originalSourceScene", raw_other.get("source_scene", raw_other.get("scene", -1))
+				))
 				if (
 					other_tile.size() >= 2
 					and int(other_tile[0]) == int(tile[0])
 					and int(other_tile[1]) == int(tile[1])
+					and (chest_scene <= 0 or other_scene <= 0 or other_scene == chest_scene)
 				):
 					occupied = true
 					break
@@ -366,6 +395,7 @@ func _apply_original_chest_interactables() -> void:
 				"type": "chest",
 				"tile": [int(tile[0]), int(tile[1])],
 				"chest": chest.duplicate(true),
+				"originalSourceScene": chest_scene,
 				"source": "original_scene_events",
 			})
 		room_data["interactables"] = interactables

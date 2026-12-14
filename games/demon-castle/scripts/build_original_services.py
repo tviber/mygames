@@ -23,7 +23,7 @@ SPECIAL = {
     (46, 0): "gift", (46, 2): "synthesis", (46, 3): "exchange",
     (49, 0): "gift", (51, 6): "prayer", (51, 11): "prayer", (51, 13): "gift",
     (51, 14): "prayer", (51, 16): "teleport", (51, 17): "gift", (51, 18): "gift",
-    (53, 0): "gift", (103, 0): "magic", (104, 3): "gift", (105, 1): "magic",
+    (40, 4): "gift", (53, 0): "gift", (103, 0): "magic", (104, 3): "gift", (105, 1): "magic",
     (113, 0): "task", (113, 1): "task",
 }
 COSTS = {2: 0, 31: 50, 32: 150, 53: 300}
@@ -210,6 +210,24 @@ def place(doc, services):
         if any(p["scene"] == 113 and p["service"] == "task" for p in assigned):
             base = [v for v in base if not v.get("chest", {}).get("id", "").startswith("time-gate-chest-")]
         room["interactables"] = base
+        if rid == "orig-74":
+            battle_sources = {
+                "time-gate-dread-lord-1": (113, "sprite:4"),
+                "time-gate-dread-lord-2": (113, "sprite:5"),
+                "time-gate-dread-lord-3": (113, "sprite:3"),
+                "time-gate-dread-lord-4": (113, "sprite:6"),
+                "time-gate-dread-lord-5": (113, "sprite:7"),
+                "time-gate-dragon-knight": (115, "hotspot:1"),
+            }
+            for interactable in room.get("interactables", []):
+                source = battle_sources.get(str(interactable.get("id", "")))
+                if source is not None:
+                    interactable["originalSourceScene"] = source[0]
+                    interactable["source_ref"] = source[1]
+            event = room.get("event", {})
+            if event:
+                event["originalSourceScene"] = 114
+                event["source_ref"] = "hotspot:1"
         if not assigned:
             continue
         grid = room["solid"]
@@ -222,7 +240,10 @@ def place(doc, services):
                 if isinstance(v, list):
                     exits.add(tuple(v))
         block = {tuple(v.get("tile", [])) for v in base} | exits | {starts}
-        source_chest = {tuple(v.get("tile", [])): v for v in ref_chests.get(rid, [])}
+        source_chests = {
+            (int(v.get("originalSourceScene", -1)), tuple(v.get("tile", []))): v
+            for v in ref_chests.get(rid, [])
+        }
         walk = {(x,y) for y,row in enumerate(grid) for x,v in enumerate(row) if v=="0"}
         neighbors = ((1,0),(0,1),(-1,0),(0,-1))
         reachable = {starts}
@@ -239,12 +260,15 @@ def place(doc, services):
         used=defaultdict(set)
         for npc in assigned:
             original=tuple(npc["source_tile"])
-            ch=source_chest.get(original,{})
+            scene_chests = {
+                tile for scene, tile in source_chests if scene == int(npc["scene"])
+            }
+            ch=source_chests.get((int(npc["scene"]), original),{})
             own_chest = str(ch.get("id", "")).startswith(f"orig-chest-{npc['scene']}-") \
                 and npc["service"] in ("gift", "task")
-            available = reachable - block - used[npc["scene"]] - (set(source_chest) - ({original} if own_chest else set()))
+            available = reachable - block - used[npc["scene"]] - (scene_chests - ({original} if own_chest else set()))
             adjacent=any((original[0]+dx,original[1]+dy) in reachable for dx,dy in neighbors)
-            if (original not in block and original not in used[npc["scene"]] and (original not in source_chest or own_chest)
+            if (original not in block and original not in used[npc["scene"]] and (original not in scene_chests or own_chest)
                   and adjacent and 0<=original[1]<len(grid) and 0<=original[0]<len(grid[original[1]])):
                 tile=original
             elif available:

@@ -156,6 +156,7 @@ def main() -> None:
                 entry: dict[str, Any] = {
                     "id": chest_id,
                     "tile": tile,
+                    "originalSourceScene": scene_no,
                     "label": description or "开启宝箱",
                     "variant": variant,
                     "loot": resolved_loot,
@@ -169,11 +170,17 @@ def main() -> None:
                     entry["trigger"] = trigger
                 generated.setdefault(room_id, []).append(entry)
 
-    # Deduplicate by (room, tile), preferring the entry with the richest loot.
+    # Room maps may be shared by multiple original scenes.  The same tile can
+    # hold a different chest in each scene variant, so retain one entry per
+    # (room, scene, tile).
     for room_id in generated:
-        best: dict[tuple[int, int], dict[str, Any]] = {}
+        best: dict[tuple[int, int, int], dict[str, Any]] = {}
         for entry in generated[room_id]:
-            key = (entry["tile"][0], entry["tile"][1])
+            key = (
+                int(entry["originalSourceScene"]),
+                entry["tile"][0],
+                entry["tile"][1],
+            )
             prev = best.get(key)
             if prev is None or len(json.dumps(entry["loot"])) > len(json.dumps(prev["loot"])):
                 best[key] = entry

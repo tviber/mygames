@@ -3,6 +3,7 @@ extends Node
 const MAIN = preload("res://scenes/main.tscn")
 const BATTLE = preload("res://scenes/battle.tscn")
 const SHOP = preload("res://scripts/exploration/shop_overlay.gd")
+const NPC_SERVICE = preload("res://scripts/exploration/npc_service_overlay.gd")
 
 var _failures: Array[String] = []
 var _main: Node
@@ -11,8 +12,8 @@ var _world: Node
 
 func _ready() -> void:
 	var profile := OS.get_environment("DEMON_CASTLE_TEST_PROFILE")
-	var user_dir := ProjectSettings.globalize_path("user://").trim_suffix("/")
-	if profile.is_empty() or not user_dir.begins_with(profile + "/"):
+	var project_name := str(ProjectSettings.get_setting("application/config/name", ""))
+	if profile.is_empty() or project_name != profile or not profile.begins_with("DCRegression-"):
 		push_error("Run issue_2_regression through tests/run_issue_2_regression.sh; it writes save files.")
 		get_tree().quit(2)
 		return
@@ -31,7 +32,9 @@ func _ready() -> void:
 		await _doors()
 		await _hut_variant()
 		await _map_and_world_input()
+		await _source_variant_scenes()
 	await _services()
+	await _secret_book_gate()
 	await _battle_target()
 	if _failures.is_empty():
 		print("ISSUE_2_REGRESSION_OK")
@@ -235,6 +238,45 @@ func _map_and_world_input() -> void:
 	_world.set_world_paused(false)
 
 
+func _source_variant_scenes() -> void:
+	for scene in [113, 114, 115]:
+		GameState.new_game()
+		_world._activate_room("orig-74", Vector2i(-1, -1), "down", false, false, false, false, scene)
+		var variant: Dictionary = DataDB.room("orig-74")
+		var dread_count := 0
+		var dragon_count := 0
+		var book_ids: Array[String] = []
+		for raw in variant.get("interactables", []):
+			if not (raw is Dictionary):
+				continue
+			var item: Dictionary = raw
+			if str(item.get("encounter", "")) == "event-dread-lord":
+				dread_count += 1
+			if str(item.get("id", "")) == "time-gate-dragon-knight":
+				dragon_count += 1
+			var chest_value: Variant = item.get("chest", {})
+			if chest_value is Dictionary:
+				var loot: Dictionary = chest_value.get("loot", {})
+				var items: Dictionary = loot.get("items", {})
+				for book_id in items:
+					book_ids.append(str(book_id))
+		var event: Dictionary = variant.get("event", {})
+		match scene:
+			113:
+				_check(dread_count == 5 and dragon_count == 0 and event.is_empty(),
+					"scene 113 should show five Dread Lords and no later guardian")
+			114:
+				_check(dread_count == 0 and dragon_count == 0 and str(event.get("flag", "")) == "timeGateDukeDefeated",
+					"scene 114 should show only the duke boss event")
+				_check(book_ids.has("orig-book-27") and book_ids.has("orig-book-28"),
+					"scene 114 lost its variant magic-book chests")
+			115:
+				_check(dread_count == 0 and dragon_count == 1 and event.is_empty(),
+					"scene 115 should show the dragon without the duke event")
+				_check(book_ids.has("orig-book-29") and book_ids.has("orig-book-30"),
+					"scene 115 lost its variant magic-book chests")
+
+
 func _services() -> void:
 	GameState.new_game()
 	_world._activate_room("orig-50", Vector2i(-1, -1), "down", false, false, false, false, 50)
@@ -261,7 +303,76 @@ func _services() -> void:
 		_check(GameState.item_count(wood_key) == 1, "reentering scene 25 duplicated the wood key")
 		_check_upgrade(director)
 		_check_synthesis(director)
+		_world._activate_room("orig-50", Vector2i(-1, -1), "down", false, false, false, false, 50)
+		GameState.gold = 321
+		var save_result: Dictionary = director.call("commit_npc", "npc-s050-00", 0)
+		_check(bool(save_result.get("ok", false)) and int(GameState.slot_summary(GameState.current_slot).get("gold", -1)) == 321,
+			"save fairy script option did not write the active save slot")
+		_world._activate_room("orig-40", Vector2i(-1, -1), "down", false, false, false, false, 40)
+		var ice_book := str(DataDB.original_item_target(28).get("target_id", ""))
+		GameState.inventory.erase(ice_book)
+		var book_result: Dictionary = director.call("commit_npc", "npc-s040-04", 0)
+		_check(bool(book_result.get("ok", false)) and GameState.item_count(ice_book) == 1,
+			"original scene 40 ice-book source was not connected to an NPC service")
+		var intro := NPC_SERVICE.new()
+		GameState.flags.erase("original-event-12")
+		var escort: Dictionary = DataDB.original_npc("npc-s015-01")
+		_check("你们可以把我安全送回去吗" in str(intro.call("_intro_text", escort)),
+			"guarded escort request is missing from the fairy introduction")
+		GameState.flags["original-event-13"] = true
+		var librarian: Dictionary = DataDB.original_npc("npc-s025-02")
+		var library_intro := str(intro.call("_intro_text", librarian))
+		_check("长桌子" in library_intro and not "同伴不见了" in library_intro,
+			"guarded rescued-library hint is missing from the fairy introduction")
+		intro.free()
+		GameState.new_game()
+		GameState.flags["original-event-12"] = true
+		_world._activate_room("gallery-portrait-hall", Vector2i(-1, -1), "down", false, false, false, false, 25)
+		_check(_world._hud.is_message_open() and "谢谢你们送我回来" in _world._hud._message_body.text,
+			"mission and reward text from the library entry script was discarded")
+		_world._hud.close_message(false)
+		if _world._hud._toast_tween != null and _world._hud._toast_tween.is_valid():
+			_world._hud._toast_tween.kill()
+		_world._hud._toast_queue.clear()
+		_world._hud._toast_showing = false
+		_world._hud._toast_panel.visible = false
+		_world._hud.show_toast("toast one", "gold", 0.8)
+		_world._hud.show_toast("toast two", "rose", 0.8)
+		await get_tree().create_timer(0.4).timeout
+		_check(_world._hud._toast_label.text == "toast one", "queued toast replaced the active message")
+		await get_tree().create_timer(0.85).timeout
+		_check(_world._hud._toast_label.text == "toast two" and _world._hud._toast_showing,
+			"queued toast was not shown after the active message")
 	_check_shop()
+
+
+func _secret_book_gate() -> void:
+	GameState.new_game()
+	_world._activate_room("gallery-portrait-hall", Vector2i(-1, -1), "down", false, false, false, false, 25)
+	var door: Dictionary = {}
+	for raw in _world.room.get("exits", []):
+		if raw is Dictionary and str(raw.get("room", "")) == "gallery-sanctum":
+			door = raw
+			break
+	if door.is_empty():
+		_check(false, "library secret-room exit is missing")
+		return
+	var director := get_node_or_null("/root/MissionDirector")
+	var book_id := str(DataDB.original_item_target(39).get("target_id", ""))
+	var tile: Array = door.get("tile", [-1, -1])
+	var target := Vector2i(int(tile[0]), int(tile[1]))
+	_world.player_tile = Vector2i(17, 7)
+	_check(not _world._handle_exit_at(target, _world._exit_step_direction(door)) and GameState.current_room == "gallery-portrait-hall",
+		"library secret room opened before returning the alchemy book")
+	GameState.inventory[book_id] = 1
+	var result: Dictionary = director.call("commit_npc", "npc-s025-06", 0)
+	_check(bool(result.get("ok", false)) and GameState.flags.get("original-event-80", false) and GameState.item_count(book_id) == 0,
+		"returning the alchemy book did not trigger the shelf secret")
+	_world.player_tile = Vector2i(17, 7)
+	_check(_world._handle_exit_at(target, _world._exit_step_direction(door)),
+		"library secret room stayed locked after the shelf event")
+	await _settle_world()
+	_check(GameState.current_room == "gallery-sanctum", "opened secret door did not enter the hidden room")
 
 
 func _check_upgrade(director: Node) -> void:

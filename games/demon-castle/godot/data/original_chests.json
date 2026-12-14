@@ -9,6 +9,7 @@
           2,
           11
         ],
+        "originalSourceScene": 13,
         "label": "找到100金币",
         "variant": "1",
         "loot": {
@@ -23,6 +24,7 @@
           4,
           7
         ],
+        "originalSourceScene": 13,
         "label": "找到红色药瓶",
         "variant": "1",
         "loot": {
@@ -41,6 +43,7 @@
           3,
           8
         ],
+        "originalSourceScene": 14,
         "label": "找到蓝色药瓶",
         "variant": "1",
         "loot": {
@@ -57,6 +60,7 @@
           12,
           6
         ],
+        "originalSourceScene": 14,
         "label": "获得玫瑰铠甲",
         "variant": "3",
         "loot": {
@@ -75,6 +79,7 @@
           3,
           5
         ],
+        "originalSourceScene": 15,
         "label": "获得生命果实",
         "variant": "3",
         "loot": {
@@ -91,6 +96,7 @@
           18,
           5
         ],
+        "originalSourceScene": 15,
         "label": "获得勇气果实",
         "variant": "3",
         "loot": {
@@ -109,6 +115,7 @@
           15,
           6
         ],
+        "originalSourceScene": 17,
         "label": "获得冰之剑",
         "variant": "3",
         "loot": {
@@ -125,6 +132,7 @@
           21,
           6
         ],
+        "originalSourceScene": 17,
         "label": "获得翡翠项链",
         "variant": "3",
         "loot": {
@@ -141,6 +149,7 @@
           23,
           12
         ],
+        "originalSourceScene": 17,
         "label": "找到蓝色药瓶",
         "variant": "1",
         "loot": {
@@ -159,6 +168,7 @@
           21,
           16
         ],
+        "originalSourceScene": 18,
         "label": "找到力量果实",
         "variant": "1",
         "loot": {
@@ -177,6 +187,7 @@
           3,
           7
         ],
+        "originalSourceScene": 19,
         "label": "找到300金币",
         "variant": "1",
         "loot": {
@@ -191,6 +202,7 @@
           14,
           10
         ],
+        "originalSourceScene": 19,
         "label": "找到黄宝石",
         "variant": "1",
         "loot": {
@@ -209,6 +221,7 @@
           2,
           8
         ],
+        "originalSourceScene": 22,
         "label": "找到魔法果实",
         "variant": "1",
         "loot": {
@@ -225,6 +238,7 @@
           18,
           10
         ],
+        "originalSourceScene": 22,
         "label": "获得蓝色药瓶",
         "variant": "3",
         "loot": {
@@ -241,6 +255,7 @@
           18,
           11
         ],
+        "originalSourceScene": 22,
         "label": "获得500金币",
         "variant": "3",
         "loot": {
@@ -255,6 +270,7 @@
           19,
           10
         ],
+        "originalSourceScene": 22,
         "label": "获得力量果实",
         "variant": "3",
         "loot": {
@@ -271,6 +287,7 @@
           19,
           11
         ],
+        "originalSourceScene": 22,
         "label": "获得水晶项链",
         "variant": "3",
         "loot": {
@@ -289,6 +306,7 @@
           12,
           14
         ],
+        "originalSourceScene": 23,
         "label": "找到绿色药瓶",
         "variant": "1",
         "loot": {
@@ -307,6 +325,7 @@
           8,
           6
         ],
+        "originalSourceScene": 26,
         "label": "获得勇气果实",
         "variant": "3",
         "loot": {
@@ -325,6 +344,7 @@
           11,
           5
         ],
+        "originalSourceScene": 27,
         "label": "获得300银币",
         "variant": "3",
         "loot": {
@@ -341,6 +361,7 @@
           17,
           5
         ],
+        "originalSourceScene": 29,
         "label": "获得炎之水晶石",
         "variant": "3",
         "loot": {
@@ -359,6 +380,7 @@
           9,
           21
         ],
+        "originalSourceScene": 30,
         "label": "获得蝴蝶铠甲",
         "variant": "3",
         "loot": {
@@ -375,6 +397,7 @@
           21,
           5
         ],
+        "originalSourceScene": 30,
         "label": "获得红色药瓶",
         "variant": "3",
         "loot": {
@@ -393,6 +416,7 @@
           3,
           5
         ],
+        "originalSourceScene": 31,
         "label": "获得生命戒指",
         "variant": "3",
         "loot": {
@@ -409,6 +433,7 @@
           26,
           22
         ],
+        "originalSourceScene": 31,
         "label": "获得燕尾铠甲",
         "variant": "3",
         "loot": {
@@ -427,6 +452,7 @@
           3,
           15
         ],
+        "originalSourceScene": 33,
         "label": "获得500金币",
         "variant": "3",
         "loot": {
@@ -441,6 +467,7 @@
           14,
           15
         ],
+        "originalSourceScene": 33,
         "label": "获得绿色药瓶",
         "variant": "3",
         "loot": {
@@ -457,6 +484,7 @@
           16,
           4
         ],
+        "originalSourceScene": 33,
         "label": "获得琥珀戒指",
         "variant": "3",
         "loot": {
@@ -475,6 +503,7 @@
           13,
           8
         ],
+        "originalSourceScene": 34,
         "label": "获得智慧果实",
         "variant": "3",
         "loot": {
@@ -491,6 +520,7 @@
           22,
           21
         ],
+        "originalSourceScene": 34,
         "label": "获得红色大药瓶",
         "variant": "3",
         "loot": {
@@ -509,6 +539,7 @@
           13,
           3
         ],
+        "originalSourceScene": 35,
         "label": "获得蓝宝石",
         "variant": "3",
         "loot": {
@@ -527,6 +558,7 @@
           14,
           21
         ],
+        "originalSourceScene": 36,
         "label": "获得冰之水晶石",
         "variant": "3",
         "loot": {
@@ -543,6 +575,7 @@
           15,
           4
         ],
+        "originalSourceScene": 36,
         "label": "获得金色药瓶",
         "variant": "3",
         "loot": {
@@ -561,6 +594,7 @@
           15,
           5
         ],
+        "originalSourceScene": 41,
         "label": "获得1000金币",
         "variant": "3",
         "loot": {
@@ -575,6 +609,7 @@
           16,
           5
         ],
+        "originalSourceScene": 41,
         "label": "获得痊愈圣水",
         "variant": "3",
         "loot": {
@@ -591,6 +626,7 @@
           17,
           5
         ],
+        "originalSourceScene": 41,
         "label": "获得会心戒指",
         "variant": "3",
         "loot": {
@@ -609,6 +645,7 @@
           10,
           11
         ],
+        "originalSourceScene": 44,
         "label": "获得冰之水晶石",
         "variant": "3",
         "loot": {
@@ -627,6 +664,7 @@
           17,
           6
         ],
+        "originalSourceScene": 45,
         "label": "找到魔法果实",
         "variant": "1",
         "loot": {
@@ -645,6 +683,7 @@
           2,
           11
         ],
+        "originalSourceScene": 46,
         "label": "找到金色药瓶",
         "variant": "1",
         "loot": {
@@ -661,6 +700,7 @@
           8,
           7
         ],
+        "originalSourceScene": 46,
         "label": "找到炼金之书",
         "variant": "1",
         "loot": {
@@ -677,6 +717,7 @@
           22,
           13
         ],
+        "originalSourceScene": 46,
         "label": "获得5000金币",
         "variant": "3",
         "loot": {
@@ -691,6 +732,7 @@
           22,
           14
         ],
+        "originalSourceScene": 46,
         "label": "获得力量果实",
         "variant": "3",
         "loot": {
@@ -709,6 +751,7 @@
           15,
           6
         ],
+        "originalSourceScene": 47,
         "label": "获得蓝宝石",
         "variant": "3",
         "loot": {
@@ -725,6 +768,7 @@
           22,
           7
         ],
+        "originalSourceScene": 47,
         "label": "找到速度果实",
         "variant": "1",
         "loot": {
@@ -743,6 +787,7 @@
           5,
           5
         ],
+        "originalSourceScene": 48,
         "label": "获得2000金币",
         "variant": "3",
         "loot": {
@@ -757,6 +802,7 @@
           7,
           5
         ],
+        "originalSourceScene": 48,
         "label": "找到600金币",
         "variant": "1",
         "loot": {
@@ -773,6 +819,7 @@
           2,
           16
         ],
+        "originalSourceScene": 49,
         "label": "找到2000金币",
         "variant": "1",
         "loot": {
@@ -787,6 +834,7 @@
           4,
           6
         ],
+        "originalSourceScene": 49,
         "label": "获得光之魔法书",
         "variant": "3",
         "loot": {
@@ -803,6 +851,7 @@
           5,
           6
         ],
+        "originalSourceScene": 49,
         "label": "获得紫宝石",
         "variant": "3",
         "loot": {
@@ -819,6 +868,7 @@
           12,
           6
         ],
+        "originalSourceScene": 49,
         "label": "找到力量果实",
         "variant": "1",
         "loot": {
@@ -837,6 +887,7 @@
           1,
           22
         ],
+        "originalSourceScene": 53,
         "label": "获得绿宝石",
         "variant": "3",
         "loot": {
@@ -853,6 +904,7 @@
           11,
           13
         ],
+        "originalSourceScene": 53,
         "label": "获得雷之水晶石",
         "variant": "3",
         "loot": {
@@ -871,6 +923,7 @@
           28,
           15
         ],
+        "originalSourceScene": 54,
         "label": "获得翡翠项链",
         "variant": "3",
         "loot": {
@@ -889,6 +942,7 @@
           5,
           4
         ],
+        "originalSourceScene": 55,
         "label": "找到雷之水晶石",
         "variant": "1",
         "loot": {
@@ -905,6 +959,7 @@
           22,
           17
         ],
+        "originalSourceScene": 55,
         "label": "找到生命果实",
         "variant": "1",
         "loot": {
@@ -923,6 +978,7 @@
           9,
           6
         ],
+        "originalSourceScene": 68,
         "label": "获得黑宝石",
         "variant": "3",
         "loot": {
@@ -932,6 +988,23 @@
         },
         "flag": "orig-chest-68-9-6",
         "trigger": "orig-chest-trigger-84"
+      },
+      {
+        "id": "orig-chest-77-9-6",
+        "tile": [
+          9,
+          6
+        ],
+        "originalSourceScene": 77,
+        "label": "获得炎之水晶石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-23": 1
+          }
+        },
+        "flag": "orig-chest-77-9-6",
+        "trigger": "orig-chest-trigger-85"
       }
     ],
     "orig-64": [
@@ -941,6 +1014,7 @@
           9,
           6
         ],
+        "originalSourceScene": 80,
         "label": "获得邪恶指环",
         "variant": "3",
         "loot": {
@@ -950,6 +1024,23 @@
         },
         "flag": "orig-chest-80-9-6",
         "trigger": "orig-chest-trigger-86"
+      },
+      {
+        "id": "orig-chest-82-9-6",
+        "tile": [
+          9,
+          6
+        ],
+        "originalSourceScene": 82,
+        "label": "获得闪避项链",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "orig-item-87"
+          ]
+        },
+        "flag": "orig-chest-82-9-6",
+        "trigger": "orig-chest-trigger-87"
       }
     ],
     "orig-50": [
@@ -959,6 +1050,7 @@
           3,
           5
         ],
+        "originalSourceScene": 106,
         "label": "获得3000金币",
         "variant": "3",
         "loot": {
@@ -975,6 +1067,7 @@
           4,
           4
         ],
+        "originalSourceScene": 113,
         "label": "获得箜之星晨剑",
         "variant": "3",
         "loot": {
@@ -991,6 +1084,7 @@
           10,
           4
         ],
+        "originalSourceScene": 113,
         "label": "获得所罗门之杖",
         "variant": "3",
         "loot": {
@@ -1000,6 +1094,74 @@
         },
         "flag": "orig-chest-113-10-4",
         "trigger": "orig-chest-trigger-101"
+      },
+      {
+        "id": "orig-chest-114-4-4",
+        "tile": [
+          4,
+          4
+        ],
+        "originalSourceScene": 114,
+        "label": "获得炎之魔法书",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-book-27": 1
+          }
+        },
+        "flag": "orig-chest-114-4-4",
+        "trigger": "orig-chest-trigger-91"
+      },
+      {
+        "id": "orig-chest-114-10-4",
+        "tile": [
+          10,
+          4
+        ],
+        "originalSourceScene": 114,
+        "label": "获得冰之魔法书",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-book-28": 1
+          }
+        },
+        "flag": "orig-chest-114-10-4",
+        "trigger": "orig-chest-trigger-92"
+      },
+      {
+        "id": "orig-chest-115-4-4",
+        "tile": [
+          4,
+          4
+        ],
+        "originalSourceScene": 115,
+        "label": "获得雷之魔法书",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-book-29": 1
+          }
+        },
+        "flag": "orig-chest-115-4-4",
+        "trigger": "orig-chest-trigger-93"
+      },
+      {
+        "id": "orig-chest-115-10-4",
+        "tile": [
+          10,
+          4
+        ],
+        "originalSourceScene": 115,
+        "label": "获得光之魔法书",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-book-30": 1
+          }
+        },
+        "flag": "orig-chest-115-10-4",
+        "trigger": "orig-chest-trigger-94"
       }
     ]
   }
