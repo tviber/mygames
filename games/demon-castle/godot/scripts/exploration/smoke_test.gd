@@ -86,6 +86,10 @@ func _ready() -> void:
 		return
 	_exploration.setup("gate-hall", Vector2i(23, 8), "down")
 	await get_tree().create_timer(0.25).timeout
+	# The foyer's first visit may show an original mission prompt.
+	# Confirm it before interacting with the altar next to the fixture.
+	if _exploration._hud.is_message_open():
+		_exploration._hud.close_message()
 	_exploration._try_interact()
 	await get_tree().process_frame
 	if not _exploration._overlay_open:
