@@ -87,6 +87,10 @@ func _settle(main: Node, world: Node) -> void:
 	while (world._paused or not world._can_accept_world_input()) and waited < 2.0:
 		if world._paused and not main.cutscene_lines.is_empty():
 			main._finish_cutscene()
+		# The repair branch shows the foyer's first-entry mission message.
+		# Acknowledge that expected prompt; this legacy test checks door geometry.
+		elif world.current_room_id == "gate-hall" and world._hud.is_message_open():
+			world._hud.close_message()
 		await get_tree().create_timer(0.05).timeout
 		waited += 0.05
 

@@ -962,7 +962,12 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 	return true
 
 
+var debug_suppress_wandering := false
+
+
 func _trigger_room_encounter(roam_id: int) -> void:
+	if OS.is_debug_build() and debug_suppress_wandering:
+		return
 	_encounter_director._trigger_room_encounter(roam_id)
 
 
@@ -1007,6 +1012,10 @@ func _collect_reachable_tiles(origin: Vector2i) -> Array[Vector2i]:
 
 
 func _spawn_roam_monsters() -> void:
+	if OS.is_debug_build() and debug_suppress_wandering:
+		_roam_controller._clear_roam_monsters()
+		_clear_runtime_encounters()
+		return
 	_roam_controller._spawn_roam_monsters()
 
 
