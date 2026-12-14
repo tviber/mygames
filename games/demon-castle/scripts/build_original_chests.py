@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
 """Generate original-faithful chest interactables from scene-events.json.
 
-In the source game a chest is a sprite (sprite 30) sitting on top of a map
-tile.  It starts closed; interacting deletes the sprite (`dsprite`) and grants
-the loot.  The map tile underneath is the "opened chest" art (map tile 18).
-
-The Godot remake baked the *opened* tile into the fullroom backgrounds but
-never placed the closed chest sprite on top.  This script rebuilds the chest
-layer as `chest` interactables so every chest is closed at first and becomes
-open (with loot) on interaction, using the exact positions and loot from the
-original scene events.
+Sprite 30 represents both chests and hidden finds. Only chests have the
+opened tile baked into the background and need a matching closed sprite.
+Furniture and other hidden finds keep their original, unmarked appearance.
 
 Output: godot/data/original_chests.json
 """
@@ -140,8 +134,7 @@ def main() -> None:
             description = description.replace("(", "").replace(")", "")
             description = description.replace("（", "").replace("）", "")
             # sprite 30 is a sheet whose frame index lives in binary_fields[3]:
-            # frame 1 = red/gold closed chest, frame 3 = dark purple chest.
-            # Every other frame index on a loot chest falls back to variant 1.
+            # Frame 1 is an unmarked search point (shelves, beds, etc.).
             binary_fields = sprite.get("binary_fields", [])
             frame = int(binary_fields[3]) if len(binary_fields) > 3 else 1
             variant = "3" if frame == 3 else "1"
@@ -166,6 +159,8 @@ def main() -> None:
                     # directly would open two chests at once.
                     "flag": chest_id,
                 }
+                if frame == 1:
+                    entry["hidden"] = True
                 if trigger:
                     entry["trigger"] = trigger
                 generated.setdefault(room_id, []).append(entry)
@@ -191,8 +186,7 @@ def main() -> None:
         "note": (
             "Chests start closed. Interacting grants the original loot and sets "
             "a per-chest opened flag (the chest id), revealing the opened-chest "
-            "tile baked into the background. variant 1 = red/gold chest, "
-            "variant 3 = dark purple chest."
+            "tile baked into the background. Hidden finds have no chest art."
         ),
         "rooms": generated,
     }

@@ -1002,10 +1002,10 @@ def validate_specific_regression_sites(
     )
     if bell_exit:
         bell_spawn = tile_pair(bell_exit.get("spawn_tile"))
-        if bell_spawn != (4, 5):
+        if bell_spawn != (4, 7) or tile_pair(bell_exit.get("tile")) != (4, 6):
             report.error(
                 "clock-bell: the clock-sanctum doorway must be entered from the archway "
-                f"pocket (4,5), found {bell_spawn}"
+                f"approach (4,7) into (4,6), found {bell_spawn} into {bell_exit.get('tile')}"
             )
     require_exit("clock-gears", "gate-hall", "clock-gears lost the return door to gate-hall")
     require_exit("catacomb-vault", "orig-18", "catacomb-vault lost the return door to orig-18")

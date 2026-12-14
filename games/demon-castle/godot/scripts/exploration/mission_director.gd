@@ -19,31 +19,34 @@ func on_enter_room(room_id: String) -> Dictionary:
 func on_interact(room_id: String, interaction: Dictionary) -> Dictionary:
 	var data: Dictionary = interaction.get("data", interaction)
 	var npc := DataDB.original_npc(str(data.get("id", "")))
-	if npc.is_empty() or int(npc.get("scene", 0)) != DataDB.active_scene_for_room(room_id):
+	if not DataDB.npc_active(room_id, npc):
 		return {}
 	return npc
 
 
 func service_options(npc_id: String) -> Array:
-	return DataDB.original_npc(npc_id).get("options", [])
+	var npc := DataDB.original_npc(npc_id)
+	if npc.has("dialogue_after_event") and _has_event(int(npc["dialogue_after_event"])):
+		return []
+	return npc.get("options", [])
 
 
 func commit_npc(npc_id: String, option_index: int) -> Dictionary:
 	var npc := DataDB.original_npc(npc_id)
 	var scene := int(npc.get("scene", 0))
-	if npc.is_empty() or scene != DataDB.active_scene_for_room(GameState.current_room):
+	if not DataDB.npc_active(GameState.current_room, npc):
 		return _failure("这位角色已离开。")
 	var options := service_options(npc_id)
 	if option_index < 0 or option_index >= options.size():
 		return _failure("")
 	var once_flag := "npc-used:" + npc_id
-	if bool(npc.get("once", false)) and bool(GameState.flags.get(once_flag, false)):
-		return _failure("已经领取或完成。")
 	var needs_event := int(npc.get("requires_event", 0))
 	if needs_event > 0 and not _has_event(needs_event):
 		return _failure("请先解决附近的威胁。")
 	var option: Dictionary = options[option_index]
 	var action := str(option.get("action", "script"))
+	if action == "decline":
+		return {"ok": true, "declined": true}
 	var cost := int(option.get("cost", 0))
 	if GameState.gold < cost:
 		return _failure("金币不足，需要 %d G。" % cost)

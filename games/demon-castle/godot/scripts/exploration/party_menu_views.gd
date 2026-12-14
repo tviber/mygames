@@ -524,7 +524,7 @@ func _build_system_view() -> void:
 	transfer_btns.add_child(import_btn)
 
 	var tips := UIStyle.make_label(
-		"操作提示：方向键 / WASD 或触屏滑动移动 · 空格 / E / 回车互动 · M / Esc 打开或逐层返回菜单 · 升级自动恢复全部 HP/MP。",
+		"操作提示：方向键 / WASD 或触屏滑动移动 · 朝人物或物件移动即可交谈或调查 · M / Esc 打开或逐层返回菜单 · 升级自动恢复全部 HP/MP。",
 		15,
 		UIStyle.TEXT_MUTED
 	)

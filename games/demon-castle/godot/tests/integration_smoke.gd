@@ -708,8 +708,8 @@ func _check_exit_tiles() -> void:
 			break
 	var sanctum_tile: Array = sanctum_exit.get("tile", [])
 	_check(
-		sanctum_tile.size() >= 2 and int(sanctum_tile[0]) == 4 and int(sanctum_tile[1]) == 4,
-		"clock-bell west door should sit in the upper-left archway pocket"
+		sanctum_tile.size() >= 2 and int(sanctum_tile[0]) == 4 and int(sanctum_tile[1]) == 6,
+		"clock-bell stair portal must use original scene 10 threshold (4,6)"
 	)
 	_check(_room_tile_walkable(bell, sanctum_tile), "clock-bell west door tile is inside a wall")
 

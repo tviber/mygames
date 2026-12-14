@@ -34,8 +34,12 @@ func _layout() -> void:
 	if not is_inside_tree():
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
-	var height := viewport_size.y / STRIPS
+	# Adjacent slats sweep in from opposite sides. Round both edges from
+	# the same boundary so a resized viewport cannot leak a seam at closure.
+	var width := ceilf(viewport_size.x * coverage)
 	for index in _strips.size():
 		var rect := _strips[index]
-		rect.position = Vector2(0, floorf(height * index))
-		rect.size = Vector2(viewport_size.x, ceilf(height * coverage))
+		var top := ceilf(viewport_size.y * index / STRIPS)
+		var bottom := ceilf(viewport_size.y * (index + 1) / STRIPS)
+		rect.position = Vector2(0.0 if index % 2 == 0 else viewport_size.x - width, top)
+		rect.size = Vector2(width, bottom - top)

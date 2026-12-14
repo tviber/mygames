@@ -1,6 +1,6 @@
 {
   "source": "reference/scene-events.json (sprites with sprite=30 and loot commands)",
-  "note": "Chests start closed. Interacting grants the original loot and sets a per-chest opened flag (the chest id), revealing the opened-chest tile baked into the background. variant 1 = red/gold chest, variant 3 = dark purple chest.",
+  "note": "Chests start closed. Interacting grants the original loot and sets a per-chest opened flag (the chest id), revealing the opened-chest tile baked into the background. Hidden finds have no chest art.",
   "rooms": {
     "catacomb-stairs": [
       {
@@ -16,6 +16,7 @@
           "gold": 100
         },
         "flag": "orig-chest-13-2-11",
+        "hidden": true,
         "trigger": "orig-chest-trigger-16"
       },
       {
@@ -33,6 +34,7 @@
           }
         },
         "flag": "orig-chest-13-4-7",
+        "hidden": true,
         "trigger": "orig-chest-trigger-15"
       }
     ],
@@ -52,6 +54,7 @@
           }
         },
         "flag": "orig-chest-14-3-8",
+        "hidden": true,
         "trigger": "orig-chest-trigger-17"
       },
       {
@@ -158,6 +161,7 @@
           }
         },
         "flag": "orig-chest-17-23-12",
+        "hidden": true,
         "trigger": "orig-chest-trigger-40"
       }
     ],
@@ -177,6 +181,7 @@
           }
         },
         "flag": "orig-chest-18-21-16",
+        "hidden": true,
         "trigger": "orig-chest-trigger-43"
       }
     ],
@@ -194,6 +199,7 @@
           "gold": 300
         },
         "flag": "orig-chest-19-3-7",
+        "hidden": true,
         "trigger": "orig-chest-trigger-44"
       },
       {
@@ -211,6 +217,7 @@
           }
         },
         "flag": "orig-chest-19-14-10",
+        "hidden": true,
         "trigger": "orig-chest-trigger-45"
       }
     ],
@@ -230,6 +237,7 @@
           }
         },
         "flag": "orig-chest-22-2-8",
+        "hidden": true,
         "trigger": "orig-chest-trigger-27"
       },
       {
@@ -315,6 +323,7 @@
           }
         },
         "flag": "orig-chest-23-12-14",
+        "hidden": true,
         "trigger": "orig-chest-trigger-28"
       }
     ],
@@ -673,6 +682,7 @@
           }
         },
         "flag": "orig-chest-45-17-6",
+        "hidden": true,
         "trigger": "orig-chest-trigger-63"
       }
     ],
@@ -692,6 +702,7 @@
           }
         },
         "flag": "orig-chest-46-2-11",
+        "hidden": true,
         "trigger": "orig-chest-trigger-81"
       },
       {
@@ -709,6 +720,7 @@
           }
         },
         "flag": "orig-chest-46-8-7",
+        "hidden": true,
         "trigger": "orig-chest-trigger-79"
       },
       {
@@ -777,6 +789,7 @@
           }
         },
         "flag": "orig-chest-47-22-7",
+        "hidden": true,
         "trigger": "orig-chest-trigger-62"
       }
     ],
@@ -809,6 +822,7 @@
           "gold": 600
         },
         "flag": "orig-chest-48-7-5",
+        "hidden": true,
         "trigger": "orig-chest-trigger-61"
       }
     ],
@@ -826,6 +840,7 @@
           "gold": 2000
         },
         "flag": "orig-chest-49-2-16",
+        "hidden": true,
         "trigger": "orig-chest-trigger-78"
       },
       {
@@ -877,6 +892,7 @@
           }
         },
         "flag": "orig-chest-49-12-6",
+        "hidden": true,
         "trigger": "orig-chest-trigger-77"
       }
     ],
@@ -951,6 +967,7 @@
           }
         },
         "flag": "orig-chest-55-5-4",
+        "hidden": true,
         "trigger": "orig-chest-trigger-71"
       },
       {
@@ -968,6 +985,7 @@
           }
         },
         "flag": "orig-chest-55-22-17",
+        "hidden": true,
         "trigger": "orig-chest-trigger-72"
       }
     ],

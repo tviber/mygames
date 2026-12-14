@@ -7,6 +7,19 @@ extends RefCounted
 const UIStyle = preload("res://scripts/exploration/ui_style.gd")
 const EXPLORATION_HUD = preload("res://scripts/exploration/exploration_hud.gd")
 
+# Original scene art: 17 guide, 18 healer, 19 merchant, 20 quest/magic.
+# Swap indexed wing, hair and dress shades, not the entire RGBA sprite. A
+# multiplicative tint on the green sheet darkens the wings and muddies skin.
+const GUIDE_SHADES := [0x141f55, 0xa76bfe, 0xd4c6ff, 0x1f29d7, 0x868ef5, 0x647ccb]
+const HEALER_SHADES := [0x0b2a1a, 0x77dca5, 0xc7f1ed, 0x29a270, 0x85dbb7, 0x5eaa7f]
+const FAIRY_PALETTES := {
+	17: [0x162053, 0x2468ff, 0xb6f9ff, 0x214bde, 0x98dbff, 0x3e98ff],
+	18: [0x083124, 0x35df86, 0xcaffdf, 0x159454, 0x8affa7, 0x48c984],
+	19: [0x562116, 0xff8c18, 0xffefae, 0xde5f0d, 0xffce57, 0xffaa26],
+	20: [0x550b2a, 0xff3652, 0xffd7d5, 0xdb1338, 0xff8297, 0xfe4568],
+}
+const FAIRY_FRAMES := [Rect2(0, 60, 18, 30), Rect2(18, 60, 18, 30)]
+var _fairy_textures: Dictionary = {}
 var exp
 
 
@@ -233,16 +246,15 @@ func _rebuild_markers() -> void:
 				continue
 			var interactable: Dictionary = raw_interactable
 			var type_value := str(interactable.get("type", ""))
-			if type_value == "npc" and not DataDB.npc_active(exp.current_room_id, interactable):
+			if type_value == "npc":
+				var active := DataDB.npc_active(exp.current_room_id, interactable)
+				if interactable.has("chest") and (active or DataDB.chest_opened(interactable)):
+					type_value = "chest"
+				elif not active:
+					continue
+			if type_value == "search" or interactable.get("chest", {}).get("hidden", false):
 				continue
-			if type_value == "search":
-				var search_value: Variant = interactable.get("search", exp.room.get("search", {}))
-				if search_value is Dictionary:
-					var search_data: Dictionary = search_value
-					var search_id := str(search_data.get("id", ""))
-					if not search_id.is_empty() and bool(GameState.flags.get("searched_" + search_id, false)):
-						continue
-			elif type_value == "battle":
+			if type_value == "battle":
 				var battle_flag := str(interactable.get("flag", ""))
 				if not battle_flag.is_empty() and bool(GameState.flags.get(battle_flag, false)):
 					continue
@@ -250,74 +262,93 @@ func _rebuild_markers() -> void:
 			if marker_tile.x < 0:
 				continue
 			_add_world_prop(marker_tile, type_value, interactable, float(idx) * 1.1)
+	_rebuild_lock_markers()
 	exp._update_boss_marker()
 
 
+func _rebuild_lock_markers() -> void:
+	for raw in exp.room.get("exits", []):
+		var portal: Dictionary = exp._resolve_original_portal(raw)
+		var lock: Dictionary = portal.get("unlock", {})
+		var flag := str(lock.get("flag", ""))
+		if not flag.begins_with("door-") or exp._door_is_open(lock):
+			continue
+		var kind := flag.get_slice("-", 1)
+		if kind not in ["wood", "iron", "magic"] or portal.get("direction") != "north":
+			continue
+		var tile: Vector2i = exp._tile_from_array(portal["tile"], Vector2i.ZERO)
+		var door := LockedDoor.new()
+		door.name = flag
+		door.position = exp._tile_center(tile) - Vector2(32, 32)
+		door.kind = kind
+		door.width = 64 * maxi(1, portal.get("tiles", []).size())
+		# The bell corridor has a shorter arch than the other north doors.
+		door.height = 64 if flag == "door-magic-7" else 128
+		exp._marker_layer.add_child(door)
+
+
+func _fairy_texture(art: int) -> Texture2D:
+	if _fairy_textures.has(art):
+		return _fairy_textures[art]
+	var guide := art == 17
+	var path := "res://assets/characters/npc/fairy_guide.png" if guide else "res://assets/characters/npc/fairy_heal.png"
+	if not ResourceLoader.exists(path):
+		return null
+	var sheet := (load(path) as Texture2D).get_image()
+	var shades: Array = FAIRY_PALETTES[art]
+	var indexed := GUIDE_SHADES if guide else HEALER_SHADES
+	var palette := {}
+	for i in indexed.size():
+		palette[indexed[i]] = Color.hex((int(shades[i]) << 8) | 0xff)
+	for y in range(60, 90):
+		for x in sheet.get_width():
+			var pixel := sheet.get_pixel(x, y)
+			if pixel.a > 0.0:
+				var key := pixel.to_rgba32() >> 8
+				if palette.has(key):
+					sheet.set_pixel(x, y, palette[key])
+	var texture := ImageTexture.create_from_image(sheet)
+	_fairy_textures[art] = texture
+	return texture
+
+
+func _add_fairy(root: Node2D, art: int, phase: float, base_y: float = -14.0) -> void:
+	var fairy := Sprite2D.new()
+	fairy.name = "Fairy%d" % art
+	fairy.texture = _fairy_texture(art)
+	fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fairy.region_enabled = true
+	fairy.region_rect = FAIRY_FRAMES[0]
+	fairy.position.y = base_y
+	fairy.scale = Vector2(3.0, 3.0)
+	var shadow := _make_ellipse(17.0, 5.0, Color(0.02, 0.01, 0.07, 0.45))
+	shadow.position.y = base_y + 30.0
+	root.add_child(shadow)
+	root.add_child(fairy)
+	exp._animated_props.append({
+		"node": fairy, "base_y": base_y, "amp": 3.0, "speed": 3.4, "phase": phase,
+		"anim_frames": FAIRY_FRAMES, "anim_fps": 4.5,
+	})
+
+
 func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase: float) -> void:
+	var art := int(data.get("visual_art", data.get("art", 0)))
+	var service := str(data.get("service", ""))
+	if type_value == "npc" and art in [30, 42] and service in ["task", "gift"]:
+		return # Invisible scenery hotspots have no world sprite.
 	var prop_root := Node2D.new()
-	prop_root.position = exp._tile_center(tile)
+	prop_root.position = exp._tile_center(exp._tile_from_array(data.get("visual_tile", []), tile))
 	exp._marker_layer.add_child(prop_root)
 	match type_value:
 		"npc":
-			var art := int(data.get("art", 0))
-			var service := str(data.get("service", ""))
-			var tint: Color = {17: Color("9fa6ff"), 18: Color("81e8af"), 19: Color("ffbd79"),
-				20: Color("f086bd")}.get(art, Color("bde2f7"))
-			var halo := _make_ellipse(20.0, 7.0, Color(tint, 0.40))
-			halo.position.y = 12
-			prop_root.add_child(halo)
-			var texture_path := "res://assets/characters/npc/fairy_heal.png"
-			if art in [17, 18, 19, 20] and ResourceLoader.exists(texture_path):
-				var fairy := Sprite2D.new()
-				fairy.texture = load(texture_path)
-				fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				fairy.region_enabled = true
-				fairy.region_rect = Rect2(0, 60, 18, 30)
-				fairy.position.y = -18
-				fairy.scale = Vector2(2.3, 2.3)
-				fairy.modulate = tint
-				prop_root.add_child(fairy)
-				exp._animated_props.append({"node": fairy, "base_y": -18.0, "amp": 3.0, "speed": 3.0, "phase": phase})
+			if FAIRY_PALETTES.has(art):
+				_add_fairy(prop_root, art, phase)
 			else:
-				var light := _make_diamond(12.0 if service == "heal" else 9.0, tint)
+				var light := _make_diamond(12.0 if service == "heal" else 9.0, Color("bde2f7"))
 				light.position.y = -12
 				prop_root.add_child(light)
 		"heal_npc":
-			var aura := _make_ellipse(28.0, 11.0, Color(0.55, 0.96, 0.78, 0.42))
-			aura.position = Vector2(0.0, 18.0)
-			prop_root.add_child(aura)
-			var shadow := _make_ellipse(18.0, 7.0, Color(0.0, 0.0, 0.0, 0.44))
-			shadow.position = Vector2(0.0, 18.0)
-			prop_root.add_child(shadow)
-			var sprite_key := str(data.get("sprite", "fairy_heal"))
-			var sprite_path := "res://assets/characters/npc/%s.png" % sprite_key
-			if not ResourceLoader.exists(sprite_path):
-				sprite_path = "res://assets/characters/npc/fairy_heal.png"
-			if ResourceLoader.exists(sprite_path):
-				var fairy := Sprite2D.new()
-				fairy.texture = load(sprite_path)
-				fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				fairy.centered = true
-				fairy.region_enabled = true
-				# fairy sheets are 36x120 (2 cols x 4 rows => 18x30 per frame; row 2 y=60 faces down/front)
-				fairy.region_rect = Rect2(0, 60, 18, 30)
-				fairy.scale = Vector2(2.8, 2.8)
-				fairy.position = Vector2(0.0, -22.0)
-				prop_root.add_child(fairy)
-				exp._animated_props.append({
-					"node": fairy,
-					"base_y": -22.0,
-					"amp": 4.5,
-					"speed": 3.6,
-					"phase": phase,
-					"anim_frames": [Rect2(0, 60, 18, 30), Rect2(18, 60, 18, 30)],
-					"anim_fps": 4.5,
-				})
-			else:
-				var orb := _make_diamond(18.0, UIStyle.SAGE_SOFT)
-				orb.position = Vector2(0.0, -16.0)
-				prop_root.add_child(orb)
-				exp._animated_props.append({"node": orb, "base_y": -16.0, "amp": 4.0, "speed": 3.4, "phase": phase})
+			_add_fairy(prop_root, 17 if data.get("sprite") == "fairy_guide" else 18, phase)
 		"prayer":
 			var visual_kind := str(data.get("visual", "shrine"))
 			if visual_kind == "mirror":
@@ -353,34 +384,8 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 					prop_root.add_child(crystal)
 					exp._animated_props.append({"node": crystal, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
 		"shop":
-			var tint_str := str(data.get("tint", ""))
-			var tint_col := Color.from_string(tint_str, Color(1.0, 1.0, 1.0, 1.0)) if not tint_str.is_empty() else Color(1.0, 1.0, 1.0, 1.0)
-			var shop_sprite_key := str(data.get("sprite", ""))
-			var shop_sprite_path := "res://assets/characters/npc/%s.png" % shop_sprite_key if not shop_sprite_key.is_empty() else ""
-			if not shop_sprite_path.is_empty() and ResourceLoader.exists(shop_sprite_path):
-				var visual_offset := Vector2(0.0, float(data.get("visual_offset_y", -22.0)))
-				var aura := _make_ellipse(26.0, 10.0, Color(tint_col, 0.36))
-				aura.position = Vector2(0.0, visual_offset.y + 38.0)
-				prop_root.add_child(aura)
-				var shop_fairy := Sprite2D.new()
-				shop_fairy.texture = load(shop_sprite_path)
-				shop_fairy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				shop_fairy.centered = true
-				shop_fairy.region_enabled = true
-				shop_fairy.region_rect = Rect2(0, 60, 18, 30)
-				shop_fairy.scale = Vector2(2.7, 2.7)
-				shop_fairy.position = visual_offset
-				shop_fairy.modulate = tint_col
-				prop_root.add_child(shop_fairy)
-				exp._animated_props.append({
-					"node": shop_fairy,
-					"base_y": visual_offset.y,
-					"amp": 4.0,
-					"speed": 3.4,
-					"phase": phase,
-					"anim_frames": [Rect2(0, 60, 18, 30), Rect2(18, 60, 18, 30)],
-					"anim_fps": 4.5,
-				})
+			if str(data.get("sprite", "")).begins_with("fairy_"):
+				_add_fairy(prop_root, 19, phase, float(data.get("visual_offset_y", -14.0)))
 			else:
 				var glow := _make_ellipse(26.0, 10.0, Color(0.92, 0.76, 0.42, 0.36))
 				glow.position = Vector2(0.0, 17.0)
@@ -444,9 +449,6 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 		"chest":
 			_render_chest(prop_root, data, phase)
 		_:
-			# Non-chest search points (statues, shrines, shelves, ...) are not
-			# treasure chests.  Show a subtle investigate sparkle instead of a
-			# fake chest so only original-game chests look like chests.
 			var glint := _make_diamond(9.0, Color(0.98, 0.90, 0.62, 0.80))
 			glint.position = Vector2(0.0, -8.0)
 			prop_root.add_child(glint)
@@ -456,10 +458,7 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 func _render_chest(prop_root: Node2D, data: Dictionary, phase: float) -> void:
 	var chest_value: Variant = data.get("chest", {})
 	var chest_data: Dictionary = chest_value if chest_value is Dictionary else {}
-	var flag := str(chest_data.get("flag", ""))
-	if flag.is_empty():
-		flag = str(chest_data.get("id", ""))
-	var opened := not flag.is_empty() and bool(GameState.flags.get(flag, false))
+	var opened := DataDB.chest_opened(data)
 	var variant := str(chest_data.get("variant", "1"))
 	var sprite_path := "res://assets/props/chest_open.png" if opened else "res://assets/props/chest_closed_%s.png" % variant
 	if not ResourceLoader.exists(sprite_path):
@@ -481,3 +480,34 @@ func _render_chest(prop_root: Node2D, data: Dictionary, phase: float) -> void:
 	sprite.centered = true
 	chest.add_child(sprite)
 	exp._animated_props.append({"node": chest, "base_y": -6.0, "amp": 1.6, "speed": 2.4, "phase": phase})
+
+
+
+# The room backgrounds bake in an empty arch. Fill only its recessed
+# opening, leaving the frame and threshold intact until the lock is opened.
+class LockedDoor extends Node2D:
+	var kind: String
+	var width: int
+	var height: int
+
+	func _draw() -> void:
+		var plank: Color = {"wood": Color("8f4c29"), "iron": Color("526482"), "magic": Color("61499c")}[kind]
+		var trim := Color("91ebff") if kind == "magic" else Color("e5b95c")
+		var edge := Color("241826")
+		draw_rect(Rect2(0, -height, width, height), edge)
+		for x in range(0, width, 16):
+			draw_rect(Rect2(x + 2, 2 - height, 14, height - 4), plank.darkened(0.12 if x % 32 else 0.0))
+			draw_rect(Rect2(x + 2, 4 - height, 2, height - 8), plank.lightened(0.22))
+			draw_rect(Rect2(x + 12, 4 - height, 4, height - 8), plank.darkened(0.32))
+		for y in [12 - height, -20]:
+			draw_rect(Rect2(0, y - 2, width, 12), edge)
+			draw_rect(Rect2(0, y, width, 8), Color("52445a"))
+			draw_rect(Rect2(0, y, width, 2), Color("998c96"))
+			for x in range(6, width, 16):
+				draw_rect(Rect2(x, y + 2, 4, 4), trim)
+		var center := Vector2(width, -height) * 0.5
+		draw_rect(Rect2(center - Vector2(12, 12), Vector2(24, 24)), edge)
+		draw_rect(Rect2(center - Vector2(10, 10), Vector2(20, 20)), trim.darkened(0.3))
+		draw_rect(Rect2(center - Vector2(8, 8), Vector2(16, 16)), trim)
+		draw_rect(Rect2(center - Vector2(4, 6), Vector2(8, 8)), edge)
+		draw_rect(Rect2(center - Vector2(2, 0), Vector2(4, 6)), edge)

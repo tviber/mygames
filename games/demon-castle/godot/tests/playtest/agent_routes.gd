@@ -1,6 +1,7 @@
 extends Node
 
 const MAIN := preload("res://scenes/main.tscn")
+const FEEDBACK := preload("res://tests/playtest/feedback_route.gd")
 const KEYS := {"up": KEY_UP, "down": KEY_DOWN, "left": KEY_LEFT, "right": KEY_RIGHT}
 
 func _ready() -> void:
@@ -23,17 +24,27 @@ func _run() -> void:
 		results.append(result)
 		print("PLAYTEST_CASE " + JSON.stringify(result))
 		ok = bool(result["passed"]) and ok
+	var feedback_cases := {
+		"escort-library-wood-door": "run", "hut-vendors": "run_hut", "hidden-reward": "run_hidden_reward",
+	}
+	for id in feedback_cases:
+		if only not in ["", "feedback", id]:
+			continue
+		var feedback: Dictionary = await FEEDBACK.new().call(feedback_cases[id], self, OS.get_environment("DC_PLAYTEST_SCREENSHOT"))
+		results.append(feedback)
+		print("PLAYTEST_CASE " + JSON.stringify(feedback))
+		ok = bool(feedback["passed"]) and ok
 	if results.is_empty():
 		ok = false
 	var report := {
 		"schema_version": 1, "track": "agent", "passed": ok, "build": OS.get_environment("DEMON_CASTLE_PLAYTEST_BUILD"),
 		"godot": Engine.get_version_info().get("string", ""), "platform": OS.get_name(),
 		"provenance": "direct initial save/world fixture; subsequent discrete keyboard presses use production input",
-		"selected": only, "coverage": results, "fixture_count": routes.size(), "executed_count": results.size(),
+		"selected": only, "coverage": results, "fixture_count": routes.size() + feedback_cases.size(), "executed_count": results.size(),
 		"omissions": ["not a natural playthrough", "no touch/gamepad, combat or UI fidelity assertion"],
 	}
 	if results.is_empty():
-		report["error"] = "unknown case; use furnace, left-hall, hut or ice-prison"
+		report["error"] = "unknown case; use furnace, left-hall, hut, ice-prison, gallery-library or feedback"
 	var path := OS.get_environment("DC_PLAYTEST_REPORT")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -52,14 +63,24 @@ func _case(group: String, id: String, initial: Array, steps: Array) -> Dictionar
 
 func _routes() -> Array:
 	var routes := [
-		_case("furnace", "furnace-bell-roundtrip", ["clock-bell", 10, 4, 5],
-			[["up", ["clock-sanctum", 12, 12, 15]], ["down", ["clock-bell", 10, 4, 5]]]),
+		_case("gallery-library", "gallery-library-no-key-roundtrip", ["gallery-rest", 24, 5, 13],
+			[["up", ["gallery-portrait-hall", 25, 14, 31]], ["down", ["gallery-rest", 24, 5, 13]]]),
+		_case("gallery-library", "gallery-library-left-return", ["gallery-portrait-hall", 25, 13, 31],
+			[["down", ["gallery-rest", 24, 5, 13]]]),
+		_case("furnace", "furnace-bell-roundtrip", ["clock-bell", 10, 4, 7],
+			[["up", ["clock-sanctum", 12, 12, 15]], ["down", ["clock-bell", 10, 4, 7]]]),
 		_case("furnace", "furnace-library-roundtrip", ["clock-sanctum", 12, 7, 6],
 			[["up", ["library-atrium", 27, 13, 19]], ["right", ["clock-sanctum", 12, 7, 6]]]),
 		_case("hut", "hut-104-roundtrip", ["clock-bridge", 11, 13, 7],
 			[["up", ["orig-50", 104, 10, 13]], ["down", ["clock-bridge", 11, 13, 7]]]),
-		_case("hut", "hut-106-roundtrip", ["orig-42", 42, 20, 5],
-			[["up", ["orig-50", 106, 10, 13]], ["down", ["orig-42", 42, 20, 5]]]),
+		_case("hut", "hut-106-roundtrip", ["orig-42", 42, 20, 7],
+			[["up", ["orig-50", 106, 10, 13]], ["down", ["orig-42", 42, 20, 7]]]),
+		_case("additional-doors", "alchemy-room-arch", ["gallery-approach", 22, 1, 12],
+			[["left", ["gallery-mirror-hall", 23, 20, 10]], ["right", ["gallery-approach", 22, 1, 12]]]),
+		_case("additional-doors", "tower-north-arch", ["orig-6", 6, 6, 9],
+			[["up", ["orig-32", 32, 8, 16]], ["down", ["orig-6", 6, 6, 9]]]),
+		_case("gallery-library", "chapel-approach-free", ["clock-bridge", 11, 27, 8],
+			[["up", ["clock-bridge", 11, 27, 7]], ["up", ["orig-40", 40, 13, 28]], ["down", ["clock-bridge", 11, 27, 7]]]),
 		_case("ice-prison", "ice-prison-no-throne-seal", ["library-observatory", 30, 21, 20],
 			[["down", ["library-seal", 31, 34, 15]], ["left", ["library-seal", 31, 33, 15]]]),
 	]

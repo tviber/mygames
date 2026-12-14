@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Interaction resolver: proximity detection and execution of world
+# Interaction resolver: exact tile lookup and execution of world
 # interactables (search / synthesis / heal npc / maze switch).  Overlay
 # opening and boss/battle dispatch stay on the exploration host; this module
 # forwards to it through thin delegators.
@@ -12,16 +12,6 @@ var exp
 
 func _init(host) -> void:
 	exp = host
-
-
-func _try_interact() -> void:
-	if not exp._can_accept_world_input():
-		return
-	var interaction := _find_nearby_interaction()
-	if interaction.is_empty():
-		exp._hud.show_toast("附近没有可以互动的东西。", "sky", 1.4)
-		return
-	_execute_interaction(interaction)
 
 
 func _execute_interaction(interaction: Dictionary) -> void:
@@ -62,6 +52,24 @@ func _interact_npc(interaction: Dictionary) -> void:
 	var npc: Dictionary = director.call("on_interact", exp.current_room_id, interaction)
 	if npc.is_empty():
 		return
+	# These chests use the mission script rather than generic apply_loot.
+	# Only auto-run a single free, non-choice script. Never auto-pick an answer.
+	var chest: Dictionary = interaction.get("data", {}).get("chest", {})
+	if not chest.is_empty():
+		var options: Array = director.service_options(npc["id"])
+		if (
+			options.size() == 1 and options[0].get("action") == "script"
+			and int(options[0].get("choice", -1)) < 0 and int(options[0].get("cost", 0)) == 0
+		):
+			var result: Dictionary = director.commit_npc(npc["id"], 0)
+			var message := str(result.get("message", "")).replace("(", "").replace(")", "")
+			if result.get("ok", false):
+				_on_npc_service(result)
+				AudioManager.play_sfx("confirm")
+				if message.is_empty():
+					message = str(chest.get("label", ""))
+			_show_find(chest, message)
+			return
 	match str(npc.get("service", "")):
 		"shop":
 			exp._open_shop({"data": npc})
@@ -86,27 +94,13 @@ func _on_npc_service(result: Dictionary) -> void:
 		host.call_deferred("_teleport_original_service", result)
 
 
-func _find_interaction_near_tile(tile: Vector2i) -> Dictionary:
-	# Exact taps win over nearby candidates. Paired fairies and shrine pieces
-	# are often on adjacent cells, so list order is not a reliable hit test.
-	var check_tiles: Array[Vector2i] = [
-		tile, tile + Vector2i.UP, tile + Vector2i.DOWN,
-		tile + Vector2i.LEFT, tile + Vector2i.RIGHT,
-	]
-	for check_tile in check_tiles:
-		var match := _interaction_at(check_tile)
-		if not match.is_empty():
-			return match
-	return {}
-
-
-func _interaction_at(tile: Vector2i) -> Dictionary:
-	if exp._boss_event_active():
-		var event_tile: Vector2i = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
-		var event_value: Variant = exp.room.get("event", {})
+func _interaction_at(room_data: Dictionary, tile: Vector2i) -> Dictionary:
+	if exp._boss_event_active(room_data):
+		var event_tile: Vector2i = exp._tile_from_array(room_data.get("event_tile", []), Vector2i(-1, -1))
+		var event_value: Variant = room_data.get("event", {})
 		if tile == event_tile and event_value is Dictionary:
 			return {"type": "boss", "event": event_value, "tile": tile}
-	for candidate in exp.room.get("interactables", []):
+	for candidate in room_data.get("interactables", []):
 		if not candidate is Dictionary:
 			continue
 		if tile != exp._tile_from_array(candidate.get("tile", []), Vector2i(-1, -1)):
@@ -115,36 +109,26 @@ func _interaction_at(tile: Vector2i) -> Dictionary:
 		var flag := ""
 		match type_value:
 			"npc":
-				if not DataDB.npc_active(exp.current_room_id, candidate):
+				if not DataDB.npc_active(str(room_data.get("id", "")), candidate):
 					continue
 			"search":
-				var value: Variant = candidate.get("search", exp.room.get("search", {}))
+				var value: Variant = candidate.get("search", room_data.get("search", {}))
 				if not value is Dictionary:
 					continue
 				var id := str(value.get("id", ""))
 				if not id.is_empty():
 					flag = "searched_" + id
 			"chest":
-				var value: Variant = candidate.get("chest", {})
-				if not value is Dictionary:
+				if not candidate.get("chest") is Dictionary or DataDB.chest_opened(candidate):
 					continue
-				flag = str(value.get("flag", value.get("id", "")))
+			"maze_switch":
+				flag = str(candidate.get("flag", "mazeShiftUnlocked"))
 			"battle":
 				flag = str(candidate.get("flag", ""))
 		if not flag.is_empty() and GameState.flags.get(flag, false):
 			continue
 		return {"type": type_value, "data": candidate, "tile": tile}
 	return {}
-
-
-func _find_nearby_interaction() -> Dictionary:
-	# For keyboard interaction the boss keeps precedence within reach.
-	if exp._boss_event_active():
-		var tile: Vector2i = exp._tile_from_array(exp.room.get("event_tile", []), Vector2i(-1, -1))
-		var delta: Vector2i = tile - exp.player_tile
-		if absi(delta.x) + absi(delta.y) <= 1:
-			return _interaction_at(tile)
-	return _find_interaction_near_tile(exp.player_tile)
 
 
 func _interact_search(interaction: Dictionary) -> void:
@@ -173,7 +157,6 @@ func _interact_search(interaction: Dictionary) -> void:
 	GameState.save_game()
 	exp._rebuild_markers()
 	exp._hud.refresh_world_hud(exp.room)
-	exp._update_context_prompt()
 	var title_value := str(search_data.get("label", "调查"))
 	var body := str(search_data.get("description", ""))
 	if body.is_empty():
@@ -211,17 +194,14 @@ func _interact_chest(interaction: Dictionary) -> void:
 	GameState.save_game()
 	exp._rebuild_markers()
 	exp._hud.refresh_world_hud(exp.room)
-	exp._update_context_prompt()
 	AudioManager.play_sfx("confirm")
-	var title_value := str(chest_data.get("label", "开启宝箱"))
-	var body := "你打开了宝箱。"
-	var reward_lines: Array[String] = []
-	for raw_reward in rewards:
-		reward_lines.append("• " + str(raw_reward))
-	if not reward_lines.is_empty():
-		body += "\n\n获得\n" + "\n".join(reward_lines)
+	_show_find(chest_data, "\n".join(rewards))
+
+
+func _show_find(chest: Dictionary, message: String) -> void:
+	var title := "发现物品" if chest.get("hidden", false) else "宝箱"
 	exp._hud.set_controls_enabled(false)
-	exp._hud.show_message(title_value, body, "gold")
+	exp._hud.show_message(title, message, "gold")
 
 
 func _interact_synthesis(interaction: Dictionary) -> void:
@@ -322,6 +302,5 @@ func _interact_maze_switch(interaction: Dictionary) -> void:
 	GameState.save_game()
 	AudioManager.play_sfx("confirm")
 	exp._rebuild_markers()
-	exp._update_context_prompt()
 	exp._hud.set_controls_enabled(false)
 	exp._hud.show_message(label, message, "gold")

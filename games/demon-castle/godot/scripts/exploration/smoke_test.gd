@@ -55,10 +55,12 @@ func _ready() -> void:
 			break
 	_exploration._activate_room(shop_room, shop_stand, "left", false, false, false, false, 50)
 	await get_tree().create_timer(0.25).timeout
-	_exploration._try_interact()
+	var shop_dir: String = _exploration._direction_from_delta(Vector2(shop_tile - shop_stand))
+	Input.action_press("move_" + shop_dir)
+	_exploration._try_step(shop_dir, true)
 	await get_tree().process_frame
-	if not _exploration._overlay_open:
-		_fail("Shop did not open from an adjacent tile")
+	if not _exploration._overlay_open or _exploration.player_tile != shop_stand:
+		_fail("Shop should open without stepping onto its owner")
 		return
 	var shop = _exploration._active_overlay
 	var gold_before: int = GameState.gold
@@ -76,6 +78,11 @@ func _ready() -> void:
 		return
 	_exploration._close_overlay()
 	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release("move_" + shop_dir)
+	if _exploration._overlay_open or _exploration.player_tile != shop_stand:
+		_fail("Holding a direction re-opened a dismissed shop")
+		return
 	# 数据迁移后 safe 房间（含 gate-hall 失落前厅）不再刷明雷；把明雷生成
 	# 断言迁移到有随机遭遇表的战斗房间 orig-5 验证，随后回到 gate-hall 验证
 	# 祈祷/休息/传送 overlay（测试意图不变，仅房间随数据设计调整）。
@@ -90,7 +97,7 @@ func _ready() -> void:
 	# Confirm it before interacting with the altar next to the fixture.
 	if _exploration._hud.is_message_open():
 		_exploration._hud.close_message()
-	_exploration._try_interact()
+	_exploration._try_step("down")
 	await get_tree().process_frame
 	if not _exploration._overlay_open:
 		_fail("Prayer overlay did not open from an adjacent tile")
@@ -108,39 +115,63 @@ func _ready() -> void:
 	if _exploration.current_room_id != "gate-approach":
 		_fail("Prayer teleport did not rebuild the destination room")
 		return
-	var chest_room := "orig-5"
-	var chest_marker: Dictionary = {}
-	for raw_it in DataDB.room(chest_room).get("interactables", []):
-		if raw_it is Dictionary and raw_it.get("type") == "chest":
-			chest_marker = raw_it
-			break
-	if chest_marker.is_empty():
-		for id: String in DataDB.rooms_walk:
-			for raw_it in DataDB.room(id).get("interactables", []):
-				if raw_it is Dictionary and raw_it.get("type") == "chest":
-					chest_room = id
-					chest_marker = raw_it
-					break
-			if not chest_marker.is_empty():
-				break
-	if chest_marker.is_empty():
-		_fail("No original chest was injected")
+	# Scene 13: a bookshelf and a bed, not two treasure chests. A tap from
+	# two cells away moves a single step, not a remote pickup.
+	_exploration._activate_room("catacomb-stairs", Vector2i(4, 9), "down", false, false, false, false, 13)
+	await get_tree().process_frame
+	var shelf := Vector2i(4, 7)
+	var potions := GameState.item_count("potion")
+	_exploration._try_tap_to_move(_exploration.get_canvas_transform() * _exploration._tile_center(shelf))
+	await get_tree().create_timer(0.22).timeout
+	if _exploration.player_tile != Vector2i(4, 8) or GameState.item_count("potion") != potions or _exploration._hud.is_message_open():
+		_fail("Approaching the shelf should not give anything away")
 		return
-	var chest_tile: Array = chest_marker.get("tile", [0, 0])
-	_exploration._activate_room(chest_room, Vector2i(int(chest_tile[0]), int(chest_tile[1])), "up", false, false, false)
-	_exploration._execute_interaction({"type": "chest", "data": chest_marker})
-	if not _exploration._hud.is_message_open():
-		_fail("Chest did not open its reward message")
+	for marker in _exploration._marker_layer.get_children():
+		if marker.position in [_exploration._tile_center(shelf), _exploration._tile_center(Vector2i(2, 11))]:
+			_fail("Furniture rewards must stay unmarked")
+			return
+	_exploration._try_tap_to_move(_exploration.get_canvas_transform() * _exploration._tile_center(shelf))
+	if not _exploration._hud.is_message_open() or GameState.item_count("potion") != potions + 1:
+		_fail("Stepping toward the shelf should discover a potion")
 		return
-	var chest: Dictionary = chest_marker.get("chest", {})
-	if not GameState.flags.get(str(chest.get("flag", chest.get("id", ""))), false):
-		_fail("Chest did not persist its original reward flag")
+	_exploration._hud.close_message(true)
+	_exploration._try_step("up")
+	if _exploration._hud.is_message_open() or GameState.item_count("potion") != potions + 1:
+		_fail("A second search must not give another potion")
+		return
+	_exploration._activate_room("catacomb-cistern", Vector2i(12, 7), "down", false, false, false, false, 14)
+	_exploration._try_step("up")
+	if not _exploration._hud.is_message_open() or not GameState.flags.get("orig-chest-14-12-6", false):
+		_fail("Stepping toward a visible chest did not grant its reward")
 		return
 	_exploration._hud.close_message(true)
 	await get_tree().process_frame
-	if _exploration._hud.is_message_open():
-		_fail("Chest message did not close")
+	# Some chests are also mission scripts. Keep one owner, not two payouts.
+	_exploration._activate_room("orig-44", Vector2i(10, 6), "down", false, false, false, false, 44)
+	await get_tree().process_frame
+	var gift := Vector2i(10, 7)
+	if _chest_art_at(gift) != ["chest_closed_3.png"] or not _exploration._interaction_at(Vector2i(10, 11)).is_empty():
+		_fail("Relocated gift must have one chest, not a second pickup at its old coordinates")
 		return
+	_exploration._try_step("down")
+	await get_tree().process_frame
+	if not GameState.flags.get("original-event-46", false) or not _exploration._hud.is_message_open():
+		_fail("Approaching a script-owned chest should run its mission immediately")
+		return
+	_exploration._hud.close_message(true)
+	if _chest_art_at(gift) != ["chest_open.png"] or not _exploration._interaction_at(gift).is_empty():
+		_fail("Opened scripted chest must change art and stop dispensing loot")
+		return
+	_exploration._activate_room("orig-46", Vector2i(9, 7), "left", false, false, false, false, 46)
+	await get_tree().process_frame
+	if not _chest_art_at(Vector2i(8, 7)).is_empty():
+		_fail("The hidden alchemy book must not get chest art")
+		return
+	_exploration._try_step("left")
+	if not GameState.flags.get("original-event-79", false) or not _exploration._hud.is_message_open():
+		_fail("The hidden book should keep its mission effect")
+		return
+	_exploration._hud.close_message(true)
 	_exploration.set_world_paused(true)
 	var paused_tile: Vector2i = _exploration.player_tile
 	_exploration._try_step("down")
@@ -170,7 +201,7 @@ func _ready() -> void:
 			break
 	_exploration.setup("library-seal", boss_stand, "up")
 	await get_tree().create_timer(0.25).timeout
-	_exploration._try_interact()
+	_exploration._try_step(_exploration._direction_from_delta(Vector2(seal_ev_tile - boss_stand)))
 	await get_tree().create_timer(0.35).timeout
 	if not _boss_emitted:
 		_fail("Boss interaction did not emit boss_requested")
@@ -247,6 +278,15 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().quit()
+
+
+func _chest_art_at(tile: Vector2i) -> Array:
+	var textures := []
+	for marker in _exploration._marker_layer.get_children():
+		if marker.position == _exploration._tile_center(tile) and not marker.is_queued_for_deletion():
+			for sprite in marker.find_children("*", "Sprite2D", true, false):
+				textures.append(sprite.texture.resource_path.get_file())
+	return textures
 
 
 func _on_boss_requested(_event_data: Dictionary) -> void:

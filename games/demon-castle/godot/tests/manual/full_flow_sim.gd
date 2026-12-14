@@ -415,15 +415,14 @@ func _rest_at_nearby_altar() -> bool:
 		var altar := _tile_from_array(marker.get("tile", []), Vector2i(-1, -1))
 		for direction in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var stand: Vector2i = altar + direction
-			var interact: Dictionary = world._find_interaction_near_tile(stand)
-			if not _tile_walkable(world.room, stand) or str(interact.get("type", "")) != "prayer" or interact.get("tile") != altar:
+			if not _tile_walkable(world.room, stand):
 				continue
 			if world.player_tile != stand:
 				if _find_tile_path(world.room, world.player_tile, stand, false, true).is_empty():
 					continue
 				await _walk_to_tile(stand, "natural_altar")
 				return true
-			world._try_interact()
+			world._try_step(world._direction_from_delta(Vector2(altar - stand)))
 			await get_tree().process_frame
 			var overlay: Variant = world._active_overlay
 			if overlay == null or not overlay.has_method("_rest_party") or not overlay.has_method("close_prayer"):
@@ -444,14 +443,14 @@ func _dictionary_number(snapshot: Dictionary, hero_id: Variant, key: String) -> 
 func _visit_source_npc(npc_id: String) -> void:
 	var world = _main.world
 	var candidates: Array[Vector2i] = []
+	var tile := Vector2i(-1, -1)
 	for entry in world.room.get("interactables", []):
-		if str(entry.get("id", "")) != npc_id:
+		if str(entry.get("id", "")) != npc_id or not DataDB.npc_active(world.current_room_id, entry):
 			continue
-		var tile := _tile_from_array(entry.get("tile", []), Vector2i(-1, -1))
-		for side in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		tile = _tile_from_array(entry.get("tile", []), Vector2i(-1, -1))
+		for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var stand: Vector2i = tile + side
-			var match_at: Dictionary = world._find_interaction_near_tile(stand)
-			if str(match_at.get("data", {}).get("id", "")) == npc_id:
+			if _tile_walkable(world.room, stand):
 				candidates.append(stand)
 	var reachable: Array[Vector2i] = []
 	for stand in candidates:
@@ -472,7 +471,7 @@ func _visit_source_npc(npc_id: String) -> void:
 		_mark_stuck("source_npc_no_progress", npc_id)
 		_finish("partial")
 		return
-	world._try_interact()
+	world._try_step(world._direction_from_delta(Vector2(tile - world.player_tile)))
 	await get_tree().process_frame
 	var overlay: Variant = world._active_overlay
 	if overlay == null or not overlay.has_method("_select") or str(overlay.get("_npc").get("id", "")) != npc_id:
@@ -1956,7 +1955,7 @@ func _engage_room_event(room_id: String, event_data: Dictionary) -> void:
 		"party_levels": _active_levels(),
 	})
 	var encounter_id := str(event_data.get("encounter", ""))
-	world._try_interact()
+	world._try_step(world._direction_from_delta(Vector2(_event_tile(room_id) - world.player_tile)))
 	if encounter_id.is_empty():
 		# Non-battle event: wait for the cutscene or message it may open.
 		for _i in range(8):

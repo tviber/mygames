@@ -57,7 +57,6 @@ FORCE_ONE_WAY = {
     ("library-seal", "orig-50"),
     ("orig-32", "orig-50"),
     ("orig-38", "orig-50"),
-    ("orig-53", "orig-50"),
     ("orig-66", "gate-approach"),
     ("clock-bridge", "orig-50"),
     ("orig-42", "orig-50"),

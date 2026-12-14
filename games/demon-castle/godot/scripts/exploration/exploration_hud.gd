@@ -15,8 +15,6 @@ var _theme: Theme
 var _root: Control
 var _area_panel: PanelContainer
 var _room_label: Label
-var _context_panel: PanelContainer
-var _context_label: Label
 var _banner_panel: PanelContainer
 var _banner_area_label: Label
 var _banner_room_label: Label
@@ -97,12 +95,6 @@ func _show_toast_now(message: String, tone: String, duration: float) -> void:
 	_toast_tween.tween_callback(_hide_toast)
 
 
-func set_context(text_value: String) -> void:
-	_context_label.text = text_value
-	var has_context := not text_value.is_empty()
-	_context_panel.visible = has_context and not _message_open
-
-
 func set_controls_enabled(value: bool) -> void:
 	_controls_enabled = value
 	if _menu_button != null:
@@ -110,8 +102,6 @@ func set_controls_enabled(value: bool) -> void:
 		_menu_button.modulate = Color(1, 1, 1, 1) if value else Color(1, 1, 1, 0.55)
 	if _map_button != null:
 		_map_button.disabled = not value
-	if not value:
-		set_context("")
 
 
 func set_world_hud_visible(value: bool) -> void:
@@ -153,7 +143,6 @@ func show_message(title_value: String, body_value: String, tone: String = "gold"
 	_message_open = true
 	set_virtual_stick(Vector2.ZERO, Vector2.ZERO, false)
 	virtual_stick_cancelled.emit()
-	_context_panel.visible = false
 	var tween := create_tween()
 	tween.tween_property(_message_card, "modulate", Color(1, 1, 1, 1), 0.14)
 
@@ -214,7 +203,6 @@ func _build_interface() -> void:
 	_build_top_left()
 	_build_virtual_stick()
 	_build_touch_controls()
-	_build_context_prompt()
 	_build_room_banner()
 	_build_toast()
 	_build_overlay_layer()
@@ -347,33 +335,6 @@ func _build_touch_controls() -> void:
 	_map_button.name = "MapButton"
 	_map_button.focus_mode = Control.FOCUS_NONE
 	_root.add_child(_map_button)
-
-
-func _build_context_prompt() -> void:
-	_context_panel = PanelContainer.new()
-	_context_panel.name = "ContextPrompt"
-	_context_panel.anchor_left = 0.5
-	_context_panel.anchor_top = 1.0
-	_context_panel.anchor_right = 0.5
-	_context_panel.anchor_bottom = 1.0
-	_context_panel.offset_left = -280.0
-	_context_panel.offset_top = -118.0
-	_context_panel.offset_right = 280.0
-	_context_panel.offset_bottom = -64.0
-	_context_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_context_panel.add_theme_stylebox_override("panel", UIStyle.panel_style(
-		Color(UIStyle.BG, 0.78),
-		Color.TRANSPARENT,
-		16,
-		false
-	))
-	_context_panel.visible = false
-	_root.add_child(_context_panel)
-	_context_label = UIStyle.make_label("", 17, UIStyle.TEXT)
-	_context_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_context_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_context_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_context_panel.add_child(_context_label)
 
 
 func _build_room_banner() -> void:
@@ -581,15 +542,12 @@ func _apply_responsive_layout() -> void:
 	_place_control(_map_button, Rect2(design.x - 90.0, 14.0, 76.0, 44.0))
 	if compact:
 		_place_control(_menu_button, Rect2(design.x - 134.0, design.y - 60.0, 120.0, 46.0))
-		var context_width := minf(500.0, design.x - 320.0)
-		_place_control(_context_panel, Rect2((design.x - context_width) * 0.5, design.y - 58.0, context_width, 46.0))
 		_place_control(_banner_panel, Rect2((design.x - 280.0) * 0.5, 150.0, 280.0, 40.0))
 		_place_control(_toast_panel, Rect2((design.x - 400.0) * 0.5, 278.0, 400.0, 46.0))
 		var message_width := minf(700.0, design.x - 24.0)
 		_place_control(_message_card, Rect2((design.x - message_width) * 0.5, design.y - 292.0, message_width, 280.0))
 	else:
 		_place_control(_menu_button, Rect2(design.x - 144.0, design.y - 64.0, 126.0, 46.0))
-		_place_control(_context_panel, Rect2((design.x - 560.0) * 0.5, design.y - 104.0, 560.0, 46.0))
 		_place_control(_banner_panel, Rect2((design.x - 420.0) * 0.5, 86.0, 420.0, 58.0))
 		_place_control(_toast_panel, Rect2((design.x - 520.0) * 0.5, 250.0, 520.0, 50.0))
 		_place_control(_message_card, Rect2((design.x - 820.0) * 0.5, design.y - 300.0, 820.0, 280.0))

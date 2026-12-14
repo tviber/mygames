@@ -281,7 +281,7 @@ func _services() -> void:
 	GameState.new_game()
 	_world._activate_room("orig-50", Vector2i(-1, -1), "down", false, false, false, false, 50)
 	for exact_tile in [Vector2i(5, 4), Vector2i(6, 4)]:
-		var match: Dictionary = _world._find_interaction_near_tile(exact_tile)
+		var match: Dictionary = _world._interaction_at(exact_tile)
 		_check(match.get("tile", Vector2i(-1, -1)) == exact_tile and match.get("type") == "npc",
 			"an adjacent service intercepted the exact tile " + str(exact_tile))
 	var director := get_node_or_null("/root/MissionDirector")

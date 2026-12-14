@@ -8,6 +8,10 @@ const UILayout = preload("res://scripts/core/ui_layout.gd")
 
 var _npc: Dictionary
 var _feedback: Label
+var _intro: Label
+var _choices: Array[Button] = []
+var _back: Button
+var _finished := false
 
 
 func show_npc(npc: Dictionary) -> void:
@@ -36,27 +40,28 @@ func show_npc(npc: Dictionary) -> void:
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	var intro := UIStyle.make_body_label(_intro_text(npc), 18, UIStyle.TEXT)
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(intro)
+	_intro = UIStyle.make_body_label(_intro_text(npc), 18, UIStyle.TEXT)
+	_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(_intro)
 	_feedback = UIStyle.make_body_label("", 16, UIStyle.SAGE)
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_feedback)
-	var options: Array = npc.get("options", [])
+	var options: Array = MissionDirector.service_options(str(npc["id"]))
 	var first_button: Button
 	for i in range(options.size()):
 		var button := _button(str(options[i].get("label", "确认")))
+		_choices.append(button)
 		body.add_child(button)
 		button.pressed.connect(_select.bind(i))
 		if first_button == null:
 			first_button = button
-	var close_button := _button("返回")
-	close_button.pressed.connect(_close)
-	stack.add_child(close_button)
+	_back = _button("返回")
+	_back.pressed.connect(_close)
+	stack.add_child(_back)
 	if first_button != null:
 		first_button.grab_focus()
 	else:
-		close_button.grab_focus()
+		_back.grab_focus()
 
 
 func _intro_text(npc: Dictionary) -> String:
@@ -105,14 +110,24 @@ func _button(label: String) -> Button:
 
 
 func _select(index: int) -> void:
-	var director := get_node_or_null("/root/MissionDirector")
-	if director == null:
+	if _finished:
 		return
-	var result: Dictionary = director.call("commit_npc", str(_npc.get("id", "")), index)
+	var npc_id := str(_npc["id"])
+	var result: Dictionary = MissionDirector.commit_npc(npc_id, index)
+	if bool(result.get("declined", false)):
+		_close()
+		return
 	var message := str(result.get("message", ""))
+	message = message.trim_prefix(_intro.text + "\n")
 	_feedback.text = message if not message.is_empty() else ("已完成。" if bool(result.get("ok", false)) else "条件不符。")
 	_feedback.add_theme_color_override("font_color", UIStyle.SAGE if bool(result.get("ok", false)) else UIStyle.BLOOD_SOFT)
 	if bool(result.get("ok", false)):
+		if not DataDB.npc_active(GameState.current_room, _npc) or MissionDirector.service_options(npc_id).is_empty():
+			_finished = true
+			for choice in _choices:
+				choice.disabled = true
+				choice.hide()
+			_back.grab_focus()
 		AudioManager.play_sfx("confirm")
 		service_committed.emit(result)
 		if result.has("destination_room"):
@@ -120,6 +135,7 @@ func _select(index: int) -> void:
 
 
 func _close() -> void:
+	_finished = true
 	hide()
 	closed.emit()
 

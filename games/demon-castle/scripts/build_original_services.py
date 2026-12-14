@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from copy import deepcopy
 import json
+import re
 from collections import defaultdict, deque
 from pathlib import Path
 
@@ -86,6 +87,31 @@ def get_options(scene, p, service):
         return [free_start(p, label, i) for i, label in enumerate(labels)
                 if label and label not in ("取消", "离开")]
     return [free_start(p, BUTTONS.get(service, "确认"))]
+
+
+def sprite_page(scene, sprite, service):
+    """Map sprite IDs (one-based in script commands) to the visible event page."""
+    page = {}
+    for cmd in scene["script"]["commands"]:
+        args = cmd["args"]
+        if len(args) < 2 or args[1] != str(sprite["index"] + 1):
+            continue
+        if cmd["op"] == "msprite" and len(args) >= 4:
+            page["position"] = [int(args[2]), int(args[3])]
+        if cmd["op"] == "dsprite" or (cmd["op"] == "show" and args[2:] == ["0"]):
+            guard = re.fullmatch(r"(!?)event\[(\d+)\]", "&".join(cmd["guards"]))
+            if guard:
+                page["show_if_event" if guard[1] else "hide_if_event"] = int(guard[2])
+    if service == "shop" and int(sprite["sprite"]) == 30:
+        # The shop command belongs to the front of the counter. Its fairy
+        # has no commands and stands two tiles behind that interaction.
+        for actor in scene["sprites"]:
+            if (int(actor["sprite"]), actor["x"], actor["y"]) == (19, sprite["x"], sprite["y"] - 2):
+                page.update(visual_tile=[actor["x"], actor["y"]], visual_art=19)
+    # Playtest override: omit the roaming blue hint fairy, not the later story NPCs.
+    if scene["scene"] in (50, 105) and int(sprite["sprite"]) == 17 and (sprite["x"], sprite["y"]) == (13, 10):
+        page["hidden"] = True
+    return page
 
 
 def compile_services(source, service_data):
@@ -171,6 +197,14 @@ def compile_services(source, service_data):
                     and k.startswith(f"scene-{scene}-")],
                 "options": get_options(scene,p,svc), "commands": commands(raw),
             }
+            model.update(sprite_page(s, p, svc))
+            if pair in ((2, 0), (25, 6)):
+                # The remaining page has dialogue but no further item transfer.
+                model["dialogue_after_event"] = 112 if scene == 2 else 80
+            if pair == (11, 0):
+                model["hide_if_event"] = 97  # the switch has only its !event[97] page
+            if pair == (15, 1):
+                model["options"][1]["action"] = "decline"
             if pair == (39, 2):
                 model["prayer_refs"] = ["scene-39-stone-oracle"]
             if pair in {(29, 1), (39, 1), (44, 0), (46, 0), (49, 0), (51, 13),
@@ -205,7 +239,8 @@ def place(doc, services):
         base = [v for v in base if legacy.get(v.get("type")) not in scopes]
         # Preserve legacy prayer markers where they still offer a sanctuary, but original
         # prayer shrines and hut rest/save take over their legacy spot.
-        if rid in ("orig-39", "orig-50", "orig-51"):
+        # The old bridge altar occupied the only landing in front of scene 40.
+        if rid in ("orig-39", "orig-50", "orig-51", "clock-bridge"):
             base = [v for v in base if v.get("type") != "prayer"]
         if any(p["scene"] == 113 and p["service"] == "task" for p in assigned):
             base = [v for v in base if not v.get("chest", {}).get("id", "").startswith("time-gate-chest-")]
@@ -259,7 +294,7 @@ def place(doc, services):
             reachable=walk
         used=defaultdict(set)
         for npc in assigned:
-            original=tuple(npc["source_tile"])
+            original=tuple(npc.get("position", npc["source_tile"]))
             scene_chests = {
                 tile for scene, tile in source_chests if scene == int(npc["scene"])
             }
@@ -268,7 +303,10 @@ def place(doc, services):
                 and npc["service"] in ("gift", "task")
             available = reachable - block - used[npc["scene"]] - (scene_chests - ({original} if own_chest else set()))
             adjacent=any((original[0]+dx,original[1]+dy) in reachable for dx,dy in neighbors)
-            if (original not in block and original not in used[npc["scene"]] and (original not in scene_chests or own_chest)
+            # Leave the only crossing open. The guide still faces the bridge.
+            if rid == "clock-bridge" and npc["id"] == "npc-s011-01" and (32, 8) in available:
+                tile = (32, 8)
+            elif (original not in block and original not in used[npc["scene"]] and (original not in scene_chests or own_chest)
                   and adjacent and 0<=original[1]<len(grid) and 0<=original[0]<len(grid[original[1]])):
                 tile=original
             elif available:
@@ -279,6 +317,8 @@ def place(doc, services):
             base.append({"type":"npc","id":npc["id"],"label":npc["label"],"tile":list(tile),
                          "scene":npc["scene"],"source_ref":npc["source_ref"],"art":npc["art"],
                          "service":npc["service"],"source":"original_services"})
+            if "visual_tile" in npc:
+                base[-1].update(visual_tile=npc["visual_tile"], visual_art=npc["visual_art"])
     return doc
 
 

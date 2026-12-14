@@ -24,7 +24,7 @@ func _ready() -> void:
 		return
 
 	# Enter the furnace seat from the bell tower's upper-left archway.
-	await _place(main, world, "clock-bell", Vector2i(4, 5), "up")
+	await _place(main, world, "clock-bell", Vector2i(4, 7), "up")
 	world._try_step("up")
 	await get_tree().create_timer(0.4).timeout
 	await _settle(main, world)
@@ -37,7 +37,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.4).timeout
 	await _settle(main, world)
 	_check(world.current_room_id == "clock-bell", "leaving the furnace seat downward should return to the bell tower")
-	_check(world.player_tile == Vector2i(4, 5), "bell tower arrival should be in front of the archway door (4,5)")
+	_check(world.player_tile == Vector2i(4, 7), "bell tower arrival should be in front of the archway door (4,7)")
 
 	# The upper archway must lead to the library atrium.
 	await _place(main, world, "clock-sanctum", Vector2i(7, 6), "up")

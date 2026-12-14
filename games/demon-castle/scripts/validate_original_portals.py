@@ -15,18 +15,32 @@ SNAPSHOT = ROOT / "reference" / "scene-events.json"
 # These used to be absent or routed to the wrong map in the remake. Treat a
 # removed binding as an error, not as a reduction in the sample denominator.
 REQUIRED_REFS = {
+    6: ("hotspot:1:0",),
     8: ("hotspot:2:0", "hotspot:3:0", "hotspot:4:0", "hotspot:5:1",
         "hotspot:5:5", "hotspot:5:8"),
     9: ("hotspot:1:0", "hotspot:2:0", "hotspot:3:0"),
+    10: ("hotspot:3:0",),
     11: ("hotspot:0:0",),
+    12: ("hotspot:0:0",),
     13: ("hotspot:0:0",),
     14: ("hotspot:0:0",),
     15: ("hotspot:0:0",),
     16: ("hotspot:0:0", "hotspot:1:0"),
     17: ("hotspot:0:0",),
-    28: ("hotspot:2:0",),
+    22: ("hotspot:1:0",),
+    23: ("hotspot:0:0",),
+    24: ("hotspot:1:0",),
+    25: ("hotspot:0:0",),
+    28: ("hotspot:1:0", "hotspot:2:0"),
+    29: ("hotspot:0:0",),
     30: ("hotspot:0:0", "hotspot:1:0"),
     31: ("hotspot:0:0",),
+    32: ("hotspot:0:0",),
+    42: ("hotspot:1:0", "hotspot:8:0"),
+    43: ("hotspot:0:0", "hotspot:1:0"),
+    44: ("hotspot:0:0", "hotspot:2:0"),
+    52: ("hotspot:1:0",),
+    53: ("hotspot:0:0",),
     66: ("hotspot:3:0",),
     76: ("hotspot:1:0",),
     77: ("hotspot:0:0",),
@@ -43,6 +57,7 @@ SCRIPTED_REFS = {
     (31, "sprite:2:20"): "救援完成后前往忆之小屋",
     (31, "sprite:5:16"): "服务选项选择传送",
     (32, "sprite:2:17"): "服务选项选择传送",
+    (53, "sprite:2:17"): "绿精灵传送至忆之小屋，北门返回地下墓穴一层",
 }
 
 # Exact deviations where the threshold is culled by the current artwork/mask.

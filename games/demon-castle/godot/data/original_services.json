@@ -1426,7 +1426,8 @@
           "guards": [],
           "raw": "say 1 0 恶魔城中没有人能帮助你们，进去后先找到一层左上方长廊中的(忆之小屋)，地图上显示的绿色房间，那里是生命补给和储存记录的地方。"
         }
-      ]
+      ],
+      "dialogue_after_event": 112
     },
     "npc-s002-01": {
       "id": "npc-s002-01",
@@ -1618,7 +1619,8 @@
           ],
           "raw": "info 墓前有十字凹槽"
         }
-      ]
+      ],
+      "hide_if_event": 66
     },
     "npc-s004-01": {
       "id": "npc-s004-01",
@@ -1738,7 +1740,8 @@
           ],
           "raw": "info 墓前有十字凹槽"
         }
-      ]
+      ],
+      "hide_if_event": 66
     },
     "npc-s010-04": {
       "id": "npc-s010-04",
@@ -1841,7 +1844,8 @@
           ],
           "raw": "trigger 97"
         }
-      ]
+      ],
+      "hide_if_event": 97
     },
     "npc-s011-01": {
       "id": "npc-s011-01",
@@ -1899,7 +1903,8 @@
           ],
           "raw": "trigger 110"
         }
-      ]
+      ],
+      "hide_if_event": 110
     },
     "npc-s012-00": {
       "id": "npc-s012-00",
@@ -2061,7 +2066,7 @@
         },
         {
           "label": "否",
-          "action": "script",
+          "action": "decline",
           "choice": 1
         }
       ],
@@ -2113,7 +2118,8 @@
           ],
           "raw": "trigger 12"
         }
-      ]
+      ],
+      "hide_if_event": 12
     },
     "npc-s015-02": {
       "id": "npc-s015-02",
@@ -4261,6 +4267,11 @@
           "guards": [],
           "raw": "say 1 0 藏书馆的密室里有一位神秘的老爷爷，他那里搜藏了城堡中很多的宝物。"
         }
+      ],
+      "show_if_event": 12,
+      "position": [
+        5,
+        9
       ]
     },
     "npc-s025-02": {
@@ -4383,7 +4394,8 @@
           ],
           "raw": "trigger 22"
         }
-      ]
+      ],
+      "hide_if_event": 22
     },
     "npc-s025-06": {
       "id": "npc-s025-06",
@@ -4502,7 +4514,8 @@
           "guards": [],
           "raw": "info (书架上空出一格)"
         }
-      ]
+      ],
+      "dialogue_after_event": 80
     },
     "npc-s026-01": {
       "id": "npc-s026-01",
@@ -4686,6 +4699,7 @@
           "raw": "info (新任务开启"
         }
       ],
+      "hide_if_event": 31,
       "once": true
     },
     "npc-s031-02": {
@@ -4848,6 +4862,7 @@
           "raw": "scene 50 4 8 2"
         }
       ],
+      "hide_if_event": 37,
       "requires_event": 36,
       "once": true
     },
@@ -5709,7 +5724,8 @@
           ],
           "raw": "trigger 39"
         }
-      ]
+      ],
+      "hide_if_event": 39
     },
     "npc-s040-05": {
       "id": "npc-s040-05",
@@ -5795,6 +5811,7 @@
           "raw": "trigger 46"
         }
       ],
+      "hide_if_event": 46,
       "once": true
     },
     "npc-s045-00": {
@@ -6430,7 +6447,8 @@
           ],
           "raw": "trigger 64"
         }
-      ]
+      ],
+      "hide_if_event": 64
     },
     "npc-s046-00": {
       "id": "npc-s046-00",
@@ -8471,6 +8489,7 @@
           "raw": "trigger 75"
         }
       ],
+      "hide_if_event": 75,
       "once": true
     },
     "npc-s050-00": {
@@ -8551,7 +8570,8 @@
           "guards": [],
           "raw": "say 1 0 忆之小屋，恶魔城中最安全的地方。城堡里补给点很少，身上要带足补给物品。"
         }
-      ]
+      ],
+      "hidden": true
     },
     "npc-s050-03": {
       "id": "npc-s050-03",
@@ -8712,7 +8732,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        14,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s050-07": {
       "id": "npc-s050-07",
@@ -8772,7 +8797,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        18,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s050-08": {
       "id": "npc-s050-08",
@@ -8805,6 +8835,11 @@
           "guards": [],
           "raw": "say 9 5 我现在已经恢复了很多，很抱歉暂时帮不上你们忙，请一定要救出威廉和辛普。"
         }
+      ],
+      "show_if_event": 37,
+      "position": [
+        3,
+        11
       ]
     },
     "npc-s051-05": {
@@ -11263,6 +11298,7 @@
           "raw": "asave"
         }
       ],
+      "hide_if_event": 114,
       "once": true,
       "free_payment": true
     },
@@ -12500,6 +12536,7 @@
           "raw": "trigger 113"
         }
       ],
+      "hide_if_event": 113,
       "once": true
     },
     "npc-s051-17": {
@@ -12588,6 +12625,7 @@
           "raw": "asave"
         }
       ],
+      "hide_if_event": 115,
       "once": true,
       "free_payment": true
     },
@@ -12770,6 +12808,7 @@
           "raw": "trigger 67"
         }
       ],
+      "hide_if_event": 67,
       "once": true
     },
     "npc-s053-02": {
@@ -13545,6 +13584,7 @@
           "raw": "asave"
         }
       ],
+      "hide_if_event": 95,
       "once": true,
       "free_payment": true
     },
@@ -13610,7 +13650,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        18,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s104-07": {
       "id": "npc-s104-07",
@@ -13668,7 +13713,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        14,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s104-08": {
       "id": "npc-s104-08",
@@ -13906,7 +13956,8 @@
           "guards": [],
           "raw": "say 3 0 欢迎来到忆之小屋，恶魔城中最安全的地方。这里可以放心的休息和补给各种物品装备。"
         }
-      ]
+      ],
+      "hidden": true
     },
     "npc-s105-03": {
       "id": "npc-s105-03",
@@ -14114,7 +14165,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        14,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s105-09": {
       "id": "npc-s105-09",
@@ -14174,7 +14230,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        18,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s106-00": {
       "id": "npc-s106-00",
@@ -14384,7 +14445,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        14,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s106-06": {
       "id": "npc-s106-06",
@@ -14446,7 +14512,12 @@
           ],
           "raw": "shop 1"
         }
-      ]
+      ],
+      "visual_tile": [
+        18,
+        5
+      ],
+      "visual_art": 19
     },
     "npc-s106-07": {
       "id": "npc-s106-07",
@@ -14777,6 +14848,7 @@
           "raw": "trigger 101"
         }
       ],
+      "hide_if_event": 99,
       "once": true
     },
     "npc-s113-01": {
@@ -14872,6 +14944,7 @@
           "raw": "trigger 101"
         }
       ],
+      "hide_if_event": 100,
       "once": true
     },
     "npc-s113-08": {

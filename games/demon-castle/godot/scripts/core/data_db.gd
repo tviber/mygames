@@ -250,10 +250,32 @@ func _has_scene_property() -> bool:
 	return false
 
 
+func chest_opened(marker: Dictionary) -> bool:
+	var chest: Dictionary = marker.get("chest", {})
+	var flag := str(chest.get("flag", chest.get("id", "")))
+	if not flag.is_empty() and GameState.flags.get(flag, false):
+		return true
+	if marker.get("type") != "npc":
+		return false
+	var npc_id := str(marker.get("id", ""))
+	var event := int(original_npc(npc_id).get("hide_if_event", -1))
+	return bool(GameState.flags.get("npc-used:" + npc_id, false)) or (
+		event >= 0 and bool(GameState.flags.get("original-event-%d" % event, false))
+	)
+
+
 func npc_active(room_id: String, marker: Dictionary) -> bool:
 	var npc := original_npc(str(marker.get("id", "")))
 	if npc.is_empty() or int(npc.get("scene", -1)) != active_scene_for_room(room_id):
 		return false
+	if bool(npc.get("hidden", false)) or (marker.has("chest") and chest_opened(marker)):
+		return false
+	for key in ["show_if_event", "hide_if_event"]:
+		if not npc.has(key):
+			continue
+		var triggered := bool(GameState.flags.get("original-event-%d" % int(npc[key]), false))
+		if triggered != (key == "show_if_event"):
+			return false
 	if bool(npc.get("once", false)) and bool(GameState.flags.get("npc-used:" + str(npc["id"]), false)):
 		return false
 	return true
@@ -336,10 +358,7 @@ func original_item_target(original_item_id: Variant) -> Dictionary:
 
 
 func _apply_original_chest_interactables() -> void:
-	## Inject original-faithful chests as `chest` interactables.  A source-game
-	## chest is a closed sprite sitting on top of the opened-chest map tile; the
-	## remake baked the opened tile into the background but never placed the
-	## closed sprite.  These interactables restore that layer.
+	# Source sprites include both visible chests and unmarked scenery finds.
 	var chests_value: Variant = original_chests.get("rooms", {})
 	if not (chests_value is Dictionary):
 		return
@@ -381,6 +400,14 @@ func _apply_original_chest_interactables() -> void:
 				var other_scene := int(raw_other.get(
 					"originalSourceScene", raw_other.get("source_scene", raw_other.get("scene", -1))
 				))
+				# Scripted loot must retain its mission guards and rewards, even
+				# if the placement pass moved the marker to an accessible tile.
+				if other_scene == chest_scene and raw_other.get("service") in ["gift", "task"]:
+					var npc := original_npc(str(raw_other.get("id", "")))
+					if npc.get("source_tile", []) == tile:
+						raw_other["chest"] = chest.duplicate(true)
+						occupied = true
+						break
 				if (
 					other_tile.size() >= 2
 					and int(other_tile[0]) == int(tile[0])
