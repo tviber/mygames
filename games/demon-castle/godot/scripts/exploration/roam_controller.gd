@@ -198,6 +198,22 @@ func _spawn_roam_monsters() -> void:
 		})
 
 
+# A visible monster only engages when the player steps onto the tile it
+# actually occupies.  Adjacent tiles — the whole 3x3 ring around the roamer —
+# must not trigger, otherwise battles start while a full tile of space is
+# still visible.  The roamer's tile is derived from its on-screen position so
+# a mid-tween roamer counts as the tile it is visually standing on.
+func _touches_player(holder: Node2D) -> bool:
+	if exp._player == null or holder == null or not is_instance_valid(holder):
+		return false
+	var tile := float(exp.tile_size)
+	var roamer_tile := Vector2i(
+		int(floor(holder.position.x / tile)),
+		int(floor(holder.position.y / tile))
+	)
+	return roamer_tile == exp.player_tile
+
+
 func _check_player_contact() -> bool:
 	# Synchronous contact test used when the avatar lands on a tile, so a
 	# visible roamer is engaged the instant we step onto/near it, before any
@@ -208,12 +224,9 @@ func _check_player_contact() -> bool:
 		return false
 	if exp._player == null or exp._roam_monsters.is_empty():
 		return false
-	var reach := float(exp.tile_size) * 0.72
 	for m in exp._roam_monsters:
 		var holder: Node2D = m.get("node")
-		if holder == null or not is_instance_valid(holder):
-			continue
-		if holder.position.distance_to(exp._player.position) <= reach:
+		if _touches_player(holder):
 			exp._trigger_room_encounter(int(m.get("id", -1)))
 			return true
 	return false
@@ -235,7 +248,7 @@ func _update_roam_monsters(delta: float) -> void:
 		if not active_world:
 			continue
 		if exp._roam_grace_timer <= 0.0 and exp._player != null:
-			if holder.position.distance_to(exp._player.position) <= float(exp.tile_size) * 0.72:
+			if _touches_player(holder):
 				exp._trigger_room_encounter(int(m.get("id", -1)))
 				return
 		if bool(m.get("moving", false)):

@@ -464,17 +464,14 @@ func layout_fighters(view_size: Vector2) -> void:
 		Vector2(240.0, 238.0),
 		Vector2(425.0, 286.0),
 	]
-	var enemy_sizes: Array[Vector2] = [
-		Vector2(178.0, 242.0),
-		Vector2(188.0, 258.0),
-		Vector2(178.0, 242.0),
-	]
+	# Every enemy renders at the same size regardless of how many are in the
+	# encounter; only the positions stagger to fit 1/2/3 combatants.  Scaling
+	# the sprite by enemy count made a lone enemy huge and a trio tiny.
+	var enemy_size := Vector2(184.0, 248.0)
 	if b.enemies.size() == 2:
 		enemy_positions = [Vector2(130.0, 270.0), Vector2(350.0, 236.0)]
-		enemy_sizes = [Vector2(215.0, 260.0), Vector2(225.0, 275.0)]
 	elif b.enemies.size() == 1:
 		enemy_positions = [Vector2(300.0, 222.0)]
-		enemy_sizes = [Vector2(270.0, 300.0)]
 
 	var ally_layout := ally_card_layout(b.allies.size(), view_size, false)
 
@@ -482,7 +479,7 @@ func layout_fighters(view_size: Vector2) -> void:
 		var view: Control = b.enemies[index].get("view", null)
 		if view != null:
 			view.position = enemy_positions[mini(index, enemy_positions.size() - 1)]
-			view.size = enemy_sizes[mini(index, enemy_sizes.size() - 1)]
+			view.size = enemy_size
 	for index in range(b.allies.size()):
 		var view: Control = b.allies[index].get("view", null)
 		if view != null and not ally_layout.is_empty():
@@ -568,17 +565,13 @@ func layout_compact_fighters() -> void:
 		Vector2(414.0, 76.0),
 		Vector2(516.0, 96.0),
 	]
-	var enemy_sizes: Array[Vector2] = [
-		Vector2(94.0, 120.0),
-		Vector2(102.0, 130.0),
-		Vector2(94.0, 120.0),
-	]
+	# Same fixed enemy size in compact mode too; encounter size only changes
+	# where the enemies stand, never how big each one is drawn.
+	var enemy_size := Vector2(98.0, 125.0)
 	if b.enemies.size() == 2:
 		enemy_positions = [Vector2(320.0, 90.0), Vector2(485.0, 64.0)]
-		enemy_sizes = [Vector2(138.0, 166.0), Vector2(150.0, 180.0)]
 	elif b.enemies.size() == 1:
 		enemy_positions = [Vector2(340.0, 48.0)]
-		enemy_sizes = [Vector2(240.0, 220.0)]
 
 	var ally_layout := ally_card_layout(b.allies.size(), b.size, true)
 
@@ -586,7 +579,7 @@ func layout_compact_fighters() -> void:
 		var view: Control = b.enemies[index].get("view", null)
 		if view != null:
 			view.position = enemy_positions[mini(index, enemy_positions.size() - 1)] * scale
-			view.size = enemy_sizes[mini(index, enemy_sizes.size() - 1)] * scale
+			view.size = enemy_size * scale
 	for index in range(b.allies.size()):
 		var view: Control = b.allies[index].get("view", null)
 		if view != null and not ally_layout.is_empty():

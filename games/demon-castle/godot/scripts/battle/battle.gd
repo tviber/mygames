@@ -69,7 +69,6 @@ var _result_waiting := false
 var _result_timeout_token := 0
 var _last_compact_state := false
 var _reward_result: Dictionary = {}
-var _ui_font: Font = null
 var _fx = BattleFxScript.new()
 var _ui = null
 var _ui_scale := 1.0
@@ -140,7 +139,7 @@ func _begin_battle() -> void:
 		return
 	_started = true
 	_load_encounter()
-	_setup_theme()
+	theme = UIStyle.make_theme()
 	_compact = _should_use_compact_layout()
 	_ui_scale = _layout_scale_for_mode()
 	_build_combatants()
@@ -167,11 +166,6 @@ func _load_encounter() -> void:
 	_pacing = _base_pacing * (0.5 if auto_speed_mode == 2 else 1.0)
 	is_scripted_defeat = bool(options.get("scripted_defeat", false))
 	is_scripted_battle = is_scripted_defeat or options.has("party_override")
-
-
-func _setup_theme() -> void:
-	_ui_font = UIStyle.get_body_font()
-	theme = UIStyle.make_theme()
 
 
 func _build_combatants() -> void:
@@ -880,23 +874,6 @@ func _clear_target_highlights() -> void:
 
 func _on_fighter_clicked(uid: String) -> void:
 	if not _waiting_for_command or auto_battle or finished:
-		return
-	if _command_mode == "target" and _target_candidates.has(uid):
-		_target_index = _target_candidates.find(uid)
-		_confirm_selected_target()
-
-
-func _on_party_card_input(event: InputEvent, uid: String) -> void:
-	if not _waiting_for_command or auto_battle or finished:
-		return
-	var activate := false
-	if event is InputEventMouseButton:
-		var mouse_event := event as InputEventMouseButton
-		activate = mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed
-	elif event is InputEventScreenTouch:
-		var touch_event := event as InputEventScreenTouch
-		activate = touch_event.pressed
-	if not activate:
 		return
 	if _command_mode == "target" and _target_candidates.has(uid):
 		_target_index = _target_candidates.find(uid)

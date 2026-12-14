@@ -57,25 +57,25 @@
             13,
             6
           ],
+          "arrival_tile": [
+            11,
+            35
+          ],
           "tiles": [
             [
               12,
-              4
+              5
             ],
             [
               13,
-              4
+              5
             ],
             [
               14,
-              4
+              5
             ],
             [
               15,
-              4
-            ],
-            [
-              13,
               5
             ]
           ]
@@ -229,7 +229,6 @@
       "subtitle": "雨幕中的第一级石阶",
       "bg": "/assets/backdrops/bg-gate.webp",
       "description": "黑铁门在血月下投出巨兽般的影子。雨水沿着断桥裂缝落入深渊，风里带着海盐与铁锈的味道。",
-      "danger": 0.0,
       "encounters": [],
       "onEnter": "intro-gate",
       "onEnterFlag": "introGate",
@@ -329,41 +328,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gate-approach",
-          "label": "退回断桥",
-          "direction": "south",
-          "tile": [
-            11,
-            36
-          ],
-          "spawn_tile": [
-            11,
-            35
-          ],
-          "tiles": [
-            [
-              11,
-              36
-            ],
-            [
-              9,
-              37
-            ],
-            [
-              10,
-              37
-            ],
-            [
-              11,
-              37
-            ],
-            [
-              12,
-              37
-            ]
-          ]
-        },
-        {
           "room": "gate-hall",
           "label": "进入前厅",
           "direction": "north",
@@ -375,38 +339,61 @@
             10,
             10
           ],
+          "arrival_tile": [
+            17,
+            23
+          ],
           "tiles": [
             [
               9,
-              8
+              9
             ],
             [
               10,
-              8
+              9
             ],
             [
               11,
-              8
+              9
             ],
             [
               12,
-              8
-            ],
+              9
+            ]
+          ]
+        },
+        {
+          "room": "gate-approach",
+          "label": "退回断桥",
+          "direction": "south",
+          "tile": [
+            11,
+            36
+          ],
+          "spawn_tile": [
+            11,
+            35
+          ],
+          "arrival_tile": [
+            13,
+            6
+          ],
+          "tiles": [
             [
               9,
-              9
+              36
             ],
             [
               10,
-              9
+              36
             ],
             [
               11,
-              9
+              36
             ],
             [
               12,
-              9
+              36
             ]
           ]
         }
@@ -628,7 +615,6 @@
       "subtitle": "被誓言困住的守门人",
       "bg": "/assets/backdrops/bg-gate.webp",
       "description": "破碎的圣徒雕像环绕着外庭。雨水在石缝间汇聚成细流，门洞深处有什么东西正拖着铁剑靠近。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": {
         "x": 40,
@@ -771,14 +757,15 @@
           ],
           "arrival_tile": [
             20,
-            36
+            35
           ],
           "target_tile": [
             20,
             36
           ],
           "target_scene": 4,
-          "door_group_id": "orig-3:door:20,0"
+          "door_group_id": "orig-3:door:20,0",
+          "one_way": true
         },
         {
           "room": "orig-41",
@@ -802,6 +789,7 @@
           ],
           "target_scene": 41,
           "door_group_id": "orig-3:door:39,5",
+          "one_way": true,
           "tiles": [
             [
               39,
@@ -984,7 +972,6 @@
       "subtitle": "第 1 章",
       "bg": null,
       "description": "白色墓碑与旧礼拜堂散落在月色下，安静却并不空无一人。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -1059,33 +1046,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "throne-antechamber",
-          "label": "退出王座大殿",
-          "direction": "south",
-          "tile": [
-            20,
-            37
-          ],
-          "spawn_tile": [
-            20,
-            36
-          ],
-          "tiles": [
-            [
-              19,
-              37
-            ],
-            [
-              20,
-              37
-            ],
-            [
-              21,
-              37
-            ]
-          ]
-        },
-        {
           "room": "orig-44",
           "label": "前往墓地回廊",
           "direction": "south",
@@ -1098,7 +1058,7 @@
             35
           ],
           "arrival_tile": [
-            2,
+            3,
             1
           ],
           "target_tile": [
@@ -1106,12 +1066,23 @@
             1
           ],
           "target_scene": 44,
-          "door_group_id": "throne-hall:door:20,36",
-          "tiles": [
-            [
-              20,
-              36
-            ]
+          "door_group_id": "throne-hall:door:20,36"
+        },
+        {
+          "room": "throne-antechamber",
+          "label": "退出王座大殿",
+          "direction": "east",
+          "tile": [
+            20,
+            37
+          ],
+          "spawn_tile": [
+            19,
+            37
+          ],
+          "arrival_tile": [
+            9,
+            4
           ]
         },
         {
@@ -1340,7 +1311,6 @@
       "subtitle": "血月下的回声",
       "bg": "/assets/backdrops/bg-throne.webp",
       "description": "黑曜石王座依旧悬浮在破碎月窗前，但王座上已经没有人。真正的德古拉大殿在最终迷宫的尽头等待着。",
-      "danger": 0,
       "encounters": [
         "orig-map-4-a",
         "orig-map-4-b"
@@ -1531,6 +1501,43 @@
       "shop": false,
       "exits": [
         {
+          "room": "orig-6",
+          "label": "前往塔楼过道",
+          "direction": "north",
+          "tile": [
+            3,
+            1
+          ],
+          "spawn_tile": [
+            3,
+            2
+          ],
+          "arrival_tile": [
+            17,
+            36
+          ],
+          "target_tile": [
+            18,
+            36
+          ],
+          "target_scene": 6,
+          "door_group_id": "orig-5:door:0,1",
+          "tiles": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
           "room": "gate-hall",
           "label": "前往失落前厅",
           "direction": "east",
@@ -1544,7 +1551,7 @@
           ],
           "arrival_tile": [
             1,
-            20
+            19
           ],
           "target_tile": [
             1,
@@ -1560,63 +1567,6 @@
             [
               46,
               15
-            ],
-            [
-              47,
-              14
-            ],
-            [
-              47,
-              15
-            ]
-          ]
-        },
-        {
-          "room": "orig-6",
-          "label": "前往塔楼过道",
-          "direction": "west",
-          "tile": [
-            3,
-            1
-          ],
-          "spawn_tile": [
-            3,
-            2
-          ],
-          "arrival_tile": [
-            18,
-            36
-          ],
-          "target_tile": [
-            18,
-            36
-          ],
-          "target_scene": 6,
-          "door_group_id": "orig-5:door:0,1",
-          "tiles": [
-            [
-              2,
-              0
-            ],
-            [
-              3,
-              0
-            ],
-            [
-              4,
-              0
-            ],
-            [
-              2,
-              1
-            ],
-            [
-              3,
-              1
-            ],
-            [
-              4,
-              1
             ]
           ]
         }
@@ -1823,7 +1773,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-5-a",
         "orig-map-5-b"
@@ -1954,14 +1903,28 @@
           ],
           "arrival_tile": [
             3,
-            1
+            2
           ],
           "target_tile": [
             3,
             1
           ],
           "target_scene": 5,
-          "door_group_id": "orig-6:door:15,36"
+          "door_group_id": "orig-6:door:15,36",
+          "tiles": [
+            [
+              17,
+              37
+            ],
+            [
+              18,
+              37
+            ],
+            [
+              19,
+              37
+            ]
+          ]
         },
         {
           "room": "orig-32",
@@ -2202,7 +2165,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-6-a",
         "orig-map-6-b"
@@ -2337,49 +2299,64 @@
       "shop": false,
       "exits": [
         {
-          "room": "gate-bailey",
-          "label": "回到外庭",
-          "direction": "south",
+          "room": "gallery-rest",
+          "label": "登上二楼守烛室",
+          "direction": "north",
           "tile": [
             17,
-            24
+            1
           ],
           "spawn_tile": [
             17,
-            23
+            2
+          ],
+          "arrival_tile": [
+            16,
+            22
           ],
           "tiles": [
             [
+              16,
+              1
+            ],
+            [
               17,
-              24
+              1
+            ],
+            [
+              18,
+              1
             ]
+          ]
+        },
+        {
+          "room": "clock-gears",
+          "label": "前往巨心齿轮室",
+          "direction": "north",
+          "tile": [
+            6,
+            8
+          ],
+          "spawn_tile": [
+            6,
+            9
+          ],
+          "arrival_tile": [
+            7,
+            38
           ]
         },
         {
           "room": "clock-stairs",
           "label": "登上灰烬钟楼",
-          "direction": "up",
+          "direction": "north",
           "tile": [
             28,
             8
           ],
           "spawn_tile": [
-            27,
+            28,
             9
-          ],
-          "tiles": [
-            [
-              28,
-              7
-            ],
-            [
-              28,
-              8
-            ],
-            [
-              28,
-              9
-            ]
           ],
           "arrival_tile": [
             6,
@@ -2387,100 +2364,9 @@
           ]
         },
         {
-          "room": "gallery-approach",
-          "label": "进入镜影画廊",
-          "direction": "east",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire"
-            ]
-          },
-          "lockedMessage": "双生门需要霜与炎两道圣印同时共鸣。",
-          "tile": [
-            34,
-            19
-          ],
-          "spawn_tile": [
-            33,
-            19
-          ],
-          "tiles": [
-            [
-              34,
-              19
-            ]
-          ]
-        },
-        {
-          "room": "orig-20",
-          "label": "前往偏厅过道",
-          "direction": "east",
-          "tile": [
-            32,
-            19
-          ],
-          "spawn_tile": [
-            31,
-            20
-          ],
-          "arrival_tile": [
-            1,
-            8
-          ],
-          "target_tile": [
-            1,
-            8
-          ],
-          "target_scene": 20,
-          "door_group_id": "gate-hall:door:33,19",
-          "tiles": [
-            [
-              32,
-              19
-            ]
-          ]
-        },
-        {
-          "room": "orig-65",
-          "label": "前往最终迷宫",
-          "direction": "east",
-          "tile": [
-            34,
-            20
-          ],
-          "spawn_tile": [
-            33,
-            19
-          ],
-          "arrival_tile": [
-            16,
-            7
-          ],
-          "target_tile": [
-            16,
-            7
-          ],
-          "target_scene": 123,
-          "door_group_id": "gate-hall:door:34,19",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire"
-            ]
-          },
-          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
-          "tiles": [
-            [
-              34,
-              20
-            ]
-          ]
-        },
-        {
           "room": "orig-5",
           "label": "前往塔楼长廊",
-          "direction": "west",
+          "direction": "south",
           "tile": [
             1,
             20
@@ -2502,10 +2388,6 @@
           "tiles": [
             [
               0,
-              19
-            ],
-            [
-              0,
               20
             ],
             [
@@ -2515,66 +2397,113 @@
           ]
         },
         {
-          "room": "clock-gears",
-          "label": "前往巨心齿轮室",
-          "direction": "north",
-          "tile": [
-            6,
-            8
-          ],
-          "tiles": [
-            [
-              6,
-              7
-            ],
-            [
-              6,
-              8
-            ],
-            [
-              6,
-              9
-            ]
-          ],
-          "spawn_tile": [
-            6,
-            9
-          ],
-          "arrival_tile": [
-            7,
-            39
-          ]
-        },
-        {
-          "room": "gallery-rest",
-          "label": "登上二楼守烛室",
-          "direction": "north",
+          "room": "gate-bailey",
+          "label": "回到外庭",
+          "direction": "south",
           "tile": [
             17,
-            1
+            24
+          ],
+          "spawn_tile": [
+            17,
+            23
+          ],
+          "arrival_tile": [
+            10,
+            10
           ],
           "tiles": [
             [
               16,
-              1
+              24
             ],
             [
               17,
-              1
+              24
             ],
             [
               18,
-              1
+              24
             ]
+          ]
+        },
+        {
+          "room": "orig-20",
+          "label": "前往偏厅过道",
+          "direction": "east",
+          "tile": [
+            32,
+            19
           ],
           "spawn_tile": [
-            17,
-            2
+            31,
+            19
+          ],
+          "arrival_tile": [
+            1,
+            7
+          ],
+          "target_tile": [
+            1,
+            8
+          ],
+          "target_scene": 20,
+          "door_group_id": "gate-hall:door:33,19"
+        },
+        {
+          "room": "gallery-approach",
+          "label": "进入镜影画廊",
+          "direction": "east",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "双生门需要霜与炎两道圣印同时共鸣。",
+          "tile": [
+            34,
+            19
+          ],
+          "spawn_tile": [
+            33,
+            19
+          ],
+          "arrival_tile": [
+            1,
+            11
+          ]
+        },
+        {
+          "room": "orig-65",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            34,
+            20
+          ],
+          "spawn_tile": [
+            33,
+            20
           ],
           "arrival_tile": [
             16,
-            22
-          ]
+            7
+          ],
+          "target_tile": [
+            16,
+            7
+          ],
+          "target_scene": 123,
+          "door_group_id": "gate-hall:door:34,19",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire"
+            ]
+          },
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
+          "one_way": true
         }
       ],
       "transitions": [
@@ -3179,7 +3108,6 @@
       "subtitle": "五道圣血源的交汇处",
       "bg": "/assets/backdrops/bg-gate.webp",
       "description": "前厅穹顶刻着五道相连的血源纹章。左侧石阶沉入地下水声，右侧螺旋梯消失在焦黑的钟声里。",
-      "danger": 0.08,
       "search": {
         "id": "gate-statue",
         "label": "检查无首圣徒像",
@@ -3386,33 +3314,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "clock-stairs",
-          "label": "返回螺旋灰梯",
-          "direction": "down",
-          "tile": [
-            6,
-            40
-          ],
-          "spawn_tile": [
-            6,
-            39
-          ],
-          "tiles": [
-            [
-              6,
-              40
-            ],
-            [
-              7,
-              40
-            ],
-            [
-              8,
-              40
-            ]
-          ]
-        },
-        {
           "room": "clock-bell",
           "label": "穿过齿轮桥",
           "direction": "north",
@@ -3423,6 +3324,54 @@
           "spawn_tile": [
             7,
             8
+          ],
+          "arrival_tile": [
+            25,
+            12
+          ]
+        },
+        {
+          "room": "gate-hall",
+          "label": "返回失落前厅",
+          "tile": [
+            7,
+            39
+          ],
+          "spawn_tile": [
+            7,
+            38
+          ],
+          "direction": "south",
+          "arrival_tile": [
+            6,
+            9
+          ],
+          "tiles": [
+            [
+              7,
+              39
+            ],
+            [
+              8,
+              39
+            ]
+          ]
+        },
+        {
+          "room": "clock-stairs",
+          "label": "返回螺旋灰梯",
+          "direction": "south",
+          "tile": [
+            6,
+            40
+          ],
+          "spawn_tile": [
+            6,
+            39
+          ],
+          "arrival_tile": [
+            6,
+            5
           ]
         },
         {
@@ -3434,11 +3383,11 @@
             27
           ],
           "spawn_tile": [
-            11,
+            12,
             27
           ],
           "arrival_tile": [
-            11,
+            10,
             13
           ],
           "target_tile": [
@@ -3446,13 +3395,7 @@
             13
           ],
           "target_scene": 50,
-          "door_group_id": "clock-gears:door:13,27",
-          "tiles": [
-            [
-              13,
-              27
-            ]
-          ]
+          "door_group_id": "clock-gears:door:13,27"
         }
       ],
       "transitions": [
@@ -4129,7 +4072,6 @@
       "subtitle": "时间在这里被碾碎",
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "数十枚青铜齿轮在头顶缓慢咬合。每转动一格，墙上的影子就更苍老一些。",
-      "danger": 0.5,
       "search": {
         "id": "clock-heart",
         "label": "取下停摆的齿轮之心",
@@ -4316,9 +4258,26 @@
       "shop": false,
       "exits": [
         {
+          "room": "clock-gears",
+          "label": "进入齿轮室",
+          "direction": "north",
+          "tile": [
+            6,
+            4
+          ],
+          "spawn_tile": [
+            6,
+            5
+          ],
+          "arrival_tile": [
+            6,
+            39
+          ]
+        },
+        {
           "room": "gate-hall",
           "label": "返回失落前厅",
-          "direction": "down",
+          "direction": "south",
           "tile": [
             6,
             39
@@ -4327,36 +4286,23 @@
             6,
             38
           ],
+          "arrival_tile": [
+            28,
+            9
+          ],
           "tiles": [
+            [
+              5,
+              39
+            ],
             [
               6,
               39
             ],
             [
-              5,
-              40
-            ],
-            [
-              6,
-              40
-            ],
-            [
               7,
-              40
+              39
             ]
-          ]
-        },
-        {
-          "room": "clock-gears",
-          "label": "进入齿轮室",
-          "direction": "up",
-          "tile": [
-            6,
-            4
-          ],
-          "spawn_tile": [
-            6,
-            5
           ]
         }
       ],
@@ -4668,7 +4614,6 @@
       "subtitle": "楼梯上方落着热灰",
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "螺旋楼梯围绕巨大的主发条向上延伸。热灰像雪一样落下，踩上去却没有声音。",
-      "danger": 0.42,
       "encounters": [
         "orig-map-9-a",
         "orig-map-9-b"
@@ -4822,6 +4767,83 @@
       "shop": false,
       "exits": [
         {
+          "room": "clock-sanctum",
+          "label": "前往熄灭的炉座",
+          "direction": "north",
+          "tile": [
+            4,
+            4
+          ],
+          "spawn_tile": [
+            4,
+            5
+          ],
+          "arrival_tile": [
+            12,
+            15
+          ],
+          "door_group_id": "clock-bell:door:7,7"
+        },
+        {
+          "room": "orig-49",
+          "label": "前往炼金材料室",
+          "direction": "north",
+          "tile": [
+            12,
+            8
+          ],
+          "spawn_tile": [
+            12,
+            9
+          ],
+          "arrival_tile": [
+            6,
+            20
+          ],
+          "target_tile": [
+            6,
+            20
+          ],
+          "target_scene": 49,
+          "door_group_id": "clock-bell:door:12,5"
+        },
+        {
+          "room": "gallery-mirror-hall",
+          "label": "前往旧影长廊",
+          "direction": "north",
+          "tile": [
+            19,
+            8
+          ],
+          "spawn_tile": [
+            19,
+            9
+          ],
+          "arrival_tile": [
+            4,
+            15
+          ],
+          "door_group_id": "clock-bell:door:19,5"
+        },
+        {
+          "room": "gallery-approach",
+          "label": "前往镜廊入口",
+          "direction": "north",
+          "tile": [
+            33,
+            8
+          ],
+          "spawn_tile": [
+            33,
+            9
+          ],
+          "arrival_tile": [
+            10,
+            15
+          ],
+          "door_group_id": "clock-bell:door:33,5"
+        },
+        {
           "room": "clock-gears",
           "label": "返回齿轮室",
           "direction": "south",
@@ -4832,6 +4854,10 @@
           "spawn_tile": [
             25,
             12
+          ],
+          "arrival_tile": [
+            7,
+            8
           ],
           "tiles": [
             [
@@ -4851,19 +4877,6 @@
         {
           "room": "clock-bridge",
           "label": "走向熔铁桥",
-          "direction": "north",
-          "tile": [
-            19,
-            7
-          ],
-          "spawn_tile": [
-            19,
-            8
-          ]
-        },
-        {
-          "room": "orig-49",
-          "label": "前往炼金材料室",
           "direction": "west",
           "tile": [
             2,
@@ -4874,15 +4887,9 @@
             7
           ],
           "arrival_tile": [
-            6,
-            20
-          ],
-          "target_tile": [
-            6,
-            20
-          ],
-          "target_scene": 49,
-          "door_group_id": "clock-bell:door:12,5"
+            19,
+            8
+          ]
         }
       ],
       "transitions": [
@@ -5508,7 +5515,6 @@
       "subtitle": "灰烬在天花板上燃烧",
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "巨钟被熔出一道贯穿裂口。钟摆每一次晃动，整层楼都像在屏住呼吸。辛普的怒吼从下方传来。",
-      "danger": 0.54,
       "search": {
         "id": "bell-ash",
         "label": "在钟摆下搜寻",
@@ -5534,6 +5540,26 @@
           "room": "clock-gears",
           "label": "返回齿轮室",
           "direction": "south"
+        },
+        {
+          "room": "gallery-mirror-hall",
+          "label": "前往旧影长廊",
+          "direction": "north"
+        },
+        {
+          "room": "gallery-approach",
+          "label": "前往镜廊入口",
+          "direction": "east"
+        },
+        {
+          "room": "clock-sanctum",
+          "label": "前往熄灭的炉座",
+          "direction": "west"
+        },
+        {
+          "room": "orig-49",
+          "label": "前往炼金材料室",
+          "direction": "west"
         },
         {
           "room": "clock-bridge",
@@ -5664,32 +5690,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "clock-bell",
-          "label": "返回焚钟楼",
-          "direction": "south",
-          "tile": [
-            19,
-            9
-          ],
-          "spawn_tile": [
-            19,
-            8
-          ]
-        },
-        {
-          "room": "clock-sanctum",
-          "label": "走进炎魔圣所",
-          "direction": "north",
-          "tile": [
-            27,
-            4
-          ],
-          "spawn_tile": [
-            27,
-            5
-          ]
-        },
-        {
           "room": "orig-50",
           "label": "前往忆之小屋",
           "direction": "north",
@@ -5710,7 +5710,48 @@
             13
           ],
           "target_scene": 104,
-          "door_group_id": "clock-bridge:door:13,3"
+          "door_group_id": "clock-bridge:door:13,3",
+          "one_way": true
+        },
+        {
+          "room": "orig-51",
+          "label": "前往神秘小屋",
+          "direction": "north",
+          "tile": [
+            36,
+            5
+          ],
+          "spawn_tile": [
+            36,
+            6
+          ],
+          "arrival_tile": [
+            4,
+            8
+          ],
+          "target_tile": [
+            5,
+            13
+          ],
+          "target_scene": 51,
+          "door_group_id": "clock-bridge:door:38,6"
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south",
+          "tile": [
+            19,
+            9
+          ],
+          "spawn_tile": [
+            19,
+            8
+          ],
+          "arrival_tile": [
+            3,
+            7
+          ]
         },
         {
           "room": "orig-40",
@@ -5726,7 +5767,7 @@
           ],
           "arrival_tile": [
             13,
-            29
+            28
           ],
           "target_tile": [
             13,
@@ -5734,29 +5775,6 @@
           ],
           "target_scene": 40,
           "door_group_id": "clock-bridge:door:25,5"
-        },
-        {
-          "room": "orig-51",
-          "label": "前往神秘小屋",
-          "direction": "east",
-          "tile": [
-            36,
-            5
-          ],
-          "spawn_tile": [
-            36,
-            6
-          ],
-          "arrival_tile": [
-            5,
-            13
-          ],
-          "target_tile": [
-            5,
-            13
-          ],
-          "target_scene": 51,
-          "door_group_id": "clock-bridge:door:38,6"
         }
       ],
       "transitions": [
@@ -6260,7 +6278,6 @@
       "subtitle": "火焰无法触及的微小安宁",
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "熔铁桥中央立着一座小小的祈愿台。桥下是望不到底的炉膛，焰光把祷词映成金色。",
-      "danger": 0,
       "encounters": [
         "orig-map-11-a",
         "orig-map-11-b"
@@ -6393,16 +6410,48 @@
       "shop": false,
       "exits": [
         {
-          "room": "clock-bridge",
-          "label": "退出圣所",
+          "room": "library-atrium",
+          "label": "前往忆之中央圆厅",
+          "tile": [
+            7,
+            5
+          ],
+          "spawn_tile": [
+            7,
+            6
+          ],
+          "direction": "north",
+          "arrival_tile": [
+            13,
+            19
+          ]
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
           "direction": "south",
           "tile": [
-            11,
+            12,
             16
           ],
           "spawn_tile": [
-            11,
+            12,
             15
+          ],
+          "arrival_tile": [
+            4,
+            5
+          ],
+          "door_group_id": "clock-bell:door:7,7",
+          "tiles": [
+            [
+              11,
+              16
+            ],
+            [
+              12,
+              16
+            ]
           ]
         }
       ],
@@ -6621,7 +6670,6 @@
       "subtitle": "火焰离开后的空壳",
       "bg": "/assets/backdrops/bg-clocktower.webp",
       "description": "辛普曾被锁在这里的铜炉下。如今炉火已经熄灭，只剩铁链与焦黑的脚印，证明那场战斗确实发生过。",
-      "danger": 0,
       "encounters": [
         "orig-map-12-a",
         "orig-map-12-b"
@@ -6636,6 +6684,11 @@
           "room": "clock-bridge",
           "label": "退出圣所",
           "direction": "south"
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "north"
         }
       ],
       "map": {
@@ -6785,6 +6838,10 @@
           "spawn_tile": [
             9,
             7
+          ],
+          "arrival_tile": [
+            9,
+            14
           ]
         }
       ],
@@ -6886,7 +6943,6 @@
       "subtitle": "水面没过脚踝",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "石阶被地下水淹去一半。墙上的烛火没有温度，蓝色的倒影在每一步之间轻轻摇晃。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": {
         "x": 16,
@@ -6972,19 +7028,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-stairs",
-          "label": "返回石阶",
-          "direction": "south",
-          "tile": [
-            9,
-            15
-          ],
-          "spawn_tile": [
-            9,
-            14
-          ]
-        },
-        {
           "room": "catacomb-ossuary",
           "label": "穿过拱门",
           "direction": "north",
@@ -6995,6 +7038,54 @@
           "spawn_tile": [
             9,
             7
+          ],
+          "arrival_tile": [
+            9,
+            24
+          ]
+        },
+        {
+          "room": "catacomb-stairs",
+          "label": "返回石阶",
+          "direction": "south",
+          "tile": [
+            9,
+            15
+          ],
+          "spawn_tile": [
+            9,
+            14
+          ],
+          "arrival_tile": [
+            9,
+            7
+          ]
+        },
+        {
+          "room": "orig-42",
+          "label": "返回二层中廊",
+          "tile": [
+            18,
+            13
+          ],
+          "spawn_tile": [
+            17,
+            13
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            7,
+            17
+          ],
+          "tiles": [
+            [
+              18,
+              13
+            ],
+            [
+              18,
+              14
+            ]
           ]
         }
       ],
@@ -7181,7 +7272,6 @@
       "subtitle": "倒影里的第二座城",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "巨大的蓄水池在这里沉没。水面像一面黑色镜子，镜子底下隐约矗立着一座倒置的恶魔城。",
-      "danger": 0.0,
       "search": {
         "id": "cistern-alcove",
         "label": "打捞浸水壁龛",
@@ -7304,6 +7394,23 @@
       "shop": false,
       "exits": [
         {
+          "room": "catacomb-chapel",
+          "label": "前往沉水圣堂",
+          "direction": "north",
+          "tile": [
+            11,
+            16
+          ],
+          "spawn_tile": [
+            11,
+            17
+          ],
+          "arrival_tile": [
+            7,
+            15
+          ]
+        },
+        {
           "room": "catacomb-cistern",
           "label": "返回蓄水室",
           "direction": "south",
@@ -7314,6 +7421,10 @@
           "spawn_tile": [
             9,
             24
+          ],
+          "arrival_tile": [
+            9,
+            7
           ]
         },
         {
@@ -7333,19 +7444,10 @@
           "spawn_tile": [
             18,
             22
-          ]
-        },
-        {
-          "room": "catacomb-chapel",
-          "label": "前往沉水圣堂",
-          "direction": "north",
-          "tile": [
-            11,
-            16
           ],
-          "spawn_tile": [
-            11,
-            17
+          "arrival_tile": [
+            1,
+            7
           ]
         }
       ],
@@ -7447,7 +7549,6 @@
       "subtitle": "所有名字都被刻在骨上",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "数不清的骸骨被排列成拱顶与花纹。每一根骨头上都刻着一个名字，最近的一根还湿着。",
-      "danger": 0.0,
       "search": {
         "id": "ossuary-reliquary",
         "label": "打开碎裂的圣骨匣",
@@ -7594,6 +7695,33 @@
       "shop": false,
       "exits": [
         {
+          "room": "orig-18",
+          "label": "返回宴会厅",
+          "tile": [
+            13,
+            1
+          ],
+          "spawn_tile": [
+            12,
+            1
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            9,
+            17
+          ],
+          "tiles": [
+            [
+              13,
+              0
+            ],
+            [
+              13,
+              1
+            ]
+          ]
+        },
+        {
           "room": "catacomb-ossuary",
           "label": "返回万骨回廊",
           "direction": "west",
@@ -7605,19 +7733,9 @@
             1,
             7
           ],
-          "tiles": [
-            [
-              0,
-              7
-            ],
-            [
-              0,
-              8
-            ],
-            [
-              0,
-              9
-            ]
+          "arrival_tile": [
+            18,
+            22
           ]
         }
       ],
@@ -7914,7 +8032,6 @@
       "subtitle": "不欢迎活人的会客室",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "墓室小得只容得下一口石棺。棺盖上摆着两套叠好的衣甲，仿佛主人只是暂时离开。",
-      "danger": 0.55,
       "search": {
         "id": "private-sarcophagus",
         "label": "推开石棺",
@@ -8085,19 +8202,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "catacomb-ossuary",
-          "label": "返回万骨回廊",
-          "direction": "south",
-          "tile": [
-            7,
-            16
-          ],
-          "spawn_tile": [
-            7,
-            15
-          ]
-        },
-        {
           "room": "catacomb-sanctum",
           "label": "进入冰封内殿",
           "direction": "north",
@@ -8108,6 +8212,27 @@
           "spawn_tile": [
             12,
             7
+          ],
+          "arrival_tile": [
+            8,
+            13
+          ]
+        },
+        {
+          "room": "catacomb-ossuary",
+          "label": "返回万骨回廊",
+          "direction": "south",
+          "tile": [
+            7,
+            16
+          ],
+          "spawn_tile": [
+            7,
+            15
+          ],
+          "arrival_tile": [
+            11,
+            17
           ]
         }
       ],
@@ -8209,7 +8334,6 @@
       "subtitle": "最后一盏没有熄灭的灯",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "圣堂的长椅漂在浅水中，祭坛上的白烛仍在燃烧。只要这盏灯还亮着，周围的亡者就无法靠近。",
-      "danger": 0.0,
       "search": {
         "id": "chapel-offering",
         "label": "查看祭坛供奉",
@@ -8337,6 +8461,43 @@
       "shop": false,
       "exits": [
         {
+          "room": "catacomb-vault",
+          "label": "前往私葬墓室",
+          "direction": "south",
+          "tile": [
+            9,
+            18
+          ],
+          "spawn_tile": [
+            9,
+            17
+          ],
+          "arrival_tile": [
+            12,
+            1
+          ],
+          "target_tile": [
+            13,
+            1
+          ],
+          "target_scene": 101,
+          "door_group_id": "orig-18:door:9,18",
+          "tiles": [
+            [
+              8,
+              18
+            ],
+            [
+              9,
+              18
+            ],
+            [
+              10,
+              18
+            ]
+          ]
+        },
+        {
           "room": "catacomb-sanctum",
           "label": "前往永冬内殿",
           "direction": "east",
@@ -8350,7 +8511,7 @@
           ],
           "arrival_tile": [
             1,
-            12
+            11
           ],
           "target_tile": [
             1,
@@ -8364,53 +8525,8 @@
               8
             ],
             [
-              23,
-              8
-            ],
-            [
-              23,
+              22,
               9
-            ]
-          ]
-        },
-        {
-          "room": "catacomb-vault",
-          "label": "前往私葬墓室",
-          "direction": "south",
-          "tile": [
-            9,
-            18
-          ],
-          "spawn_tile": [
-            9,
-            17
-          ],
-          "arrival_tile": [
-            13,
-            1
-          ],
-          "target_tile": [
-            13,
-            1
-          ],
-          "target_scene": 101,
-          "door_group_id": "orig-18:door:9,18",
-          "tiles": [
-            [
-              9,
-              18
-            ],
-            [
-              8,
-              19
-            ],
-            [
-              9,
-              19
-            ],
-            [
-              10,
-              19
             ]
           ]
         }
@@ -8591,7 +8707,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -8678,6 +8793,10 @@
           "spawn_tile": [
             8,
             13
+          ],
+          "arrival_tile": [
+            12,
+            7
           ]
         },
         {
@@ -8693,7 +8812,7 @@
             11
           ],
           "arrival_tile": [
-            22,
+            21,
             8
           ],
           "target_tile": [
@@ -8812,7 +8931,6 @@
       "subtitle": "冰层消融后的回响",
       "bg": "/assets/backdrops/bg-catacomb.webp",
       "description": "堂内的冰已经融化，只剩下湿漉漉的石阶与空荡的祭坛。芭芭拉已经不在这里，但冰水还留着她的祷词回声。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": {
         "x": 76,
@@ -8939,7 +9057,7 @@
             1
           ],
           "arrival_tile": [
-            7,
+            6,
             24
           ],
           "target_tile": [
@@ -8947,7 +9065,17 @@
             24
           ],
           "target_scene": 21,
-          "door_group_id": "orig-20:door:15,1"
+          "door_group_id": "orig-20:door:15,1",
+          "tiles": [
+            [
+              17,
+              0
+            ],
+            [
+              18,
+              0
+            ]
+          ]
         },
         {
           "room": "gate-hall",
@@ -8962,7 +9090,7 @@
             7
           ],
           "arrival_tile": [
-            33,
+            31,
             19
           ],
           "target_tile": [
@@ -8970,7 +9098,17 @@
             19
           ],
           "target_scene": 7,
-          "door_group_id": "orig-20:door:1,5"
+          "door_group_id": "orig-20:door:1,5",
+          "tiles": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -9175,7 +9313,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-20-a",
         "orig-map-20-b"
@@ -9291,11 +9428,11 @@
           ],
           "spawn_tile": [
             6,
-            6
+            4
           ],
           "arrival_tile": [
             8,
-            23
+            22
           ],
           "target_tile": [
             8,
@@ -9306,11 +9443,11 @@
           "tiles": [
             [
               6,
-              5
+              3
             ],
             [
               7,
-              5
+              3
             ]
           ]
         },
@@ -9550,7 +9687,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-21-a",
         "orig-map-21-b"
@@ -9673,19 +9809,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gate-hall",
-          "label": "返回失落前厅",
-          "direction": "west",
-          "tile": [
-            0,
-            11
-          ],
-          "spawn_tile": [
-            1,
-            11
-          ]
-        },
-        {
           "room": "gallery-mirror-hall",
           "label": "走入镜廊",
           "direction": "north",
@@ -9696,6 +9819,55 @@
           "spawn_tile": [
             15,
             8
+          ],
+          "arrival_tile": [
+            5,
+            15
+          ]
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south",
+          "tile": [
+            10,
+            16
+          ],
+          "spawn_tile": [
+            10,
+            15
+          ],
+          "arrival_tile": [
+            33,
+            9
+          ],
+          "door_group_id": "clock-bell:door:33,5",
+          "tiles": [
+            [
+              9,
+              16
+            ],
+            [
+              10,
+              16
+            ]
+          ]
+        },
+        {
+          "room": "gate-hall",
+          "label": "返回失落前厅",
+          "direction": "west",
+          "tile": [
+            0,
+            11
+          ],
+          "spawn_tile": [
+            1,
+            11
+          ],
+          "arrival_tile": [
+            33,
+            19
           ]
         }
       ],
@@ -9914,7 +10086,6 @@
       "subtitle": "第一面镜子没有影子",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "金色门框后是一条长得不合常理的走廊。最先映入眼帘的镜子干净极了，却映不出站在它面前的人。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": {
         "x": 13,
@@ -9931,6 +10102,11 @@
           "room": "gallery-mirror-hall",
           "label": "走入镜廊",
           "direction": "north"
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south"
         }
       ],
       "map": {
@@ -10004,19 +10180,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gallery-approach",
-          "label": "返回镜廊入口",
-          "direction": "south",
-          "tile": [
-            5,
-            16
-          ],
-          "spawn_tile": [
-            5,
-            15
-          ]
-        },
-        {
           "room": "gallery-rest",
           "label": "前往守烛室",
           "direction": "north",
@@ -10027,6 +10190,45 @@
           "spawn_tile": [
             12,
             7
+          ],
+          "arrival_tile": [
+            15,
+            22
+          ]
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south",
+          "tile": [
+            4,
+            16
+          ],
+          "spawn_tile": [
+            4,
+            15
+          ],
+          "arrival_tile": [
+            19,
+            9
+          ],
+          "door_group_id": "clock-bell:door:19,5"
+        },
+        {
+          "room": "gallery-approach",
+          "label": "返回镜廊入口",
+          "direction": "south",
+          "tile": [
+            5,
+            16
+          ],
+          "spawn_tile": [
+            5,
+            15
+          ],
+          "arrival_tile": [
+            15,
+            8
           ]
         }
       ],
@@ -10245,7 +10447,6 @@
       "subtitle": "所有过去同时转头",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "每一面镜子都播放着不同的记忆。有一面里，威廉正跪在烧毁的村庄前；另一面里，他从未站起来。",
-      "danger": 0.0,
       "search": {
         "id": "mirror-rose",
         "label": "拾起镜中掉落的蔷薇",
@@ -10275,6 +10476,11 @@
           "room": "gallery-rest",
           "label": "前往守烛室",
           "direction": "north"
+        },
+        {
+          "room": "clock-bell",
+          "label": "返回焚钟楼",
+          "direction": "south"
         }
       ],
       "map": {
@@ -10369,38 +10575,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gallery-mirror-hall",
-          "label": "返回旧影长廊",
-          "direction": "south",
-          "tile": [
-            15,
-            23
-          ],
-          "spawn_tile": [
-            12,
-            21
-          ],
-          "tiles": [
-            [
-              15,
-              23
-            ]
-          ]
-        },
-        {
-          "room": "gallery-portrait-hall",
-          "label": "前往画像长厅",
-          "direction": "east",
-          "tile": [
-            3,
-            13
-          ],
-          "spawn_tile": [
-            5,
-            10
-          ]
-        },
-        {
           "room": "orig-42",
           "label": "前往二层中廊",
           "direction": "north",
@@ -10424,12 +10598,37 @@
           "door_group_id": "gallery-rest:door:14,5"
         },
         {
+          "room": "gallery-mirror-hall",
+          "label": "返回旧影长廊",
+          "direction": "south",
+          "tile": [
+            15,
+            23
+          ],
+          "spawn_tile": [
+            15,
+            22
+          ],
+          "arrival_tile": [
+            12,
+            7
+          ]
+        },
+        {
           "room": "gate-hall",
           "label": "下楼返回失落前厅",
           "direction": "south",
           "tile": [
             16,
             23
+          ],
+          "spawn_tile": [
+            16,
+            22
+          ],
+          "arrival_tile": [
+            17,
+            2
           ],
           "tiles": [
             [
@@ -10440,14 +10639,23 @@
               17,
               23
             ]
+          ]
+        },
+        {
+          "room": "gallery-portrait-hall",
+          "label": "前往画像长厅",
+          "direction": "west",
+          "tile": [
+            3,
+            13
           ],
           "spawn_tile": [
-            16,
-            22
+            4,
+            13
           ],
           "arrival_tile": [
-            17,
-            2
+            14,
+            30
           ]
         }
       ],
@@ -10744,7 +10952,6 @@
       "subtitle": "镜面照不到的地方",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "这间小屋的四面墙都被黑布遮住。中央的长明烛是整条画廊里唯一不会产生倒影的光。",
-      "danger": 0,
       "encounters": [
         "orig-map-24-a",
         "orig-map-24-b"
@@ -10891,7 +11098,7 @@
         {
           "room": "gallery-rest",
           "label": "返回守烛室",
-          "direction": "west",
+          "direction": "south",
           "tile": [
             14,
             31
@@ -10900,18 +11107,18 @@
             14,
             30
           ],
+          "arrival_tile": [
+            4,
+            13
+          ],
           "tiles": [
             [
-              14,
+              13,
               31
             ],
             [
-              13,
-              32
-            ],
-            [
               14,
-              32
+              31
             ]
           ]
         },
@@ -10926,6 +11133,10 @@
           "spawn_tile": [
             17,
             7
+          ],
+          "arrival_tile": [
+            3,
+            12
           ]
         }
       ],
@@ -11131,7 +11342,6 @@
       "subtitle": "最后一张肖像正在流黑血",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "历任圣血源守护者的肖像悬挂在高处。尽头那张画布被黑刺完全覆盖，只露出威廉的一只眼睛。",
-      "danger": 0.0,
       "search": {
         "id": "fallen-shield",
         "label": "查看烧焦的鸢盾",
@@ -11267,19 +11477,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "gallery-portrait-hall",
-          "label": "退回画像长厅",
-          "direction": "west",
-          "tile": [
-            2,
-            12
-          ],
-          "spawn_tile": [
-            3,
-            12
-          ]
-        },
-        {
           "room": "library-atrium",
           "label": "推开晨星之门",
           "direction": "east",
@@ -11295,6 +11492,27 @@
           ],
           "spawn_tile": [
             13,
+            7
+          ],
+          "arrival_tile": [
+            4,
+            7
+          ]
+        },
+        {
+          "room": "gallery-portrait-hall",
+          "label": "退回画像长厅",
+          "direction": "west",
+          "tile": [
+            2,
+            12
+          ],
+          "spawn_tile": [
+            3,
+            12
+          ],
+          "arrival_tile": [
+            17,
             7
           ]
         }
@@ -11410,7 +11628,6 @@
       "subtitle": "镜子退潮之后",
       "bg": "/assets/backdrops/bg-gallery.webp",
       "description": "镜面已经黯淡，威廉留下的黑刺碎成满地紫晶。最深处那面完好的镜子，映出的却是一口地下石棺。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": {
         "x": 91,
@@ -11535,6 +11752,74 @@
       "shop": true,
       "exits": [
         {
+          "room": "library-stacks",
+          "label": "进入禁书高架",
+          "direction": "north",
+          "tile": [
+            12,
+            5
+          ],
+          "spawn_tile": [
+            12,
+            6
+          ],
+          "arrival_tile": [
+            13,
+            17
+          ]
+        },
+        {
+          "room": "library-observatory",
+          "label": "登上观星台",
+          "direction": "north",
+          "tile": [
+            13,
+            5
+          ],
+          "spawn_tile": [
+            13,
+            6
+          ],
+          "arrival_tile": [
+            7,
+            21
+          ]
+        },
+        {
+          "room": "library-seal",
+          "label": "走向三道封印",
+          "direction": "east",
+          "tile": [
+            15,
+            12
+          ],
+          "spawn_tile": [
+            14,
+            12
+          ],
+          "arrival_tile": [
+            3,
+            21
+          ]
+        },
+        {
+          "room": "clock-sanctum",
+          "label": "返回熄灭的炉座",
+          "tile": [
+            14,
+            19
+          ],
+          "spawn_tile": [
+            13,
+            19
+          ],
+          "direction": "east",
+          "arrival_tile": [
+            7,
+            6
+          ]
+        },
+        {
           "room": "gallery-sanctum",
           "label": "返回破碎肖像厅",
           "direction": "west",
@@ -11550,45 +11835,10 @@
           "spawn_tile": [
             4,
             7
-          ]
-        },
-        {
-          "room": "library-stacks",
-          "label": "进入禁书高架",
-          "direction": "north",
-          "tile": [
-            12,
-            5
           ],
-          "spawn_tile": [
-            12,
-            6
-          ]
-        },
-        {
-          "room": "library-observatory",
-          "label": "登上观星台",
-          "direction": "up",
-          "tile": [
+          "arrival_tile": [
             13,
-            5
-          ],
-          "spawn_tile": [
-            13,
-            6
-          ]
-        },
-        {
-          "room": "library-seal",
-          "label": "走向三道封印",
-          "direction": "east",
-          "tile": [
-            15,
-            12
-          ],
-          "spawn_tile": [
-            14,
-            12
+            7
           ]
         }
       ],
@@ -11807,7 +12057,6 @@
       "subtitle": "渡鸦商人的临时据点",
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "书库中央的星盘缓缓旋转，一个披着渡鸦斗篷的商人坐在光尘里，仿佛等你们等到睡着了。",
-      "danger": 0.08,
       "encounters": [
         "orig-map-27-a",
         "orig-map-27-b"
@@ -11984,6 +12233,23 @@
       "shop": false,
       "exits": [
         {
+          "room": "library-archive",
+          "label": "穿过禁书闸门",
+          "direction": "north",
+          "tile": [
+            13,
+            5
+          ],
+          "spawn_tile": [
+            13,
+            6
+          ],
+          "arrival_tile": [
+            7,
+            16
+          ]
+        },
+        {
           "room": "library-atrium",
           "label": "返回中央圆厅",
           "direction": "south",
@@ -11994,18 +12260,9 @@
           "spawn_tile": [
             13,
             17
-          ]
-        },
-        {
-          "room": "library-archive",
-          "label": "穿过禁书闸门",
-          "direction": "north",
-          "tile": [
-            13,
-            5
           ],
-          "spawn_tile": [
-            13,
+          "arrival_tile": [
+            12,
             6
           ]
         }
@@ -12329,7 +12586,6 @@
       "subtitle": "书架高到看不见天花板",
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "黑橡木书架像峡谷一样向两侧延伸。某些书名会随着你的视线移动，某些书则故意背过身去。",
-      "danger": 0.48,
       "search": {
         "id": "forbidden-shelf",
         "label": "翻阅标注红蜡的书架",
@@ -12522,6 +12778,10 @@
           "spawn_tile": [
             7,
             16
+          ],
+          "arrival_tile": [
+            13,
+            6
           ]
         }
       ],
@@ -12724,7 +12984,6 @@
       "subtitle": "每一个被删去的结局",
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "房间中央放着一本永远写不完的书。每一页都记录着某个圣血源战士可能的死法，最后一页仍是空白。",
-      "danger": 0.56,
       "search": {
         "id": "unfinished-book",
         "label": "阅读未完成的结局",
@@ -12908,7 +13167,7 @@
         {
           "room": "library-atrium",
           "label": "返回中央圆厅",
-          "direction": "down",
+          "direction": "east",
           "tile": [
             8,
             21
@@ -12916,6 +13175,10 @@
           "spawn_tile": [
             7,
             21
+          ],
+          "arrival_tile": [
+            13,
+            6
           ]
         }
       ],
@@ -13134,7 +13397,6 @@
       "subtitle": "半魔在等一个无聊的答案",
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "穹顶裂开一道通向虚无的缝隙。星图碎片缓慢旋转，一个蓝发红眼的半魔坐在栏杆上，单刀横在膝前。",
-      "danger": 0,
       "event": {
         "id": "asuraAmbush",
         "flag": "asuraJoined",
@@ -13284,7 +13546,7 @@
         {
           "room": "library-atrium",
           "label": "返回中央圆厅",
-          "direction": "west",
+          "direction": "north",
           "tile": [
             3,
             20
@@ -13292,27 +13554,10 @@
           "spawn_tile": [
             3,
             21
-          ]
-        },
-        {
-          "room": "throne-antechamber",
-          "label": "打开永夜之门",
-          "direction": "north",
-          "requires": {
-            "flags": [
-              "sigilIce",
-              "sigilFire",
-              "sigilDawn"
-            ]
-          },
-          "lockedMessage": "三道圣印尚未齐鸣。",
-          "tile": [
-            19,
-            5
           ],
-          "spawn_tile": [
-            18,
-            5
+          "arrival_tile": [
+            14,
+            12
           ]
         },
         {
@@ -13336,7 +13581,33 @@
             8
           ],
           "target_scene": 50,
-          "door_group_id": "library-seal:door:4,31"
+          "door_group_id": "library-seal:door:4,31",
+          "one_way": true
+        },
+        {
+          "room": "throne-antechamber",
+          "label": "打开永夜之门",
+          "direction": "east",
+          "requires": {
+            "flags": [
+              "sigilIce",
+              "sigilFire",
+              "sigilDawn"
+            ]
+          },
+          "lockedMessage": "三道圣印尚未齐鸣。",
+          "tile": [
+            19,
+            5
+          ],
+          "spawn_tile": [
+            18,
+            5
+          ],
+          "arrival_tile": [
+            9,
+            16
+          ]
         }
       ],
       "transitions": [
@@ -13613,13 +13884,10 @@
       "subtitle": "霜之圣印与永夜之门",
       "bg": "/assets/backdrops/bg-library.webp",
       "description": "书库最深处的石级通向一座水牢。寒冰封住了囚笼，也封住了王座的心跳。三道圣印就在这里等待重鸣。",
-      "danger": 0,
       "encounters": [
         "orig-map-31-a",
         "orig-map-31-b"
       ],
-      "onEnter": "throne-seal",
-      "onEnterFlag": "throneSealSeen",
       "world_map": {
         "x": 78,
         "y": 18,
@@ -13713,7 +13981,8 @@
           "can_save": true,
           "can_teleport_hut": true,
           "sprite": "fairy_heal",
-          "source": "original_services"
+          "source": "original_services",
+          "teleport_room_id": "orig-50"
         }
       ],
       "event_tile": [
@@ -13818,7 +14087,8 @@
             6
           ],
           "target_scene": 104,
-          "door_group_id": "orig-32:door:8,0"
+          "door_group_id": "orig-32:door:8,0",
+          "one_way": true
         },
         {
           "room": "orig-33",
@@ -13857,7 +14127,7 @@
           ],
           "arrival_tile": [
             6,
-            9
+            18
           ],
           "target_tile": [
             6,
@@ -14288,7 +14558,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-32-a",
         "orig-map-32-b"
@@ -14334,7 +14603,8 @@
           "can_save": true,
           "can_teleport_hut": true,
           "sprite": "fairy_heal",
-          "source": "original_services"
+          "source": "original_services",
+          "teleport_room_id": "orig-50"
         }
       ],
       "event_tile": null,
@@ -14424,29 +14694,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-32",
-          "label": "前往塔楼底层",
-          "direction": "north",
-          "tile": [
-            11,
-            3
-          ],
-          "spawn_tile": [
-            11,
-            4
-          ],
-          "arrival_tile": [
-            3,
-            5
-          ],
-          "target_tile": [
-            3,
-            5
-          ],
-          "target_scene": 32,
-          "door_group_id": "orig-33:door:24,0"
-        },
-        {
           "room": "orig-34",
           "label": "前往塔楼三层",
           "direction": "north",
@@ -14470,9 +14717,32 @@
           "door_group_id": "orig-33:door:10,1"
         },
         {
+          "room": "orig-32",
+          "label": "前往塔楼底层",
+          "direction": "north",
+          "tile": [
+            11,
+            3
+          ],
+          "spawn_tile": [
+            11,
+            4
+          ],
+          "arrival_tile": [
+            13,
+            5
+          ],
+          "target_tile": [
+            3,
+            5
+          ],
+          "target_scene": 32,
+          "door_group_id": "orig-33:door:24,0"
+        },
+        {
           "room": "orig-35",
           "label": "前往塔楼三层",
-          "direction": "east",
+          "direction": "north",
           "tile": [
             18,
             10
@@ -14482,7 +14752,7 @@
             11
           ],
           "arrival_tile": [
-            5,
+            10,
             18
           ],
           "target_tile": [
@@ -15020,7 +15290,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-33-a",
         "orig-map-33-b"
@@ -15159,14 +15428,47 @@
           ],
           "arrival_tile": [
             10,
-            3
+            4
           ],
           "target_tile": [
             10,
             3
           ],
           "target_scene": 33,
-          "door_group_id": "orig-34:door:22,1"
+          "door_group_id": "orig-34:door:22,1",
+          "tiles": [
+            [
+              15,
+              3
+            ],
+            [
+              16,
+              3
+            ]
+          ]
+        },
+        {
+          "room": "orig-37",
+          "label": "前往塔楼四层",
+          "direction": "south",
+          "tile": [
+            2,
+            12
+          ],
+          "spawn_tile": [
+            2,
+            11
+          ],
+          "arrival_tile": [
+            13,
+            7
+          ],
+          "target_tile": [
+            4,
+            7
+          ],
+          "target_scene": 37,
+          "door_group_id": "orig-34:door:3,17"
         },
         {
           "room": "orig-36",
@@ -15181,8 +15483,8 @@
             20
           ],
           "arrival_tile": [
-            3,
-            15
+            7,
+            20
           ],
           "target_tile": [
             3,
@@ -15190,29 +15492,6 @@
           ],
           "target_scene": 36,
           "door_group_id": "orig-34:door:26,5"
-        },
-        {
-          "room": "orig-37",
-          "label": "前往塔楼四层",
-          "direction": "west",
-          "tile": [
-            2,
-            12
-          ],
-          "spawn_tile": [
-            2,
-            11
-          ],
-          "arrival_tile": [
-            4,
-            7
-          ],
-          "target_tile": [
-            4,
-            7
-          ],
-          "target_scene": 37,
-          "door_group_id": "orig-34:door:3,17"
         }
       ],
       "transitions": [
@@ -15722,7 +16001,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-34-a",
         "orig-map-34-b"
@@ -15864,7 +16142,7 @@
             4
           ],
           "arrival_tile": [
-            10,
+            14,
             5
           ],
           "target_tile": [
@@ -15877,7 +16155,7 @@
         {
           "room": "orig-33",
           "label": "前往塔楼二层",
-          "direction": "south",
+          "direction": "east",
           "tile": [
             11,
             18
@@ -16217,7 +16495,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-35-a",
         "orig-map-35-b"
@@ -16355,7 +16632,7 @@
             5
           ],
           "arrival_tile": [
-            2,
+            12,
             4
           ],
           "target_tile": [
@@ -16812,7 +17089,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-36-a",
         "orig-map-36-b"
@@ -16941,29 +17217,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-38",
-          "label": "前往塔楼五层",
-          "direction": "east",
-          "tile": [
-            21,
-            7
-          ],
-          "spawn_tile": [
-            20,
-            7
-          ],
-          "arrival_tile": [
-            3,
-            27
-          ],
-          "target_tile": [
-            3,
-            27
-          ],
-          "target_scene": 38,
-          "door_group_id": "orig-37:door:19,2"
-        },
-        {
           "room": "orig-34",
           "label": "前往塔楼三层",
           "direction": "south",
@@ -16985,6 +17238,29 @@
           ],
           "target_scene": 34,
           "door_group_id": "orig-37:door:4,10"
+        },
+        {
+          "room": "orig-38",
+          "label": "前往塔楼五层",
+          "direction": "east",
+          "tile": [
+            21,
+            7
+          ],
+          "spawn_tile": [
+            20,
+            7
+          ],
+          "arrival_tile": [
+            5,
+            15
+          ],
+          "target_tile": [
+            3,
+            27
+          ],
+          "target_scene": 38,
+          "door_group_id": "orig-37:door:19,2"
         }
       ],
       "transitions": [
@@ -17202,7 +17478,6 @@
       "subtitle": "第 3 章",
       "bg": null,
       "description": "每一圈齿轮都在焚烧一个名字。",
-      "danger": 0.23500000000000001,
       "encounters": [
         "orig-map-37-a",
         "orig-map-37-b"
@@ -17337,7 +17612,8 @@
             8
           ],
           "target_scene": 105,
-          "door_group_id": "orig-38:door:4,31"
+          "door_group_id": "orig-38:door:4,31",
+          "one_way": true
         },
         {
           "room": "orig-37",
@@ -17352,8 +17628,8 @@
             15
           ],
           "arrival_tile": [
-            19,
-            5
+            20,
+            7
           ],
           "target_tile": [
             19,
@@ -17562,7 +17838,6 @@
       "subtitle": "辛普被囚的焚炉",
       "bg": null,
       "description": "塔楼五层的铜钟被烈火熔成赤红。辛普被锁在钟摆之下，衣甲焦黑，却仍朝你们咧嘴大笑。",
-      "danger": 0.23500000000000001,
       "event": {
         "id": "fireApostle",
         "flag": "fireApostleDefeated",
@@ -17729,7 +18004,7 @@
           ],
           "arrival_tile": [
             6,
-            6
+            4
           ],
           "target_tile": [
             6,
@@ -17739,20 +18014,16 @@
           "door_group_id": "orig-39:door:8,23",
           "tiles": [
             [
+              7,
+              23
+            ],
+            [
               8,
               23
             ],
             [
-              7,
-              24
-            ],
-            [
-              8,
-              24
-            ],
-            [
               9,
-              24
+              23
             ]
           ]
         }
@@ -17855,7 +18126,6 @@
       "subtitle": "第 4 章",
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -17954,6 +18224,43 @@
       "shop": false,
       "exits": [
         {
+          "room": "clock-bridge",
+          "label": "前往熔铁祷台",
+          "direction": "south",
+          "tile": [
+            13,
+            29
+          ],
+          "spawn_tile": [
+            13,
+            28
+          ],
+          "arrival_tile": [
+            36,
+            7
+          ],
+          "target_tile": [
+            27,
+            7
+          ],
+          "target_scene": 11,
+          "door_group_id": "orig-40:door:13,29",
+          "tiles": [
+            [
+              12,
+              29
+            ],
+            [
+              13,
+              29
+            ],
+            [
+              14,
+              29
+            ]
+          ]
+        },
+        {
           "room": "throne-antechamber",
           "label": "前往王座前庭",
           "direction": "east",
@@ -17966,8 +18273,8 @@
             9
           ],
           "arrival_tile": [
-            9,
-            16
+            3,
+            12
           ],
           "target_tile": [
             9,
@@ -17981,46 +18288,15 @@
               "sigilFire"
             ]
           },
-          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。"
-        },
-        {
-          "room": "clock-bridge",
-          "label": "前往熔铁祷台",
-          "direction": "south",
-          "tile": [
-            13,
-            29
-          ],
-          "spawn_tile": [
-            13,
-            28
-          ],
-          "arrival_tile": [
-            27,
-            7
-          ],
-          "target_tile": [
-            27,
-            7
-          ],
-          "target_scene": 11,
-          "door_group_id": "orig-40:door:13,29",
+          "lockedMessage": "霜与火的圣印尚未共鸣，门后的回廊仍沉在血月之下。",
           "tiles": [
             [
-              13,
-              29
+              22,
+              8
             ],
             [
-              12,
-              30
-            ],
-            [
-              13,
-              30
-            ],
-            [
-              14,
-              30
+              22,
+              9
             ]
           ]
         },
@@ -18037,7 +18313,7 @@
             9
           ],
           "arrival_tile": [
-            14,
+            13,
             16
           ],
           "target_tile": [
@@ -18045,7 +18321,17 @@
             16
           ],
           "target_scene": 41,
-          "door_group_id": "orig-40:door:4,9"
+          "door_group_id": "orig-40:door:4,9",
+          "tiles": [
+            [
+              4,
+              8
+            ],
+            [
+              4,
+              9
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -18315,7 +18601,6 @@
       "subtitle": "第 4 章",
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
-      "danger": 0.0,
       "search": {
         "id": "sanctuary-offering",
         "label": "查看圣堂的供物",
@@ -18508,7 +18793,7 @@
             16
           ],
           "arrival_tile": [
-            4,
+            5,
             9
           ],
           "target_tile": [
@@ -18516,7 +18801,17 @@
             9
           ],
           "target_scene": 40,
-          "door_group_id": "orig-41:door:16,16"
+          "door_group_id": "orig-41:door:16,16",
+          "tiles": [
+            [
+              13,
+              17
+            ],
+            [
+              14,
+              17
+            ]
+          ]
         },
         {
           "room": "orig-44",
@@ -18744,7 +19039,6 @@
       "subtitle": "第 4 章",
       "bg": null,
       "description": "彩窗与圣光仍然眷顾的石造圣所，是旅人少有的喘息之地。",
-      "danger": 0.0,
       "encounters": [
         "orig-map-41-a",
         "orig-map-41-b"
@@ -18887,7 +19181,133 @@
             13
           ],
           "target_scene": 106,
-          "door_group_id": "orig-42:door:20,10"
+          "door_group_id": "orig-42:door:20,10",
+          "one_way": true
+        },
+        {
+          "room": "orig-46",
+          "label": "前往魔法试验室",
+          "direction": "north",
+          "tile": [
+            4,
+            6
+          ],
+          "spawn_tile": [
+            4,
+            7
+          ],
+          "arrival_tile": [
+            17,
+            18
+          ],
+          "target_tile": [
+            18,
+            18
+          ],
+          "target_scene": 46,
+          "door_group_id": "orig-42:door:4,10"
+        },
+        {
+          "room": "gallery-rest",
+          "label": "前往守烛室",
+          "direction": "south",
+          "tile": [
+            12,
+            32
+          ],
+          "spawn_tile": [
+            12,
+            31
+          ],
+          "arrival_tile": [
+            16,
+            6
+          ],
+          "target_tile": [
+            16,
+            7
+          ],
+          "target_scene": 24,
+          "door_group_id": "orig-42:door:9,31",
+          "tiles": [
+            [
+              11,
+              32
+            ],
+            [
+              12,
+              32
+            ]
+          ]
+        },
+        {
+          "room": "orig-47",
+          "label": "前往二层卧室",
+          "direction": "south",
+          "tile": [
+            13,
+            32
+          ],
+          "spawn_tile": [
+            13,
+            31
+          ],
+          "arrival_tile": [
+            1,
+            13
+          ],
+          "target_tile": [
+            1,
+            14
+          ],
+          "target_scene": 47,
+          "door_group_id": "orig-42:door:17,24"
+        },
+        {
+          "room": "orig-43",
+          "label": "前往后庭过道",
+          "direction": "east",
+          "tile": [
+            29,
+            12
+          ],
+          "spawn_tile": [
+            28,
+            12
+          ],
+          "arrival_tile": [
+            3,
+            5
+          ],
+          "target_tile": [
+            3,
+            4
+          ],
+          "target_scene": 43,
+          "door_group_id": "orig-42:door:26,26"
+        },
+        {
+          "room": "orig-45",
+          "label": "前往魔法室",
+          "direction": "east",
+          "tile": [
+            29,
+            13
+          ],
+          "spawn_tile": [
+            28,
+            13
+          ],
+          "arrival_tile": [
+            1,
+            12
+          ],
+          "target_tile": [
+            1,
+            13
+          ],
+          "target_scene": 45,
+          "door_group_id": "orig-42:door:17,15"
         },
         {
           "room": "orig-70",
@@ -18919,121 +19339,6 @@
           "lockedMessage": "血月未落，这扇门还不属于此刻。"
         },
         {
-          "room": "orig-45",
-          "label": "前往魔法室",
-          "direction": "east",
-          "tile": [
-            29,
-            13
-          ],
-          "spawn_tile": [
-            28,
-            13
-          ],
-          "arrival_tile": [
-            1,
-            13
-          ],
-          "target_tile": [
-            1,
-            13
-          ],
-          "target_scene": 45,
-          "door_group_id": "orig-42:door:17,15"
-        },
-        {
-          "room": "orig-43",
-          "label": "前往后庭过道",
-          "direction": "east",
-          "tile": [
-            29,
-            12
-          ],
-          "spawn_tile": [
-            29,
-            13
-          ],
-          "arrival_tile": [
-            3,
-            4
-          ],
-          "target_tile": [
-            3,
-            4
-          ],
-          "target_scene": 43,
-          "door_group_id": "orig-42:door:26,26"
-        },
-        {
-          "room": "orig-47",
-          "label": "前往二层卧室",
-          "direction": "south",
-          "tile": [
-            13,
-            32
-          ],
-          "spawn_tile": [
-            13,
-            31
-          ],
-          "arrival_tile": [
-            1,
-            14
-          ],
-          "target_tile": [
-            1,
-            14
-          ],
-          "target_scene": 47,
-          "door_group_id": "orig-42:door:17,24"
-        },
-        {
-          "room": "gallery-rest",
-          "label": "前往守烛室",
-          "direction": "south",
-          "tile": [
-            12,
-            32
-          ],
-          "spawn_tile": [
-            12,
-            31
-          ],
-          "arrival_tile": [
-            16,
-            7
-          ],
-          "target_tile": [
-            16,
-            7
-          ],
-          "target_scene": 24,
-          "door_group_id": "orig-42:door:9,31"
-        },
-        {
-          "room": "orig-46",
-          "label": "前往魔法试验室",
-          "direction": "north",
-          "tile": [
-            4,
-            6
-          ],
-          "spawn_tile": [
-            4,
-            7
-          ],
-          "arrival_tile": [
-            18,
-            18
-          ],
-          "target_tile": [
-            18,
-            18
-          ],
-          "target_scene": 46,
-          "door_group_id": "orig-42:door:4,10"
-        },
-        {
           "room": "catacomb-cistern",
           "label": "前往沉没蓄水室",
           "direction": "west",
@@ -19046,7 +19351,7 @@
             17
           ],
           "arrival_tile": [
-            18,
+            17,
             13
           ],
           "target_tile": [
@@ -20023,7 +20328,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-42-a",
         "orig-map-42-b"
@@ -20164,8 +20468,8 @@
             5
           ],
           "arrival_tile": [
-            12,
-            6
+            2,
+            1
           ],
           "target_tile": [
             12,
@@ -20188,7 +20492,7 @@
           ],
           "arrival_tile": [
             28,
-            26
+            12
           ],
           "target_tile": [
             28,
@@ -20413,7 +20717,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-43-a",
         "orig-map-43-b"
@@ -20520,29 +20823,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "throne-hall",
-          "label": "前往永夜王座",
-          "direction": "north",
-          "tile": [
-            3,
-            0
-          ],
-          "spawn_tile": [
-            3,
-            1
-          ],
-          "arrival_tile": [
-            20,
-            36
-          ],
-          "target_tile": [
-            20,
-            36
-          ],
-          "target_scene": 4,
-          "door_group_id": "orig-44:door:5,1"
-        },
-        {
           "room": "orig-43",
           "label": "前往后庭过道",
           "direction": "north",
@@ -20556,7 +20836,7 @@
           ],
           "arrival_tile": [
             11,
-            4
+            5
           ],
           "target_tile": [
             11,
@@ -20564,6 +20844,29 @@
           ],
           "target_scene": 43,
           "door_group_id": "orig-44:door:12,3"
+        },
+        {
+          "room": "throne-hall",
+          "label": "前往永夜王座",
+          "direction": "north",
+          "tile": [
+            3,
+            0
+          ],
+          "spawn_tile": [
+            3,
+            1
+          ],
+          "arrival_tile": [
+            20,
+            35
+          ],
+          "target_tile": [
+            20,
+            36
+          ],
+          "target_scene": 4,
+          "door_group_id": "orig-44:door:5,1"
         },
         {
           "room": "orig-41",
@@ -20895,7 +21198,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.19,
       "encounters": [
         "orig-map-44-a",
         "orig-map-44-b"
@@ -21010,15 +21312,25 @@
             12
           ],
           "arrival_tile": [
-            17,
-            17
+            28,
+            13
           ],
           "target_tile": [
             17,
             17
           ],
           "target_scene": 42,
-          "door_group_id": "orig-45:door:1,15"
+          "door_group_id": "orig-45:door:1,15",
+          "tiles": [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              13
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -21132,7 +21444,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -21228,7 +21539,17 @@
             7
           ],
           "target_scene": 42,
-          "door_group_id": "orig-46:door:21,18"
+          "door_group_id": "orig-46:door:21,18",
+          "tiles": [
+            [
+              17,
+              19
+            ],
+            [
+              18,
+              19
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -21342,7 +21663,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -21482,8 +21802,8 @@
             13
           ],
           "arrival_tile": [
-            17,
-            26
+            13,
+            31
           ],
           "target_tile": [
             17,
@@ -21614,7 +21934,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -21834,7 +22153,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -21931,7 +22249,17 @@
             9
           ],
           "target_scene": 10,
-          "door_group_id": "orig-49:door:9,20"
+          "door_group_id": "orig-49:door:9,20",
+          "tiles": [
+            [
+              5,
+              21
+            ],
+            [
+              6,
+              21
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -22045,7 +22373,6 @@
       "subtitle": "第 2 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -22142,7 +22469,7 @@
             13
           ],
           "arrival_tile": [
-            13,
+            12,
             27
           ],
           "target_tile": [
@@ -22507,7 +22834,6 @@
       "subtitle": "第 5 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "search": {
         "id": "memory-hut-chest",
         "label": "打开记忆屋的旧箱",
@@ -22654,8 +22980,8 @@
             11
           ],
           "arrival_tile": [
-            12,
-            13
+            6,
+            14
           ],
           "target_tile": [
             12,
@@ -22685,7 +23011,7 @@
           ],
           "arrival_tile": [
             36,
-            7
+            6
           ],
           "target_tile": [
             36,
@@ -22910,7 +23236,6 @@
       "subtitle": "第 5 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -23021,7 +23346,21 @@
             7
           ],
           "target_scene": 4,
-          "door_group_id": "orig-52:door:9,2"
+          "door_group_id": "orig-52:door:9,2",
+          "tiles": [
+            [
+              11,
+              1
+            ],
+            [
+              12,
+              1
+            ],
+            [
+              13,
+              1
+            ]
+          ]
         },
         {
           "room": "orig-53",
@@ -23249,7 +23588,6 @@
       "subtitle": "第 6 章",
       "bg": null,
       "description": "永冬封住了亡者的告解。",
-      "danger": 0.37,
       "encounters": [
         "orig-map-52-a",
         "orig-map-52-b"
@@ -23390,30 +23728,8 @@
             6
           ],
           "target_scene": 106,
-          "door_group_id": "orig-53:door:22,3"
-        },
-        {
-          "room": "orig-52",
-          "label": "前往地下墓穴一层",
-          "direction": "east",
-          "tile": [
-            23,
-            5
-          ],
-          "spawn_tile": [
-            22,
-            5
-          ],
-          "arrival_tile": [
-            12,
-            18
-          ],
-          "target_tile": [
-            12,
-            18
-          ],
-          "target_scene": 52,
-          "door_group_id": "orig-53:door:22,5"
+          "door_group_id": "orig-53:door:22,3",
+          "one_way": true
         },
         {
           "room": "orig-54",
@@ -23439,18 +23755,37 @@
           "door_group_id": "orig-53:door:13,25",
           "tiles": [
             [
-              13,
+              12,
               25
             ],
             [
-              12,
-              26
-            ],
-            [
               13,
-              26
+              25
             ]
           ]
+        },
+        {
+          "room": "orig-52",
+          "label": "前往地下墓穴一层",
+          "direction": "east",
+          "tile": [
+            23,
+            5
+          ],
+          "spawn_tile": [
+            22,
+            5
+          ],
+          "arrival_tile": [
+            9,
+            21
+          ],
+          "target_tile": [
+            12,
+            18
+          ],
+          "target_scene": 52,
+          "door_group_id": "orig-53:door:22,5"
         }
       ],
       "transitions": [
@@ -23730,7 +24065,6 @@
       "subtitle": "第 6 章",
       "bg": null,
       "description": "永冬封住了亡者的告解。",
-      "danger": 0.37,
       "encounters": [
         "orig-map-53-a",
         "orig-map-53-b"
@@ -23785,7 +24119,8 @@
           "can_save": true,
           "can_teleport_hut": true,
           "sprite": "fairy_heal",
-          "source": "original_services"
+          "source": "original_services",
+          "teleport_room_id": "orig-50"
         }
       ],
       "event_tile": null,
@@ -23880,7 +24215,7 @@
           ],
           "arrival_tile": [
             12,
-            23
+            22
           ],
           "target_tile": [
             12,
@@ -23903,14 +24238,28 @@
           ],
           "arrival_tile": [
             13,
-            25
+            24
           ],
           "target_tile": [
             13,
             25
           ],
           "target_scene": 53,
-          "door_group_id": "orig-54:door:12,28"
+          "door_group_id": "orig-54:door:12,28",
+          "tiles": [
+            [
+              14,
+              29
+            ],
+            [
+              15,
+              29
+            ],
+            [
+              16,
+              29
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -24102,7 +24451,6 @@
       "subtitle": "第 6 章",
       "bg": null,
       "description": "永冬封住了亡者的告解。",
-      "danger": 0.37,
       "encounters": [
         "orig-map-54-a",
         "orig-map-54-b"
@@ -24242,7 +24590,7 @@
           ],
           "arrival_tile": [
             15,
-            5
+            4
           ],
           "target_tile": [
             15,
@@ -24252,20 +24600,16 @@
           "door_group_id": "orig-55:door:12,23",
           "tiles": [
             [
+              11,
+              23
+            ],
+            [
               12,
               23
             ],
             [
-              11,
-              24
-            ],
-            [
-              12,
-              24
-            ],
-            [
               13,
-              24
+              23
             ]
           ]
         }
@@ -24368,7 +24712,6 @@
       "subtitle": "空棺与旧友",
       "bg": null,
       "description": "地下墓穴最深处立着一口刻有德古拉名字的空棺。威廉站在棺前，黑刺从肩甲里生长出来，像一棵倒错的树。",
-      "danger": 0.37,
       "search": {
         "id": "william-tomb",
         "label": "查看空棺旁的遗物",
@@ -24548,19 +24891,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "library-seal",
-          "label": "返回三道封印",
-          "direction": "south",
-          "tile": [
-            9,
-            17
-          ],
-          "spawn_tile": [
-            9,
-            16
-          ]
-        },
-        {
           "room": "throne-hall",
           "label": "踏入永夜王座",
           "direction": "north",
@@ -24571,7 +24901,51 @@
           "spawn_tile": [
             9,
             4
+          ],
+          "arrival_tile": [
+            19,
+            37
           ]
+        },
+        {
+          "room": "library-seal",
+          "label": "返回三道封印",
+          "direction": "south",
+          "tile": [
+            9,
+            17
+          ],
+          "spawn_tile": [
+            9,
+            16
+          ],
+          "arrival_tile": [
+            18,
+            5
+          ]
+        },
+        {
+          "room": "orig-62",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            18,
+            10
+          ],
+          "spawn_tile": [
+            17,
+            10
+          ],
+          "arrival_tile": [
+            9,
+            6
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 86,
+          "door_group_id": "throne-antechamber:door:17,10"
         },
         {
           "room": "orig-61",
@@ -24587,7 +24961,7 @@
           ],
           "arrival_tile": [
             9,
-            16
+            6
           ],
           "target_tile": [
             9,
@@ -24595,52 +24969,6 @@
           ],
           "target_scene": 61,
           "door_group_id": "throne-antechamber:door:9,5"
-        },
-        {
-          "room": "orig-62",
-          "label": "前往最终迷宫",
-          "direction": "east",
-          "tile": [
-            18,
-            10
-          ],
-          "spawn_tile": [
-            17,
-            10
-          ],
-          "arrival_tile": [
-            1,
-            10
-          ],
-          "target_tile": [
-            1,
-            10
-          ],
-          "target_scene": 86,
-          "door_group_id": "throne-antechamber:door:17,10"
-        },
-        {
-          "room": "orig-40",
-          "label": "前往教堂",
-          "direction": "west",
-          "tile": [
-            2,
-            12
-          ],
-          "spawn_tile": [
-            3,
-            12
-          ],
-          "arrival_tile": [
-            22,
-            9
-          ],
-          "target_tile": [
-            22,
-            9
-          ],
-          "target_scene": 40,
-          "door_group_id": "throne-antechamber:door:9,16"
         },
         {
           "room": "orig-64",
@@ -24664,6 +24992,29 @@
           ],
           "target_scene": 80,
           "door_group_id": "manual:throne-antechamber:mirror-gate"
+        },
+        {
+          "room": "orig-40",
+          "label": "前往教堂",
+          "direction": "west",
+          "tile": [
+            2,
+            12
+          ],
+          "spawn_tile": [
+            3,
+            12
+          ],
+          "arrival_tile": [
+            21,
+            9
+          ],
+          "target_tile": [
+            22,
+            9
+          ],
+          "target_scene": 40,
+          "door_group_id": "throne-antechamber:door:9,16"
         }
       ],
       "transitions": [
@@ -26051,7 +26402,6 @@
       "subtitle": "最后的烛火",
       "bg": "/assets/backdrops/bg-throne.webp",
       "description": "王座殿前的祈祷室异常温暖。长明烛照亮六只空烛台，仿佛早已为你们数好了人数。",
-      "danger": 0,
       "search": {
         "id": "last-offering",
         "label": "点亮第六只烛台",
@@ -26246,8 +26596,8 @@
             6
           ],
           "arrival_tile": [
-            9,
-            16
+            15,
+            12
           ],
           "target_tile": [
             9,
@@ -26255,6 +26605,30 @@
           ],
           "target_scene": 73,
           "door_group_id": "orig-61:door:9,5"
+        },
+        {
+          "room": "orig-65",
+          "tile": [
+            8,
+            6
+          ],
+          "spawn_tile": [
+            8,
+            5
+          ],
+          "direction": "south",
+          "label": "回廊捷径",
+          "requires": {
+            "flags": [
+              "mazeShiftUnlocked"
+            ]
+          },
+          "lockedMessage": "需要先在无尽回廊启动血月共鸣机关。",
+          "one_way": true,
+          "arrival_tile": [
+            16,
+            8
+          ]
         },
         {
           "room": "orig-62",
@@ -26269,7 +26643,7 @@
             10
           ],
           "arrival_tile": [
-            17,
+            16,
             10
           ],
           "target_tile": [
@@ -26278,25 +26652,6 @@
           ],
           "target_scene": 62,
           "door_group_id": "orig-61:door:1,10"
-        },
-        {
-          "room": "orig-65",
-          "tile": [
-            8,
-            6
-          ],
-          "spawn_tile": [
-            8,
-            6
-          ],
-          "direction": "north",
-          "label": "回廊捷径",
-          "requires": {
-            "flags": [
-              "mazeShiftUnlocked"
-            ]
-          },
-          "lockedMessage": "需要先在无尽回廊启动血月共鸣机关。"
         }
       ],
       "transitions": [
@@ -27557,7 +27912,6 @@
       "subtitle": "第 7 章",
       "bg": null,
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
-      "danger": 0.41500000000000004,
       "encounters": [
         "orig-map-61-a",
         "orig-map-61-b"
@@ -27702,8 +28056,8 @@
             6
           ],
           "arrival_tile": [
-            9,
-            16
+            17,
+            10
           ],
           "target_tile": [
             9,
@@ -27725,7 +28079,7 @@
             10
           ],
           "arrival_tile": [
-            1,
+            2,
             10
           ],
           "target_tile": [
@@ -29089,7 +29443,6 @@
       "subtitle": "第 7 章",
       "bg": null,
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
-      "danger": 0.41500000000000004,
       "encounters": [
         "orig-map-62-a",
         "orig-map-62-b"
@@ -29205,29 +29558,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-61",
-          "label": "前往最终迷宫",
-          "direction": "east",
-          "tile": [
-            18,
-            15
-          ],
-          "spawn_tile": [
-            17,
-            15
-          ],
-          "arrival_tile": [
-            1,
-            10
-          ],
-          "target_tile": [
-            1,
-            10
-          ],
-          "target_scene": 66,
-          "door_group_id": "orig-63:door:17,13"
-        },
-        {
           "room": "orig-51",
           "label": "前往神秘小屋",
           "direction": "south",
@@ -29249,6 +29579,30 @@
           ],
           "target_scene": 51,
           "door_group_id": "orig-63:door:11,16"
+        },
+        {
+          "room": "orig-61",
+          "label": "前往最终迷宫",
+          "direction": "east",
+          "tile": [
+            18,
+            15
+          ],
+          "spawn_tile": [
+            17,
+            15
+          ],
+          "arrival_tile": [
+            2,
+            10
+          ],
+          "target_tile": [
+            1,
+            10
+          ],
+          "target_scene": 66,
+          "door_group_id": "orig-63:door:17,13",
+          "one_way": true
         }
       ],
       "transitions": [
@@ -29521,7 +29875,6 @@
       "subtitle": "第 7 章",
       "bg": null,
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
-      "danger": 0.41500000000000004,
       "encounters": [
         "orig-map-63-a",
         "orig-map-63-b"
@@ -29653,7 +30006,7 @@
             15
           ],
           "arrival_tile": [
-            17,
+            1,
             10
           ],
           "target_tile": [
@@ -29829,7 +30182,6 @@
       "subtitle": "第 7 章",
       "bg": null,
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
-      "danger": 0.41500000000000004,
       "encounters": [
         "orig-map-64-a",
         "orig-map-64-b"
@@ -29957,7 +30309,7 @@
           ],
           "arrival_tile": [
             13,
-            29
+            28
           ],
           "target_tile": [
             13,
@@ -29985,7 +30337,7 @@
             17
           ],
           "arrival_tile": [
-            1,
+            2,
             10
           ],
           "target_tile": [
@@ -30256,7 +30608,6 @@
       "subtitle": "第 7 章",
       "bg": null,
       "description": "空间在镜面与门扉之间折叠，脚下的路比看上去更长。",
-      "danger": 0.41500000000000004,
       "encounters": [
         "orig-map-65-a",
         "orig-map-65-b"
@@ -30377,9 +30728,46 @@
       "shop": false,
       "exits": [
         {
+          "room": "orig-65",
+          "label": "前往最终迷宫",
+          "direction": "south",
+          "tile": [
+            13,
+            29
+          ],
+          "spawn_tile": [
+            13,
+            28
+          ],
+          "arrival_tile": [
+            16,
+            4
+          ],
+          "target_tile": [
+            16,
+            5
+          ],
+          "target_scene": 91,
+          "door_group_id": "orig-66:door:13,29",
+          "tiles": [
+            [
+              12,
+              29
+            ],
+            [
+              13,
+              29
+            ],
+            [
+              14,
+              29
+            ]
+          ]
+        },
+        {
           "room": "gate-approach",
           "label": "前往断桥门庭",
-          "direction": "north",
+          "direction": "east",
           "tile": [
             14,
             0
@@ -30402,30 +30790,8 @@
             "flags": [
               "draculaDefeated"
             ]
-          }
-        },
-        {
-          "room": "orig-65",
-          "label": "前往最终迷宫",
-          "direction": "south",
-          "tile": [
-            13,
-            29
-          ],
-          "spawn_tile": [
-            13,
-            28
-          ],
-          "arrival_tile": [
-            16,
-            5
-          ],
-          "target_tile": [
-            16,
-            5
-          ],
-          "target_scene": 91,
-          "door_group_id": "orig-66:door:13,29"
+          },
+          "one_way": true
         }
       ],
       "transitions": [
@@ -30676,7 +31042,6 @@
       "subtitle": "血月最高处",
       "bg": null,
       "description": "巨大黑曜石王座悬浮在破碎月窗前。德古拉背对你们，正在看一场只有他能看见的日出。",
-      "danger": 0.41500000000000004,
       "event": {
         "id": "dracula",
         "flag": "draculaDefeated",
@@ -30833,7 +31198,7 @@
             9
           ],
           "arrival_tile": [
-            26,
+            28,
             16
           ],
           "target_tile": [
@@ -30841,7 +31206,17 @@
             16
           ],
           "target_scene": 42,
-          "door_group_id": "orig-70:door:15,7"
+          "door_group_id": "orig-70:door:15,7",
+          "tiles": [
+            [
+              16,
+              9
+            ],
+            [
+              16,
+              10
+            ]
+          ]
         },
         {
           "room": "orig-71",
@@ -31082,7 +31457,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
       "encounters": [
         "orig-map-70-a",
         "orig-map-70-b"
@@ -31123,7 +31497,8 @@
           "can_save": true,
           "can_teleport_hut": true,
           "sprite": "fairy_heal",
-          "source": "original_services"
+          "source": "original_services",
+          "teleport_room_id": "orig-50"
         }
       ],
       "event_tile": null,
@@ -31217,7 +31592,7 @@
             5
           ],
           "arrival_tile": [
-            7,
+            3,
             6
           ],
           "target_tile": [
@@ -31230,7 +31605,7 @@
         {
           "room": "orig-72",
           "label": "前往时空之门通道内",
-          "direction": "west",
+          "direction": "south",
           "tile": [
             2,
             8
@@ -31240,8 +31615,8 @@
             7
           ],
           "arrival_tile": [
-            12,
-            14
+            8,
+            19
           ],
           "target_tile": [
             12,
@@ -31466,7 +31841,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
       "encounters": [
         "orig-map-71-a",
         "orig-map-71-b"
@@ -31584,29 +31958,6 @@
       "shop": false,
       "exits": [
         {
-          "room": "orig-71",
-          "label": "前往时空之门通道内",
-          "direction": "south",
-          "tile": [
-            8,
-            20
-          ],
-          "spawn_tile": [
-            8,
-            19
-          ],
-          "arrival_tile": [
-            2,
-            7
-          ],
-          "target_tile": [
-            3,
-            17
-          ],
-          "target_scene": 109,
-          "door_group_id": "orig-72:door:12,19"
-        },
-        {
           "room": "orig-73",
           "label": "前往时空之门通道内",
           "direction": "north",
@@ -31650,7 +32001,31 @@
             24
           ],
           "target_scene": 114,
-          "door_group_id": "orig-72:door:0,18"
+          "door_group_id": "orig-72:door:0,18",
+          "one_way": true
+        },
+        {
+          "room": "orig-71",
+          "label": "前往时空之门通道内",
+          "direction": "south",
+          "tile": [
+            8,
+            20
+          ],
+          "spawn_tile": [
+            8,
+            19
+          ],
+          "arrival_tile": [
+            2,
+            7
+          ],
+          "target_tile": [
+            3,
+            17
+          ],
+          "target_scene": 109,
+          "door_group_id": "orig-72:door:12,19"
         }
       ],
       "transitions": [
@@ -32307,7 +32682,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
       "encounters": [
         "orig-map-72-a",
         "orig-map-72-b"
@@ -32469,7 +32843,17 @@
             9
           ],
           "target_scene": 111,
-          "door_group_id": "orig-73:door:22,19"
+          "door_group_id": "orig-73:door:22,19",
+          "tiles": [
+            [
+              24,
+              20
+            ],
+            [
+              25,
+              20
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -32687,7 +33071,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
       "encounters": [
         "orig-map-73-a",
         "orig-map-73-b"
@@ -32811,14 +33194,28 @@
           ],
           "arrival_tile": [
             16,
-            4
+            3
           ],
           "target_tile": [
             16,
             4
           ],
           "target_scene": 112,
-          "door_group_id": "orig-74:door:4,24"
+          "door_group_id": "orig-74:door:4,24",
+          "tiles": [
+            [
+              6,
+              25
+            ],
+            [
+              7,
+              25
+            ],
+            [
+              8,
+              25
+            ]
+          ]
         }
       ],
       "transitions": [
@@ -33101,7 +33498,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.505,
       "encounters": [
         "orig-map-74-a",
         "orig-map-74-b"
@@ -33145,15 +33541,17 @@
       ],
       "interactables": [
         {
-          "type": "search",
+          "type": "chest",
           "tile": [
             4,
             4
           ],
-          "search": {
+          "chest": {
             "id": "time-gate-chest-kong",
             "label": "开启左侧的宝箱",
             "description": "箱中躺着两件不属于这个时代的兵器。",
+            "variant": "3",
+            "flag": "searched_time-gate-chest-kong",
             "loot": {
               "equipment": [
                 "weapon-kong-moon"
@@ -33169,15 +33567,17 @@
           }
         },
         {
-          "type": "search",
+          "type": "chest",
           "tile": [
             10,
             4
           ],
-          "search": {
+          "chest": {
             "id": "time-gate-chest-helen",
             "label": "开启右侧的宝箱",
             "description": "箱中放着一柄法杖和几件防具。",
+            "variant": "3",
+            "flag": "searched_time-gate-chest-helen",
             "loot": {
               "equipment": [
                 "weapon-helen-solomon",
@@ -33348,7 +33748,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33423,7 +33822,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33498,7 +33896,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33573,7 +33970,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33657,7 +34053,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33741,7 +34136,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33825,7 +34219,6 @@
       "subtitle": "第 8 章",
       "bg": null,
       "description": "被血月照亮的巨大城堡，石廊、沙龙与藏书塔层层相叠。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33900,7 +34293,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -33975,7 +34367,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -34050,7 +34441,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {
@@ -34125,7 +34515,6 @@
       "subtitle": "第 9 章",
       "bg": null,
       "description": "被星光与符文切开的回廊，通往不属于此刻的房间。",
-      "danger": 0.0,
       "encounters": [],
       "world_map": null,
       "map": {

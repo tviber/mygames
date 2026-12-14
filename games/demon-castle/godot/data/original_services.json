@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": {
-    "events": "analysis/scene-events.json",
+    "events": "reference/scene-events.json",
     "scripts": "original/scene/*.sce",
     "snapshot": "2026-12-07",
     "notes": "Original shop stocks, prayer outcomes, paid heals, and scene-to-room coverage recovered from the parsed scene commands."
@@ -1245,8 +1245,9 @@
         "cost": 50,
         "save": true,
         "teleport_scene": 8,
-        "status": "not_wired",
-        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+        "status": "wired",
+        "reason": "Paid fairy service is wired: rest+save or teleport back to the memory hut (orig-50).",
+        "teleport_room_id": "orig-50"
       },
       {
         "source_scene": 32,
@@ -1255,8 +1256,8 @@
         "save": true,
         "teleport_scene": 104,
         "teleport_room_id": "orig-50",
-        "status": "not_wired",
-        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+        "status": "wired",
+        "reason": "Paid fairy service is wired: rest+save or teleport back to the memory hut (orig-50)."
       },
       {
         "source_scene": 53,
@@ -1265,8 +1266,8 @@
         "save": true,
         "teleport_scene": 106,
         "teleport_room_id": "orig-50",
-        "status": "not_wired",
-        "reason": "The curated room has no service interactable. Existing generic prayer rest, save, and teleport remain free."
+        "status": "wired",
+        "reason": "Paid fairy service is wired: rest+save or teleport back to the memory hut (orig-50)."
       }
     ],
     "external_payment_excluded": [

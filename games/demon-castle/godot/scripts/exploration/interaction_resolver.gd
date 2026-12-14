@@ -23,18 +23,27 @@ func _try_interact() -> void:
 
 
 func _execute_interaction(interaction: Dictionary) -> void:
+	var director: Node = exp.get_node_or_null("/root/MissionDirector") if exp is Node else null
+	if director != null and director.has_method("on_interact"):
+		director.call("on_interact", exp.current_room_id, interaction)
 	var type_value := str(interaction.get("type", ""))
 	match type_value:
 		"boss":
 			exp._trigger_boss(interaction)
 		"search":
 			_interact_search(interaction)
+		"chest":
+			_interact_chest(interaction)
 		"shop":
 			exp._open_shop(interaction)
 		"prayer":
 			exp._open_prayer()
 		"heal_npc":
-			_interact_heal_npc(interaction)
+			var heal_data: Dictionary = exp._dictionary_value(interaction.get("data", {}))
+			if bool(heal_data.get("can_teleport_hut", false)):
+				exp._open_fairy_service(interaction)
+			else:
+				_interact_heal_npc(interaction)
 		"maze_switch":
 			_interact_maze_switch(interaction)
 		"battle":
@@ -74,6 +83,14 @@ func _find_interaction_near_tile(tile: Vector2i) -> Dictionary:
 				if s_val is Dictionary:
 					var sid := str((s_val as Dictionary).get("id", ""))
 					if not sid.is_empty() and bool(GameState.flags.get("searched_" + sid, false)):
+						continue
+			elif type_value == "chest":
+				var c_val: Variant = interactable.get("chest", {})
+				if c_val is Dictionary:
+					var c_flag := str((c_val as Dictionary).get("flag", ""))
+					if c_flag.is_empty():
+						c_flag = str((c_val as Dictionary).get("id", ""))
+					if not c_flag.is_empty() and bool(GameState.flags.get(c_flag, false)):
 						continue
 			elif type_value == "battle":
 				var near_flag := str(interactable.get("flag", ""))
@@ -121,6 +138,16 @@ func _find_nearby_interaction() -> Dictionary:
 				var search_id := str(search_data.get("id", ""))
 				if bool(GameState.flags.get("searched_" + search_id, false)):
 					continue
+			elif type_value == "chest":
+				var chest_value: Variant = interactable.get("chest", {})
+				if not (chest_value is Dictionary):
+					continue
+				var chest_data: Dictionary = chest_value
+				var chest_flag := str(chest_data.get("flag", ""))
+				if chest_flag.is_empty():
+					chest_flag = str(chest_data.get("id", ""))
+				if bool(GameState.flags.get(chest_flag, false)):
+					continue
 			elif type_value == "battle":
 				var nearby_flag := str(interactable.get("flag", ""))
 				if not nearby_flag.is_empty() and bool(GameState.flags.get(nearby_flag, false)):
@@ -164,6 +191,43 @@ func _interact_search(interaction: Dictionary) -> void:
 	var body := str(search_data.get("description", ""))
 	if body.is_empty():
 		body = "你仔细调查了这里。"
+	var reward_lines: Array[String] = []
+	for raw_reward in rewards:
+		reward_lines.append("• " + str(raw_reward))
+	if not reward_lines.is_empty():
+		body += "\n\n获得\n" + "\n".join(reward_lines)
+	exp._hud.set_controls_enabled(false)
+	exp._hud.show_message(title_value, body, "gold")
+
+
+func _interact_chest(interaction: Dictionary) -> void:
+	var interactable = exp._dictionary_value(interaction.get("data", {}))
+	var chest_data = exp._dictionary_value(interactable.get("chest", {}))
+	if chest_data.is_empty():
+		exp._hud.show_toast("这里已经没有宝箱了。", "sky", 1.6)
+		return
+	var chest_id := str(chest_data.get("id", ""))
+	var flag := str(chest_data.get("flag", ""))
+	if flag.is_empty():
+		flag = chest_id
+	if not flag.is_empty() and bool(GameState.flags.get(flag, false)):
+		exp._hud.show_toast("这个宝箱已经打开了。", "sky", 1.6)
+		return
+	var required_flag := str(chest_data.get("requiresFlag", ""))
+	if not required_flag.is_empty() and not bool(GameState.flags.get(required_flag, false)):
+		exp._hud.show_toast(str(chest_data.get("lockedMessage", "这个宝箱暂时无法开启。")), "rose", 2.4)
+		return
+	var loot = exp._dictionary_value(chest_data.get("loot", {}))
+	var rewards: Array = GameState.apply_loot(loot)
+	GameState.flags[flag] = true
+	GameState.state_changed.emit()
+	GameState.save_game()
+	exp._rebuild_markers()
+	exp._hud.refresh_world_hud(exp.room)
+	exp._update_context_prompt()
+	AudioManager.play_sfx("confirm")
+	var title_value := str(chest_data.get("label", "开启宝箱"))
+	var body := "你打开了宝箱。"
 	var reward_lines: Array[String] = []
 	for raw_reward in rewards:
 		reward_lines.append("• " + str(raw_reward))

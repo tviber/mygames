@@ -413,6 +413,27 @@ func _build_system_view() -> void:
 	)
 	exp._content_box.add_child(return_title_btn)
 
+	var quit_btn := Button.new()
+	quit_btn.text = "退出游戏"
+	quit_btn.custom_minimum_size = Vector2(0, 48)
+	quit_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	quit_btn.focus_mode = Control.FOCUS_NONE
+	quit_btn.add_theme_font_size_override("font_size", 18)
+	UIStyle.apply_button_icon(quit_btn, "close", 18)
+	var quit_confirm := [false]
+	quit_btn.pressed.connect(func() -> void:
+		if not quit_confirm[0]:
+			quit_confirm[0] = true
+			quit_btn.text = "确认退出游戏？（会先保存进度）"
+			AudioManager.play_sfx("cursor")
+			exp._set_feedback("退出前会先保存当前进度，再次点击以确认。", true)
+			return
+		AudioManager.play_sfx("confirm")
+		GameState.save_game()
+		exp.get_tree().quit()
+	)
+	exp._content_box.add_child(quit_btn)
+
 	exp._content_box.add_child(exp._make_volume_control_row(
 		"背景音乐（BGM）",
 		AudioManager.get_music_volume(),

@@ -119,7 +119,6 @@ func _build_world() -> void:
 	exp._hud.name = "ExplorationHUD"
 	exp.add_child(exp._hud)
 	exp._hud.move_pressed.connect(exp._try_step)
-	exp._hud.interact_pressed.connect(exp._try_interact)
 	exp._hud.menu_pressed.connect(exp._open_menu)
 	exp._hud.message_closed.connect(exp._on_message_closed)
 	exp._hud.virtual_stick_cancelled.connect(exp._cancel_virtual_stick)
@@ -416,34 +415,43 @@ func _add_world_prop(tile: Vector2i, type_value: String, data: Dictionary, phase
 				foe_marker.position = Vector2(0.0, -14.0)
 				prop_root.add_child(foe_marker)
 				exp._animated_props.append({"node": foe_marker, "base_y": -14.0, "amp": 3.5, "speed": 2.8, "phase": phase})
+		"chest":
+			_render_chest(prop_root, data, phase)
 		_:
-			var chest_glow := _make_ellipse(28.0, 11.0, Color(0.98, 0.82, 0.36, 0.38))
-			chest_glow.position = Vector2(0.0, 16.0)
-			prop_root.add_child(chest_glow)
-			var chest_shadow := _make_ellipse(24.0, 8.0, Color(0.0, 0.0, 0.0, 0.48))
-			chest_shadow.position = Vector2(0.0, 16.0)
-			prop_root.add_child(chest_shadow)
-			var chest := Node2D.new()
-			chest.position = Vector2(0.0, -4.0)
-			prop_root.add_child(chest)
-			var frame := Polygon2D.new()
-			frame.color = Color(0.16, 0.10, 0.06, 1.0)
-			frame.polygon = PackedVector2Array([Vector2(-24, -18), Vector2(24, -18), Vector2(24, 18), Vector2(-24, 18)])
-			chest.add_child(frame)
-			var base := Polygon2D.new()
-			base.color = Color(0.56, 0.31, 0.14, 1.0)
-			base.polygon = PackedVector2Array([Vector2(-21, -2), Vector2(21, -2), Vector2(21, 15), Vector2(-21, 15)])
-			chest.add_child(base)
-			var lid := Polygon2D.new()
-			lid.color = Color(0.74, 0.44, 0.20, 1.0)
-			lid.polygon = PackedVector2Array([Vector2(-21, -15), Vector2(21, -15), Vector2(21, -3), Vector2(-21, -3)])
-			chest.add_child(lid)
-			var band := Polygon2D.new()
-			band.color = Color(0.95, 0.78, 0.34, 1.0)
-			band.polygon = PackedVector2Array([Vector2(-21, -5), Vector2(21, -5), Vector2(21, -1), Vector2(-21, -1)])
-			chest.add_child(band)
-			var clasp := Polygon2D.new()
-			clasp.color = Color(1.0, 0.90, 0.48, 1.0)
-			clasp.polygon = PackedVector2Array([Vector2(-5, -8), Vector2(5, -8), Vector2(5, 4), Vector2(-5, 4)])
-			chest.add_child(clasp)
-			exp._animated_props.append({"node": chest, "base_y": -4.0, "amp": 2.0, "speed": 2.8, "phase": phase})
+			# Non-chest search points (statues, shrines, shelves, ...) are not
+			# treasure chests.  Show a subtle investigate sparkle instead of a
+			# fake chest so only original-game chests look like chests.
+			var glint := _make_diamond(9.0, Color(0.98, 0.90, 0.62, 0.80))
+			glint.position = Vector2(0.0, -8.0)
+			prop_root.add_child(glint)
+			exp._animated_props.append({"node": glint, "base_y": -8.0, "amp": 2.5, "speed": 3.0, "phase": phase})
+
+
+func _render_chest(prop_root: Node2D, data: Dictionary, phase: float) -> void:
+	var chest_value: Variant = data.get("chest", {})
+	var chest_data: Dictionary = chest_value if chest_value is Dictionary else {}
+	var flag := str(chest_data.get("flag", ""))
+	if flag.is_empty():
+		flag = str(chest_data.get("id", ""))
+	var opened := not flag.is_empty() and bool(GameState.flags.get(flag, false))
+	var variant := str(chest_data.get("variant", "1"))
+	var sprite_path := "res://assets/props/chest_open.png" if opened else "res://assets/props/chest_closed_%s.png" % variant
+	if not ResourceLoader.exists(sprite_path):
+		sprite_path = "res://assets/props/chest_closed_1.png"
+
+	var glow := _make_ellipse(24.0, 9.0, Color(0.98, 0.82, 0.36, 0.30))
+	glow.position = Vector2(0.0, 14.0)
+	prop_root.add_child(glow)
+	var shadow := _make_ellipse(20.0, 7.0, Color(0.0, 0.0, 0.0, 0.45))
+	shadow.position = Vector2(0.0, 14.0)
+	prop_root.add_child(shadow)
+
+	var chest := Node2D.new()
+	chest.position = Vector2(0.0, -6.0)
+	prop_root.add_child(chest)
+	var sprite := Sprite2D.new()
+	sprite.texture = load(sprite_path)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.centered = true
+	chest.add_child(sprite)
+	exp._animated_props.append({"node": chest, "base_y": -6.0, "amp": 1.6, "speed": 2.4, "phase": phase})

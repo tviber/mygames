@@ -12,9 +12,8 @@ godot/data/original_services.json
 
 恢复依据：
 
-- `analysis/scene-events.json`
 - `original/scene/*.sce`
-- `analysis/route-plan.json` 中的 `scene_room_map`
+- `reference/scene-events.json`（由 `scripts/extract_scene_events.py` 生成；每个场景的 `scene`/`map` 与转场坐标）
 - 当前 `godot/data/game_data.json` 与 `rooms_walk.json`
 
 数据文件保留 12 组原版商店库存、74 条原始库存记录、7 个祈祷定义，

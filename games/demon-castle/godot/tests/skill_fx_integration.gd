@@ -1,5 +1,9 @@
 extends Node
 
+# Runs real skills through a real battle scene.  skill_fx_smoke already checks
+# that the effect nodes spawn and clean up; this probe checks that the battle
+# pipeline actually resolves the skills: damage lowers HP, heal restores it.
+
 var _main: Node
 
 
@@ -27,18 +31,34 @@ func _ready() -> void:
 		return
 	var actor: Dictionary = battle.allies[0]
 	var enemy: Dictionary = battle._living_enemies()[0]
-	var cases := [
-		["blood-summon", str(enemy.get("uid", ""))],
-		["ice-bolt", str(enemy.get("uid", ""))],
-		["savage-impact", str(enemy.get("uid", ""))],
-		["prayer-halo", str(enemy.get("uid", ""))],
-		["asura-flash", str(enemy.get("uid", ""))],
-		["kong-mend", str(actor.get("uid", ""))],
-		["holy-rain", str(actor.get("uid", ""))],
-	]
-	for item in cases:
+	# catacomb-depths enemies carry no dodge bonus, so a damaging hit always
+	# lands.  Give the target a huge HP pool so no skill can end the battle.
+	enemy["max_hp"] = 999999
+	enemy["hp"] = 999999
+	for skill_id in ["blood-summon", "ice-bolt", "savage-impact", "prayer-halo", "asura-flash"]:
 		actor["mp"] = 999
-		enemy["hp"] = int(enemy.get("max_hp", 9999))
-		await battle._perform_skill(actor, str(item[0]), str(item[1]))
+		enemy["hp"] = int(enemy.get("max_hp", 1))
+		await battle._perform_skill(actor, str(skill_id), str(enemy.get("uid", "")))
+		if not is_instance_valid(battle):
+			push_error("battle scene vanished while casting %s" % skill_id)
+			get_tree().quit(1)
+			return
+		if int(enemy.get("hp", 0)) >= int(enemy.get("max_hp", 1)):
+			push_error("%s did not damage the enemy through the battle pipeline" % skill_id)
+			get_tree().quit(1)
+			return
+	for skill_id in ["kong-mend", "holy-rain"]:
+		actor["mp"] = 999
+		for ally in battle.allies:
+			ally["hp"] = 1
+		await battle._perform_skill(actor, str(skill_id), str(actor.get("uid", "")))
+		if not is_instance_valid(battle):
+			push_error("battle scene vanished while casting %s" % skill_id)
+			get_tree().quit(1)
+			return
+		if int(battle.allies[0].get("hp", 0)) <= 1:
+			push_error("%s did not heal the party through the battle pipeline" % skill_id)
+			get_tree().quit(1)
+			return
 	print("SKILL_FX_INTEGRATION_OK")
 	get_tree().quit(0)

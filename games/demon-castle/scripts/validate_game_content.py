@@ -14,7 +14,7 @@ GODOT = ROOT / "godot"
 DATA_PATH = GODOT / "data" / "game_data.json"
 WALK_PATH = GODOT / "data" / "rooms_walk.json"
 AUDIO_MANIFEST_PATH = GODOT / "assets" / "audio" / "audio_manifest.json"
-ORIGINAL_SCENE_EVENTS_PATH = ROOT / "analysis" / "scene-events.json"
+ORIGINAL_SCENE_EVENTS_PATH = ROOT / "reference" / "scene-events.json"
 START_ROOM = "gate-approach"
 REQUIRED_TARGETS = ("orig-38", "orig-55", "orig-66", "library-seal")
 EXPECTED_BOSS_EVENTS = {
@@ -104,6 +104,48 @@ def tile_pair(value: Any) -> tuple[int, int] | None:
         return int(value[0]), int(value[1])
     except (TypeError, ValueError):
         return None
+
+
+DIRECTION_ALIASES = {
+    "north": "north",
+    "up": "north",
+    "n": "north",
+    "south": "south",
+    "down": "south",
+    "s": "south",
+    "east": "east",
+    "right": "east",
+    "e": "east",
+    "west": "west",
+    "left": "west",
+    "w": "west",
+}
+
+
+def normalize_direction(value: Any) -> str:
+    return DIRECTION_ALIASES.get(str(value).strip().lower(), "")
+
+
+def exit_step_direction(exit_data: dict[str, Any]) -> str:
+    """Direction of the step that uses this door: spawn tile -> door tile."""
+    tile = tile_pair(exit_data.get("tile"))
+    spawn = tile_pair(exit_data.get("spawn_tile"))
+    if tile is not None and spawn is not None:
+        dx = tile[0] - spawn[0]
+        dy = tile[1] - spawn[1]
+        if abs(dx) + abs(dy) == 1:
+            if abs(dx) >= abs(dy):
+                return "east" if dx > 0 else "west"
+            return "south" if dy > 0 else "north"
+    return normalize_direction(exit_data.get("direction"))
+
+
+def main_floor(room: dict[str, Any]) -> set[tuple[int, int]]:
+    """Walkable tiles connected to the room spawn (doors must live here)."""
+    spawn = tile_pair(room.get("spawn_tile"))
+    if spawn is not None and is_walkable(room, spawn):
+        return reachable_tiles(room, spawn)
+    return largest_walkable_component(room)
 
 
 def largest_walkable_component(room: dict[str, Any]) -> set[tuple[int, int]]:
@@ -282,6 +324,16 @@ def validate_random_encounters(
         for weight in weights:
             if not isinstance(weight, int) or weight < 0:
                 report.error(f"{room_id}: randomEncounter record {index} has invalid weight {weight!r}")
+
+
+def find_exit(room: dict[str, Any] | None, target: str) -> dict[str, Any]:
+    """First exit of ``room`` that leads to ``target``, or an empty dict."""
+    if not isinstance(room, dict):
+        return {}
+    for raw_exit in room.get("exits", []) or []:
+        if isinstance(raw_exit, dict) and str(raw_exit.get("room", "")) == target:
+            return raw_exit
+    return {}
 
 
 def exit_trigger_tiles(exit_data: dict[str, Any]) -> list[tuple[int, int]]:
@@ -647,7 +699,17 @@ def validate_exit_targets_and_arrivals(
     all_rooms: dict[str, Any],
     report: Report,
 ) -> None:
-    """Every exit must point at a real room and drop the player on a walkable tile."""
+    """Every exit must name a real room and be physically usable.
+
+    The door contract is shared with ``normalize_room_portals.py``: the door
+    tile is walkable and lies on the room's main floor, the spawn tile is the
+    walkable tile the player stands on before stepping through, and the stored
+    direction is exactly the step ``spawn -> door``.  A door that violates any
+    of these cannot be reached or cannot be used from the room side, which is
+    what produced "the archway does nothing" reports.
+    """
+    component = main_floor(room)
+    seen_door_tiles: dict[tuple[int, int], str] = {}
     for index, raw_exit in enumerate(room.get("exits", []) or []):
         if not isinstance(raw_exit, dict):
             continue
@@ -656,8 +718,99 @@ def validate_exit_targets_and_arrivals(
         if not isinstance(target_room, dict):
             report.error(f"{room_id}: exit {index} targets unknown room {target!r}")
             continue
+        tile = tile_pair(raw_exit.get("tile"))
+        if tile is None:
+            report.error(f"{room_id}: exit {index} -> {target} has no door tile")
+            continue
+        if not is_walkable(room, tile):
+            report.error(
+                f"{room_id}: exit {index} -> {target} door tile {tile} is inside a wall"
+            )
+        elif tile not in component:
+            report.error(
+                f"{room_id}: exit {index} -> {target} door tile {tile} is cut off from the "
+                f"room's main floor"
+            )
+        if tile in seen_door_tiles:
+            report.error(
+                f"{room_id}: exits {seen_door_tiles[tile]} and {target} share door tile {tile}"
+            )
+        else:
+            seen_door_tiles[tile] = target
+        spawn = tile_pair(raw_exit.get("spawn_tile"))
+        if spawn is None:
+            report.error(f"{room_id}: exit {index} -> {target} has no spawn_tile")
+        elif not is_walkable(room, spawn):
+            report.error(
+                f"{room_id}: exit {index} -> {target} spawn_tile {spawn} is inside a wall"
+            )
+        elif spawn not in component:
+            report.error(
+                f"{room_id}: exit {index} -> {target} spawn_tile {spawn} is cut off from the "
+                f"room's main floor"
+            )
+        elif abs(spawn[0] - tile[0]) + abs(spawn[1] - tile[1]) != 1:
+            report.error(
+                f"{room_id}: exit {index} -> {target} spawn_tile {spawn} is not next to door "
+                f"tile {tile}"
+            )
+        else:
+            stored = normalize_direction(raw_exit.get("direction"))
+            derived = exit_step_direction(raw_exit)
+            if stored and stored != derived:
+                report.error(
+                    f"{room_id}: exit {index} -> {target} direction {stored!r} does not match "
+                    f"the step {spawn} -> {tile} ({derived!r})"
+                )
+        # A doorway wider than one tile must fire on every tile of its opening
+        # (the reported gate-bailey archway only reacted in the middle column).
+        raw_tiles = raw_exit.get("tiles")
+        if raw_tiles is not None:
+            if not isinstance(raw_tiles, list):
+                report.error(f"{room_id}: exit {index} -> {target} tiles must be a list")
+            else:
+                seen_width: set[tuple[int, int]] = set()
+                for raw_width in raw_tiles:
+                    width_tile = tile_pair(raw_width)
+                    if width_tile is None:
+                        report.error(
+                            f"{room_id}: exit {index} -> {target} has malformed trigger tile "
+                            f"{raw_width!r}"
+                        )
+                        continue
+                    if not is_walkable(room, width_tile) or width_tile not in component:
+                        report.error(
+                            f"{room_id}: exit {index} -> {target} trigger tile {width_tile} "
+                            "is not on the room's main floor"
+                        )
+                    if width_tile[0] != tile[0] and width_tile[1] != tile[1]:
+                        report.error(
+                            f"{room_id}: exit {index} -> {target} trigger tile {width_tile} "
+                            f"is not in line with the door tile {tile}"
+                        )
+                    if width_tile in seen_width:
+                        report.error(
+                            f"{room_id}: exit {index} -> {target} repeats trigger tile {width_tile}"
+                        )
+                    seen_width.add(width_tile)
+                    if spawn is not None and width_tile == spawn:
+                        report.error(
+                            f"{room_id}: exit {index} -> {target} trigger tile {width_tile} "
+                            "is also its spawn tile"
+                        )
+                if tile not in seen_width:
+                    report.error(
+                        f"{room_id}: exit {index} -> {target} trigger tiles "
+                        f"{sorted(seen_width)} must include the door tile {tile}"
+                    )
         arrival = tile_pair(raw_exit.get("arrival_tile"))
-        if arrival is not None and not is_walkable(target_room, arrival):
+        one_way = bool(raw_exit.get("one_way", False))
+        if one_way:
+            if arrival is None or not is_walkable(target_room, arrival):
+                report.error(
+                    f"{room_id}: one-way exit {index} -> {target} needs a walkable arrival_tile"
+                )
+        elif arrival is not None and not is_walkable(target_room, arrival):
             report.error(
                 f"{room_id}: exit {index} -> {target} arrival_tile {arrival} is not a "
                 f"walkable tile in {target}"
@@ -670,11 +823,12 @@ def validate_exit_reciprocity(
     all_rooms: dict[str, Any],
     report: Report,
 ) -> None:
-    """Each door should be walkable back with the opposite direction.
+    """Every two-way door must return the player to the matching doorway.
 
-    This is kept as a warning because a few original doors genuinely are
-    one-way or reuse a door group; only the blatant "went north, came back
-    north" mismatch is worth surfacing without blocking.
+    ``arrival_tile`` is not free data: it must be the spawn tile of the return
+    exit, otherwise leaving through one door can dump the player in front of a
+    different door (or in the middle of the room).  Doors that genuinely have
+    no way back must say so with ``one_way: true``.
     """
     for index, raw_exit in enumerate(room.get("exits", []) or []):
         if not isinstance(raw_exit, dict):
@@ -683,28 +837,36 @@ def validate_exit_reciprocity(
         target_room = all_rooms.get(target)
         if not isinstance(target_room, dict):
             continue
-        direction = str(raw_exit.get("direction", "")).strip()
+        one_way = bool(raw_exit.get("one_way", False))
         back_exits = [
             back
             for back in target_room.get("exits", []) or []
             if isinstance(back, dict) and str(back.get("room", "")) == room_id
         ]
         if not back_exits:
-            report.note(
-                f"{room_id}: exit {index} -> {target} has no return exit in {target}"
+            if not one_way:
+                report.error(
+                    f"{room_id}: exit {index} -> {target} has no return exit; mark it "
+                    f"one_way if the connection is intentionally one-way"
+                )
+            continue
+        if one_way:
+            report.error(
+                f"{room_id}: exit {index} -> {target} is marked one_way but {target} has a "
+                f"return exit"
             )
             continue
-        expected = RECIPROCAL_DIRECTIONS.get(direction)
-        if expected is None:
-            continue
-        back_directions = {
-            str(back.get("direction", "")).strip() for back in back_exits
-        }
-        if expected not in back_directions:
-            report.note(
-                f"{room_id}: exit {index} -> {target} direction {direction!r} is not "
-                f"reciprocated (expected {expected!r} on the way back; found "
-                f"{sorted(back_directions)})"
+        expected = tile_pair(back_exits[0].get("spawn_tile"))
+        arrival = tile_pair(raw_exit.get("arrival_tile"))
+        if expected is not None and arrival != expected:
+            report.error(
+                f"{room_id}: exit {index} -> {target} arrival {arrival} must be the return "
+                f"spawn {expected}"
+            )
+        if arrival is not None and arrival in room_trigger_tiles(target_room):
+            report.error(
+                f"{room_id}: exit {index} -> {target} arrives on a door trigger tile "
+                f"{arrival} in {target}; stepping off and back would re-trigger a door"
             )
 
 
@@ -729,7 +891,7 @@ def validate_encounter_original_consistency(
         return
     if scene_id not in original_scenes:
         report.note(
-            f"{room_id}: primary_scene {scene_id} is absent from analysis/scene-events.json; "
+            f"{room_id}: primary_scene {scene_id} is absent from reference/scene-events.json; "
             "original encounter check skipped"
         )
         return
@@ -774,11 +936,17 @@ def validate_specific_regression_sites(
                     "route never connects these rooms"
                 )
             direction = str(raw_exit.get("direction", "")).strip()
-            if direction in {"down", "south"} and target != "gate-bailey":
-                report.error(
-                    f"gate-hall: exit {index} direction {direction!r} must target "
-                    f"'gate-bailey', found {target!r}"
-                )
+            if target == "gate-bailey":
+                tile = tile_pair(raw_exit.get("tile"))
+                if tile != (17, 24):
+                    report.error(
+                        f"gate-hall: the gate-bailey exit must use the south doorway tile "
+                        f"(17,24), found {tile}"
+                    )
+                elif normalize_direction(direction) != "south":
+                    report.error(
+                        f"gate-hall: the gate-bailey exit must step south, found {direction!r}"
+                    )
     catacomb_stairs = all_rooms.get("catacomb-stairs")
     if isinstance(catacomb_stairs, dict):
         targets = {
@@ -792,6 +960,66 @@ def validate_specific_regression_sites(
                 "route reaches the flooded stairs through the catacomb cistern, not the "
                 "lost antechamber"
             )
+
+    def require_exit(room_id: str, target: str, message: str) -> dict[str, Any]:
+        exit_data = find_exit(all_rooms.get(room_id), target)
+        if not exit_data:
+            report.error(message)
+        return exit_data
+
+    clock_sanctum = all_rooms.get("clock-sanctum")
+    up_exit = require_exit(
+        "clock-sanctum",
+        "library-atrium",
+        "clock-sanctum lost its upper archway exit to library-atrium",
+    )
+    if up_exit:
+        up_tile = tile_pair(up_exit.get("tile"))
+        if up_tile is None or not is_walkable(clock_sanctum, up_tile):
+            report.error("clock-sanctum: upper archway door tile is not walkable")
+    down_exit = require_exit(
+        "clock-sanctum", "clock-bell", "clock-sanctum lost its exit back to clock-bell"
+    )
+    if down_exit:
+        down_spawn = tile_pair(down_exit.get("spawn_tile"))
+        if down_spawn != (12, 15):
+            report.error(
+                "clock-sanctum: the clock-bell doorway must be left from the landing tile "
+                f"(12,15), found {down_spawn}"
+            )
+    if find_exit(clock_sanctum, "clock-bridge"):
+        report.error("clock-sanctum: an exit must not shortcut to clock-bridge")
+    bell_exit = require_exit(
+        "clock-bell", "clock-sanctum", "clock-bell lost its exit to clock-sanctum"
+    )
+    if bell_exit:
+        bell_spawn = tile_pair(bell_exit.get("spawn_tile"))
+        if bell_spawn != (4, 5):
+            report.error(
+                "clock-bell: the clock-sanctum doorway must be entered from the archway "
+                f"pocket (4,5), found {bell_spawn}"
+            )
+    require_exit("clock-gears", "gate-hall", "clock-gears lost the return door to gate-hall")
+    require_exit("catacomb-vault", "orig-18", "catacomb-vault lost the return door to orig-18")
+    require_exit("catacomb-cistern", "orig-42", "catacomb-cistern lost the return door to orig-42")
+    gate_bailey = all_rooms.get("gate-bailey")
+    arch_exit = find_exit(gate_bailey, "gate-hall")
+    if not arch_exit:
+        report.error("gate-bailey lost its north archway exit to gate-hall")
+    else:
+        arch_tiles = arch_exit.get("tiles")
+        if not isinstance(arch_tiles, list) or len(arch_tiles) != 4:
+            report.error(
+                "gate-bailey: the north archway must fire on all four tiles, found "
+                f"{arch_tiles!r}"
+            )
+        else:
+            for raw_tile in arch_tiles:
+                width_tile = tile_pair(raw_tile)
+                if width_tile is None or not is_walkable(gate_bailey, width_tile):
+                    report.error(
+                        f"gate-bailey: north archway trigger {raw_tile!r} is not walkable"
+                    )
 
 
 def room_flag_sources(
@@ -1007,7 +1235,7 @@ def validate_original_skill_fidelity(
             if not isinstance(record, dict):
                 report.error(
                     f"enemy {enemy_id}: original skill {raw_id} is missing from "
-                    "analysis/scene-events.json"
+                    "reference/scene-events.json"
                 )
                 continue
             name = str(record.get("name", ""))
@@ -1216,7 +1444,7 @@ def validate_party_skill_record(
     if not isinstance(properties, list) or len(properties) < 6:
         report.error(
             f"hero {hero_id}: original skill {skill_id} {name!r} has no usable "
-            "properties in analysis/scene-events.json"
+            "properties in reference/scene-events.json"
         )
         return
     skill_type = int(record.get("type", 0))
@@ -1321,7 +1549,7 @@ def validate_hero_skill_grants(
             if not isinstance(record, dict):
                 report.error(
                     f"hero {hero_id}: skill {skill_id!r} points at original skill "
-                    f"{original_id}, which analysis/scene-events.json does not contain"
+                    f"{original_id}, which reference/scene-events.json does not contain"
                 )
                 continue
             owned[original_id] = skill
@@ -1406,7 +1634,7 @@ def validate_references(
     walk_rooms: dict[str, Any],
     report: Report,
 ) -> None:
-    rooms = data.get("rooms", {})
+    rooms = walk_rooms
     encounters = data.get("encounters", {})
     enemies = data.get("enemies", {})
     items = data.get("items", {})
@@ -1573,13 +1801,12 @@ def main() -> int:
     if not isinstance(all_rooms, dict):
         report.error("rooms_walk.json rooms field is not an object")
         all_rooms = {}
-    metadata_rooms = data.get("rooms", {})
 
     original_scene_encounters = load_original_scene_encounters()
     if original_scene_encounters is None:
-        report.warn(
-            "analysis/scene-events.json is missing; original encounter consistency "
-            "check skipped"
+        report.error(
+            "reference/scene-events.json is missing; the original-fidelity checks "
+            "cannot run. Regenerate it with scripts/extract_scene_events.py."
         )
 
     for room_id, room in all_rooms.items():
@@ -1636,9 +1863,8 @@ def main() -> int:
             report.error(f"required target {target} cannot be reached through valid flag progression")
 
     report.note(
-        f"rooms metadata={len(metadata_rooms)} walk={len(all_rooms)} "
-        f"reachable={len(parents)} unreachable={len(unreachable)} "
-        f"progress_reachable={len(progress_rooms)}"
+        f"rooms={len(all_rooms)} reachable={len(parents)} "
+        f"unreachable={len(unreachable)} progress_reachable={len(progress_rooms)}"
     )
 
     for message in report.info:

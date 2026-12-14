@@ -1,6 +1,5 @@
 extends RefCounted
 
-const BASE_THEME_PATH := "res://themes/jrpg_theme.tres"
 const UILayout = preload("res://scripts/core/ui_layout.gd")
 
 const FONT_REGULAR_PATH := "res://assets/ui/fonts/NotoSansSC-Regular.otf"
@@ -24,7 +23,6 @@ const SAGE := Color("91aa86")
 const SAGE_SOFT := Color("c5d2bc")
 
 const BG := Color(12 / 255.0, 10 / 255.0, 16 / 255.0, 0.84)
-const GLASS := Color(12 / 255.0, 10 / 255.0, 16 / 255.0, 0.80)
 const GLASS_SOFT := Color(16 / 255.0, 13 / 255.0, 21 / 255.0, 0.72)
 const GLASS_ELEVATED := Color(14 / 255.0, 11 / 255.0, 18 / 255.0, 0.86)
 const SCRIM := Color(2 / 255.0, 1 / 255.0, 3 / 255.0, 0.60)
@@ -32,23 +30,9 @@ const ROW_PRIMARY := Color(1, 1, 1, 0.055)
 const ROW_SOFT := Color(1, 1, 1, 0.035)
 const ROW_SELECTED := Color(0.874, 0.741, 0.510, 0.14)
 const SHADOW := Color(0, 0, 0, 0.42)
-const HAIRLINE := Color(1, 1, 1, 0.08)
-const INNER_GLOW := Color(0.93, 0.82, 0.62, 0.10)
 
-const IVORY := TEXT
 const PARCHMENT := BG
 const PARCHMENT_LIGHT := GLASS_ELEVATED
-const HONEY := GOLD
-const HONEY_LIGHT := GOLD_BRIGHT
-const HONEY_DARK := GOLD_DIM
-const INK := TEXT
-const INK_SOFT := TEXT_MUTED
-const SKY := STEEL
-const SKY_LIGHT := STEEL_SOFT
-const LEAF := SAGE
-const LEAF_LIGHT := SAGE_SOFT
-const ROSE := BLOOD
-const ROSE_LIGHT := BLOOD_SOFT
 
 static var _body_font: Font = null
 static var _medium_font: Font = null
@@ -191,17 +175,6 @@ static func apply_button_icon(button: Button, icon_name: String, icon_size: floa
 	button.add_theme_constant_override("icon_max_width", roundi(icon_size))
 
 
-static func apply_item_button_icon(button: Button, item_id: String, icon_size: float = 22.0) -> void:
-	if button == null:
-		return
-	var texture := item_icon_texture(item_id)
-	if texture == null:
-		return
-	button.icon = texture
-	button.expand_icon = false
-	button.add_theme_constant_override("icon_max_width", roundi(icon_size))
-
-
 static func haptic_tap() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -247,7 +220,7 @@ static func make_theme() -> Theme:
 	theme.set_constant("h_separation", "Button", 7)
 
 	theme.set_stylebox("background", "ProgressBar", bar_background())
-	theme.set_stylebox("fill", "ProgressBar", bar_fill(LEAF))
+	theme.set_stylebox("fill", "ProgressBar", bar_fill(SAGE))
 	theme.set_color("font_color", "ProgressBar", TEXT)
 	theme.set_font_size("font_size", "ProgressBar", 16)
 
@@ -362,10 +335,6 @@ static func touch_style(
 	style.shadow_offset = Vector2(0, 4)
 	style.anti_aliasing = true
 	return style
-
-
-static func round_touch_style() -> StyleBoxFlat:
-	return touch_style(Color(0.874, 0.741, 0.510, 0.17), Color.TRANSPARENT, 38)
 
 
 static func focus_style() -> StyleBoxFlat:
@@ -532,60 +501,11 @@ static func make_button(
 	return button
 
 
-static func spacer(horizontal: bool, amount: int) -> Control:
-	var node := Control.new()
-	if horizontal:
-		node.custom_minimum_size = Vector2(float(amount), 0.0)
-	else:
-		node.custom_minimum_size = Vector2(0.0, float(amount))
-	return node
-
-
 static func clear_children(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
 		child.queue_free()
 
-
-static func make_progress_bar(
-	value: int,
-	maximum: int,
-	fill_color: Color,
-	min_height: int = 8
-) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.min_value = 0.0
-	bar.max_value = float(maxi(maximum, 1))
-	bar.value = float(clampi(value, 0, maxi(maximum, 1)))
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0.0, float(min_height))
-	bar.add_theme_stylebox_override("fill", bar_fill(fill_color))
-	bar.add_theme_stylebox_override("background", bar_background())
-	return bar
-
-
-static func danger_color(danger: float) -> Color:
-	if danger <= 0.0:
-		return SAGE
-	if danger <= 0.2:
-		return STEEL
-	if danger <= 0.4:
-		return GOLD
-	if danger <= 0.55:
-		return Color("d08b65")
-	return BLOOD_SOFT
-
-
-static func danger_text(danger: float, safe: bool) -> String:
-	if safe or danger <= 0.0:
-		return "安全"
-	if danger <= 0.2:
-		return "低危"
-	if danger <= 0.4:
-		return "警戒"
-	if danger <= 0.55:
-		return "高危"
-	return "极危"
 
 class _TouchScrollHelper extends Node:
 	var scroll: ScrollContainer

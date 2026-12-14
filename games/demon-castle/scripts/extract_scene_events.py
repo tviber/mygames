@@ -26,7 +26,7 @@ ITEM_BIN = ROOT / "original" / "item.bin"
 EVENT_BIN = ROOT / "original" / "event.bin"
 CFG_BIN = ROOT / "original" / "cfg.bin"
 AUDIT_FILE = ROOT / "godot" / "docs" / "CONTENT_AUDIT.md"
-JSON_OUT = ROOT / "analysis" / "scene-events.json"
+JSON_OUT = ROOT / "reference" / "scene-events.json"
 REPORT_OUT = ROOT / "analysis" / "scene-events-report.md"
 
 SCHEMA_VERSION = "scene-events/v1"
@@ -2571,7 +2571,7 @@ def build_report(
     add("## Source files")
     add()
     add(
-        "Machine-readable output: `analysis/scene-events.json`. "
+        "Machine-readable output: `reference/scene-events.json` (tracked). "
         f"Extractor: `scripts/extract_scene_events.py`."
     )
     add()
@@ -2744,6 +2744,7 @@ def main() -> None:
     )
     report = build_report(scenes, maps, summary, integration, ctx)
     JSON_OUT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
     JSON_OUT.write_text(
         json.dumps(output, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

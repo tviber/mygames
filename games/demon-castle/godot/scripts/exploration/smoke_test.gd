@@ -3,8 +3,6 @@ extends Node
 const EXPLORATION_SCENE = preload("res://scenes/exploration.tscn")
 
 var _exploration: Node
-var _encounter_emitted := false
-var _encounter_count := 0
 var _boss_emitted := false
 var _room_entries: Array[String] = []
 var _cutscenes: Array[String] = []
@@ -14,13 +12,10 @@ func _ready() -> void:
 	GameState.new_game()
 	_exploration = EXPLORATION_SCENE.instantiate()
 	add_child(_exploration)
-	_exploration.encounter_requested.connect(_on_encounter_requested)
 	_exploration.boss_requested.connect(_on_boss_requested)
 	_exploration.room_entered.connect(_on_room_entered)
 	_exploration.cutscene_requested.connect(_on_cutscene_requested)
 	var gate_room: Dictionary = DataDB.room("gate-approach")
-	var original_danger := float(gate_room.get("danger", 0.12))
-	gate_room["danger"] = 0.0
 	_exploration.setup("gate-approach", Vector2i(13, 13), "down")
 	await get_tree().create_timer(0.35).timeout
 	_exploration.set_world_paused(false)
@@ -28,33 +23,6 @@ func _ready() -> void:
 	await get_tree().create_timer(0.22).timeout
 	if _exploration.player_tile != Vector2i(13, 12):
 		_fail("Grid step did not move exactly one tile")
-		return
-	gate_room["danger"] = original_danger
-	# Test random encounters in orig-5 (original map 5, non-safe combat room)
-	var hall_room: Dictionary = DataDB.room("orig-5")
-	var hall_original_danger := float(hall_room.get("danger", 0.19))
-	_exploration.setup("orig-5", Vector2i(30, 14), "down")
-	await get_tree().create_timer(0.25).timeout
-	_exploration.set_world_paused(false)
-	hall_room["danger"] = 1.0
-	GameState.encounter_meter = 999
-	var encounter_attempts := 0
-	while _encounter_count == 0 and encounter_attempts < 12:
-		_exploration._try_step("up" if encounter_attempts % 2 == 0 else "down")
-		await get_tree().create_timer(0.19).timeout
-		encounter_attempts += 1
-	await get_tree().create_timer(0.45).timeout
-	hall_room["danger"] = hall_original_danger
-	if _encounter_count != 1:
-		_fail("Random encounter did not emit exactly once")
-		return
-	if int(GameState.encounter_meter) != 0:
-		_fail("Random encounter did not reset the meter")
-		return
-	_exploration._try_step("down")
-	await get_tree().create_timer(0.19).timeout
-	if _encounter_count != 1:
-		_fail("Random encounter emitted twice while guarded")
 		return
 	_exploration.refresh_room()
 	await get_tree().process_frame
@@ -255,11 +223,6 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().quit()
-
-
-func _on_encounter_requested(_encounter_id: String) -> void:
-	_encounter_emitted = true
-	_encounter_count += 1
 
 
 func _on_boss_requested(_event_data: Dictionary) -> void:

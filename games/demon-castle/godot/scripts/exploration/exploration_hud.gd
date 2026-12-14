@@ -1,7 +1,6 @@
 extends CanvasLayer
 
 signal move_pressed(direction: String)
-signal interact_pressed
 signal menu_pressed
 signal message_closed
 signal virtual_stick_cancelled
@@ -31,7 +30,6 @@ var _message_close: Button
 var _flash_rect: ColorRect
 var _vignette_rect: TextureRect
 var _heal_light: TextureRect
-var _interact_button: Button
 var _menu_button: Button
 var _room: Dictionary = {}
 var _banner_tween: Tween
@@ -50,10 +48,6 @@ func _ready() -> void:
 	_build_interface()
 	_apply_responsive_layout()
 	get_viewport().size_changed.connect(_on_viewport_resized)
-
-
-func get_ui_theme() -> Theme:
-	return _theme
 
 
 func refresh_world_hud(room: Dictionary) -> void:
@@ -330,18 +324,6 @@ func _make_hud_action_style(fill: Color, border: Color, radius: int = 12) -> Sty
 	style.content_margin_top = 6.0
 	style.content_margin_bottom = 6.0
 	return style
-
-
-func _apply_interact_button_style(highlighted: bool) -> void:
-	if _interact_button == null:
-		return
-	var normal_fill := Color(0.14, 0.10, 0.08, 0.90) if highlighted else Color(0.06, 0.05, 0.09, 0.82)
-	var normal_border := Color(UIStyle.GOLD_BRIGHT, 0.85) if highlighted else Color(UIStyle.GOLD, 0.36)
-	_interact_button.add_theme_stylebox_override("normal", _make_hud_action_style(normal_fill, normal_border, 12))
-	_interact_button.add_theme_stylebox_override("hover", _make_hud_action_style(Color(0.16, 0.12, 0.10, 0.92), Color(UIStyle.GOLD_BRIGHT, 0.9), 12))
-	_interact_button.add_theme_stylebox_override("pressed", _make_hud_action_style(Color(0.22, 0.16, 0.10, 0.95), UIStyle.GOLD_BRIGHT, 12))
-	_interact_button.add_theme_stylebox_override("disabled", _make_hud_action_style(Color(0.05, 0.04, 0.07, 0.50), Color(UIStyle.GOLD, 0.14), 12))
-	_interact_button.add_theme_color_override("font_color", UIStyle.GOLD_BRIGHT if highlighted else UIStyle.TEXT)
 
 
 func _build_touch_controls() -> void:
@@ -647,18 +629,6 @@ func _message_fill(tone: String) -> Color:
 			return UIStyle.GLASS_ELEVATED
 
 
-func _toast_border_color(tone: String) -> Color:
-	match tone:
-		"rose":
-			return UIStyle.BLOOD_SOFT
-		"sky":
-			return UIStyle.STEEL
-		"leaf":
-			return UIStyle.SAGE
-		_:
-			return UIStyle.GOLD
-
-
 func _toast_text_color(tone: String) -> Color:
 	match tone:
 		"rose":
@@ -669,13 +639,6 @@ func _toast_text_color(tone: String) -> Color:
 			return UIStyle.SAGE_SOFT
 		_:
 			return UIStyle.TEXT
-
-
-func _on_interact_pressed() -> void:
-	if _controls_enabled:
-		UIStyle.haptic_tap()
-		AudioManager.play_sfx("confirm")
-		interact_pressed.emit()
 
 
 func _on_menu_pressed() -> void:

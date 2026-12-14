@@ -1,116 +1,117 @@
-# 恶魔城（Demon Castle）本轮改动记录
+# 恶魔城改动记录
 
-> 项目：`games/demon-castle`（Godot 4.7.2 / GDScript）
-> 版本：**0.1.4**（本记录中的后续补丁仍保持 0.1.4，不升版本号）
-> 提交策略：仅提交 `games/demon-castle/**`（及根 README），不混入 swordcraft 等其它项目
-> 记录日期：2026-12-12
+> 版本 0.1.4（后续补丁不升版本号）
+> 只提交 `games/demon-castle/**` 和根 `README.md`
+> 最后更新：2026-12-14
 
-本文件汇总本轮会话中用户要求的全部改动，分为「已提交」与「未提交（工作区）」两部分，并附验证结果、已知待办与架构改进方向。
+## 已提交
 
----
+### e0fd9e3 v0.1.4 工程化整改
 
-## 一、已提交（git）
+- 存档改原子写（`.tmp` → 校验 → 覆盖），保留 `.bak` 并在损坏时回退；支持 v1→v2 旧档迁移；新增存档回归测试。
+- 战斗：`battle.gd` 3040 → 2049 行，UI 拆到 `battle_ui.gd`；修复敌人 AI 招式名匹配失败；UI 改为对象池复用。
+- 探索：`exploration.gd` 2220 → 1272 行，拆出 `room_renderer` / `roam_controller` / `interaction_resolver` / `encounter_director`；`party_menu.gd` 1064 → 618 行。
+- 导出排除未使用的图集；文档数据同步为真实值；版本统一为 0.1.4。
+- 删除过时截图测试；`full_flow_sim` 移到 `tests/manual/`。
 
-### 1. `e0fd9e3` Release Demon Castle v0.1.4
+### d801049 出口与遇敌对齐原作
 
-主题：工程化整改（P1 正确性 / P2 性能与包体 / P3 架构）+ 文档同步 + 测试清理，使用多个 subagent 并行完成，并经「模拟验收 → 修复 → 复审」循环。
+- `gate-hall` 删掉非原作的向下门；沉水石阶改为经 `orig-42 → catacomb-cistern → catacomb-stairs` 抵达。
+- 7 个房间补回明雷：`gate-hall`、`clock-bridge`、`gallery-rest`、`library-atrium`、`orig-40`、`orig-41`、`throne-antechamber`，遇敌按原作权重。
+- 校验器增加出口目标、落脚点、遇敌一致性检查。
 
-- **P1 存档健壮性**（`scripts/core/game_state.gd`）
-  - `save_game()` 改为原子写：先写 `.tmp` → JSON 校验 → rename 覆盖，并保留 `.bak` 备份；
-  - `load_game()` 主档损坏时回退 `.bak`；`clear_save()` 清理 `.bak/.tmp`；
-  - 新增 `_migrate_payload()`，支持 v1/缺失版本旧档迁移到 v2；`import_save_json()` 同样走迁移；
-  - 新增回归测试 `tests/save_robustness_probe.*`（覆盖保存/损坏恢复/迁移/导入导出往返）。
-- **战斗模块重构与性能**（`scripts/battle/*`）
-  - `battle.gd` 3040 → 约 2049 行，UI 构建迁出到新文件 `battle_ui.gd`；
-  - 修复 `_pick_enemy_move` 中「AI sequence 项为 Dictionary 时用 `str(entry)` 匹配招式名失败、静默回退随机」的 bug；
-  - 战斗 UI 增量刷新：回合 chip 对象池化、StyleBox/卡片样式缓存复用，消除高频重建与 GC 抖动。
-- **探索/主流程拆分与复用**（`scripts/exploration/*`、`scripts/core/main.gd`）
-  - `exploration.gd` 2220 → 约 1272 行，拆出 `room_renderer.gd`、`roam_controller.gd`、`interaction_resolver.gd`、`encounter_director.gd`；
-  - `party_menu.gd` 1064 → 约 618 行，视图拆到 `party_menu_views.gd`；
-  - `main.gd` 复用 `UIStyle` 工厂、合并重复的控件样式代码；
-  - 合并「换房间时探索层与 main 各保存一次」的重复写盘。
-- **包体与导出**（`export_presets.cfg`、`project.godot`）
-  - 各导出预设加 `exclude_filter="assets/maps/tilesets/*"`（排除运行时已不用的低清图集）；
-  - 保持 `textures/vram_compression/import_etc2_astc=true`。
-- **文档同步**
-  - README / `docs/CONTENT_AUDIT.md` 数据同步为真实值（如 67 个敌人定义、164 组遭遇、57 装备、22 道具、15 技能、28 段剧情、41 套敌人动画表）；
-  - 「暗雷式」→「明雷（可见巡游怪）+ 兼容暗雷」；澄清等级上限 25 与经验曲线描述；
-  - 版本号统一升到 `0.1.4`（project / export_presets / README / ANDROID.md）。
-- **测试清理**
-  - 删除过时截图工具测试 `capture_flow.*`、`skill_fx_battle_capture.*`；
-  - 手动 E2E 工具 `full_flow_sim` 归档到 `tests/manual/`（不纳入 CI）；
-  - 冒烟测试 `smoke_test.gd` 针对新明雷数据做了最小适配。
+### ee9bbe9 序章演出、明雷锁停、返回标题
 
-### 2. `d801049` Fix Demon Castle exit wiring and original encounter fidelity
+- 菜单加「返回标题」，两步确认，先存档。
+- 序章按原作走位：威廉先到城门，辛普、芭芭拉随后，阿修罗战后再登场；删除自创旁白。
+- 新增舞台原语：`beat`（无文本节拍）和 `walk`（同房间补间走位）。
+- 明雷接触改为落地同步检测并立即锁停，去掉触发前的惯性步。
 
-主题：以原作场景数据 `analysis/scene-events.json` 中每房间 `transitions`（原作门连接）为准，修复出口连错与遇敌不一致。
+## 2026-12-14 复刻重构交接基线
 
-- **出口连错（用户报告：失落前厅向下走到了沉水石阶）**
-  - `gate-hall` 删除非原作的 `down → catacomb-stairs`（它与「回外庭 gate-bailey」挤在同一底部开口）；
-  - 移除 `catacomb-stairs → gate-hall` 反向门；沉水石阶改为经 `orig-42 → catacomb-cistern → catacomb-stairs` 可达（连通性仍为 66 房）；
-  - 采用精准修复而非「全量按 transitions 重排」：实测全量重排会把原作门格嫁接到现有美术/碰撞上，导致 `library-seal` 等房间内寻路打转，故回退为外科式修复。
-- **遇敌与原作一致（7 个房间补回明雷）**
-  - `gate-hall`、`clock-bridge`、`gallery-rest`、`library-atrium`、`orig-40`、`orig-41`、`throne-antechamber`；
-  - 设置 `safe=false`，挂回既有 `orig-map-N-a/b` 遭遇定义，并生成 `randomEncounter.records`（按原作 `weights_for_enemy_counts` 映射，剔除事件女仆 fighter 67 的单权重记录）；原有祈祷/商店/搜索/治疗 NPC 保留。
-- **校验器增强**（`scripts/validate_game_content.py`）
-  - 出口目标存在性 + 落脚点可走（error）；
-  - 出口-原作 transitions 差异、方向互反（信息级 note，避免误伤手绘路线）；
-  - 遇敌-原作 `random_encounter` 一致性（error）；
-  - `gate-hall` 不得连 `catacomb-stairs`、`down/south → gate-bailey`、`catacomb-stairs` 不得连 `gate-hall` 等专项回归（error）。
+### 共享核心与数据
 
----
+- `DataDB` 已加载原作宝箱和任务，增加房间显示名、任务、战斗背景路径及分场景商店查询。新增地图键 1、数字键盘 1、Tab。
+- `GameState` 增加任务状态与信号、三个存档槽及 v3 存档格式，槽 0 保留旧路径。存档测试用当前版本号判断迁移结果，另测 v2 迁移和更高版本拒绝。
+- 探索层支持按旗标永久开门，已预留进房、交互和打开地图的调用点。任务导演、地图界面、三槽菜单和门锁数据仍需接入。
+- `scripts/build_missions.py` 从 111 个场景生成 26 条任务定义。场景 125 的注册文本不代表任务已经开始，实际状态由 57 条 `smission` 控制。
+- `reference/battle/raw-101.png` 至 `raw-111.png` 是已渲染的 960×1088 战斗地图，供后续制作横屏背景。运行时仍使用原有背景。
+- `reference/scene-events.json` 是本轮与本机分析文件逐字节核对的场景快照。当前 78 个房间仍包含 11 张战斗地图。合并同图场景并排除同图跳转后，26 个房间的出口目标与场景跳转集合有差异，须区分剧情、传送与普通门。
 
-## 二、未提交（当前工作区）
+### 用户试玩反馈的修复
 
-以下改动尚未 commit（共 7 个文件）：
-`data/game_data.json`、`scripts/core/main.gd`、`scripts/exploration/exploration.gd`、`scripts/exploration/encounter_director.gd`、`scripts/exploration/roam_controller.gd`、`scripts/exploration/party_menu.gd`、`scripts/exploration/party_menu_views.gd`。
+1. **明雷触发格**（`roam_controller.gd`）
+   原来按半径判定，走到相邻格就触发。现改为玩家必须踏进怪物所在的那一格才开战，周围 8 格和更远都不触发，四个方向一致；`roam_contact_smoke` 覆盖同格必触发与整圈相邻格不触发。
 
-### A. 菜单增加「返回标题」
-- 菜单 → 系统（存档与音频设置）页新增 **「返回标题画面」** 按钮，两步确认（首次点击变「确认返回标题？（会先保存进度）」）；
-- 信号链：`party_menu.title_requested` → `exploration.title_requested` → `main._on_title_requested()`：先 `GameState.save_game()` 再 `_show_title()`，标题页「继续游戏」可回到当前房间。
+2. **熄灭的炉座与焚钟楼门**（`rooms_walk.json`、`exploration.gd`）
+   炉座上拱门原本指向墙体上方的孤岛格 `[7,2]`，玩家走不上去；现改为拱门内沿 `[7,5]`（落脚 `[7,6]`），通往忆之中央圆厅，圆厅侧门为 `[14,19]`。炉座下行改回焚钟楼：门格 `[12,16]`、落脚 `[12,15]`，不会再把玩家带去熔铁祷台；原作没有的「炉座 ↔ 熔铁祷台」门已删除。焚钟楼左上拱门门格 `[4,4]`、落脚 `[4,5]`，进门后落在 `[12,15]`。
 
-### B. 序章剧情忠实原作 + 删除 AI slop 旁白
-- 忠实原作演出：**威廉先独自走到城堡前，辛普/芭芭拉随后到达**；**第一场战斗打完后阿修罗才走来**（移除了战前舞台里提前出现的 asura）。
-- 删除全部这类「AI 旁白」文本（原作没有、且文案必须自明），例如「他停在紧闭着的城门前，静静等待同伴」「威廉独自一人，沿着通往恶魔城的道路走来」「不多时……」「魔物被击退后……」。
-- **新增可复用演出原语（框架/抽象/复用）**（`main.gd`）：
-  - `beat` 行：无文本的舞台节拍，不显示对话框，自动计时推进；
-  - `walk: true`：同一房间、同一组演员时，用补间把角色平滑移动到新格（真正的「走位」），而非瞬移；
-  - 序章改用「4 个开场走位节拍 + 2 个阿修罗走来节拍」，无需任何旁白。
+3. **忆之小屋传送**（新增 `fairy_service_overlay.gd`）
+   原作付费小精灵可以恢复、存档、传送回小屋，此前没接。现有 4 个小精灵接上，目标是 `orig-50`。
 
-### C. 明雷触发的「惯性」修复
-- 根因：明雷接触检测只在 `_process` 末尾的 `_update_roam_monsters` 执行，而 `_finish_step`（一步落地回调）会先判断「仍按住方向就继续下一步」，导致触发到锁定之间有 1–2 步惯性。
-- 修复：
-  - `exploration._finish_step()` 落地时**同步**做一次 `_check_roam_contact()`，接触则锁停并 `return`，不再启动下一步；
-  - `encounter_director._trigger_room_encounter()` 设置 `_encounter_locked` 后立即调用 `exp._halt_step_motion()`（`kill` 在途 tween、`_moving=false`、吸附回当前格中心）；
-  - `roam_controller` 新增同步 `_check_player_contact()`。
+4. **商店货品**（`data_db.gd`）
+   原来只映射 4 个原作商品，装备店全卖同一套。改为从 `equipment.originalItemId` 和 `orig-item-*` 派生，50 种原作商品可解析 46 种，各店卖各自的原作货品和原价。
 
----
+5. **退出游戏按钮**（`main.gd`、`party_menu_views.gd`）
+   标题界面和系统页各加一个「退出游戏」；系统页需两步确认，先存档再退出。
 
-## 三、验证结果
+6. **房间连接契约（全量扫描）**（`normalize_room_portals.py`、`exploration.gd`）
+   - 新增 `scripts/normalize_room_portals.py`：门格、门内侧格、方向、到达格全部由几何推导。缺失的回程门按原作 transition 补回（齿轮室→门厅、私葬墓室→orig-18、沉没蓄水室→orig-42）；原作单向或几扇门共用一个热点、引擎无法按场景态区分时显式标 `one_way`。
+   - 宽门触发格由原作热点宽度派生（`reference/scene-events.json` 中同一 transition 的 `coords` 垂直跨度），不写任何逐房清单：外庭北拱门四格 `(9..12,9)`、南门四格、钟楼齿轮室门等 48 扇门都按实际开口登记 `tiles`。展开后若会封死同房其他出口（如王座厅宽门后叠着的旧出口、前厅东侧壁龛），该门自动退回单格门格，保证每扇门都还能走到。
+   - 运行时不再信任手写到达格：到达点固定取目标房回程门的内侧格，方向由门格与内侧格推导。今后即使手改数据，也不会再出现「从别处冒出来」的落点。
+   - `validate_game_content.py` 把门契约违规升级为错误：门格不可走或不在主连通区、内侧格不相邻、方向与几何不符、缺回程且未标 `one_way`、到达格不是回程落脚、`tiles` 不在主连通区/不含门格/含落脚格/与门格不共线/与其他门重叠，都会失败。
+   - 门契约的唯一全量回归点是 `validate_game_content.py` 的 `validate_specific_regression_sites`（钟楼/门厅/齿轮室/私葬墓室/蓄水室/外庭拱门的门格、落脚格、`tiles` 断言；到达格落在门格上已升级为错误）。运行时走门由 `portal_traverse_smoke` 覆盖；原先重复整套契约的 `portal_smoke` 已删除。
 
-- `python3 scripts/validate_game_content.py --strict`：`VALIDATION OK errors=0 warnings=0`（reachable=66）。
-- 6 个 headless 测试全部通过：`SAVE_ROBUSTNESS_OK`、`INTEGRATION_OK`、`BATTLE_FEEDBACK_OK`、`SKILL_FX_OK`、`SKILL_FX_INTEGRATION_OK`、`SMOKE_OK`。
-- 辅助模式通关模拟（`tests/manual/full_flow_sim`）：`status=completed`，第九章「时空之门」，0 脚本错误；序章事件顺序正确（`intro-gate → 战斗 hall-mobs → intro-asura-guide(阿修罗走来) → 德古拉单挑 → 分身 → 两天以后`）。
-- 临时探针（验证后已删除）：
-  - 菜单「返回标题」经真实路径触发 `title_requested`（`MENU_TITLE_OK`）；
-  - 明雷触发后 `stopped=true / moving=false`，触发后不再前进（`ENC_PAUSE_OK`）。
+7. **恢复原作宝箱，初始关闭且可开启**（`build_original_chests.py`、`original_chests.json`、`data_db.gd`、`room_renderer.gd`、`interaction_resolver.gd`、`rooms_walk.json`、`game_data.json`）
+   - 根因：fullroom 背景把原作「打开的宝箱」地图 tile 烘焙进去，但从未叠加原作关闭宝箱 sprite，也没有交互，导致宝箱一进房就是开的。
+   - 新增 `scripts/build_original_chests.py`：从 `reference/scene-events.json` 的 `sprite 30` 对象提取全部 60 个原作宝箱（31 个房间），按原作坐标、loot、`binary_fields[3]`（frame 1 红金 / frame 3 暗紫）生成 `godot/data/original_chests.json`；过滤祈祷/赌博精灵，封印宝箱去掉付费门槛但保留 loot；每个宝箱用独立 id 作开启 flag（`trigger` 在多个宝箱间复用，不能直接当 flag）。`--check` 可校验生成文件是否最新。
+   - 新增三张原作素材：`assets/props/chest_closed_1.png`（红金关闭）、`chest_closed_3.png`（暗紫关闭）、`chest_open.png`（地图 tile 18 的打开态）；均为从 `original/sprite/30.png` 与 `original/mappic/3.png` 提取并放大到 64×64 的 1 tile。
+   - `data_db.gd` 运行时把宝箱作为 `chest` interactable 注入房间，跳过已有交互物的 tile；`room_renderer.gd` 用原作 sprite 渲染，按 flag 在关闭/打开间切换，其它 `search` 点不再画通用宝箱（只留微光）。
+   - `interaction_resolver.gd` 新增 `chest` 交互：开启时发放 loot、写 flag、存档、刷新 marker，支持 `requiresFlag` 门槛；已开启的宝箱不再响应。
+   - `orig-74` 两个终极宝箱（scene 113 的 `event[98]` 门槛）由 `search` 升级为 `chest`，保留丰富 loot 与 `finalWeaponSynth` 门槛，flag 沿用旧值兼容存档。
+   - `game_data.json` 补 10 个原作道具（6 种果实 + 4 本魔法书），使全部宝箱 loot 可解析；校验确认 60 个宝箱 tile 合法可达、loot 引用 0 缺失。
 
----
+8. **遭遇战怪物大小统一**（`battle_ui.gd`）
+   - 问题：敌人视图尺寸按数量分档（1 只 270×300、2 只 215×275、3 只 178×242），单只特别大、三只最小。
+   - `layout_fighters`（桌面）与 `layout_compact_fighters`（紧凑）改为固定尺寸（184×248 / 98×125，再乘 UI 缩放），`enemy_size` 不再随 `enemies.size()` 变化；数量只影响站位错落，不影响每只怪物的绘制大小。
 
-## 四、已知待办 / 待确认
+9. **修复冰牢封印错误触发王座前庭过场**（`rooms_walk.json`）
+   - 问题：从熄灭的炉座上行进冰牢封印时，先播放威廉「德古拉就在前面」的 `throne-seal` 过场（舞台画面是王座前庭），对话完才落回冰牢封印，看起来像房间乱跳。
+   - 原作真源：`reference/scene-events.json` 的 scene 31（地下室水牢＝冰牢封印）入场只有 `info 地下室水牢`，没有任何过场；scene 60（最终迷宫＝王座前庭）入场也没有过场。「德古拉就在前面」是二创过场，不该绑在冰牢封印入场。
+   - 修复：删除 `library-seal` 的 `onEnter: throne-seal` / `onEnterFlag: throneSealSeen` 绑定，进入冰牢封印恢复为干净的房间切换。过场数据保留在 `game_data.json`（未被引用，不触发）。另两处 `onEnter`（序章 `gate-approach`、最终迷宫 `orig-63`）舞台与触发房间一致或有意为之，未改动。
 
-1. **「焚钟楼（clock-bell）无法往上走」尚未定案**：数据层已扫描全部房间「出口触发格可走/可达」「房间连通成分与入口/出口一致性」均为 0 异常；但发现 `clock-bell` 的出口与原作 `transitions` 不符（原作含 `north→gallery-mirror-hall`、`east→clock-bridge`、`west→clock-sanctum` 等，当前只有 `south/ north(错接到 clock-bridge)/ west(orig-49)`，且原作北门格 `[19,5]` 在当前碰撞图为墙）。因截图以内联方式提供、本机无法读取（`analyzeImage` 上传失败），需确认画面里「向上」的具体位置后，再按 `transitions` 重建该房间门并做「门格吸附到相邻可行走格」。
-2. 包体进一步优化：`fullroom/backgrounds` 纹理 VRAM 压缩、844/1280 双分辨率重导出（需资源管线与重导入），尚未执行。
-3. i18n（全中文硬编码）与大规模 Variant 类型化未做（收益/风险权衡，暂缓）。
-4. 自然模式（非 assist）刷级偏慢，属数值/节奏议题。
-5. 本轮新增脚本可能未生成 `.uid`（打开 Godot 编辑器会自动补齐）。
-6. `games/swordcraft-2-plus/**`、`godot-pure`、`skills/`、`.security/` 按约定不纳入恶魔城提交。
+### 剧情
 
----
+1. 删除 11 条原作没有的旁白；4 条带演出/特效的改为无文本节拍。
+2. 舞台走位不再依赖 `walk` 标记：同房间自动补间，新演员从台下走入，离场淡出，换房间也走入。开场威廉等人的瞬移由此解决。
 
-## 五、架构改进方向（先搭框架、抽象、复用，避免重复踩坑）
+### 工程清理（删除无用代码与重复回归）
 
-1. **单一真源构建管线**：以 `analysis/scene-events.json` 的 `transitions`（门连接）、`random_encounter`（遇敌）、场景文本为唯一真源，自动生成 `rooms_walk.exits` 与 `cutscenes`；门格缺失时按「最近的可行走、同连通格」自动吸附，并产出「无法自动对齐」清单交人工确认。
-2. **校验门槛（CI 阻断）**：出口集合=原作门集合、遇敌=原作、门格可走可达、剧情无空白台词、`beat` 行必须无 `text`、禁止解释性旁白。
-3. **演出原语**：`beat/walk`（已落地）作为统一角色走位方式，杜绝再用旁白解释画面。
-4. **UI 工厂**：把散落的 `_make_button/_make_label/_panel_style` 收敛到 `UIStyle`，统一视觉与减少重复。
+1. **音频 API**（`audio_manager.gd`）：删除无人监听的 `theme_changed`、从未使用的 `battle_alt`/`prologue` 曲目、5 个从未播放的音效键、`SFX_ALIASES` 别名表，以及暂停/停止/开关等死方法。保留数据里真实引用的 `dracula`、`sanctuary`。`AUDIO.md` 同步改正（此前误称 AudioManager 不是 autoload）。
+2. **UIStyle / HUD / 战斗**：删除 `ui_style.gd` 中无人引用的常量与 15 个死辅助函数（各使用方都自带局部颜色别名）；删除 HUD 的 `interact_pressed` 信号与互动按钮残留、`battle.gd` 的死回调与未用字体缓存。
+3. **暗雷计量彻底移除**：删除 `encounter_meter`（状态、存档字段、迁移、重置点）、`_try_random_encounter` 与测试脚手架；遇敌只剩明雷踏格。`rooms_walk.json` 删除 78 个无人读取的 `danger` 字段。`CONTRACT.md` 明确「不存在隐藏随机计量」。
+4. **测试收敛**：删除与校验器重复实现门契约的 `portal_smoke`（独有断言移入 `validate_specific_regression_sites`，并实测篡改数据能报 6 条具名错误）；`skill_fx_integration` 重写为真实断言（技能经战斗管线确实扣敌血/回我血，用 999999 HP 保证确定性）；冒烟测试去掉危险度/计量残留。
+5. **原作真源统一**：`scripts/extract_scene_events.py` 输出改为 `reference/scene-events.json`（入库、可由脚本一键再生），不再指向不入库的 `analysis/`；`SERVICES.md`、`CONTENT_AUDIT.md`、`original_services.json`、校验器报错文案中的旧路径全部改正。
+6. **导出**：移除旧图集后，三个平台的导出预设均显式保留空的 `exclude_filter`，避免 Godot 读取缺失的配置键。
+7. **一次性美术流水线**：`scripts/art-godot/generate-fullroom-maps.py` 动态导入已删除的 `build_godot_maps.py`，在当前树中无法启动；78 张 fullroom 背景均已入库，且无任何文档/CI 引用该脚本，故一并删除（可从 git 历史恢复）。
+
+## 验证
+
+- `python3 scripts/normalize_room_portals.py --check`：`PORTAL CHECK OK (0 problems)`。
+- `python3 scripts/validate_game_content.py --strict`：`errors=0 warnings=0`，78 房、66 房可达。
+- 9 个 headless 场景全部通过：`integration`、`battle_feedback`、`skill_fx`、`skill_fx_integration`、`save_robustness`、`roam_contact`、`stage_walk`、`portal_traverse`、`exploration/smoke_test`。
+  `integration` 同时断言标题界面与系统页的「退出游戏」按钮存在。
+- 以上为本地 Godot 4.7.2 在隔离工程、独立存档目录下的结果。首次导入时自定义主题先于字体缓存加载并报错，复导入正常。部分测试退出时仍报 ObjectDB 或 RID 残留。此次提交不含工作流改动。
+- `python3 scripts/build_original_chests.py --check`：`CHEST CHECK OK`，60 个宝箱覆盖 31 房；脚本复核 60 个宝箱 tile 全部合法可达、loot 引用 0 缺失。
+- 房间/过场改动后 `validate_game_content.py --strict`、`normalize_room_portals.py --check` 仍全部 OK；过场绑定审计确认仅剩序章与最终迷宫两处合理的 `onEnter`。
+- `python3 scripts/build_missions.py --check` 通过。已补齐脚本 UID 与宝箱纹理导入设置。
+- `reference/scene-events.json` 已用 `python3 scripts/extract_scene_events.py` 重新生成（111 场景），生成后校验器仍为 0 错误。
+- 早前记录（本轮未重跑）：`SIM_ASSIST=1` 全流程通关第 9 章，17 段剧情完成，路线实际经过「焚钟楼 → 熄灭的炉座 → 忆之中央圆厅」；自然模式仍在冰使徒阶段刷级偏慢。
+
+## 待办
+
+- 焚钟楼右侧原作东门需要补美术落脚格。
+- 自然模式刷级偏慢。
+- i18n、包体压缩、Variant 类型化未做。
+- 复查首次导入的字体加载顺序及 headless 退出时的资源释放。
+- `swordcraft-2-plus`、`godot-pure`、`skills/`、`.security/` 不纳入恶魔城提交。

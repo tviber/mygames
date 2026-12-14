@@ -67,9 +67,10 @@ func refresh_room() -> void
 ```
 
 - Use grid stepping with a short tween. Do not use free physics movement.
-- On each successful step, roll an encounter using room `danger` and
-  `GameState.encounter_meter`; emit at most once, then main switches scene.
-- Safe rooms never roll random encounters.
+- On each successful step, check contact with a roaming monster; stepping onto a
+  roamer's tile emits at most one encounter, then main switches scene. There is
+  no hidden random meter.
+- Safe rooms never host roaming encounters.
 - Walking onto an exit tile checks `GameState.meets_requirement`; if open, call
   `GameState.enter_room` and rebuild/show the next room.
 - The player walk sheet is `res://assets/characters/walk/<id>.png`, 3 columns

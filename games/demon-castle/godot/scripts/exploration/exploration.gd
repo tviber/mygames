@@ -9,6 +9,7 @@ signal title_requested
 const PARTY_MENU = preload("res://scripts/exploration/party_menu.gd")
 const SHOP_OVERLAY = preload("res://scripts/exploration/shop_overlay.gd")
 const PRAYER_OVERLAY = preload("res://scripts/exploration/prayer_overlay.gd")
+const FAIRY_OVERLAY = preload("res://scripts/exploration/fairy_service_overlay.gd")
 const ROOM_RENDERER = preload("res://scripts/exploration/room_renderer.gd")
 const ROAM_CONTROLLER = preload("res://scripts/exploration/roam_controller.gd")
 const INTERACTION_RESOLVER = preload("res://scripts/exploration/interaction_resolver.gd")
@@ -252,6 +253,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_interact()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed("map"):
+		_open_map()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("move_up"):
 		_try_step("up", true)
 		get_viewport().set_input_as_handled()
@@ -415,6 +420,7 @@ func _activate_room(
 	var previous_room := current_room_id
 	GameState.enter_room(room_id, resolved_tile, allow_chapter_advance)
 	GameState.player_direction = normalized_direction
+	_notify_mission_enter_room(room_id)
 	_rebuild_room(room_id, resolved_tile, normalized_direction)
 	_refresh_control_state()
 	_update_context_prompt()
@@ -672,7 +678,6 @@ func _finish_step(target: Vector2i, direction: String) -> void:
 		_continuous_step = false
 		_set_walk_column(1)
 		return
-	_try_random_encounter()
 	if _check_roam_contact():
 		_continuous_step = false
 		_set_walk_column(1)
@@ -715,10 +720,24 @@ func _exit_matches_tile(exit_data: Dictionary, tile: Vector2i) -> bool:
 	return false
 
 
+func _exit_step_direction(exit_data: Dictionary) -> String:
+	# The door geometry is the source of truth: walking from the inside tile
+	# onto the door tile is the direction that uses this exit.  Falls back to
+	# the stored label only for malformed data.
+	var exit_tile := _tile_from_array(exit_data.get("tile", []), Vector2i(-1, -1))
+	var inside_tile := _tile_from_array(exit_data.get("spawn_tile", []), Vector2i(-1, -1))
+	var delta := exit_tile - inside_tile
+	if exit_tile.x >= 0 and inside_tile.x >= 0 and absi(delta.x) + absi(delta.y) == 1:
+		if absi(delta.x) >= absi(delta.y):
+			return "right" if delta.x > 0 else "left"
+		return "down" if delta.y > 0 else "up"
+	return _normalize_direction(str(exit_data.get("direction", "")))
+
+
 func _is_reverse_exit_step(exit_data: Dictionary, tile: Vector2i, step_direction: String) -> bool:
 	if step_direction.is_empty():
 		return false
-	var exit_direction := _normalize_direction(str(exit_data.get("direction", "")))
+	var exit_direction := _exit_step_direction(exit_data)
 	if _normalize_direction(step_direction) != _opposite_direction(exit_direction):
 		return false
 	var inside_tile := tile - _direction_vector(exit_direction)
@@ -735,6 +754,32 @@ func _opposite_direction(direction: String) -> String:
 			return "right"
 		_:
 			return "left"
+
+
+func _resolve_exit_unlock(exit_data: Dictionary) -> bool:
+	var unlock := _dictionary_value(exit_data.get("unlock", {}))
+	if unlock.is_empty():
+		return true
+	var unlock_flag := str(unlock.get("flag", ""))
+	if not unlock_flag.is_empty() and bool(GameState.flags.get(unlock_flag, false)):
+		return true
+	var unlock_requirement := _dictionary_value(unlock.get("requires", {}))
+	var unlock_result: Dictionary = GameState.meets_requirement(unlock_requirement)
+	if not bool(unlock_result.get("ok", false)):
+		var locked_message := str(
+			unlock.get("lockedMessage", unlock_result.get("message", "门被锁住了。"))
+		)
+		_hud.show_toast(locked_message, "rose", 2.8)
+		return false
+	for raw_item_id in unlock.get("consumeItems", []):
+		GameState.spend_item(str(raw_item_id))
+	if not unlock_flag.is_empty():
+		GameState.flags[unlock_flag] = true
+	GameState.state_changed.emit()
+	var open_message := str(unlock.get("message", ""))
+	if not open_message.is_empty():
+		_hud.show_toast(open_message, "gold", 2.4)
+	return true
 
 
 func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
@@ -757,9 +802,11 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 		if _is_reverse_exit_step(candidate, tile, step_direction):
 			continue
 		chosen_exit = candidate
-		if _normalize_direction(str(candidate.get("direction", ""))) == _normalize_direction(step_direction):
+		if _exit_step_direction(candidate) == _normalize_direction(step_direction):
 			break
 	if chosen_exit.is_empty():
+		return false
+	if not _resolve_exit_unlock(chosen_exit):
 		return false
 	var requirement := _dictionary_value(chosen_exit.get("requires", {}))
 	var requirement_result: Dictionary = GameState.meets_requirement(requirement)
@@ -777,36 +824,28 @@ func _handle_exit_at(tile: Vector2i, step_direction: String = "") -> bool:
 		_hud.show_toast("这条道路暂时无法通行。", "rose", 2.2)
 		return false
 	var from_room := current_room_id
-	var arrival_tile := _tile_from_array(
-		chosen_exit.get("arrival_tile", []),
-		Vector2i(-1, -1)
-	)
+	# Arrive in front of the door that leads back, so returning is never a
+	# guess.  One-way exits fall back to their stored arrival tile.
+	var arrival_tile := _reverse_exit_spawn(from_room, target_room_id)
 	if arrival_tile.x < 0:
-		arrival_tile = _reciprocal_arrival_tile(from_room, target_room_id)
-	var travel_direction := _normalize_direction(str(chosen_exit.get("direction", player_direction)))
+		arrival_tile = _tile_from_array(
+			chosen_exit.get("arrival_tile", []),
+			Vector2i(-1, -1)
+		)
+	var travel_direction := _exit_step_direction(chosen_exit)
+	if travel_direction.is_empty():
+		travel_direction = _normalize_direction(str(chosen_exit.get("direction", player_direction)))
 	_transitioning = true
 	_activate_room(target_room_id, arrival_tile, travel_direction, true, true, true)
 	return true
-
-
-func _try_random_encounter() -> void:
-	_encounter_director._try_random_encounter()
 
 
 func _trigger_room_encounter(roam_id: int) -> void:
 	_encounter_director._trigger_room_encounter(roam_id)
 
 
-func _pick_room_encounter_id() -> String:
-	return _encounter_director._pick_room_encounter_id()
-
-
 func _room_random_records() -> Array:
 	return _encounter_director._room_random_records()
-
-
-func _record_weight(record: Dictionary, size: int) -> float:
-	return _encounter_director._record_weight(record, size)
 
 
 func _roll_random_formation() -> Array[String]:
@@ -937,6 +976,24 @@ func _trigger_battle_interaction(interaction: Dictionary) -> void:
 	)
 
 
+func _mission_director() -> Node:
+	return get_node_or_null("/root/MissionDirector")
+
+
+func _notify_mission_enter_room(room_id: String) -> void:
+	var director := _mission_director()
+	if director != null and director.has_method("on_enter_room"):
+		director.call("on_enter_room", room_id)
+
+
+func _open_map() -> void:
+	var map_screen := get_node_or_null("/root/MapScreen")
+	if map_screen != null and map_screen.has_method("open_map"):
+		map_screen.call("open_map", self, current_room_id)
+	else:
+		_hud.show_toast("地图功能不可用。", "sky", 1.6)
+
+
 func _open_menu() -> void:
 	if not _can_open_overlay():
 		return
@@ -976,6 +1033,22 @@ func _open_prayer() -> void:
 	prayer.rested.connect(_on_prayer_rested)
 	_open_overlay(prayer)
 	prayer.open_prayer(current_room_id)
+
+
+func _open_fairy_service(interaction: Dictionary) -> void:
+	if not _can_open_overlay():
+		return
+	var data := _dictionary_value(interaction.get("data", {}))
+	var fairy := FAIRY_OVERLAY.new()
+	fairy.closed.connect(_on_overlay_closed)
+	fairy.rested.connect(_on_prayer_rested)
+	fairy.teleport_requested.connect(_on_prayer_teleport)
+	_open_overlay(fairy)
+	fairy.open_service(
+		maxi(int(data.get("cost", 0)), 0),
+		str(data.get("label", "小精灵")),
+		str(data.get("teleport_room_id", "orig-50"))
+	)
 
 
 func _on_prayer_rested() -> void:
@@ -1087,6 +1160,10 @@ func _update_context_prompt() -> void:
 			var interactable := _dictionary_value(interaction.get("data", {}))
 			var search_data := _dictionary_value(interactable.get("search", room.get("search", {})))
 			_hud.set_context("互动：调查  " + str(search_data.get("label", "可疑之处")))
+		"chest":
+			var interactable := _dictionary_value(interaction.get("data", {}))
+			var chest_data := _dictionary_value(interactable.get("chest", {}))
+			_hud.set_context("互动：开启  " + str(chest_data.get("label", "宝箱")))
 		"shop":
 			var shop_data := _dictionary_value(interaction.get("data", {}))
 			var shop_name := str(shop_data.get("label", "旅行商店"))
@@ -1097,8 +1174,11 @@ func _update_context_prompt() -> void:
 			var heal_data := _dictionary_value(interaction.get("data", {}))
 			var heal_cost := maxi(int(heal_data.get("cost", 0)), 0)
 			var heal_name := str(heal_data.get("label", "治愈小精灵"))
+			var can_teleport := bool(heal_data.get("can_teleport_hut", false))
 			if heal_cost == 0:
 				_hud.set_context("互动：%s（免费恢复并存档）" % heal_name)
+			elif can_teleport:
+				_hud.set_context("互动：%s（%d G 恢复存档或传送回小屋）" % [heal_name, heal_cost])
 			else:
 				_hud.set_context("互动：%s（%d G 恢复并存档）" % [heal_name, heal_cost])
 		"maze_switch":
@@ -1149,22 +1229,35 @@ func _resolve_arrival_tile(room_id: String, requested: Vector2i, from_room: Stri
 	return _default_spawn_for_room(room_data)
 
 
-func _reciprocal_arrival_tile(from_room_id: String, target_room_id: String) -> Vector2i:
+func _reverse_exit_spawn(from_room_id: String, target_room_id: String) -> Vector2i:
+	# Inside tile of the target room's door back to the room we came from.
 	var target_room: Dictionary = DataDB.room(target_room_id)
 	if target_room.is_empty():
 		return Vector2i(-1, -1)
 	var exits_value: Variant = target_room.get("exits", [])
 	if exits_value is Array:
-		var exits: Array = exits_value
-		for raw_exit in exits:
+		for raw_exit in (exits_value as Array):
 			if not (raw_exit is Dictionary):
 				continue
 			var exit_data: Dictionary = raw_exit
 			if str(exit_data.get("room", "")) != from_room_id:
 				continue
-			var spawn_tile := _tile_from_array(exit_data.get("spawn_tile", []), Vector2i(-1, -1))
+			var spawn_tile := _tile_from_array(
+				exit_data.get("spawn_tile", []),
+				Vector2i(-1, -1)
+			)
 			if _is_tile_walkable_in(target_room, spawn_tile):
 				return spawn_tile
+	return Vector2i(-1, -1)
+
+
+func _reciprocal_arrival_tile(from_room_id: String, target_room_id: String) -> Vector2i:
+	var target_room: Dictionary = DataDB.room(target_room_id)
+	if target_room.is_empty():
+		return Vector2i(-1, -1)
+	var spawn_tile := _reverse_exit_spawn(from_room_id, target_room_id)
+	if spawn_tile.x >= 0:
+		return spawn_tile
 	return _default_spawn_for_room(target_room)
 
 
@@ -1210,6 +1303,14 @@ func _is_tile_blocked_by_prop(room_data: Dictionary, tile: Vector2i) -> bool:
 				var sid := str((s_val as Dictionary).get("id", "")) if s_val is Dictionary else ""
 				if sid.is_empty() or not bool(GameState.flags.get("searched_" + sid, false)):
 					return true
+			if it_type == "chest":
+				var c_val: Variant = it.get("chest", {})
+				if c_val is Dictionary:
+					var c_flag := str((c_val as Dictionary).get("flag", ""))
+					if c_flag.is_empty():
+						c_flag = str((c_val as Dictionary).get("id", ""))
+					if c_flag.is_empty() or not bool(GameState.flags.get(c_flag, false)):
+						return true
 	return false
 
 

@@ -1,11 +1,16 @@
 extends Node
 
 signal state_changed
+signal mission_started(mission_id: String, text: String)
+signal mission_completed(mission_id: String)
 
 const SAVE_PATH := "user://blood_summon_save.json"
 const SAVE_BAK_PATH := "user://blood_summon_save.json.bak"
 const SAVE_TMP_PATH := "user://blood_summon_save.json.tmp"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
+const SLOT_COUNT := 3
+const MISSION_ACTIVE := 1
+const MISSION_DONE := 2
 const DEFAULT_SETTINGS := {
 	"auto_battle": false,
 	"music": true,
@@ -32,7 +37,8 @@ var equipment_bag: Dictionary = {}
 var flags: Dictionary = {}
 var visited: Dictionary = {}
 var event_seen: Dictionary = {}
-var encounter_meter := 0
+var missions: Dictionary = {}
+var current_slot := 0
 var steps_taken := 0
 var play_seconds := 0.0
 var settings := {"auto_battle": false, "music": true, "sfx": true, "music_volume": 0.72, "sfx_volume": 0.82}
@@ -71,7 +77,7 @@ func new_game() -> void:
 	flags = {}
 	visited = {current_room: true}
 	event_seen = {}
-	encounter_meter = 0
+	missions = {}
 	steps_taken = 0
 	play_seconds = 0.0
 	settings = {
@@ -358,8 +364,6 @@ func enter_room(room_id: String, tile: Vector2i = Vector2i(-1, -1), allow_chapte
 	var room: Dictionary = DataDB.room(room_id)
 	if room.get("prayer", false):
 		last_sanctuary = room_id
-	if room.get("safe", false):
-		encounter_meter = 0
 	if allow_chapter_advance:
 		var target_chapter := int(room.get("chapter", chapter))
 		chapter = maxi(chapter, mini(target_chapter, chapter + 1))
@@ -405,6 +409,48 @@ func _apply_default_spawn() -> void:
 
 func item_count(item_id: String) -> int:
 	return int(inventory.get(item_id, 0))
+
+
+func has_item(item_id: String) -> bool:
+	return item_count(item_id) > 0
+
+
+func mission_state(mission_id: String) -> int:
+	return int(missions.get(mission_id, 0))
+
+
+func start_mission(mission_id: String) -> bool:
+	if mission_id.is_empty() or mission_state(mission_id) != 0:
+		return false
+	missions[mission_id] = MISSION_ACTIVE
+	mission_started.emit(mission_id, str(DataDB.mission(mission_id).get("text", "")))
+	state_changed.emit()
+	return true
+
+
+func complete_mission(mission_id: String) -> bool:
+	if mission_state(mission_id) != MISSION_ACTIVE:
+		return false
+	missions[mission_id] = MISSION_DONE
+	mission_completed.emit(mission_id)
+	state_changed.emit()
+	return true
+
+
+func active_missions() -> Array:
+	var result := []
+	for mission_id in missions.keys():
+		if int(missions[mission_id]) == MISSION_ACTIVE:
+			result.append(str(mission_id))
+	return result
+
+
+func finished_missions() -> Array:
+	var result := []
+	for mission_id in missions.keys():
+		if int(missions[mission_id]) == MISSION_DONE:
+			result.append(str(mission_id))
+	return result
 
 
 func owns_equipment(equipment_id: String) -> bool:
@@ -585,7 +631,8 @@ func _build_save_payload() -> Dictionary:
 		"flags": flags,
 		"visited": visited,
 		"event_seen": event_seen,
-		"encounter_meter": encounter_meter,
+		"missions": missions,
+		"slot": current_slot,
 		"steps_taken": steps_taken,
 		"play_seconds": play_seconds,
 		"settings": settings,
@@ -610,7 +657,7 @@ func _migrate_payload(parsed: Dictionary) -> Dictionary:
 	if version > SAVE_VERSION:
 		push_warning("存档版本 %d 高于当前支持版本 %d，无法加载。" % [version, SAVE_VERSION])
 		return {}
-	if version == 1 or (not parsed.has("version") and has_party):
+	if version == 1 or version == 2 or (not parsed.has("version") and has_party):
 		if not has_party:
 			push_warning("旧版存档缺少角色数据，无法迁移。")
 			return {}
@@ -629,7 +676,6 @@ func _upgrade_legacy_payload(parsed: Dictionary) -> Dictionary:
 		"chapter": 1,
 		"gold": 0,
 		"active_party": ["kong", "helen"],
-		"encounter_meter": 0,
 		"steps_taken": 0,
 		"play_seconds": 0.0,
 		"created_at": 0,
@@ -638,7 +684,7 @@ func _upgrade_legacy_payload(parsed: Dictionary) -> Dictionary:
 	for key in defaults:
 		if not upgraded.has(key) or upgraded[key] == null:
 			upgraded[key] = defaults[key]
-	for key in ["inventory", "equipment_bag", "flags", "visited", "event_seen"]:
+	for key in ["inventory", "equipment_bag", "flags", "visited", "event_seen", "missions"]:
 		if not (upgraded.get(key) is Dictionary):
 			upgraded[key] = {}
 	if not (upgraded.get("active_party") is Array):
@@ -667,7 +713,7 @@ func _apply_save_payload(parsed: Dictionary) -> bool:
 	if not (migrated["party"] as Dictionary).has("kong"):
 		return false
 	current_room = str(migrated.get("current_room", "gate-approach"))
-	if not DataDB.rooms.has(current_room):
+	if not DataDB.rooms_walk.has(current_room):
 		current_room = "gate-approach"
 	var tile: Array = migrated.get("player_tile", [-1, -1])
 	player_tile = Vector2i(int(tile[0]), int(tile[1])) if tile.size() >= 2 else Vector2i(-1, -1)
@@ -686,8 +732,14 @@ func _apply_save_payload(parsed: Dictionary) -> bool:
 	flags = migrated.get("flags", {}).duplicate(true)
 	visited = migrated.get("visited", {}).duplicate(true)
 	event_seen = migrated.get("event_seen", {}).duplicate(true)
+	var raw_missions: Variant = migrated.get("missions", {})
+	missions = {}
+	if raw_missions is Dictionary:
+		for mission_id in (raw_missions as Dictionary).keys():
+			var state := int((raw_missions as Dictionary)[mission_id])
+			if state == MISSION_ACTIVE or state == MISSION_DONE:
+				missions[str(mission_id)] = state
 	sync_chapter_to_progress()
-	encounter_meter = int(migrated.get("encounter_meter", 0))
 	steps_taken = int(migrated.get("steps_taken", 0))
 	play_seconds = float(migrated.get("play_seconds", 0.0))
 	var loaded_settings: Variant = migrated.get("settings", {})
@@ -704,24 +756,47 @@ func _apply_save_payload(parsed: Dictionary) -> bool:
 	return true
 
 
+func slot_path(slot: int) -> String:
+	if slot <= 0:
+		return SAVE_PATH
+	return "user://blood_summon_save_%d.json" % (slot + 1)
+
+
+func _slot_bak_path(slot: int) -> String:
+	return slot_path(slot) + ".bak"
+
+
+func _slot_tmp_path(slot: int) -> String:
+	return slot_path(slot) + ".tmp"
+
+
 func save_game() -> bool:
+	return save_slot(current_slot)
+
+
+func save_slot(slot: int) -> bool:
+	var slot_index := clampi(slot, 0, SLOT_COUNT - 1)
 	var payload := _build_save_payload()
-	var tmp_global := ProjectSettings.globalize_path(SAVE_TMP_PATH)
-	var save_global := ProjectSettings.globalize_path(SAVE_PATH)
-	var bak_global := ProjectSettings.globalize_path(SAVE_BAK_PATH)
-	var file := FileAccess.open(SAVE_TMP_PATH, FileAccess.WRITE)
+	payload["slot"] = slot_index
+	var save_path := slot_path(slot_index)
+	var bak_path := _slot_bak_path(slot_index)
+	var tmp_path := _slot_tmp_path(slot_index)
+	var tmp_global := ProjectSettings.globalize_path(tmp_path)
+	var save_global := ProjectSettings.globalize_path(save_path)
+	var bak_global := ProjectSettings.globalize_path(bak_path)
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		push_warning("无法写入临时存档文件，保留原有正式存档。")
 		return false
 	file.store_string(JSON.stringify(payload))
 	file.close()
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_TMP_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(tmp_path))
 	if not (parsed is Dictionary):
 		push_warning("临时存档校验失败，保留原有正式存档。")
 		DirAccess.remove_absolute(tmp_global)
 		return false
-	if FileAccess.file_exists(SAVE_PATH):
-		if FileAccess.file_exists(SAVE_BAK_PATH):
+	if FileAccess.file_exists(save_path):
+		if FileAccess.file_exists(bak_path):
 			DirAccess.remove_absolute(bak_global)
 		var copy_error := DirAccess.copy_absolute(save_global, bak_global)
 		if copy_error != OK:
@@ -736,23 +811,67 @@ func save_game() -> bool:
 	var rename_error := DirAccess.rename_absolute(tmp_global, save_global)
 	if rename_error != OK:
 		push_warning("替换正式存档失败，尝试从备份恢复。")
-		if FileAccess.file_exists(SAVE_BAK_PATH):
+		if FileAccess.file_exists(bak_path):
 			DirAccess.copy_absolute(bak_global, save_global)
 		DirAccess.remove_absolute(tmp_global)
-		save_exists = FileAccess.file_exists(SAVE_PATH)
+		save_exists = FileAccess.file_exists(slot_path(current_slot))
 		return false
-	save_exists = true
+	save_exists = FileAccess.file_exists(slot_path(current_slot))
 	return true
 
 
 func load_game() -> bool:
-	if FileAccess.file_exists(SAVE_PATH) and _apply_save_file(SAVE_PATH):
+	return load_slot(current_slot)
+
+
+func load_slot(slot: int) -> bool:
+	var slot_index := clampi(slot, 0, SLOT_COUNT - 1)
+	if _apply_save_file(slot_path(slot_index)):
+		current_slot = slot_index
+		save_exists = true
 		return true
-	if FileAccess.file_exists(SAVE_BAK_PATH) and _apply_save_file(SAVE_BAK_PATH):
+	if FileAccess.file_exists(_slot_bak_path(slot_index)) and _apply_save_file(_slot_bak_path(slot_index)):
 		push_warning("正式存档不可用，已从备份存档恢复。")
+		current_slot = slot_index
+		save_exists = true
 		return true
 	push_warning("正式存档与备份存档均无法读取。")
 	return false
+
+
+func slot_summary(slot: int) -> Dictionary:
+	var slot_index := clampi(slot, 0, SLOT_COUNT - 1)
+	var path := slot_path(slot_index)
+	if not FileAccess.file_exists(path):
+		return {"slot": slot_index, "exists": false}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		return {"slot": slot_index, "exists": false, "corrupted": true}
+	var data: Dictionary = parsed
+	var heroes: Array = []
+	var party_value: Variant = data.get("party", {})
+	if party_value is Dictionary:
+		for hero_id in (party_value as Dictionary).keys():
+			var hero: Dictionary = (party_value as Dictionary)[hero_id]
+			heroes.append({"id": str(hero_id), "level": int(hero.get("level", 1))})
+	var room_id := str(data.get("current_room", ""))
+	return {
+		"slot": slot_index,
+		"exists": true,
+		"room": room_id,
+		"room_name": DataDB.room_display_name(room_id),
+		"gold": int(data.get("gold", 0)),
+		"play_seconds": float(data.get("play_seconds", 0.0)),
+		"updated_at": int(data.get("updated_at", 0)),
+		"heroes": heroes,
+	}
+
+
+func delete_slot(slot: int) -> void:
+	var slot_index := clampi(slot, 0, SLOT_COUNT - 1)
+	_clear_slot_artifacts(slot_index, true)
+	if slot_index == current_slot:
+		save_exists = false
 
 
 func _apply_save_file(path: String) -> bool:
@@ -780,19 +899,29 @@ func import_save_json(raw_json: String) -> Dictionary:
 
 
 func has_save() -> bool:
-	save_exists = FileAccess.file_exists(SAVE_PATH)
+	save_exists = FileAccess.file_exists(slot_path(current_slot))
 	return save_exists
 
 
+func any_slot_saved() -> bool:
+	for slot_index in SLOT_COUNT:
+		if FileAccess.file_exists(slot_path(slot_index)):
+			return true
+	return false
+
+
 func clear_save() -> void:
-	_clear_save_artifacts(true)
-	save_exists = false
+	delete_slot(current_slot)
 
 
 func _clear_save_artifacts(remove_save: bool) -> void:
-	var paths: Array[String] = [SAVE_BAK_PATH, SAVE_TMP_PATH]
+	_clear_slot_artifacts(current_slot, remove_save)
+
+
+func _clear_slot_artifacts(slot: int, remove_save: bool) -> void:
+	var paths: Array[String] = [_slot_bak_path(slot), _slot_tmp_path(slot)]
 	if remove_save:
-		paths.append(SAVE_PATH)
+		paths.append(slot_path(slot))
 	for path in paths:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

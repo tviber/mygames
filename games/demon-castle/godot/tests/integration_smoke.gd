@@ -9,7 +9,7 @@ var _failures: Array[String] = []
 
 func _ready() -> void:
 	GameState.new_game()
-	_check(DataDB.rooms.size() == 78, "expected 78 walkable rooms")
+	_check(DataDB.rooms_walk.size() == 78, "expected 78 walkable rooms")
 	_check(DataDB.characters.size() == 6, "expected 6 characters")
 	_check(DataDB.enemies.size() >= 19, "expected at least 19 enemies")
 	_check(DataDB.encounters.size() >= 36, "expected at least 36 encounters")
@@ -27,6 +27,7 @@ func _ready() -> void:
 	add_child(main)
 	await get_tree().process_frame
 	_check(main.active_overlay != null, "title screen did not appear")
+	_check(_has_button_text(main.active_overlay, "退出游戏"), "title screen is missing the quit button")
 
 	GameState.save_game()
 	main._request_new_game()
@@ -81,8 +82,6 @@ func _ready() -> void:
 				break
 		_check(not direction.is_empty(), "no walkable tile beside the spawn")
 		if not direction.is_empty():
-			var original_danger: float = float(world.room.get("danger", 0.12))
-			world.room["danger"] = 0.0
 			var target: Vector2i = origin + delta
 			var target_walkable: bool = world._is_tile_walkable_in(world.room, target)
 			world._try_step(direction)
@@ -94,7 +93,6 @@ func _ready() -> void:
 				str(world._paused),
 			])
 			await get_tree().create_timer(0.24).timeout
-			world.room["danger"] = original_danger
 			print("MOVE_DEBUG direction=%s origin=%s expected=%s actual=%s moving=%s transition=%s" % [
 				direction,
 				str(origin),
@@ -104,6 +102,18 @@ func _ready() -> void:
 				str(world._transitioning),
 			])
 			_check(world.player_tile == origin + delta, "grid movement was not exactly one tile")
+
+		world._open_menu()
+		await get_tree().process_frame
+		var menu: Node = world._active_overlay
+		_check(menu != null, "party menu did not open")
+		if menu != null:
+			menu._select_layer("system")
+			await get_tree().process_frame
+			_check(_has_button_text(menu, "退出游戏"), "system menu is missing the quit button")
+			world._close_overlay()
+			await get_tree().process_frame
+			_check(world._active_overlay == null, "closing the party menu left an active overlay")
 
 	GameState.save_game()
 	_check(GameState.has_save(), "save file was not written")
@@ -246,6 +256,17 @@ func _check_original_services() -> void:
 		DataDB.shop_price_for_room("orig-50", "item", "ether") == 75,
 		"orig-50 ether price is not the original 75 G"
 	)
+	# Original equipment ids are derived from game_data (originalItemId), so the
+	# hut gear shop must show its own stock instead of the global relic fallback.
+	var orig_50_equipment: Array = orig_50_stock.get("equipment", [])
+	_check(
+		"weapon-simpe-axe" in orig_50_equipment,
+		"orig-50 did not derive original equipment 43 (weapon-simpe-axe)"
+	)
+	_check(
+		DataDB.shop_price_for_room("orig-50", "equipment", "weapon-simpe-axe") == 1080,
+		"orig-50 derived equipment price is not the original 1080 G"
+	)
 	_check(
 		DataDB.shop_stock_for_room("library-atrium").is_empty(),
 		"library-atrium should keep using the global shop fallback"
@@ -335,13 +356,24 @@ func _check_original_services() -> void:
 	var unresolved: Dictionary = prayer.call(
 		"_perform_prayer",
 		"scene-51-lottery-100",
-		[4, 4, 3]
+		[4, 4, 5]
 	)
 	_check(
 		str(unresolved.get("reason", "")) == "unresolved_reward",
 		"unresolved lottery branch was not rejected"
 	)
 	_check(GameState.gold == 500, "unresolved lottery branch deducted gold")
+
+	# Item 69 (originally unresolved) is now derived from equipment data, so the
+	# matching lottery branch must actually pay out instead of being rejected.
+	GameState.gold = 500
+	var derived_reward: Dictionary = prayer.call(
+		"_perform_prayer",
+		"scene-51-lottery-100",
+		[4, 4, 3]
+	)
+	_check(bool(derived_reward.get("ok", false)), "derived lottery item 69 was rejected")
+	_check(GameState.gold == 900, "derived lottery branch paid out the wrong gold")
 
 	prayer.open_prayer("orig-39")
 	GameState.gold = 500
@@ -610,12 +642,70 @@ func _check_exit_tiles() -> void:
 			break
 	var east_tile: Array = east_exit.get("tile", [])
 	_check(east_tile.size() >= 2 and int(east_tile[0]) == 13 and int(east_tile[1]) == 27, "clock-gears east door should be on the room boundary")
-	var east_tiles: Array = east_exit.get("tiles", [])
-	var tile_list_ok := false
-	for raw_tile in east_tiles:
-		if raw_tile is Array and (raw_tile as Array).size() >= 2 and int(raw_tile[0]) == 13 and int(raw_tile[1]) == 27:
-			tile_list_ok = true
-	_check(tile_list_ok, "clock-gears east door tile list is out of sync")
+	var east_spawn: Array = east_exit.get("spawn_tile", [])
+	_check(
+		east_spawn.size() >= 2 and absi(int(east_spawn[0]) - 13) + absi(int(east_spawn[1]) - 27) == 1,
+		"clock-gears east door needs an inside tile next to it"
+	)
+	_check(_room_tile_walkable(gears, east_spawn), "clock-gears east door inside tile is inside a wall")
+	# A wide doorway must fire on every walkable tile of its opening, and its
+	# trigger list must contain the primary door tile.  gate-bailey's north
+	# archway is the reported case: only the middle column used to switch rooms.
+	if east_exit.has("tiles"):
+		var east_keys: Array = []
+		for raw_tile in east_exit.get("tiles", []):
+			if raw_tile is Array and (raw_tile as Array).size() >= 2:
+				east_keys.append("%d,%d" % [int(raw_tile[0]), int(raw_tile[1])])
+		_check(
+			east_keys.has("%d,%d" % [int(east_tile[0]), int(east_tile[1])]),
+			"clock-gears east door trigger list omits its own door tile"
+		)
+	var bailey: Dictionary = DataDB.room("gate-bailey")
+	for raw_exit in bailey.get("exits", []):
+		if raw_exit is Dictionary and str((raw_exit as Dictionary).get("room", "")) == "gate-hall":
+			var arch: Array = (raw_exit as Dictionary).get("tiles", [])
+			_check(arch.size() == 4, "gate-bailey north archway must fire on all four tiles")
+			for raw_tile in arch:
+				_check(_room_tile_walkable(bailey, raw_tile), "gate-bailey archway trigger tile is inside a wall")
+			break
+	# The furnace seat must lead back to the bell tower on the way down and to
+	# the library atrium through the upper archway; it must not shortcut to the
+	# bridge and it must not reuse the bell tower's arrival tile.
+	var sanctum: Dictionary = DataDB.room("clock-sanctum")
+	var sanctum_targets: Dictionary = {}
+	for raw_exit in sanctum.get("exits", []):
+		if raw_exit is Dictionary:
+			sanctum_targets[str((raw_exit as Dictionary).get("room", ""))] = raw_exit
+	_check(sanctum_targets.has("library-atrium"), "clock-sanctum has no exit through the upper archway")
+	_check(sanctum_targets.has("clock-bell"), "clock-sanctum has no exit back to the bell tower")
+	_check(not sanctum_targets.has("clock-bridge"), "clock-sanctum still has an invented clock-bridge exit")
+	var up_exit: Dictionary = sanctum_targets.get("library-atrium", {})
+	var up_tile: Array = up_exit.get("tile", [])
+	_check(
+		up_tile.size() >= 2 and _room_tile_walkable(sanctum, up_tile),
+		"clock-sanctum upper archway door tile is not walkable"
+	)
+	var down_exit: Dictionary = sanctum_targets.get("clock-bell", {})
+	var down_spawn: Array = down_exit.get("spawn_tile", [])
+	_check(
+		down_spawn.size() >= 2 and int(down_spawn[0]) == 12 and int(down_spawn[1]) == 15,
+		"clock-sanctum return door must be entered from the landing tile (12,15)"
+	)
+	# The upper-left archway in clock-bell is a visible door, so its trigger has
+	# to sit on the walkable pocket tile, not in the wall above it.
+	var bell: Dictionary = DataDB.room("clock-bell")
+	var sanctum_exit: Dictionary = {}
+	for raw_exit in bell.get("exits", []):
+		if raw_exit is Dictionary and str((raw_exit as Dictionary).get("room", "")) == "clock-sanctum":
+			sanctum_exit = raw_exit
+			break
+	var sanctum_tile: Array = sanctum_exit.get("tile", [])
+	_check(
+		sanctum_tile.size() >= 2 and int(sanctum_tile[0]) == 4 and int(sanctum_tile[1]) == 4,
+		"clock-bell west door should sit in the upper-left archway pocket"
+	)
+	_check(_room_tile_walkable(bell, sanctum_tile), "clock-bell west door tile is inside a wall")
+
 	for room_id in DataDB.rooms_walk.keys():
 		var room_data: Dictionary = DataDB.rooms_walk[room_id]
 		var owners: Dictionary = {}
@@ -639,6 +729,27 @@ func _check_exit_tiles() -> void:
 			for destination in destinations:
 				unique[destination] = true
 			_check(unique.size() <= 1, "%s has overlapping exits at %s: %s" % [room_id, key, str(destinations)])
+
+
+func _has_button_text(root: Node, needle: String) -> bool:
+	if root == null:
+		return false
+	for child in root.find_children("*", "Button", true, false):
+		if (child as Button).text.begins_with(needle):
+			return true
+	return false
+
+
+func _room_tile_walkable(room_data: Dictionary, tile: Array) -> bool:
+	if tile.size() < 2:
+		return false
+	var x := int(tile[0])
+	var y := int(tile[1])
+	var solid: Array = room_data.get("solid", [])
+	if y < 0 or y >= solid.size():
+		return false
+	var row := str(solid[y])
+	return x >= 0 and x < row.length() and row.substr(x, 1) != "1"
 
 
 func _check_chapter_progress() -> void:

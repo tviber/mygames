@@ -1,0 +1,1006 @@
+{
+  "source": "reference/scene-events.json (sprites with sprite=30 and loot commands)",
+  "note": "Chests start closed. Interacting grants the original loot and sets a per-chest opened flag (the chest id), revealing the opened-chest tile baked into the background. variant 1 = red/gold chest, variant 3 = dark purple chest.",
+  "rooms": {
+    "catacomb-stairs": [
+      {
+        "id": "orig-chest-13-2-11",
+        "tile": [
+          2,
+          11
+        ],
+        "label": "找到100金币",
+        "variant": "1",
+        "loot": {
+          "gold": 100
+        },
+        "flag": "orig-chest-13-2-11",
+        "trigger": "orig-chest-trigger-16"
+      },
+      {
+        "id": "orig-chest-13-4-7",
+        "tile": [
+          4,
+          7
+        ],
+        "label": "找到红色药瓶",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "potion": 1
+          }
+        },
+        "flag": "orig-chest-13-4-7",
+        "trigger": "orig-chest-trigger-15"
+      }
+    ],
+    "catacomb-cistern": [
+      {
+        "id": "orig-chest-14-3-8",
+        "tile": [
+          3,
+          8
+        ],
+        "label": "找到蓝色药瓶",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "ether": 1
+          }
+        },
+        "flag": "orig-chest-14-3-8",
+        "trigger": "orig-chest-trigger-17"
+      },
+      {
+        "id": "orig-chest-14-12-6",
+        "tile": [
+          12,
+          6
+        ],
+        "label": "获得玫瑰铠甲",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "armor-barbara-vestment"
+          ]
+        },
+        "flag": "orig-chest-14-12-6",
+        "trigger": "orig-chest-trigger-18"
+      }
+    ],
+    "catacomb-ossuary": [
+      {
+        "id": "orig-chest-15-3-5",
+        "tile": [
+          3,
+          5
+        ],
+        "label": "获得生命果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "life-fruit": 1
+          }
+        },
+        "flag": "orig-chest-15-3-5",
+        "trigger": "orig-chest-trigger-20"
+      },
+      {
+        "id": "orig-chest-15-18-5",
+        "tile": [
+          18,
+          5
+        ],
+        "label": "获得勇气果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "courage-fruit": 1
+          }
+        },
+        "flag": "orig-chest-15-18-5",
+        "trigger": "orig-chest-trigger-21"
+      }
+    ],
+    "catacomb-chapel": [
+      {
+        "id": "orig-chest-17-15-6",
+        "tile": [
+          15,
+          6
+        ],
+        "label": "获得冰之剑",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "orig-item-45"
+          ]
+        },
+        "flag": "orig-chest-17-15-6",
+        "trigger": "orig-chest-trigger-41"
+      },
+      {
+        "id": "orig-chest-17-21-6",
+        "tile": [
+          21,
+          6
+        ],
+        "label": "获得翡翠项链",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "orig-item-76"
+          ]
+        },
+        "flag": "orig-chest-17-21-6",
+        "trigger": "orig-chest-trigger-121"
+      },
+      {
+        "id": "orig-chest-17-23-12",
+        "tile": [
+          23,
+          12
+        ],
+        "label": "找到蓝色药瓶",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "ether": 1
+          }
+        },
+        "flag": "orig-chest-17-23-12",
+        "trigger": "orig-chest-trigger-40"
+      }
+    ],
+    "orig-18": [
+      {
+        "id": "orig-chest-18-21-16",
+        "tile": [
+          21,
+          16
+        ],
+        "label": "找到力量果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "power-fruit": 1
+          }
+        },
+        "flag": "orig-chest-18-21-16",
+        "trigger": "orig-chest-trigger-43"
+      }
+    ],
+    "catacomb-sanctum": [
+      {
+        "id": "orig-chest-19-3-7",
+        "tile": [
+          3,
+          7
+        ],
+        "label": "找到300金币",
+        "variant": "1",
+        "loot": {
+          "gold": 300
+        },
+        "flag": "orig-chest-19-3-7",
+        "trigger": "orig-chest-trigger-44"
+      },
+      {
+        "id": "orig-chest-19-14-10",
+        "tile": [
+          14,
+          10
+        ],
+        "label": "找到黄宝石",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "orig-material-32": 1
+          }
+        },
+        "flag": "orig-chest-19-14-10",
+        "trigger": "orig-chest-trigger-45"
+      }
+    ],
+    "gallery-approach": [
+      {
+        "id": "orig-chest-22-2-8",
+        "tile": [
+          2,
+          8
+        ],
+        "label": "找到魔法果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "magic-fruit": 1
+          }
+        },
+        "flag": "orig-chest-22-2-8",
+        "trigger": "orig-chest-trigger-27"
+      },
+      {
+        "id": "orig-chest-22-18-10",
+        "tile": [
+          18,
+          10
+        ],
+        "label": "获得蓝色药瓶",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "ether": 1
+          }
+        },
+        "flag": "orig-chest-22-18-10",
+        "trigger": "orig-chest-trigger-120"
+      },
+      {
+        "id": "orig-chest-22-18-11",
+        "tile": [
+          18,
+          11
+        ],
+        "label": "获得500金币",
+        "variant": "3",
+        "loot": {
+          "gold": 500
+        },
+        "flag": "orig-chest-22-18-11",
+        "trigger": "orig-chest-trigger-119"
+      },
+      {
+        "id": "orig-chest-22-19-10",
+        "tile": [
+          19,
+          10
+        ],
+        "label": "获得力量果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "power-fruit": 1
+          }
+        },
+        "flag": "orig-chest-22-19-10",
+        "trigger": "orig-chest-trigger-117"
+      },
+      {
+        "id": "orig-chest-22-19-11",
+        "tile": [
+          19,
+          11
+        ],
+        "label": "获得水晶项链",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "relic-moon"
+          ]
+        },
+        "flag": "orig-chest-22-19-11",
+        "trigger": "orig-chest-trigger-118"
+      }
+    ],
+    "gallery-mirror-hall": [
+      {
+        "id": "orig-chest-23-12-14",
+        "tile": [
+          12,
+          14
+        ],
+        "label": "找到绿色药瓶",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "revive-candle": 1
+          }
+        },
+        "flag": "orig-chest-23-12-14",
+        "trigger": "orig-chest-trigger-28"
+      }
+    ],
+    "gallery-sanctum": [
+      {
+        "id": "orig-chest-26-8-6",
+        "tile": [
+          8,
+          6
+        ],
+        "label": "获得勇气果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "courage-fruit": 1
+          }
+        },
+        "flag": "orig-chest-26-8-6",
+        "trigger": "orig-chest-trigger-82"
+      }
+    ],
+    "library-atrium": [
+      {
+        "id": "orig-chest-27-11-5",
+        "tile": [
+          11,
+          5
+        ],
+        "label": "获得300银币",
+        "variant": "3",
+        "loot": {
+          "gold": 300
+        },
+        "flag": "orig-chest-27-11-5",
+        "trigger": "orig-chest-trigger-29"
+      }
+    ],
+    "library-archive": [
+      {
+        "id": "orig-chest-29-17-5",
+        "tile": [
+          17,
+          5
+        ],
+        "label": "获得炎之水晶石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-23": 1
+          }
+        },
+        "flag": "orig-chest-29-17-5",
+        "trigger": "orig-chest-trigger-31"
+      }
+    ],
+    "library-observatory": [
+      {
+        "id": "orig-chest-30-9-21",
+        "tile": [
+          9,
+          21
+        ],
+        "label": "获得蝴蝶铠甲",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "armor-helen-robe"
+          ]
+        },
+        "flag": "orig-chest-30-9-21",
+        "trigger": "orig-chest-trigger-33"
+      },
+      {
+        "id": "orig-chest-30-21-5",
+        "tile": [
+          21,
+          5
+        ],
+        "label": "获得红色药瓶",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "potion": 1
+          }
+        },
+        "flag": "orig-chest-30-21-5",
+        "trigger": "orig-chest-trigger-32"
+      }
+    ],
+    "library-seal": [
+      {
+        "id": "orig-chest-31-3-5",
+        "tile": [
+          3,
+          5
+        ],
+        "label": "获得生命戒指",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "relic-ivory"
+          ]
+        },
+        "flag": "orig-chest-31-3-5",
+        "trigger": "orig-chest-trigger-35"
+      },
+      {
+        "id": "orig-chest-31-26-22",
+        "tile": [
+          26,
+          22
+        ],
+        "label": "获得燕尾铠甲",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "armor-william-gold"
+          ]
+        },
+        "flag": "orig-chest-31-26-22",
+        "trigger": "orig-chest-trigger-34"
+      }
+    ],
+    "orig-33": [
+      {
+        "id": "orig-chest-33-3-15",
+        "tile": [
+          3,
+          15
+        ],
+        "label": "获得500金币",
+        "variant": "3",
+        "loot": {
+          "gold": 500
+        },
+        "flag": "orig-chest-33-3-15",
+        "trigger": "orig-chest-trigger-47"
+      },
+      {
+        "id": "orig-chest-33-14-15",
+        "tile": [
+          14,
+          15
+        ],
+        "label": "获得绿色药瓶",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "revive-candle": 1
+          }
+        },
+        "flag": "orig-chest-33-14-15",
+        "trigger": "orig-chest-trigger-48"
+      },
+      {
+        "id": "orig-chest-33-16-4",
+        "tile": [
+          16,
+          4
+        ],
+        "label": "获得琥珀戒指",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "relic-thorn"
+          ]
+        },
+        "flag": "orig-chest-33-16-4",
+        "trigger": "orig-chest-trigger-49"
+      }
+    ],
+    "orig-34": [
+      {
+        "id": "orig-chest-34-13-8",
+        "tile": [
+          13,
+          8
+        ],
+        "label": "获得智慧果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "wisdom-fruit": 1
+          }
+        },
+        "flag": "orig-chest-34-13-8",
+        "trigger": "orig-chest-trigger-51"
+      },
+      {
+        "id": "orig-chest-34-22-21",
+        "tile": [
+          22,
+          21
+        ],
+        "label": "获得红色大药瓶",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "hi-potion": 1
+          }
+        },
+        "flag": "orig-chest-34-22-21",
+        "trigger": "orig-chest-trigger-50"
+      }
+    ],
+    "orig-35": [
+      {
+        "id": "orig-chest-35-13-3",
+        "tile": [
+          13,
+          3
+        ],
+        "label": "获得蓝宝石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-33": 1
+          }
+        },
+        "flag": "orig-chest-35-13-3",
+        "trigger": "orig-chest-trigger-52"
+      }
+    ],
+    "orig-36": [
+      {
+        "id": "orig-chest-36-14-21",
+        "tile": [
+          14,
+          21
+        ],
+        "label": "获得冰之水晶石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-24": 1
+          }
+        },
+        "flag": "orig-chest-36-14-21",
+        "trigger": "orig-chest-trigger-53"
+      },
+      {
+        "id": "orig-chest-36-15-4",
+        "tile": [
+          15,
+          4
+        ],
+        "label": "获得金色药瓶",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "holy-water": 1
+          }
+        },
+        "flag": "orig-chest-36-15-4",
+        "trigger": "orig-chest-trigger-54"
+      }
+    ],
+    "orig-41": [
+      {
+        "id": "orig-chest-41-15-5",
+        "tile": [
+          15,
+          5
+        ],
+        "label": "获得1000金币",
+        "variant": "3",
+        "loot": {
+          "gold": 1000
+        },
+        "flag": "orig-chest-41-15-5",
+        "trigger": "orig-chest-trigger-123"
+      },
+      {
+        "id": "orig-chest-41-16-5",
+        "tile": [
+          16,
+          5
+        ],
+        "label": "获得痊愈圣水",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-item-108": 1
+          }
+        },
+        "flag": "orig-chest-41-16-5",
+        "trigger": "orig-chest-trigger-124"
+      },
+      {
+        "id": "orig-chest-41-17-5",
+        "tile": [
+          17,
+          5
+        ],
+        "label": "获得会心戒指",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "relic-clockheart"
+          ]
+        },
+        "flag": "orig-chest-41-17-5",
+        "trigger": "orig-chest-trigger-125"
+      }
+    ],
+    "orig-44": [
+      {
+        "id": "orig-chest-44-10-11",
+        "tile": [
+          10,
+          11
+        ],
+        "label": "获得冰之水晶石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-24": 1
+          }
+        },
+        "flag": "orig-chest-44-10-11",
+        "trigger": "orig-chest-trigger-46"
+      }
+    ],
+    "orig-45": [
+      {
+        "id": "orig-chest-45-17-6",
+        "tile": [
+          17,
+          6
+        ],
+        "label": "找到魔法果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "magic-fruit": 1
+          }
+        },
+        "flag": "orig-chest-45-17-6",
+        "trigger": "orig-chest-trigger-63"
+      }
+    ],
+    "orig-46": [
+      {
+        "id": "orig-chest-46-2-11",
+        "tile": [
+          2,
+          11
+        ],
+        "label": "找到金色药瓶",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "holy-water": 1
+          }
+        },
+        "flag": "orig-chest-46-2-11",
+        "trigger": "orig-chest-trigger-81"
+      },
+      {
+        "id": "orig-chest-46-8-7",
+        "tile": [
+          8,
+          7
+        ],
+        "label": "找到炼金之书",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "blood-rose": 1
+          }
+        },
+        "flag": "orig-chest-46-8-7",
+        "trigger": "orig-chest-trigger-79"
+      },
+      {
+        "id": "orig-chest-46-22-13",
+        "tile": [
+          22,
+          13
+        ],
+        "label": "获得5000金币",
+        "variant": "3",
+        "loot": {
+          "gold": 5000
+        },
+        "flag": "orig-chest-46-22-13",
+        "trigger": "orig-chest-trigger-127"
+      },
+      {
+        "id": "orig-chest-46-22-14",
+        "tile": [
+          22,
+          14
+        ],
+        "label": "获得力量果实",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "power-fruit": 1
+          }
+        },
+        "flag": "orig-chest-46-22-14",
+        "trigger": "orig-chest-trigger-128"
+      }
+    ],
+    "orig-47": [
+      {
+        "id": "orig-chest-47-15-6",
+        "tile": [
+          15,
+          6
+        ],
+        "label": "获得蓝宝石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-33": 1
+          }
+        },
+        "flag": "orig-chest-47-15-6",
+        "trigger": "orig-chest-trigger-122"
+      },
+      {
+        "id": "orig-chest-47-22-7",
+        "tile": [
+          22,
+          7
+        ],
+        "label": "找到速度果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "speed-fruit": 1
+          }
+        },
+        "flag": "orig-chest-47-22-7",
+        "trigger": "orig-chest-trigger-62"
+      }
+    ],
+    "orig-48": [
+      {
+        "id": "orig-chest-48-5-5",
+        "tile": [
+          5,
+          5
+        ],
+        "label": "获得2000金币",
+        "variant": "3",
+        "loot": {
+          "gold": 2000
+        },
+        "flag": "orig-chest-48-5-5",
+        "trigger": "orig-chest-trigger-126"
+      },
+      {
+        "id": "orig-chest-48-7-5",
+        "tile": [
+          7,
+          5
+        ],
+        "label": "找到600金币",
+        "variant": "1",
+        "loot": {
+          "gold": 600
+        },
+        "flag": "orig-chest-48-7-5",
+        "trigger": "orig-chest-trigger-61"
+      }
+    ],
+    "orig-49": [
+      {
+        "id": "orig-chest-49-2-16",
+        "tile": [
+          2,
+          16
+        ],
+        "label": "找到2000金币",
+        "variant": "1",
+        "loot": {
+          "gold": 2000
+        },
+        "flag": "orig-chest-49-2-16",
+        "trigger": "orig-chest-trigger-78"
+      },
+      {
+        "id": "orig-chest-49-4-6",
+        "tile": [
+          4,
+          6
+        ],
+        "label": "获得光之魔法书",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-book-30": 1
+          }
+        },
+        "flag": "orig-chest-49-4-6",
+        "trigger": "orig-chest-trigger-75"
+      },
+      {
+        "id": "orig-chest-49-5-6",
+        "tile": [
+          5,
+          6
+        ],
+        "label": "获得紫宝石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-35": 1
+          }
+        },
+        "flag": "orig-chest-49-5-6",
+        "trigger": "orig-chest-trigger-76"
+      },
+      {
+        "id": "orig-chest-49-12-6",
+        "tile": [
+          12,
+          6
+        ],
+        "label": "找到力量果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "power-fruit": 1
+          }
+        },
+        "flag": "orig-chest-49-12-6",
+        "trigger": "orig-chest-trigger-77"
+      }
+    ],
+    "orig-53": [
+      {
+        "id": "orig-chest-53-1-22",
+        "tile": [
+          1,
+          22
+        ],
+        "label": "获得绿宝石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-34": 1
+          }
+        },
+        "flag": "orig-chest-53-1-22",
+        "trigger": "orig-chest-trigger-68"
+      },
+      {
+        "id": "orig-chest-53-11-13",
+        "tile": [
+          11,
+          13
+        ],
+        "label": "获得雷之水晶石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-25": 1
+          }
+        },
+        "flag": "orig-chest-53-11-13",
+        "trigger": "orig-chest-trigger-67"
+      }
+    ],
+    "orig-54": [
+      {
+        "id": "orig-chest-54-28-15",
+        "tile": [
+          28,
+          15
+        ],
+        "label": "获得翡翠项链",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "orig-item-76"
+          ]
+        },
+        "flag": "orig-chest-54-28-15",
+        "trigger": "orig-chest-trigger-69"
+      }
+    ],
+    "orig-55": [
+      {
+        "id": "orig-chest-55-5-4",
+        "tile": [
+          5,
+          4
+        ],
+        "label": "找到雷之水晶石",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "orig-material-25": 1
+          }
+        },
+        "flag": "orig-chest-55-5-4",
+        "trigger": "orig-chest-trigger-71"
+      },
+      {
+        "id": "orig-chest-55-22-17",
+        "tile": [
+          22,
+          17
+        ],
+        "label": "找到生命果实",
+        "variant": "1",
+        "loot": {
+          "items": {
+            "life-fruit": 1
+          }
+        },
+        "flag": "orig-chest-55-22-17",
+        "trigger": "orig-chest-trigger-72"
+      }
+    ],
+    "orig-63": [
+      {
+        "id": "orig-chest-68-9-6",
+        "tile": [
+          9,
+          6
+        ],
+        "label": "获得黑宝石",
+        "variant": "3",
+        "loot": {
+          "items": {
+            "orig-material-36": 1
+          }
+        },
+        "flag": "orig-chest-68-9-6",
+        "trigger": "orig-chest-trigger-84"
+      }
+    ],
+    "orig-64": [
+      {
+        "id": "orig-chest-80-9-6",
+        "tile": [
+          9,
+          6
+        ],
+        "label": "获得邪恶指环",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "orig-item-79"
+          ]
+        },
+        "flag": "orig-chest-80-9-6",
+        "trigger": "orig-chest-trigger-86"
+      }
+    ],
+    "orig-50": [
+      {
+        "id": "orig-chest-106-3-5",
+        "tile": [
+          3,
+          5
+        ],
+        "label": "获得3000金币",
+        "variant": "3",
+        "loot": {
+          "gold": 3000
+        },
+        "flag": "orig-chest-106-3-5",
+        "trigger": "orig-chest-trigger-88"
+      }
+    ],
+    "orig-74": [
+      {
+        "id": "orig-chest-113-4-4",
+        "tile": [
+          4,
+          4
+        ],
+        "label": "获得箜之星晨剑",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "weapon-kong-moon"
+          ]
+        },
+        "flag": "orig-chest-113-4-4",
+        "trigger": "orig-chest-trigger-101"
+      },
+      {
+        "id": "orig-chest-113-10-4",
+        "tile": [
+          10,
+          4
+        ],
+        "label": "获得所罗门之杖",
+        "variant": "3",
+        "loot": {
+          "equipment": [
+            "weapon-helen-solomon"
+          ]
+        },
+        "flag": "orig-chest-113-10-4",
+        "trigger": "orig-chest-trigger-101"
+      }
+    ]
+  }
+}

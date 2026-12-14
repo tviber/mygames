@@ -70,6 +70,10 @@ func _handle_back_request() -> void:
 		world.handle_back_request()
 
 
+func _quit_game() -> void:
+	get_tree().quit()
+
+
 func _show_title() -> void:
 	_clear_world()
 	_clear_overlay()
@@ -168,9 +172,14 @@ func _show_title() -> void:
 	guide_button.custom_minimum_size = Vector2(0, 44)
 	UIStyle.apply_button_icon(guide_button, "book-open", 20)
 	guide_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var quit_button := _make_button("退出游戏", Callable(self, "_quit_game"), 18)
+	quit_button.custom_minimum_size = Vector2(0, 44)
+	UIStyle.apply_button_icon(quit_button, "close", 20)
+	quit_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	column.add_child(new_button)
 	column.add_child(continue_button)
 	column.add_child(guide_button)
+	column.add_child(quit_button)
 
 	var note_spacer := Control.new()
 	note_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -385,7 +394,7 @@ func _reload_world() -> void:
 		world.refresh_room()
 		if world.has_method("set_world_paused"):
 			world.set_world_paused(false)
-		var room: Dictionary = DataDB.rooms.get(GameState.current_room, {})
+		var room: Dictionary = DataDB.room(GameState.current_room)
 		AudioManager.play_room(room)
 		return
 	if world != null:
@@ -411,7 +420,7 @@ func _on_room_entered(room_data: Dictionary) -> void:
 	# 内的 _gameState_autosave_if_needed 负责，这里只做章节同步/音频/横幅，
 	# 不再重复 save_game()，保证每次换房只写一次盘。
 	var room_id := str(room_data.get("id", GameState.current_room))
-	var room: Dictionary = DataDB.rooms.get(room_id, {})
+	var room: Dictionary = DataDB.room(room_id)
 	GameState.sync_chapter_to_progress()
 	GameState.state_changed.emit()
 	AudioManager.play_room(room)
@@ -596,7 +605,6 @@ func _retry_from_sanctuary() -> void:
 	_clear_overlay()
 	GameState.rest_party()
 	GameState.enter_room(GameState.last_sanctuary, Vector2i(-1, -1))
-	GameState.encounter_meter = 0
 	GameState.save_game()
 	_reload_world()
 
@@ -963,16 +971,22 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 
 	var sig := room_id + "|" + str(stage.get("actors", []))
 	var stage_changed := sig != _cutscene_stage_signature
+	var room_changed := room_id != _cutscene_actor_room
 	_cutscene_stage_signature = sig
 	var speaker_id := _speaker_actor_id(line)
 	_cutscene_stage_tile_size = tile_size
-	# ---- Reusable "stage beat" primitive ----
-	# A line may carry "walk": true to glide the current cast to their new
-	# tiles instead of rebuilding/fading the stage. Combined with text-less
-	# "beat" lines this shows characters walking in, so scenes stay self-evident
-	# without narration prose.
+	# ---- Reusable "stage walk" primitive ----
+	# Every line in the same room now glides the existing cast to their new
+	# tiles instead of rebuilding them at the destination.  Cast members who
+	# arrive walk in from off-stage and departing ones fade out, so no stage
+	# cutscene teleports its actors.  "walk"/"walk_time" only tune the pacing.
 	var walk_actors_v: Variant = stage.get("actors", [])
-	if bool(line.get("walk", false)) and room_id == _cutscene_actor_room and walk_actors_v is Array and _same_actor_ids(walk_actors_v):
+	if (
+		room_id == _cutscene_actor_room
+		and not _cutscene_dracula_split
+		and walk_actors_v is Array
+		and not (walk_actors_v as Array).is_empty()
+	):
 		_animate_stage_walk(walk_actors_v, tile_size, float(line.get("walk_time", 0.55)), speaker_id)
 		return
 	for child in _cutscene_stage_actors.get_children():
@@ -1015,95 +1029,132 @@ func _render_cutscene_stage(line: Dictionary) -> void:
 		if not (raw_actor is Dictionary):
 			continue
 		var actor: Dictionary = raw_actor
-		var actor_id := str(actor.get("id", ""))
-		var kind := str(actor.get("kind", "hero"))
-		var tile_arr: Variant = actor.get("tile", [fx, fy])
-		var tx := fx
-		var ty := fy
-		if tile_arr is Array and (tile_arr as Array).size() >= 2:
-			tx = float((tile_arr as Array)[0])
-			ty = float((tile_arr as Array)[1])
-		var pos := Vector2((tx + 0.5) * float(tile_size), (ty + 0.5) * float(tile_size))
-		var is_clone := bool(actor.get("split_clone", false))
-		var is_speaking := not speaker_id.is_empty() and actor_id == speaker_id and not is_clone
-		var holder := Node2D.new()
-		holder.name = "%s-split%d" % [actor_id, int(actor.get("clone_index", 1))] if is_clone else actor_id
-		holder.position = pos
-		_cutscene_stage_actors.add_child(holder)
-		if not is_clone:
-			_cutscene_actor_holders[actor_id] = holder
-		if is_speaking:
-			var ring := _make_stage_ellipse(28.0 if kind == "enemy" else 24.0, 10.0, Color(0.95, 0.80, 0.45, 0.45))
-			ring.position = Vector2(0.0, 18.0)
-			holder.add_child(ring)
-		var shadow := _make_stage_ellipse(24.0 if kind == "enemy" else 20.0, 8.0, Color(0.0, 0.0, 0.0, 0.44))
-		shadow.position = Vector2(0.0, 18.0)
-		holder.add_child(shadow)
-		if kind == "enemy":
-			var aura := _make_stage_ellipse(30.0, 11.0, Color(0.75, 0.14, 0.22, 0.36))
-			aura.position = Vector2(0.0, 18.0)
-			holder.add_child(aura)
-			var art_path := DataDB.enemy_art(actor_id)
-			if ResourceLoader.exists(art_path):
-				var sp := Sprite2D.new()
-				var tex: Texture2D = load(art_path)
-				sp.texture = tex
-				var h := float(maxi(tex.get_height(), 1))
-				var sf := clampf(96.0 / h, 0.14, 1.4)
-				sp.scale = Vector2(sf, sf)
-				sp.position = Vector2(0.0, -28.0 + (-4.0 if is_speaking else 0.0))
-				holder.add_child(sp)
-		elif kind == "prop":
-			_make_stage_mirror_gate(holder)
-		else:
-			var walk_path := "res://assets/characters/walk/%s.png" % actor_id
-			if ResourceLoader.exists(walk_path):
-				var sp := Sprite2D.new()
-				sp.texture = load(walk_path)
-				sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sp.hframes = 3
-				sp.vframes = 4
-				var row_idx := _walk_row_index(str(actor.get("dir", "down")))
-				sp.frame = row_idx * 3 + 1
-				sp.offset = Vector2(0.0, -60.0 + float(tile_size) * 0.5 + (-4.0 if is_speaking else 0.0))
-				holder.add_child(sp)
+		var holder := _create_stage_actor(actor, tile_size, fx, fy, speaker_id)
+		# A room change is a scene cut: walk the cast in from just off-stage
+		# instead of snapping them onto their new tiles.
+		if room_changed and not bool(actor.get("split_clone", false)):
+			var target := holder.position
+			holder.position = target + Vector2(0.0, float(tile_size) * 1.5)
+			holder.modulate = Color(1.0, 1.0, 1.0, 0.0)
+			var entry_tw := holder.create_tween().set_parallel(true)
+			entry_tw.tween_property(holder, "position", target, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			entry_tw.tween_property(holder, "modulate:a", 1.0, 0.3)
 	if stage_changed:
 		_cutscene_stage_world.modulate.a = 0.2
 		var tw := create_tween()
 		tw.tween_property(_cutscene_stage_world, "modulate:a", 1.0, 0.24)
 
 
-func _same_actor_ids(actors: Array) -> bool:
-	if actors.size() != _cutscene_actor_holders.size():
-		return false
-	for raw in actors:
-		if not (raw is Dictionary):
-			return false
-		var aid := str((raw as Dictionary).get("id", ""))
-		if aid.is_empty() or not _cutscene_actor_holders.has(aid):
-			return false
-	return true
+func _stage_actor_position(actor: Dictionary, tile_size: int, fallback_x: float, fallback_y: float) -> Vector2:
+	var tile_arr: Variant = actor.get("tile", [fallback_x, fallback_y])
+	var tx := fallback_x
+	var ty := fallback_y
+	if tile_arr is Array and (tile_arr as Array).size() >= 2:
+		tx = float((tile_arr as Array)[0])
+		ty = float((tile_arr as Array)[1])
+	return Vector2((tx + 0.5) * float(tile_size), (ty + 0.5) * float(tile_size))
+
+
+func _create_stage_actor(actor: Dictionary, tile_size: int, fallback_x: float, fallback_y: float, speaker_id: String) -> Node2D:
+	var actor_id := str(actor.get("id", ""))
+	var kind := str(actor.get("kind", "hero"))
+	var is_clone := bool(actor.get("split_clone", false))
+	var is_speaking := not speaker_id.is_empty() and actor_id == speaker_id and not is_clone
+	var holder := Node2D.new()
+	holder.name = "%s-split%d" % [actor_id, int(actor.get("clone_index", 1))] if is_clone else actor_id
+	holder.position = _stage_actor_position(actor, tile_size, fallback_x, fallback_y)
+	_cutscene_stage_actors.add_child(holder)
+	if not is_clone:
+		_cutscene_actor_holders[actor_id] = holder
+	_set_stage_speaker_ring(holder, is_speaking, kind)
+	var shadow := _make_stage_ellipse(24.0 if kind == "enemy" else 20.0, 8.0, Color(0.0, 0.0, 0.0, 0.44))
+	shadow.position = Vector2(0.0, 18.0)
+	holder.add_child(shadow)
+	if kind == "enemy":
+		var aura := _make_stage_ellipse(30.0, 11.0, Color(0.75, 0.14, 0.22, 0.36))
+		aura.position = Vector2(0.0, 18.0)
+		holder.add_child(aura)
+		var art_path := DataDB.enemy_art(actor_id)
+		if ResourceLoader.exists(art_path):
+			var sp := Sprite2D.new()
+			var tex: Texture2D = load(art_path)
+			sp.texture = tex
+			var h := float(maxi(tex.get_height(), 1))
+			var sf := clampf(96.0 / h, 0.14, 1.4)
+			sp.scale = Vector2(sf, sf)
+			sp.position = Vector2(0.0, -28.0 + (-4.0 if is_speaking else 0.0))
+			holder.add_child(sp)
+	elif kind == "prop":
+		_make_stage_mirror_gate(holder)
+	else:
+		var walk_path := "res://assets/characters/walk/%s.png" % actor_id
+		if ResourceLoader.exists(walk_path):
+			var sp := Sprite2D.new()
+			sp.texture = load(walk_path)
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sp.hframes = 3
+			sp.vframes = 4
+			var row_idx := _walk_row_index(str(actor.get("dir", "down")))
+			sp.frame = row_idx * 3 + 1
+			sp.offset = Vector2(0.0, -60.0 + float(tile_size) * 0.5 + (-4.0 if is_speaking else 0.0))
+			holder.add_child(sp)
+	return holder
+
+
+func _set_stage_speaker_ring(holder: Node2D, is_speaking: bool, kind: String) -> void:
+	var ring := holder.get_node_or_null("SpeakerRing") as Polygon2D
+	if is_speaking:
+		if ring == null:
+			ring = _make_stage_ellipse(28.0 if kind == "enemy" else 24.0, 10.0, Color(0.95, 0.80, 0.45, 0.45))
+			ring.name = "SpeakerRing"
+			ring.position = Vector2(0.0, 18.0)
+			holder.add_child(ring)
+			holder.move_child(ring, 0)
+	elif ring != null:
+		holder.remove_child(ring)
+		ring.queue_free()
 
 
 func _animate_stage_walk(actors: Array, tile_size: int, duration: float, speaker_id: String) -> void:
 	_cutscene_stage_tile_size = tile_size
+	var wanted: Dictionary = {}
+	var step_time := maxf(0.05, duration)
 	for raw in actors:
 		if not (raw is Dictionary):
 			continue
 		var actor: Dictionary = raw
 		var aid := str(actor.get("id", ""))
+		if aid.is_empty():
+			continue
+		wanted[aid] = true
+		var target := _stage_actor_position(actor, tile_size, 0.0, 0.0)
 		var holder: Node2D = _cutscene_actor_holders.get(aid)
 		if holder == null or not is_instance_valid(holder):
-			continue
-		var tile_arr: Variant = actor.get("tile", [])
-		if tile_arr is Array and (tile_arr as Array).size() >= 2:
-			var pos := Vector2(
-				(float((tile_arr as Array)[0]) + 0.5) * float(tile_size),
-				(float((tile_arr as Array)[1]) + 0.5) * float(tile_size)
-			)
-			var tw := create_tween()
-			tw.tween_property(holder, "position", pos, maxf(0.05, duration)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			# New cast member: walk in from just off-stage instead of popping in.
+			holder = _create_stage_actor(actor, tile_size, 0.0, 0.0, speaker_id)
+			holder.position = target + Vector2(0.0, float(tile_size) * 2.0)
+			holder.modulate = Color(1.0, 1.0, 1.0, 0.0)
+			var enter_tw := holder.create_tween().set_parallel(true)
+			enter_tw.tween_property(holder, "position", target, step_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			enter_tw.tween_property(holder, "modulate:a", 1.0, maxf(0.05, step_time * 0.6))
+		else:
+			if holder.position.distance_to(target) > 0.5:
+				var tw := create_tween()
+				tw.tween_property(holder, "position", target, step_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_set_stage_speaker_ring(holder, not speaker_id.is_empty() and aid == speaker_id, str(actor.get("kind", "hero")))
 		_set_stage_actor_dir(holder, str(actor.get("dir", "down")))
+	# Departing cast members fade away instead of vanishing between lines.
+	for raw_id in _cutscene_actor_holders.keys():
+		var aid := str(raw_id)
+		if wanted.has(aid):
+			continue
+		var holder: Node2D = _cutscene_actor_holders.get(aid)
+		_cutscene_actor_holders.erase(aid)
+		if holder == null or not is_instance_valid(holder):
+			continue
+		var tw := holder.create_tween()
+		tw.tween_property(holder, "modulate:a", 0.0, 0.22)
+		tw.tween_callback(holder.queue_free)
 
 
 func _set_stage_actor_dir(holder: Node2D, direction: String) -> void:
@@ -1390,7 +1441,7 @@ func _build_ending_screen() -> void:
 		GameState.party_heroes().size(),
 		DataDB.character_order.size(),
 		GameState.visited.size(),
-		DataDB.rooms.size(),
+		DataDB.rooms_walk.size(),
 		GameState.gold
 	]
 	column.add_child(_label(stats_text, 18, UIStyle.TEXT_MUTED))

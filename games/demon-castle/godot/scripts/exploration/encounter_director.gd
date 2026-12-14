@@ -12,15 +12,6 @@ func _init(host) -> void:
 	exp = host
 
 
-func _try_random_encounter() -> void:
-	# Normal gameplay uses visible roaming monsters (明雷); keep meter>=999 hook for smoke_test compatibility.
-	if exp._encounter_locked or exp._transitioning or bool(exp.room.get("safe", false)):
-		return
-	if int(GameState.encounter_meter) < 999:
-		return
-	_trigger_room_encounter(-1)
-
-
 func _trigger_room_encounter(roam_id: int) -> void:
 	if exp._encounter_locked or exp._transitioning:
 		return
@@ -39,7 +30,6 @@ func _trigger_room_encounter(roam_id: int) -> void:
 	if encounter_id.is_empty():
 		return
 	exp._last_triggered_roam_id = roam_id
-	GameState.encounter_meter = 0
 	exp._cancel_virtual_stick()
 	exp._encounter_locked = true
 	exp._halt_step_motion()

@@ -107,7 +107,14 @@ func _check_legacy_migration() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	_check(parsed is Dictionary, "rewritten save is not valid json")
 	if parsed is Dictionary:
-		_check(int((parsed as Dictionary).get("version", 0)) == 2, "migrated save was not stamped as version 2")
+		_check(int((parsed as Dictionary).get("version", 0)) == GameState.SAVE_VERSION, "migrated save was not stamped with the current version")
+
+	GameState.clear_save()
+	var previous := legacy.duplicate(true)
+	previous["version"] = 2
+	_write_text(SAVE_PATH, JSON.stringify(previous))
+	_check(GameState.load_game(), "version 2 save was not migrated")
+	_check(GameState.gold == 777 and GameState.missions.is_empty(), "version 2 migration lost progress or created missions")
 
 	GameState.clear_save()
 	var unversioned := {
@@ -150,7 +157,7 @@ func _check_load_failures() -> void:
 	_check(GameState.has_save(), "has_save should only look at the formal save path")
 	GameState.clear_save()
 	var future := {
-		"version": 3,
+		"version": GameState.SAVE_VERSION + 1,
 		"party": {
 			"kong": {"level": 1, "xp": 0, "hp": 1, "mp": 1, "equipment": {}},
 		},

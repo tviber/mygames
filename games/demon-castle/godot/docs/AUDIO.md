@@ -116,6 +116,9 @@ runtime playbook rather than assuming the file end is musically ideal.
 
 ## SFX map
 
+Only the entries below are registered in `AudioManager.SFX`; every `play_sfx`
+call site passes one of these names.
+
 | Name | Use |
 |---|---|
 | `confirm` | Confirm/accept |
@@ -123,14 +126,12 @@ runtime playbook rather than assuming the file end is musically ideal.
 | `cursor` | Menu cursor movement |
 | `hit` | Normal impact |
 | `critical` | Heavy/critical impact |
-| `guard` | Guard/shield hit |
-| `heal` | Healing/skill shimmer |
-| `pickup` | Treasure or item pickup |
-| `door` | Door/gate |
 | `encounter` | Encounter transition |
-| `save` | Save/prayer confirmation |
 | `defeat` | Party defeat |
 | `flee` | Escape |
+
+`guard`, `heal`, `pickup`, `door` and `save` are still rendered into
+`res://assets/audio/sfx/` but nothing references them.
 
 All SFX are generated in-house from oscillators, envelopes and filtered noise;
 they do not use sampled third-party assets.
@@ -139,40 +140,27 @@ they do not use sampled third-party assets.
 
 File: `res://scripts/core/audio_manager.gd`
 
-The script extends `Node` and is intentionally **not** registered as an
-autoload. Attach it once to a persistent node (normally the main scene root):
-
-```gdscript
-var audio: Node
-
-func _ready() -> void:
-	audio = load("res://scripts/core/audio_manager.gd").new()
-	audio.name = "AudioManager"
-	add_child(audio)
-	audio.play_theme("title")
-```
+The script extends `Node` and is registered as an autoload in `project.godot`
+(`AudioManager`), so any scene can call `AudioManager.play_theme(...)` directly.
 
 Public API:
 
 ```gdscript
-signal theme_changed(track_id: String)
-
 func play_theme(theme: String, area_id: String = "", force_restart: bool = false) -> bool
 func play_room(room_data: Dictionary) -> bool
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> bool
-func stop_theme(fade_seconds: float = 0.5) -> void
-func set_theme_paused(paused: bool = true) -> void
-func is_theme_paused() -> bool
-func current_theme() -> String
+func get_music_volume() -> float
+func get_sfx_volume() -> float
+func set_music_volume(linear_volume: float) -> void
+func set_sfx_volume(linear_volume: float) -> void
 func refresh_settings() -> void
 ```
 
 Supported theme keys:
 
-`title`, `battle`, `boss`, `victory`, `battle_alt`, `gate`, `time_gate`,
-`sorrow`, `clocktower`, `catacomb`, `safe`/`sanctuary`, `explore`,
-`final_maze`, `graveyard`, `dracula`, `ending`, `intro`/`prologue`, and
-`area`.
+`title`, `battle`, `boss`, `victory`, `gate`, `time_gate`, `sorrow`,
+`clocktower`, `catacomb`, `safe`/`sanctuary`, `explore`, `final_maze`,
+`graveyard`, `dracula`, `ending`, `intro`, and `area`.
 
 Typical wiring:
 
@@ -198,10 +186,9 @@ The manager creates `Music` and `SFX` buses at runtime and routes both to
 
 - Two music players provide a 0.7-second crossfade.
 - Switching to the same active track is a no-op unless `force_restart` is true.
-- A one-shot track clears `current_theme()` when it finishes.
+- A one-shot track stops and clears the active track when it finishes.
 - Ten pooled SFX players prevent common effects from cutting each other off.
 - Unknown theme/SFX names safely return `false`.
-- `set_theme_paused(true)` pauses the music stream without losing its position.
 
 ### Volume settings
 

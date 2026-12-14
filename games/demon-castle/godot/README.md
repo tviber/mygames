@@ -9,9 +9,9 @@
 - 78 个原版地图房间已接入：66 个主流程可达，12 个原版不可达/变体房间保留为设计存档。
 - 主线覆盖 78 个房间、原版商店、祈祷点、付费治疗 NPC（场景 31/32/53）、最终迷宫机关捷径（`orig-61` → `orig-65`）、通关后时间之门试炼遭遇、宝箱、区域遇敌与 Boss 剧情。
 - 6 名可操作角色、67 种敌人定义（41 套动画表，含 33 个 orig-* 原版路线变体、7 个 event 变体）、164 组遭遇、5 名首领；41 套敌人 4 帧战斗表（6 基础敌人 + 5 首领 + 30 个 orig-* 变体）由原版精灵双姿态重绘生成，其余敌人定义通过 `sprite_id` 显式复用对应动画表。
-- 明雷（可见巡游怪）+ 兼容暗雷的地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷、存读档。
+- 明雷（可见巡游怪）地图探索、回合制战斗、自动普通攻击、技能、道具、装备、商店、祈祷、存读档。
 - 78/78 房间均使用全房间高清重绘背景（`atlas=0`），不再依赖低清 tile atlas 兜底。
-- 17 首原版 MIDI 转制 OGG 音乐、13 个音效，已接入 `AudioManager`。
+- 17 首原版 MIDI 转制 OGG 音乐；8 个音效接入 `AudioManager`（资产目录另有 5 个未接线的生成音效）。
 - 1280x720 设计分辨率，手机横屏 844x390 已做 compact 布局与 20/22px 最小字号检查。
 - Android 导出预设已写好，目标 arm64 APK、GL Compatibility；本机仍缺 Godot
   Android export templates、JDK 17 与 Android SDK，尚不能实际产出 APK。
@@ -96,26 +96,17 @@ python scripts\validate_game_content.py --strict
 
 ## 地图与内容构建
 
-合并原版 78 房路线：
+`data/rooms_walk.json` 是检入仓库的权威房间数据；已生成的
+`assets/maps/fullroom/<room>.webp` 是运行时背景来源。门连接契约（门格、落脚格、
+方向、到达格、宽门 `tiles`、`one_way`）由同一份脚本维护和检查：
 
 ```powershell
-python scripts\merge_original_route.py
-python scripts\migrate_boss_rooms.py
-python scripts\build_godot_maps.py
+python scripts\normalize_room_portals.py --check
+python scripts\normalize_room_portals.py --fix
+python scripts\validate_game_content.py --strict
 ```
 
-从原版 `.map`/`mappic` 生成 78 房碰撞与可走数据；已存在的
-`assets/maps/fullroom/<room>.webp` 作为唯一运行时背景来源，78/78 房间均已生成：
-
-```powershell
-python scripts\build_godot_maps.py
-```
-
-只重建指定房间的图片资产：
-
-```powershell
-python scripts\build_godot_maps.py --rooms gate-approach,orig-5
-```
+`--check` 只报告，`--fix` 会按几何重写 `rooms_walk.json`。
 
 敌人动画以原版 `fighters` 表中的 `sprite` 编号为唯一映射来源，不以战斗角色编号代替。
 参考图只使用原版双姿态精灵，生成后统一抠底并写入 4 帧战斗表：
@@ -168,18 +159,17 @@ Godot 4.7.2 导出模板、JDK 17 和 Android SDK 后构建 debug APK；本机�
 ```text
 godot/
   assets/       生成的音乐、音效、角色、敌人、动画、地图、战斗背景、UI
-  data/         游戏内容数据、可走地图数据、房间地图清单
+  data/         游戏内容数据与可走地图数据
   docs/         音频、Android、内容审计与契约文档
   scenes/       主界面、战斗、探索、冒险布局
   scripts/      游戏逻辑
   tests/        集成测试与截图流程
 scripts/
   audio/        MIDI 清单与音频构建器
-  merge_original_route.py
-  build_godot_maps.py
+  normalize_room_portals.py
   validate_game_content.py
 original/       原版只读素材
-analysis/       路线计划、场景解析、美术生成报告与验证快照
+analysis/       本机分析快照（不入库）；入库的原作真源在 reference/scene-events.json
 ```
 
 ## 版权

@@ -1,7 +1,5 @@
 extends Node
 
-signal theme_changed(track_id: String)
-
 const MUSIC_BUS := "Music"
 const SFX_BUS := "SFX"
 const MUSIC_DIR := "res://assets/audio/music/"
@@ -19,7 +17,6 @@ const TRACKS := {
 	"battle": {"file": "01-battle.ogg", "loop": true},
 	"boss": {"file": "02-boss.ogg", "loop": true},
 	"victory": {"file": "03-victory.ogg", "loop": false},
-	"battle_alt": {"file": "04-battle-alt.ogg", "loop": true},
 	"gate": {"file": "10-gate.ogg", "loop": true},
 	"time_gate": {"file": "11-time-gate.ogg", "loop": true},
 	"sorrow": {"file": "12-sorrow.ogg", "loop": true},
@@ -33,7 +30,6 @@ const TRACKS := {
 	"dracula": {"file": "19-dracula.ogg", "loop": true},
 	"ending": {"file": "20-ending.ogg", "loop": true},
 	"intro": {"file": "21-intro.ogg", "loop": true},
-	"prologue": {"file": "21-intro.ogg", "loop": true},
 }
 
 const AREA_TRACKS := {
@@ -68,26 +64,9 @@ const SFX := {
 	"cursor": "cursor.ogg",
 	"hit": "hit.ogg",
 	"critical": "critical.ogg",
-	"guard": "guard.ogg",
-	"heal": "heal.ogg",
-	"pickup": "pickup.ogg",
-	"door": "door.ogg",
 	"encounter": "encounter.ogg",
-	"save": "save.ogg",
 	"defeat": "defeat.ogg",
 	"flee": "flee.ogg",
-}
-
-const SFX_ALIASES := {
-	"ui_accept": "confirm",
-	"ui_cancel": "cancel",
-	"ui_move": "cursor",
-	"attack": "hit",
-	"treasure": "pickup",
-	"escape": "flee",
-	"prayer": "save",
-	"jingle_victory": "confirm",
-	"jingle_defeat": "defeat",
 }
 
 var _music_players: Array[AudioStreamPlayer] = []
@@ -98,7 +77,6 @@ var _current_track_id := ""
 var _current_track_loop := true
 var _fade_tween: Tween
 var _next_sfx_player := 0
-var _music_paused := false
 var _initialized := false
 var _music_bus_index := -1
 var _sfx_bus_index := -1
@@ -227,30 +205,6 @@ func set_sfx_volume(linear_volume: float) -> void:
 	_set_bus_volume(SFX_BUS, clamped)
 
 
-func set_music_enabled(enabled: bool) -> void:
-	var state := get_node_or_null("/root/GameState")
-	var target := DEFAULT_MUSIC_VOLUME
-	if state != null and state.get("settings") is Dictionary:
-		state.settings["music"] = enabled
-		target = clampf(float(state.settings.get("music_volume", DEFAULT_MUSIC_VOLUME)), 0.0, 1.0)
-		if enabled and target <= 0.001:
-			target = DEFAULT_MUSIC_VOLUME
-			state.settings["music_volume"] = target
-	_set_bus_volume(MUSIC_BUS, target if enabled else 0.0)
-
-
-func set_sfx_enabled(enabled: bool) -> void:
-	var state := get_node_or_null("/root/GameState")
-	var target := DEFAULT_SFX_VOLUME
-	if state != null and state.get("settings") is Dictionary:
-		state.settings["sfx"] = enabled
-		target = clampf(float(state.settings.get("sfx_volume", DEFAULT_SFX_VOLUME)), 0.0, 1.0)
-		if enabled and target <= 0.001:
-			target = DEFAULT_SFX_VOLUME
-			state.settings["sfx_volume"] = target
-	_set_bus_volume(SFX_BUS, target if enabled else 0.0)
-
-
 func play_theme(theme: String, area_id: String = "", force_restart: bool = false) -> bool:
 	_initialize()
 	var track := _resolve_track(theme, area_id)
@@ -283,7 +237,6 @@ func play_theme(theme: String, area_id: String = "", force_restart: bool = false
 	_current_track_id = track_id
 	_current_track_loop = loop
 	_active_music_index = new_index
-	_music_paused = false
 	new_player.stop()
 	new_player.stream = stream
 	new_player.bus = MUSIC_BUS
@@ -304,7 +257,6 @@ func play_theme(theme: String, area_id: String = "", force_restart: bool = false
 		var target := MUSIC_LEVEL_DB if index == new_index else SILENT_DB
 		_fade_tween.tween_property(player, "volume_db", target, DEFAULT_CROSSFADE)
 	_fade_tween.finished.connect(_finish_crossfade.bind(new_index))
-	theme_changed.emit(track_id)
 	return true
 
 
@@ -324,8 +276,6 @@ func play_room(room_data: Dictionary) -> bool:
 func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> bool:
 	_initialize()
 	var resolved := sfx_name.strip_edges().to_lower()
-	if SFX_ALIASES.has(resolved):
-		resolved = str(SFX_ALIASES[resolved])
 	if not SFX.has(resolved):
 		return false
 	var stream: AudioStream = _sfx_cache.get(resolved)
@@ -346,37 +296,6 @@ func play_sfx(sfx_name: String, volume_db: float = 0.0, pitch_scale: float = 1.0
 	player.pitch_scale = maxf(0.05, pitch_scale)
 	player.play()
 	return true
-
-
-func stop_theme(fade_seconds: float = 0.5) -> void:
-	_initialize()
-	_current_track_id = ""
-	_active_music_index = -1
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.kill()
-	_fade_tween = create_tween()
-	_fade_tween.set_parallel(true)
-	_fade_tween.set_trans(Tween.TRANS_SINE)
-	_fade_tween.set_ease(Tween.EASE_IN_OUT)
-	for player in _music_players:
-		if player.playing:
-			_fade_tween.tween_property(player, "volume_db", SILENT_DB, fade_seconds)
-	_fade_tween.chain().tween_callback(_stop_all_music)
-
-
-func set_theme_paused(paused: bool = true) -> void:
-	_initialize()
-	_music_paused = paused
-	for player in _music_players:
-		player.stream_paused = paused
-
-
-func is_theme_paused() -> bool:
-	return _music_paused
-
-
-func current_theme() -> String:
-	return _current_track_id
 
 
 func _resolve_track(theme: String, area_id: String) -> Dictionary:
@@ -415,12 +334,6 @@ func _on_music_finished(player: AudioStreamPlayer) -> void:
 		return
 	_active_music_index = -1
 	_current_track_id = ""
-
-
-func _stop_all_music() -> void:
-	for player in _music_players:
-		player.stop()
-		player.volume_db = SILENT_DB
 
 
 func _find_free_sfx_player() -> AudioStreamPlayer:
